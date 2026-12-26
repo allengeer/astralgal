@@ -50,7 +50,7 @@ function girl(g, x, y, s) {
   g.restore();
 }
 function tag(g, text, x, y, w) {
-  if (g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
+  if (g.canvas === plate || g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
   g.font = '600 14px "Hanken Grotesk",sans-serif'; const m = g.measureText(text).width;
   y = Math.max(15, y); x = Math.max(4, Math.min(w - m - 4 - (view === 'Map' && y < 165 ? 56 : 0), x)); // clear of the zoom buttons
   g.fillStyle = '#fffdf8f2'; g.beginPath(); g.roundRect(x - 8, y - 15, m + 16, 22, 11); g.fill(); g.fillStyle = '#231834'; g.fillText(text, x, y);
@@ -69,11 +69,17 @@ const X = v => box[0] + v * box[2], Y = v => box[1] + v * box[2];
 const cellAt = (x, y) => [x - box[0], y - box[1]].map(v => Math.max(0, Math.min(N - 1, Math.floor(v / box[2]))));
 // At zoom 1 the world fills the longer side of its box. Her first-person view covers one corner, so the map can slide that much further.
 let wide = 1, tallest = 1;
-const least = () => 1, cellAtZoom = z => Math.max(wide, tallest) / N * z;
+// Below zoom 1 the map is drawn on a sheet, and curve.js bends the sheet into the planet's sphere.
+const curve = window.Curve?.() || null, plate = document.createElement('canvas'), curved = () => cam.z < 1; let sheetAt = 0, sheetFor = '';
+const corner = () => { const n = placeOf().section; return [n % 6 * 60, 90 - Math.floor(n / 6) * 60] }, DEG = 60 / N;
+const least = () => curve && !curve.dead ? Math.min(.9, .3 * Math.min(wide, tallest) * DEG * Math.PI / 180 * N / Math.max(wide, tallest)) : 1, cellAtZoom = z => Math.max(wide, tallest) / N * z;
 const EDGE = 7; // cells of mist shown past the edge of a land, so that she never stands against the frame
 const clampCam = c => {
-  c.z = Math.max(least(), Math.min(MOST, c.z)); const k = cellAtZoom(c.z), hx = wide / 2 / k, hy = tallest / 2 / k, eye = 0;
-  c.x = hx * 2 >= N ? hx : Math.max(hx - EDGE, Math.min(N - hx + eye + EDGE, c.x)); c.y = hy * 2 >= N ? hy : Math.max(hy - EDGE, Math.min(N - hy + eye + EDGE, c.y));
+  c.z = Math.max(least(), Math.min(MOST, c.z)); const k = cellAtZoom(Math.max(1, c.z)), hx = wide / 2 / k, hy = tallest / 2 / k;
+  const ends = h => h * 2 >= N ? [h, h] : [Math.min(32, h - EDGE), Math.max(32, N - h + EDGE)]; let [x0, x1] = ends(hx), [y0, y1] = ends(hy);
+  // Once it is bent all the way it can be turned to any side. On the way back in it slides home to this land.
+  if (c.z < 1) { const u = curve.bend(c.z) ** 2, north = (corner()[1] - 85) / DEG; if (c.x > 32 + 3 * N) c.x -= 6 * N; if (c.x < 32 - 3 * N) c.x += 6 * N; const mix = (a, b) => a + (b - a) * u; x0 = mix(x0, 32 - 3 * N); x1 = mix(x1, 32 + 3 * N); y0 = mix(y0, north); y1 = mix(y1, north + 170 / DEG) }
+  c.x = Math.max(x0, Math.min(x1, c.x)); c.y = Math.max(y0, Math.min(y1, c.y));
 };
 const onMap = h => h.here && h.zone && !h.orbit && !h.liminal;
 const creature = id => { for (let i = 0; i < packN; i++) if (pack[i * STRIDE] === id) return pack.subarray(i * STRIDE, i * STRIDE + STRIDE); return null };
@@ -82,16 +88,25 @@ function moveCam() {
   if (track && (!t || t[11])) track = null;
   if (track) { [want.x, want.y] = [t[2], t[3]]; $('depth').value = Math.floor(t[4]) }
   else if ($('follow').checked && onMap(st.her)) [want.x, want.y] = st.her.p;
-  clampCam(want);
+  clampCam(want); if (cam.z < 1 && Math.abs(want.x - cam.x) > 3 * N) cam.x += Math.sign(want.x - cam.x) * 6 * N;
   for (const k of ['x', 'y', 'z']) { cam[k] += (want[k] - cam[k]) * (calm.matches ? 1 : .22); if (Math.abs(want[k] - cam[k]) < .002) cam[k] = want[k] }
   clampCam(cam); frameBox();
 }
-const frameBox = () => { const k = cellAtZoom(cam.z); box = [wide / 2 - cam.x * k, tallest / 2 - cam.y * k, k] };
+const frameBox = () => {
+  const k = cellAtZoom(cam.z); if (!curved()) return box = [wide / 2 - cam.x * k, tallest / 2 - cam.y * k, k];
+  const [lon, lat] = corner(); box = [0, 0, cellAtZoom(1)]; curve.set({ w: wide, h: tallest, z: cam.z, k, lon: lon + cam.x * DEG, lat: lat - cam.y * DEG });
+};
+// A point of the screen on the map as it is drawn: the same point while it is flat, the point of the sheet when it is bent, or null off this land.
+const cellUnder = (x, y) => { if (!curved()) return [(x - box[0]) / box[2], (y - box[1]) / box[2]]; const at = curve.under(x, y), [lon, lat] = corner(); return at && [((at[0] - lon + 150) % 360 + 360) % 360 / DEG - 150 / DEG, (lat - at[1]) / DEG] };
+const flat = (x, y) => { if (!curved()) return [x, y]; const c = cellUnder(x, y); return c && c.every(v => v >= 0 && v < N) ? c.map(v => v * box[2]) : null };
+const onScreen = p => { if (!curved()) return [X(p[0]), Y(p[1]), 1]; const [lon, lat] = corner(); return curve.place(lon + p[0] * DEG, lat - p[1] * DEG) };
+const landUnder = (x, y) => { const at = curved() && curve.under(x, y); return at ? Math.max(0, Math.min(2, Math.floor((90 - at[1]) / 60))) * 6 + Math.floor(at[0] / 60) % 6 : null };
 // Zoom, keeping the cell under (x, y) where it is. What is followed stays followed if it is near.
 function zoomAt(f, x, y) {
-  const at = [(x - box[0]) / box[2], (y - box[1]) / box[2]], t = track ? creature(track)?.subarray(2, 4) : $('follow').checked && onMap(st.her) ? st.her.p : null;
-  want.z = Math.max(least(), Math.min(MOST, cam.z * f)); const k = cellAtZoom(want.z);
-  if (!t || Math.hypot(t[0] - at[0], t[1] - at[1]) > 4) { loose(); want.x = at[0] + (wide / 2 - x) / k; want.y = at[1] + (tallest / 2 - y) / k }
+  const from = [cam.x, cam.y], at = cellUnder(x, y), t = track ? creature(track)?.subarray(2, 4) : $('follow').checked && onMap(st.her) ? st.her.p : null;
+  want.z = Math.max(least(), Math.min(MOST, cam.z * f)); const by = want.z / cam.z;
+  // Going out to the sphere it keeps its middle, and coming back it keeps to whom it follows; otherwise the point under the pointer stays.
+  if (at && !(want.z < 1 && by <= 1) && !(t && cam.z < 1) && (!t || Math.hypot(t[0] - at[0], t[1] - at[1]) > 4)) { loose(); want.x = at[0] + (from[0] - at[0]) / by; want.y = at[1] + (from[1] - at[1]) / by }
   clampCam(want); Object.assign(cam, want); frameBox();
 }
 const zoomBy = f => { want.z = Math.max(least(), Math.min(MOST, want.z * f)) };
@@ -146,11 +161,13 @@ function miniGlobe(s, h, w) {
 new ResizeObserver(() => { const n = $('look').offsetHeight; if (n) document.body.style.setProperty('--look', n + 'px') }).observe($('look')); // it stands on top of the buttons that turn her head
 $('orbgo').onclick = () => { if ($('mapopts').hidden) $('mapgo').click(); $('globe').scrollIntoView({ block: 'center' }) };
 $('globe').onclick = e => {
-  const r = $('globe').getBoundingClientRect(), k = globe.pick(e.clientX - r.left, e.clientY - r.top, r.width, r.height), w = herPlace(), s = globe.sky; if (k === null) return; if (shown !== hers) return line('Look at the map she is on first.', 'no');
+  const r = $('globe').getBoundingClientRect(), k = globe.pick(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (k !== null) toLand(k) };
+function toLand(k) {
+  const w = herPlace(), s = globe.sky; if (shown !== hers) return line('Look at the map she is on first.', 'no');
   if (k === w.section) return; if (!globe.has(w, k)) return line('Nobody knows that land yet. It is found when she comes near its edge.', 'no'); if (taken()) return line('She is busy with a plan.', 'no');
   if (hst.her.orbit) return direct([{ do: 'come down', section: k }]);
   const i = s?.beside.indexOf(k) ?? -1; if (i < 0) return line('That land is not next to hers. She can walk there one land at a time, or come down on it from a low orbit.', 'no'); direct([{ do: 'cross', toward: ['west', 'east', 'north', 'south'][i] }]);
-};
+}
 function landmark(g, k, d) { // the landmark of this land
   const s = globe.sky, m = shown === hers && s?.landmark; if (!m || Math.abs(m.p[2] - .5 - d) > 3) return; const name = cap(m.name), i = pic(name), q = Math.max(26, k * 3), x = X(m.p[0]), y = Y(m.p[1]);
   if (i) g.drawImage(i, x - q / 2, y - q * .7, q, q); hits.push([x, y - q * .2, 'm', -2, q / 3, name]);
@@ -173,14 +190,20 @@ function ground(Z, d) {
   g.putImageData(im, 0, 0); if (grounds.size > 40) grounds.delete(grounds.keys().next().value); grounds.set(sum, c); return c;
 }
 function drawMap() {
-  const [g, w, tall] = canvas('main'); wide = w; tallest = tall; moveCam(); g.fillStyle = '#e4deea'; g.fillRect(0, 0, w, tall);
+  const main = canvas('main'); let [g, w, tall] = main; wide = w; tallest = tall; moveCam();
+  const round = curved(), bent = round ? curve.bend(cam.z) : 0;
+  if (round) { // the whole land goes on the sheet, some fifteen times a second
+    const now = performance.now(), key = [shown, st.section, $('depth').value, picked, kind].join(); if (now - sheetAt < 66 && key === sheetFor) return planetView(main, false); sheetAt = now; sheetFor = key;
+    w = tall = N * box[2]; const S = Math.min(2048, Math.round(w * Math.min(2, devicePixelRatio || 1))); if (plate.width !== S) plate.width = plate.height = S; g = plate.getContext('2d'); g.setTransform(S / w, 0, 0, S / w, 0, 0);
+  }
+  g.fillStyle = '#e4deea'; g.fillRect(0, 0, w, tall);
   const k = box[2], d = +$('depth').value, Z = grid(), hz = +$('chan').value, close = k >= 13;
   const t = tile.getContext('2d'), im = t.createImageData(N, N), f = $('field').checked || CALM.signals() ? new Float32Array(core.memory.buffer, core.field(shown, hz, d), N * N) : null;
   const G = f ? grid() : Z;
   for (let i = 0; i < N * N; i++) {
     if (f) im.data.set([122, 60, 205, Math.min(1, Math.log1p(f[i]) / 3.2) * 190], i * 4);
   }
-  t.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(ground(Z, d), X(0), Y(0), N * k, N * k); if (f) g.drawImage(tile, X(0), Y(0), N * k, N * k);
+  t.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(ground(Z, d), X(0), Y(0), N * k, N * k); if (round) { g.globalAlpha = bent; g.drawImage(globe.above(placeOf()), 0, 0, w, tall); g.globalAlpha = 1 } if (f) g.drawImage(tile, X(0), Y(0), N * k, N * k);
   hits = []; g.imageSmoothingEnabled = true;
   const clockNow = performance.now(), tick2 = calm.matches ? 0 : clockNow / 1000; if (beasts.size > packN * 2 + 60) for (const [id, b] of beasts) if (clockNow - b.seen > 5000) beasts.delete(id);
   if (trailOf === picked && trail.length > 1) for (let i = 1; i < trail.length; i++) { g.globalAlpha = i / trail.length * .8; g.strokeStyle = '#1b0d0a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(trail[i - 1][0]), Y(trail[i - 1][1])); g.lineTo(X(trail[i][0]), Y(trail[i][1])); g.stroke() }
@@ -211,7 +234,7 @@ function drawMap() {
     g.globalAlpha = Math.max(.35, 1 / st.signals.length); ring(g, x, y, first * k, c, 2); if (last) ring(g, x, y, last * k, c, 1);
     g.globalAlpha = 1;
   }
-  globe.over(g, d, box, w, tall, grid(), placeOf(), calm.matches);
+  globe.over(g, d, box, w, tall, grid(), placeOf(), calm.matches, bent);
   g.strokeStyle = '#8f6bb0'; g.lineWidth = 1; g.setLineDash([3, 5]); g.strokeRect(X(0), Y(0), N * k, N * k); g.setLineDash([]);
   hits = hits.filter(q => { const x = (q[0] - box[0]) / k, y = (q[1] - box[1]) / k; return x < 0 || y < 0 || x >= N || y >= N || !misty(x, y, d) }); coilsOnMap(g, w, d, k);
   const h = st.her;
@@ -223,8 +246,8 @@ function drawMap() {
     const up = hopping(); // off the ground, with her shadow left on it
     if (up) { g.fillStyle = '#23183438'; g.beginPath(); g.ellipse(x, y + 9 * size * .72, 6 * size * .72, 2.5 * size * .72, 0, 0, 7); g.fill() }
     // Which way she faces: an arrowhead just outside her.
-    { const r = 13 * size * .72 + 3; g.save(); g.translate(x, y); g.rotate(yaw); g.fillStyle = '#e3262e'; g.strokeStyle = '#fffdf8'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r + 8, 0); g.lineTo(r, -5.5); g.lineTo(r + 2.5, 0); g.lineTo(r, 5.5); g.closePath(); g.stroke(); g.fill(); g.restore() }
-    girl(g, x, y - up * Math.max(10, k * .7), size); g.globalAlpha = 1;
+    if (!round) { const r = 13 * size * .72 + 3; g.save(); g.translate(x, y); g.rotate(yaw); g.fillStyle = '#e3262e'; g.strokeStyle = '#fffdf8'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r + 8, 0); g.lineTo(r, -5.5); g.lineTo(r + 2.5, 0); g.lineTo(r, 5.5); g.closePath(); g.stroke(); g.fill(); g.restore() }
+    if (!round) girl(g, x, y - up * Math.max(10, k * .7), size); g.globalAlpha = 1;
     if (drop) {
       const onto = hitAt(...drop), c = cellAt(...drop); g.strokeStyle = '#e3262e'; g.lineWidth = 3; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(...drop); g.stroke(); g.setLineDash([]);
       if (onto) ring(g, onto[0], onto[1], (onto[4] || 5) + 8, '#e3262e', 3); else { g.lineWidth = 2; g.strokeRect(X(c[0]), Y(c[1]), k, k) }
@@ -234,29 +257,38 @@ function drawMap() {
     }
   }
   if (spot && spot[2] === d) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(X(spot[0]), Y(spot[1]), k, k); g.strokeStyle = '#1b0d0a'; g.lineWidth = 2; g.strokeRect(X(spot[0]), Y(spot[1]), k, k) }
-  if (!drop) point(g, w);
-  $('zin').disabled = want.z >= MOST; $('zout').disabled = $('zall').disabled = want.z <= least() + .001;
+  if (round) planetView(main, true); else if (!drop) point(g, w);
+  $('zin').disabled = want.z >= MOST; $('zout').disabled = $('zplanet').disabled = want.z <= least() + .001; $('zplanet').hidden = !curve; $('zall').disabled = want.z === 1;
   $('main').style.touchAction = 'none';
   drawSide(d);
 }
+// The sheet bent into the sphere, with Daughter and the labels over it.
+function planetView([g, w, tall], fresh) {
+  curve.draw(g, { sheet: plate, fresh, box: corner(), tex: globe.texture(placeOf()), sun: +$('depth').value <= 18 || curve.bend(cam.z) > .5 ? globe.sun(placeOf()) : null });
+  const h = st.her, p = onMap(h) && onScreen(h.p), c = picked && creature(picked), q = c && !c[11] && onScreen([c[2], c[3]]);
+  if (q) { ring(g, q[0], q[1], 9, '#ffffff', 2); tag(g, SPECIES.species[c[1]].name, q[0] + 14, q[1] + 4, w) }
+  if (p) { ring(g, p[0], p[1], 15, '#ffd23f', 2.5); girl(g, p[0], p[1], 1) }
+  if (!drop) point(g, w);
+}
 const ZONES = ['Space', 'Thin air', 'Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark', 'Rock', 'Portal', 'Block'];
 // The creature nearest to a place on the picture, if one is within reach of a finger.
-function hitAt(x, y, among = hits) { let best = null, far = 1e9; for (const h of among) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(14, h[4] || 0) && d < far) { far = d; best = h } } return best }
-const nearHer = (x, y) => view === 'Map' && shown === hers && onMap(st.her) && Math.hypot(X(st.her.p[0]) - x, Y(st.her.p[1]) - y) < Math.max(18, box[2]);
+function hitAt(x, y, among = hits) { let best = null, far = 1e9; for (const h of among) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(curved() ? 14 / cam.z : 14, h[4] || 0) && d < far) { far = d; best = h } } return best }
+const nearHer = (x, y) => view === 'Map' && shown === hers && onMap(st.her) && (p => p && Math.hypot(p[0] - x, p[1] - y) < Math.max(18, curved() ? 0 : box[2]))(onScreen(st.her.p));
 // What the mouse points at, said in a label.
 let told = [0, 0, ''];
 function point(g, w) {
   const c = $('main'); if (!mouse) return;
-  const [x, y] = mouse, h = hitAt(x, y), her = nearHer(x, y) && !st.her.body;
+  const [x, y] = mouse, on = view === 'Map' ? flat(x, y) : [x, y], h = on && hitAt(...on), her = nearHer(x, y) && !st.her.body;
   c.style.cursor = her ? 'grab' : h ? 'pointer' : pan?.moved ? 'grabbing' : '';
-  if (her) return tag(g, planning ? 'Daughter, busy' : 'Daughter: drag her somewhere', x + 14, y - 10, w);
+  if (her) return tag(g, planning ? 'Daughter, busy' : curved() ? 'Daughter' : 'Daughter: drag her somewhere', x + 14, y - 10, w);
+  if (!on) { const n = landUnder(x, y); if (n !== null && !pan?.moved) { const known = globe.has(placeOf(), n); c.style.cursor = 'pointer'; tag(g, known ? `The land ${globe.words(n)}` : 'Unknown land', x + 14, y - 10, w) } return }
   if (h && h[3] < 0) return tag(g, h[5], x + 14, y - 10, w);
   if (h) {
     if (told[0] !== h[2] || performance.now() > told[1]) try { const q = call({ op: 'inspect', world: shown, id: h[2] }); told = [h[2], performance.now() + 250, `${q.species} ${q.id}: energy ${Math.round(q.energy.now)} of ${q.energy.full}, iron ${q.iron} of ${q.iron_full}`] } catch { return }
-    if (h[2] !== picked && view === 'Map') ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2);
+    if (h[2] !== picked && view === 'Map' && !curved()) ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2);
     return tag(g, told[2], x + 14, y - 10, w);
   }
-  if (view !== 'Map' || pan?.moved) return;
+  if (view !== 'Map' || pan?.moved || curved()) return;
   const q = cellAt(x, y), z = grid()[(+$('depth').value * N + q[1]) * N + q[0]];
   g.strokeStyle = '#ffffffa0'; g.lineWidth = 1.5; g.strokeRect(X(q[0]), Y(q[1]), box[2], box[2]);
 }
@@ -325,7 +357,7 @@ function drawSide(d) {
   t.putImageData(im, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(strip, 0, 0, w, h);
   const k = h / 24;
   each(c => { if (c[11] || (c[0] !== picked && Math.abs(c[3] - y) > 4) || misty(c[2], c[3], c[4])) return; if (c[0] === picked) ring(g, c[2] * w / N, (c[4] - 8) * k, 5, '#fff', 2); g.fillStyle = klass(c[1])[1]; g.beginPath(); g.arc(c[2] * w / N, (c[4] - 8) * k, 2.4, 0, 7); g.fill() });
-  const half = N / 2 / cam.z; g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(Math.max(1, (cam.x - half) * w / N), (d - 8) * k, Math.min(w - 2, half * 2 * w / N), k);
+  const half = N / 2 / Math.max(1, cam.z); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(Math.max(1, (cam.x - half) * w / N), (d - 8) * k, Math.min(w - 2, half * 2 * w / N), k);
   if (st.her.here && !st.her.orbit && st.her.zone) girl(g, st.her.p[0] * w / N, (st.her.p[2] - 8) * k, .8);
 }
 
@@ -655,7 +687,7 @@ function refresh() {
   const c = picked && creature(picked);
   if (trailOf !== picked) { trailOf = picked; trail = [] }
   if (c && !c[11]) { const e = trail[trail.length - 1]; if (!e || Math.hypot(e[0] - c[2], e[1] - c[3]) > .3) trail.push([c[2], c[3]]); if (trail.length > 90) trail.shift() }
-  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
+  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ round: view === 'Map' && curved() && !curve.under(130, 70), mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
 }
 const where = z => ({ Shore: 'on the shore', Treetops: 'in the treetops', Land: 'on land', 'Deep dark': 'in the deep dark', Sea: 'in the sea' })[z] || 'in ' + z.toLowerCase();
 const guideOf = id => { try { return call({ op: 'inspect', world: hers, id }).species } catch { return null } };
@@ -1851,7 +1883,7 @@ $('coilname').oninput = $('coilstrand').oninput = () => coilLetters(); $('coilti
 // A picture can be dropped anywhere on the page. On the map, the cell it lands on is chosen.
 const carries = e => [...(e.dataTransfer?.types || [])].includes('Files');
 let dragsAt = 0; addEventListener('dragover', e => { if (!carries(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; $('dropveil').hidden = false; clearTimeout(dragsAt); dragsAt = setTimeout(() => { $('dropveil').hidden = true }, 300) });
-addEventListener('drop', e => { if (!carries(e)) return; e.preventDefault(); $('dropveil').hidden = true; const f = e.dataTransfer.files[0], [x, y] = spotOf(e), r = $('main').getBoundingClientRect(); if (view === 'Map' && shown === hers && x > 0 && y > 0 && x < r.width && y < r.height) { const c = cellAt(x, y); if (grid0(c[0], c[1], +$('depth').value) < 8) chooseCell(...c) } openPage('Companion genomes'); if (f) takePicture(f) });
+addEventListener('drop', e => { if (!carries(e)) return; e.preventDefault(); $('dropveil').hidden = true; const f = e.dataTransfer.files[0], [x, y] = spotOf(e), r = $('main').getBoundingClientRect(); if (view === 'Map' && shown === hers && x > 0 && y > 0 && x < r.width && y < r.height && flat(x, y)) { const c = cellAt(...flat(x, y)); if (grid0(c[0], c[1], +$('depth').value) < 8) chooseCell(...c) } openPage('Companion genomes'); if (f) takePicture(f) });
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); openPage('Companion genomes'); takePicture(f) } });
 coilMaker();
 
@@ -1871,15 +1903,16 @@ const fingers = new Map(); // pointers now down on the map
 const spotOf = (e, c = $('main')) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
 function pick(x, y) {
   if (nearHer(x, y)) return openPage('Daughter');
-  const h = hitAt(x, y);
-  if (h) choose(h[2]); else if (view === 'Map') chooseCell(...cellAt(x, y));
+  const on = view === 'Map' ? flat(x, y) : [x, y]; if (!on) { const n = landUnder(x, y); return n === null ? undefined : toLand(n) }
+  const h = hitAt(...on);
+  if (h) choose(h[2]); else if (view === 'Map') chooseCell(...cellAt(...on));
 }
 // On the map one finger or button drags the picture, or Daughter; two fingers zoom.
 const MAP = {
   down(e, x, y) {
     if (e.button) return;
     fingers.set(e.pointerId, [x, y]); $('main').setPointerCapture(e.pointerId);
-    if (fingers.size === 2) { drop = null; pan = { moved: true } } else if (fingers.size === 1) pan = { x, y, her: nearHer(x, y) && !taken(), moved: false };
+    if (fingers.size === 2) { drop = null; pan = { moved: true } } else if (fingers.size === 1) pan = { x, y, her: !curved() && nearHer(x, y) && !taken(), moved: false };
   },
   move(e, x, y) {
     const was = fingers.get(e.pointerId); if (!was || !pan) return;
@@ -1890,9 +1923,9 @@ const MAP = {
     fingers.set(e.pointerId, [x, y]);
     if (!pan.moved && Math.hypot(x - pan.x, y - pan.y) < 6) return;
     pan.moved = true;
-    if (pan.her) { drop = [x, y]; return }
-    if (want.z <= least() + .001) return;
-    loose(); want.x = cam.x - (x - was[0]) / box[2]; want.y = cam.y - (y - was[1]) / box[2]; clampCam(want); Object.assign(cam, want); frameBox();
+    if (pan.her) { drop = flat(x, y); return }
+    const k = cellAtZoom(cam.z), slow = curved() ? Math.max(.25, Math.cos((corner()[1] - cam.y * DEG) * Math.PI / 180 * curve.bend(cam.z))) : 1;
+    loose(); want.x = cam.x - (x - was[0]) / k / slow; want.y = cam.y - (y - was[1]) / k; clampCam(want); Object.assign(cam, want); frameBox();
   },
   up(e, x, y) {
     if (!fingers.delete(e.pointerId) || !pan) return;
@@ -1912,7 +1945,7 @@ function mapKey(e) {
     chooseCell(...q); const half = Math.min(wide, tallest) / 2 / cellAtZoom(want.z) - 1;
     if (Math.abs(q[0] + .5 - want.x) > half || Math.abs(q[1] + .5 - want.y) > half) { loose(); want.x = Math.max(q[0] + .5 - half, Math.min(q[0] + .5 + half, want.x)); want.y = Math.max(q[1] + .5 - half, Math.min(q[1] + .5 + half, want.y)) }
   } else if (e.key === 'Enter' && spot) { const h = hitAt(X(spot[0] + .5), Y(spot[1] + .5)); if (h) choose(h[2]) }
-  else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') want.z = least();
+  else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') want.z = 1; else if (e.key === '9') want.z = least();
   else if (e.key === 'PageUp' || e.key === 'PageDown') { loose(); d.value = +d.value + (e.key === 'PageUp' ? -1 : 1); if (spot) chooseCell(spot[0], spot[1]) }
   else if (e.key === 'Escape') clear(); else return;
   e.preventDefault();
@@ -1958,7 +1991,7 @@ async function start(saved) {
     e.preventDefault(); zoomAt(Math.exp(-by * (e.ctrlKey ? .01 : .0018)), ...spotOf(e));
   }, { passive: false });
   $('main').onpointerleave = () => { mouse = null };
-  $('zin').onclick = () => zoomBy(1.8); $('zout').onclick = () => zoomBy(1 / 1.8); $('zall').onclick = () => { want.z = least() };
+  $('zin').onclick = () => zoomBy(1.8); $('zout').onclick = () => zoomBy(1 / 1.8); $('zall').onclick = () => { want.z = 1 }; $('zplanet').onclick = () => { want.z = least() };
   $('main').onpointerdown = e => { if (view === 'Map') MAP.down(e, ...spotOf(e)) };
   $('main').onpointermove = e => { mouse = e.pointerType === 'mouse' ? spotOf(e) : null; if (view === 'Map') MAP.move(e, ...spotOf(e)) };
   $('main').onpointerup = e => { if (view === 'Map') MAP.up(e, ...spotOf(e)) };
