@@ -15,7 +15,7 @@ const load = (n, d) => { const f = path.join(DATA, n); return existsSync(f) ? JS
 let settings = { model: null, most: 65536, ...load('settings.json', {}) }, planets = load('lands.json', {}), known = [], knownAt = 0;
 const home = JSON.parse(readFileSync(path.join(here, 'game/home.json'))), agent = makeAgent({ file: path.join(DATA, 'agent.json'), look: library(new URL('./game/', import.meta.url)) });
 
-async function all(fresh) { if (fresh || !known.length || Date.now() - knownAt > 60000) { known = await models(places); knownAt = Date.now() } return known }
+async function all(fresh) { if (fresh || !known.length || Date.now() - knownAt > (known.some(m => m.known === false) ? 3000 : 60000)) { known = await models(places); knownAt = Date.now() } return known }
 const chosen = async () => { const a = await all(); return a.find(m => m.id === settings.model) || a[0] || null };
 // A model answers one question at a time. The rest wait their turn, so nothing is loaded twice.
 let line = Promise.resolve(), waiting = 0;

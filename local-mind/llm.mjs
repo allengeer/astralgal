@@ -24,17 +24,26 @@ function send(url, body, { signal, onLine, wait = 0 } = {}) {
   });
 }
 
-/** Every model that can be used now: [{ id, name, where, kind, url, gb, sees, tools, context }]. */
+// What Ollama says about a model, kept once it has answered. The first answer can take minutes when the model is on a slow disk,
+// so an unanswered question goes on in the background, and the model counts as "not known yet", not as one without tools.
+const told = new Map();
+function about(url, m) {
+  const k = `${url}|${m.name}|${m.digest || ''}`;
+  if (!told.has(k)) told.set(k, send(url + '/api/show', { model: m.name }, { wait: 600000 }).catch(() => { told.delete(k); return null }));
+  let t; return Promise.race([told.get(k), new Promise(ok => { t = setTimeout(ok, 5000, null) })]).finally(() => clearTimeout(t));
+}
+
+/** Every model that can be used now: [{ id, name, where, kind, url, gb, sees, tools, known, context }]. */
 export async function models(places = PLACES) {
   const found = await Promise.all(places.map(async p => {
     try {
       if (p.kind === 'ollama') {
         const { models: all } = await send(p.url + '/api/tags', null, { wait: 2500 });
         return (await Promise.all(all.map(async m => {
-          const d = await send(p.url + '/api/show', { model: m.name }, { wait: 5000 }).catch(() => ({})), can = d.capabilities || [];
+          const d = await about(p.url, m), can = d?.capabilities || [];
           if (can.length && !can.includes('completion')) return null; // embeddings only
           if (m.remote_host || /[:-]cloud$/.test(m.name)) return null; // these run at Ollama, not here
-          return { id: `${p.url}|${m.name}`, name: m.name, where: p.name, kind: p.kind, url: p.url, gb: Math.round(m.size / 1e8) / 10, sees: can.includes('vision'), tools: can.includes('tools'), context: Object.entries(d.model_info || {}).find(([k]) => k.endsWith('.context_length'))?.[1] || null };
+          return { id: `${p.url}|${m.name}`, name: m.name, where: p.name, kind: p.kind, url: p.url, gb: Math.round(m.size / 1e8) / 10, sees: can.includes('vision'), tools: can.includes('tools'), known: !!d, context: Object.entries(d?.model_info || {}).find(([k]) => k.endsWith('.context_length'))?.[1] || null };
         }))).filter(Boolean);
       }
       const { data } = await send(p.url + '/v1/models', null, { wait: 2500 });
