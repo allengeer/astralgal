@@ -37,17 +37,12 @@ const tile = document.createElement('canvas'); tile.width = N; tile.height = N;
 const strip = document.createElement('canvas'); strip.width = N; strip.height = 24;
 const grid = () => new Uint8Array(core.memory.buffer, core.grid_ptr(shown), N * N * 32);
 
+const daughter = Girl({ still: () => calm.matches });
 function girl(g, x, y, s) {
   s *= .72;
   const as = hst?.her.worn && pic(COILART[hst.her.worn.type]); // she looks like what she wears
   if (as) { const r = Math.max(10, 15 * s); g.save(); g.fillStyle = '#fff7c9'; g.strokeStyle = '#ffd23f'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.drawImage(as, x - r * .8, y - r * .8, r * 1.6, r * 1.6); return g.restore() }
-  g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 1.6; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.strokeStyle = '#1b0d0a';
-  g.beginPath(); g.moveTo(-2, 7); g.lineTo(-2, 12); g.moveTo(2, 7); g.lineTo(2, 12); g.moveTo(-3, -1); g.lineTo(-7, 3); g.moveTo(3, -1); g.lineTo(7, 3); g.stroke();
-  g.fillStyle = '#e3262e'; g.beginPath(); g.moveTo(-2.5, -3); g.lineTo(2.5, -3); g.lineTo(6, 8); g.lineTo(-6, 8); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#3a1c12'; g.beginPath(); g.arc(0, -8, 6, 0, 7); g.fill(); g.fillRect(-6, -8, 3, 8); g.fillRect(3, -8, 3, 8);
-  g.fillStyle = '#f0b48c'; g.beginPath(); g.arc(0, -7, 4.3, 0, 7); g.fill();
-  g.restore();
+  daughter.draw(g, x, y, s);
 }
 function tag(g, text, x, y, w) {
   if (g.canvas === plate || g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
@@ -627,7 +622,7 @@ function forward() {
 function draw() {
   named = new Map();
   portalsHere(); packN = core.view(shown); pack = new Float32Array(core.memory.buffer, core.view_ptr(), packN * STRIDE).slice(); // a copy, because the core's memory can move
-  drawEyes();
+  drawEyes(); if (lastP) daughter.tick(performance.now(), yaw, new Float32Array(core.memory.buffer, core.her_ptr(hers), 2), hers + lastP[3]);
   if (view === 'Map') drawMap(); else if (view === 'Space') drawSpace(); else drawLiminal();
 }
 
