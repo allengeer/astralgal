@@ -14,4 +14,6 @@ After the live page changes: `node build.mjs <earthymartian/dist> <game/agents/a
 
 Other settings: `PORT`, `MODEL_URL` with `MODEL_KIND` (`ollama` or `openai`), `LOCAL_MIND_DATA`.
 
-Not in the local game: web search, and talking by microphone. Her voice is one of the computer's own.
+Not in the local game: web search, and talking by microphone. 
+
+Daughter's voice is Everly, made inside the page. Fetch her once, about 77 MB: `node ../voice/get.mjs .` (needs the internet that one time). Without her files, Daughter speaks with one of the computer's own voices. The agents always do.

@@ -1381,7 +1381,7 @@ function speak(text) { text = inWords(text); lastTalk = performance.now(); line(
 async function next() {
   if (speaking || listening || !queue.length || !aloud) return;
   speaking = true; hearing(); const q = queue.shift(), text = q.text ?? q;
-  try { await aloud.speak(text, { voice: q.voice || 'airy' }) }
+  try { await aloud.speak(text, { voice: q.voice || 'everly' }) }
   catch (e) { if (e?.code === 'not_granted') { aloud = null; $('aloudl').hidden = true } else if (e?.code === 'busy' && listening) queue.unshift(q) }
   speaking = false; hearing(); next();
 }
@@ -1446,7 +1446,7 @@ const settle = () => { clearTimeout(silent); clearTimeout(quiet); quiet = setTim
 const mark = () => { $('talk').setAttribute('aria-pressed', micState === 'listening'); $('talk').title = $('talk').ariaLabel = { starting: 'Starting the microphone', listening: 'Listening. Press to send', finishing: 'Sending' }[micState] || 'Talk to her' };
 async function voices() {
   const c = window.claude, use = n => c?.use ? c.use(n).catch(() => null) : Promise.resolve(null);
-  use('tts').then(t => { aloud = t; $('aloudl').hidden = !t; $('aloud').onchange = hush });
+  use('tts').then(t => Everly.over(t)).then(t => { aloud = t; $('aloudl').hidden = !t; $('aloud').onchange = hush });
   use('dictation').then(d => {
     mic = d; micState = 'idle'; mark(); link();
     $('voicenote').textContent = d ? 'When you talk, your voice is sent to Anthropic’s speech service and comes back as text. This page gets only the words. The microphone is on only while the button is red.' : NOMIC;

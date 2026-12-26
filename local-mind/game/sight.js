@@ -2,6 +2,7 @@
 // Nothing here has a look of its own beyond the classes bands, band and wavepics, so it can move to another style.
 const Sight = ({ call, entities, waves, art, byName, face, state, world, genes, act, line, redraw }) => {
   const w = WAVES.make(waves, entities), BANDS = w.bands, order = BANDS.map(b => b.id), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), level = {}, faces = {}, energy = {};
+  for (const n of SPRITES.names) w.learn(n, SPRITES.stuff(n));
   const main = name => w.art_made_of(name, art[name] ? art[name]() : '')[0] || 'spirit';
   const shade = (stuff, b) => level[stuff + b] ??= rgb(w.color(stuff, [b, b, b]))[0] / 255;
   let glowing = true, food = [], foodAt = 0, foodWorld = null, shown = '';

@@ -30,7 +30,7 @@ const CALM = (() => {
     fit();
   }
   function fit() {
-    const g = kids('gather'), d = kids('deeds'), room = Math.floor(($('deedbox').clientWidth - 8) / (innerWidth > 760 ? 84 : 70)), line = [...g.slice(0, 1), ...d], all = g.length + d.length, n = all > room ? room - 1 : room;
+    const g = kids('gather'), d = kids('deeds'), room = Math.floor(($('deedbox').clientWidth - 8) / 46), line = [...g.slice(0, 1), ...d], all = g.length + d.length, n = all > room ? room - 1 : room;
     for (const b of [...g, ...d]) b.classList.toggle('out', line.indexOf(b) < 0 || line.indexOf(b) >= n); $('moredeeds').hidden = all <= room;
   }
   const tray = on => { $('deedbox').classList.toggle('all', on); $('moredeeds').replaceChildren(GLYPH.named(on ? 'Less' : 'More'), Object.assign(document.createElement('span'), { textContent: on ? 'Less' : 'More' })); $('moredeeds').setAttribute('aria-expanded', on); if (!on) fit() };

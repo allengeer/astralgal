@@ -5,6 +5,7 @@ window.KEEP = (() => {
   // The same few calls as the page's database, over the browser's own.
   function inBrowser() {
     return new Promise((ok, no) => {
+      // The browser store keeps the game's first name, earthymartian: a new name would cut players off from their saves.
       let q; try { q = indexedDB.open('earthymartian', 1) } catch (e) { return no(e) }
       q.onupgradeneeded = () => q.result.createObjectStore('docs'); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
       q.onsuccess = () => {

@@ -7,8 +7,8 @@
 //   Planet.daylight(spin, time, place)        // 0.05 (night) to 1, for eyes
 //   Planet.growth(spin, time, place)          // what light-eaters get, averaging 1 over a day
 //   Planet.weather(section, n, warmth)        // the nth spell of weather of a section: { kind, seconds }
-//   Planet.check(recipe)                      // [] or a list of sentences on what is wrong with a section Claude wrote
-//   Planet.byRule(seed, id)                   // a section without Claude
+//   Planet.check(recipe, here)                // [] or a list of sentences on what is wrong with a section Claude wrote
+//   Planet.byRule(seed, id, here)             // a section without Claude
 //   Planet.land(recipe, seed, edges)          // 64 x 64 true = sea; joins the coasts of the sections already known
 //   Planet.uncover(fog, sheet, x, y, reach)   // lifts the fog; true if anything was new
 (function (root) {
@@ -88,12 +88,13 @@
   const LANDMARKS = {
     "stone circle": "sounds made inside it come back twice as loud", "giant tree": "light-eaters within 6 cells grow twice as fast", "hot spring": "rest costs nothing within 3 cells", "old wreck": "one item of level 2 lies in it", "great arch": "messages sent through it go twice as far",
     crater: "one Fallen star lies in it", "whale bones": "Bone can be collected here", "sleeping giant": "one of the hills breathes; it does nothing else", "broken tower": "one book lies in it", "field of flowers": "Nectar grows on the ground here", "black pool": "it shows the sky of another body", none: "" };
-  const FOODS = ["Plankton", "Grass and leaves", "Nectar", "Litter"], WALKERS = ["Octopus", "Coral", "Humpback whale", "Mantis shrimp", "Giant kelp", "Elephant", "Wolf", "Oak", "Caribou", "Fungal network", "Honeybee", "Dandelion seed", "Arctic tern", "Bat", "Crow"];
+  const FOODS = ["Plankton", "Grass and leaves", "Nectar", "Litter"], HOME_LIFE = ["Wolf", "Bat", "Crow", "Humpback whale", "Caribou", "Honeybee", "Oak", "Giant kelp", "Coral", "Dandelion seed", "Fungal network"];
   const NUMBERS = { sea: [0.2, 0.8], hills: [1, 3], warmth: [-1, 1], wetness: [-1, 1] };
   const KEYS = ["sea", "shape", "hills", "warmth", "wetness", "food", "many", "few", "landmark", "looks", "she_says"];
   const ok = (v, [lo, hi]) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
   const text = (v, most) => typeof v === "string" && v.trim().length > 0 && v.length <= most;
-  function check(s) {
+  // here: the species of this planet that a section may have more or fewer of; see cast.js. Without it, those of home.
+  function check(s, here = HOME_LIFE) {
     if (!s || typeof s !== "object" || Array.isArray(s)) return ["it must be one object"];
     const bad = [];
     for (const k of Object.keys(s)) if (!KEYS.includes(k)) bad.push(`"${k}" is not part of a section`);
@@ -102,14 +103,14 @@
     if (!Object.hasOwn(SHAPES, String(s.shape))) bad.push(`shape must be one of: ${Object.keys(SHAPES).join(", ")}`);
     if (!Object.hasOwn(LANDMARKS, String(s.landmark))) bad.push(`landmark must be one of: ${Object.keys(LANDMARKS).join(", ")}`);
     if (!s.food || typeof s.food !== "object" || Object.keys(s.food).length !== 4 || !FOODS.every((f) => ok(s.food[f], [0.75, 1.5]))) bad.push(`food must give ${FOODS.join(", ")}, each from 0.75 to 1.5`);
-    const list = (k) => { const v = s[k]; if (!Array.isArray(v) || v.length > 3 || new Set(v).size !== v.length || !v.every((n) => WALKERS.includes(n))) { bad.push(`${k} must be up to 3 different species of the Sea, Land or Air`); return []; } return v; };
+    const list = (k) => { const v = s[k]; if (!Array.isArray(v) || v.length > 3 || new Set(v).size !== v.length || !v.every((n) => here.includes(n))) { bad.push(`${k} must be up to 3 different species that live on this planet`); return []; } return v; };
     const many = list("many"), few = list("few"); if (many.some((n) => few.includes(n))) bad.push("a species cannot be in both many and few");
     if (!text(s.looks, 160)) bad.push("looks must be one line of up to 160 characters");
     if (!text(s.she_says, 120)) bad.push("she_says must be one line of up to 120 characters"); else if (/\d/.test(s.she_says)) bad.push("she_says must not have numbers in it");
     return bad;
   }
-  function byRule(seed, n) {
-    const r = random(mix(seed, n, 97)), from = (a) => a[Math.floor(r() * a.length)], num = (a, b) => Math.round((a + (b - a) * r()) * 100) / 100, shape = from(Object.keys(SHAPES)), many = from(WALKERS); let few = from(WALKERS); if (few === many) few = null;
+  function byRule(seed, n, here = HOME_LIFE) {
+    const r = random(mix(seed, n, 97)), from = (a) => a[Math.floor(r() * a.length)], num = (a, b) => Math.round((a + (b - a) * r()) * 100) / 100, shape = from(Object.keys(SHAPES)), many = from(here); let few = from(here); if (few === many) few = null;
     return { sea: num(0.3, 0.7), shape, hills: 1 + Math.floor(r() * 3), warmth: num(-1, 1), wetness: num(-1, 1), food: Object.fromEntries(FOODS.map((f) => [f, num(0.75, 1.5)])), many: [many], few: few ? [few] : [], landmark: from(Object.keys(LANDMARKS)), looks: `A land of ${shape} nobody has seen before.`, she_says: "Look. It goes on." };
   }
   // edges: { west: [64 booleans, true = sea, north to south or west to east], ... } of the neighbours already known
@@ -151,13 +152,13 @@
   }
   const known = (fog) => { let n = 0; for (let b of fog) for (; b; b &= b - 1) n++; return n / (SHEETS.length * N * N); };
 
-  const words = () => `Write one new section of this planet as JSON with exactly these keys.
+  const words = (here = HOME_LIFE) => `Write one new section of this planet as JSON with exactly these keys.
 sea: how much of it is water, 0.2 to 0.8. shape: one of ${Object.keys(SHAPES).join(", ")}. hills: 1, 2 or 3 mountains.
 warmth and wetness: -1 to 1, against what is usual at this height of the globe. food: ${FOODS.map((f) => `"${f}"`).join(", ")}, each 0.75 to 1.5 times the usual.
-many: up to 3 species twice as common here. few: up to 3 half as common. Choose from ${WALKERS.join(", ")}.
+many: up to 3 species twice as common here. few: up to 3 half as common. Choose from ${here.join(", ")}.
 landmark: one of ${Object.keys(LANDMARKS).join(", ")}. looks: one line on how it looks, up to 160 characters.
 she_says: what Daughter says when she first sees it, up to 120 characters, no numbers. Do not name the place: she or her companion does that.
 Make it differ from the sections beside it, and still fit next to them.`;
-  const api = { N, HOME, place, cross, id, beside, spin, sun, daylight, growth, WEATHER, warmth, weather, SHAPES, LANDMARKS, FOODS, SPECIES: WALKERS, check, byRule, land, edge, SHEETS, newFog, seen, uncover, known, words, mix };
+  const api = { N, HOME, place, cross, id, beside, spin, sun, daylight, growth, WEATHER, warmth, weather, SHAPES, LANDMARKS, FOODS, SPECIES: HOME_LIFE, check, byRule, land, edge, SHEETS, newFog, seen, uncover, known, words, mix };
   if (typeof module !== "undefined") module.exports = api; else root.Planet = api;
 })(typeof self !== "undefined" ? self : this);

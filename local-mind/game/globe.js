@@ -3,7 +3,7 @@
 //   globe.tick(h, world, state)   a few times a second: lifts the fog, and asks for a new section when she comes near an edge
 //   globe.over(g, d, box, w, h)   draws night, mist and weather over the map; globe.isKnown(x, y, d, zone, shown) says if a cell is free of mist
 //   globe.docs(key) / globe.read(text)     what is kept of each planet, as text
-window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
+window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   const N = 64, P = window.Planet, SIDES = ['west', 'east', 'north', 'south'], HOME = 6, NEAR = 12, MIST = [228, 222, 234], WAIT = 180000, HOURLY = 20;
   const at = k => ({ col: k % 6, row: Math.floor(k / 6) }), planets = new Map(), dirty = new Set(), asked = new Map(); let calls = [], epoch = 0;
   const bytes = b => btoa(String.fromCharCode(...b)), unbytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
@@ -33,7 +33,7 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
   // ---- a new section ----
   const like = r => r ? `${r.shape}, ${Math.round(r.sea * 100)} in 100 water, ${r.landmark === 'none' ? 'no landmark' : r.landmark}. ${r.looks}` : 'the land where she began: half sea, half land, two mountains';
   async function write(p, k, world) {
-    const seed = P.mix(world.number, world.star, world.body, k, Math.floor(Math.random() * 2 ** 31)), here = planet(p), sides = P.beside(at(k)), near = {}; let recipe = null, why = '';
+    const seed = P.mix(world.number, world.star, world.body, k, Math.floor(Math.random() * 2 ** 31)), here = planet(p), sides = P.beside(at(k)), near = {}, live = life(); let recipe = null, why = '';
     for (const s of SIDES) { const n = P.id(sides[s][0]); if (n === HOME || here.sections[n]) near[s] = like(here.sections[n]?.recipe) }
     const made = await window.LOCAL?.land(p, k); if (made?.recipe && !P.check(made.recipe).length) return { recipe: made.recipe, seed: made.seed, by: 'you' };
     calls = calls.filter(t => Date.now() - t < 36e5);
@@ -42,11 +42,11 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
       calls.push(Date.now()); if (!i) plan();
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), until - Date.now());
       try {
-        const r = await ask.json(`${P.words()}\n\nBESIDE IT\n${Object.entries(near).map(([s, t]) => `${s}: ${t}`).join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}.${why ? `\n\nYour last one was refused: ${why}` : ''}\n\nReply with the JSON object only.`, { signal: stop.signal, cache: false });
-        const bad = P.check(r); if (bad.length) why = bad.join('; '); else recipe = r;
+        const r = await ask.json(`${P.words(live)}\n\nBESIDE IT\n${Object.entries(near).map(([s, t]) => `${s}: ${t}`).join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}.${why ? `\n\nYour last one was refused: ${why}` : ''}\n\nReply with the JSON object only.`, { signal: stop.signal, cache: false });
+        const bad = P.check(r, live); if (bad.length) why = bad.join('; '); else recipe = r;
       } catch { break } finally { clearTimeout(timer) }
     }
-    return { recipe: recipe || P.byRule(seed, k), seed, by: recipe ? 'local model' : 'rule' };
+    return { recipe: recipe || P.byRule(seed, k, live), seed, by: recipe ? 'local model' : 'rule' };
   }
   async function find(k, world) {
     const p = key, id = p + ':' + k; if (asked.has(id)) return; asked.set(id, true); const now = epoch;
@@ -109,7 +109,7 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
   // ---- the planet from Space: every known section is wrapped onto the sphere ----
   // The texture is 384 by 192, a dot for each cell: 60 degrees of the sphere for a section, as in Planet.place.
   const TW = 384, TH = 192, RAD = Math.PI / 180, HUES = { w: [38, 116, 150], s: [243, 205, 136], l: [104, 154, 90], p: [201, 162, 255], b: [255, 159, 67] };
-  const ball = { p: '', lon: 0, lat: 0, follow: true, size: 0, dots: null, args: null, on: null }, FACE_AGE = 8000;
+  const ball = { p: '', lon: 0, lat: 0, follow: true, args: null, on: null }, FACE_AGE = 8000;
   function faceOf(p, k, fresh) {
     const here = planet(p), faces = here.faces ||= {}; if (faces[k] && !(fresh && performance.now() - faces[k].at > FACE_AGE)) return faces[k];
     const [number, star, body] = p.split('-').map(Number); let map = null;
@@ -133,10 +133,11 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
     return tex;
   }
   // Which way each dot of the disc faces.
+  const discs = new Map();
   function disc(size) {
-    if (ball.size === size) return ball.dots; const r = size / 2, all = []; ball.size = size;
+    if (discs.has(size)) return discs.get(size); const r = size / 2, all = []; if (discs.size > 3) discs.clear();
     for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = (i + .5 - r) / r, y = (r - j - .5) / r, q = x * x + y * y; if (q <= 1) all.push(j * size + i, x, y, Math.sqrt(1 - q)) }
-    return ball.dots = Float32Array.from(all);
+    const dots = Float32Array.from(all); discs.set(size, dots); return dots;
   }
   const face3 = (lon, lat) => { const l = (lon - ball.lon) * RAD, f = lat * RAD, f0 = ball.lat * RAD; return [Math.cos(f) * Math.sin(l), Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l), Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l)] };
   const middle = (w, h) => [w / 2, h / 2, Math.min(w, h) / 2 - 8];
@@ -158,24 +159,31 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
     const k = Math.min(2, Math.floor((90 - lat) / 60)) * 6 + Math.floor(((lon % 360) + 360) % 360 / 60) % 6;
     if (k === section) ball.follow = true; return k; // a press on the land she is in brings the globe back to her
   }
-  const orb = small(1);
-  function small_globe(g, w, h, shown, her) {
-    if (w < 40 || h < 40) return; const p = keyOf(shown), n = shown.section, here = p === key && her ? P.place(at(section), her[0], her[1]) : null; ball.args = [g, w, h, shown, her]; hold(g.canvas);
-    if (ball.p !== p + n) { ball.p = p + n; ball.follow = true }
-    if (ball.follow) { const to = here && n === section ? here : P.place(at(n), 32, 32); ball.lon = to.azimuth; ball.lat = Math.max(-60, Math.min(60, to.altitude)) }
-    const tex = paint(p), [cx, cy, r] = middle(w, h), size = Math.min(560, Math.round(r * 2 * Math.min(2, devicePixelRatio || 1))), dots = disc(size);
-    if (orb.width !== size) orb.width = orb.height = size; const t = orb.getContext('2d'), im = t.createImageData(size, size), out = im.data;
-    // The sun as a direction, so that each dot needs one product: the same sun as Planet.sun.
+  const orb = small(1), orb2 = small(1);
+  // The sun as a direction, so that each dot needs one product: the same sun as Planet.sun.
+  function sunAt(shown) {
     const spin = P.spin(shown.number, shown.star, shown.body), days = (sky?.planet_time ?? 0) / spin.day_seconds, lean = spin.tilt_degrees * Math.sin(2 * Math.PI * days / spin.year_days) * RAD, c = ((spin.start_hour - 12) * 15 + days * 360) * RAD;
-    const sun = [Math.cos(lean) * Math.cos(c), -spin.direction * Math.cos(lean) * Math.sin(c), Math.sin(lean)], lit = p === key, f0 = ball.lat * RAD, sf = Math.sin(f0), cf = Math.cos(f0), sl = Math.sin(ball.lon * RAD), cl = Math.cos(ball.lon * RAD);
+    return [Math.cos(lean) * Math.cos(c), -spin.direction * Math.cos(lean) * Math.sin(c), Math.sin(lean)];
+  }
+  // The sphere itself, seen from over (lon0, lat0). `dark` is what is left of the light at night.
+  function sphere(on, size, lon0, lat0, tex, sun, dark) {
+    const dots = disc(size), f0 = lat0 * RAD, sf = Math.sin(f0), cf = Math.cos(f0), sl = Math.sin(lon0 * RAD), cl = Math.cos(lon0 * RAD);
+    if (on.width !== size) on.width = on.height = size; const t = on.getContext('2d'), im = t.createImageData(size, size), out = im.data;
     for (let i = 0; i < dots.length; i += 4) {
       const x = dots[i + 1], y = dots[i + 2], z = dots[i + 3], up = z * sf + y * cf, out0 = z * cf - y * sf, a = out0 * cl - x * sl, b = out0 * sl + x * cl; // a: towards azimuth 0, b: towards 90
       let lon = Math.atan2(b, a) / RAD; if (lon < 0) lon += 360; const lat = Math.asin(up > 1 ? 1 : up < -1 ? -1 : up) / RAD;
       const o = (Math.min(TH - 1, (90 - lat) / 180 * TH | 0) * TW + Math.min(TW - 1, lon / 360 * TW | 0)) * 3;
-      const day = lit ? Math.max(0, Math.min(1, (a * sun[0] + b * sun[1] + up * sun[2] + .1) / .6)) : 1, s = (.34 + .66 * day) * (.76 + .24 * z), q = dots[i] * 4, edge = Math.max(0, 1 - z * 3.2) * .5;
+      const day = sun ? Math.max(0, Math.min(1, (a * sun[0] + b * sun[1] + up * sun[2] + .1) / .6)) : 1, s = (dark + (1 - dark) * day) * (.76 + .24 * z), q = dots[i] * 4, edge = Math.max(0, 1 - z * 3.2) * .5;
       out[q] = tex[o] * s + 120 * edge; out[q + 1] = tex[o + 1] * s + 100 * edge; out[q + 2] = tex[o + 2] * s * (1 + .25 * (1 - day)) + 220 * edge; out[q + 3] = z < .06 ? z / .06 * 255 : 255;
     }
-    t.putImageData(im, 0, 0); g.clearRect(0, 0, w, h);
+    t.putImageData(im, 0, 0);
+  }
+  function small_globe(g, w, h, shown, her) {
+    if (w < 40 || h < 40) return; const p = keyOf(shown), n = shown.section, here = p === key && her ? P.place(at(section), her[0], her[1]) : null; ball.args = [g, w, h, shown, her]; hold(g.canvas);
+    if (ball.p !== p + n) { ball.p = p + n; ball.follow = true }
+    if (ball.follow) { const to = here && n === section ? here : P.place(at(n), 32, 32); ball.lon = to.azimuth; ball.lat = Math.max(-60, Math.min(60, to.altitude)) }
+    const tex = paint(p), [cx, cy, r] = middle(w, h), size = Math.min(560, Math.round(r * 2 * Math.min(2, devicePixelRatio || 1)));
+    sphere(orb, size, ball.lon, ball.lat, tex, p === key ? sunAt(shown) : null, .34); g.clearRect(0, 0, w, h);
     const glow = g.createRadialGradient(cx, cy, r * .96, cx, cy, r + 8); glow.addColorStop(0, 'rgba(160,130,255,.55)'); glow.addColorStop(1, 'rgba(160,130,255,0)'); g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, r + 8, 0, 7); g.fill();
     g.imageSmoothingEnabled = true; g.drawImage(orb, cx - r, cy - r, r * 2, r * 2);
     // Lines between the sections, and the one that is shown.
@@ -184,6 +192,20 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
     for (let k = 0; k < 18; k++) line(box(k), 'rgba(60,40,90,.28)', 1); line(box(n), '#ffd23f', 2);
     if (here) { const [x, y, z] = face3(here.azimuth, here.altitude); if (z > 0) { g.fillStyle = '#ffd23f'; g.strokeStyle = '#1c0b30'; g.lineWidth = 2; g.beginPath(); g.arc(cx + x * r, cy - y * r, 5, 0, 7); g.fill(); g.stroke() } }
     const [nx, ny, nz] = face3(0, 90); if (nz > 0) { g.fillStyle = '#efe6ff'; g.strokeStyle = '#12061f'; g.lineWidth = 3; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.strokeText('N', cx + nx * r, cy - ny * r + 4); g.fillText('N', cx + nx * r, cy - ny * r + 4) }
+  }
+
+  // The one that is always on the screen: the planet she is on, turned to her, with the sun on its rim.
+  // `her` is her place on the map, or null in Space, where the globe is turned to the land below her.
+  function mini(g, w, h, place, her) {
+    const p = keyOf(place), r = Math.min(w, h) / 2 - 7, cx = w / 2, cy = h / 2, to = P.place(at(place.section), her ? her[0] : 32, her ? her[1] : 32), lon = to.azimuth, lat = Math.max(-60, Math.min(60, to.altitude));
+    const sun = sunAt(place), f0 = lat * RAD, l = lon * RAD, turned = ([a, b, up]) => { const flat = a * Math.cos(l) + b * Math.sin(l); return [b * Math.cos(l) - a * Math.sin(l), up * Math.cos(f0) - flat * Math.sin(f0), flat * Math.cos(f0) + up * Math.sin(f0)] };
+    sphere(orb2, Math.round(r * 4), lon, lat, paint(p), sun, .16);
+    g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(orb2, cx - r, cy - r, r * 2, r * 2);
+    // The sun goes round the rim: whole where it stands over the side that is seen, hollow behind the planet.
+    const [sx, sy, sz] = turned(sun), far = Math.hypot(sx, sy) || 1, x = cx + sx / far * (r + 1), y = cy - sy / far * (r + 1);
+    g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = sz > -.1 ? '#ffb81f' : '#fffdf8'; g.strokeStyle = sz > -.1 ? '#fffdf8' : '#d19a00'; g.fill(); g.stroke();
+    const a = ((to.azimuth - lon) * RAD), f = to.altitude * RAD, q = her ? [Math.cos(f) * Math.sin(a), Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(a)] : null;
+    if (q) { g.beginPath(); g.arc(cx + q[0] * r, cy - q[1] * r, 4.5, 0, 7); g.fillStyle = '#d8212f'; g.strokeStyle = '#fffdf8'; g.fill(); g.stroke() }
   }
 
   // ---- what is kept ----
@@ -195,8 +217,11 @@ window.Globe = ({ call, sample, plan, wrote, notice, may }) => {
     mistKey = '';
   }
   // Before a kept visit comes back, what this new start has found is put away.
+  // An animal sent to scout lifts the fog round itself, as far as it notices things.
+  let scoutAt = 0;
+  const scouts = list => { const now = performance.now(); if (now - scoutAt < 250 || !sky?.on_the_map) return; scoutAt = now; for (const j of list || []) if (j.scouting) uncover({ p: j.p, zone: j.zone }, j.sees * 2) };
   const clear = () => { epoch++; planets.clear(); dirty.clear(); asked.clear(); mistKey = ''; last = null; key = '' };
   const changed = () => { const all = [...dirty]; dirty.clear(); return all };
   const words = k => { const { col, row } = at(k), e = (col + 3) % 6 - 3, s = row - 1, n = v => ['', 'one', 'two', 'three'][Math.abs(v)]; return [e && `${n(e)} ${e > 0 ? 'east' : 'west'}`, s && `one ${s > 0 ? 'south' : 'north'}`].filter(Boolean).join(', ') || 'the first land' };
-  return { tick, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || !!planet(keyOf(s)).sections[k] };
+  return { tick, scouts, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, mini, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || !!planet(keyOf(s)).sections[k] };
 };

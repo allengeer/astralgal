@@ -1,0 +1,10 @@
+{
+  "npm": { "url": "https://registry.npmjs.org/phonon-tts/-/phonon-tts-0.10.2.tgz", "sha256": "7ac66c7dc71baf0c87729e017dfeb8cda5c98be168f14bb6e19f87308bde66c3" },
+  "files": {
+    "weights": { "name": "model.q8.gguf", "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/a924866d9e6e2ad91fc3c797d3ef28587f021026/model.q8.gguf", "sha256": "a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae" },
+    "config": { "name": "config.json", "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/a924866d9e6e2ad91fc3c797d3ef28587f021026/config.json", "sha256": "b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85" },
+    "tokenizer": { "name": "tokenizer.json", "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/a924866d9e6e2ad91fc3c797d3ef28587f021026/tokenizer.json", "sha256": "691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936" },
+    "voice": { "name": "Everly.safetensors", "url": "https://huggingface.co/gradium/phonon-voices/resolve/6eb682034a8b7ddf8b0cc14664975b93f1bcb403/voices/vjFyp2BcCyTlUmYb.safetensors", "sha256": "958ea94da14f46dd48c7f64adac11ed2ad2aa45f7ccd165dfebab5272664402e" },
+    "licence": { "name": "LICENSE", "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/a924866d9e6e2ad91fc3c797d3ef28587f021026/LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" }
+  }
+}

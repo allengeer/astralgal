@@ -56,7 +56,7 @@ const API = {
   'POST agent/ask': async (b, signal) => { const m = await chosen(); return turn(signal, () => agent.ask(m, String(b.wish || ''), { from: b.from === 'Daughter' ? 'Daughter' : 'companion', before: Array.isArray(b.before) ? b.before : [], signal, most: settings.most })) },
 };
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json' }, HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }, HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 const body = q => new Promise((ok, no) => { let n = 0; const a = []; q.on('data', d => { if ((n += d.length) > 4e7) { no(oops('prompt_too_large', 'That is too much.')); q.destroy() } else a.push(d) }); q.on('end', () => { try { const v = JSON.parse(Buffer.concat(a).toString() || '{}'); v && typeof v === 'object' ? ok(v) : no(oops('invalid_request', 'That was not an object.')) } catch { no(oops('invalid_request', 'That was not JSON.')) } }); q.on('error', no) });
 http.createServer(async (q, s) => {
   const answer = (code, v) => { if (s.destroyed) return; s.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); s.end(JSON.stringify(v)) };
@@ -71,7 +71,7 @@ http.createServer(async (q, s) => {
       return answer(200, await f(q.method === 'POST' ? await body(q) : {}, ctl.signal, u.searchParams));
     }
     if (u.pathname === '/game') { s.writeHead(301, { location: '/game/' }); return s.end() }
-    const game = u.pathname.startsWith('/game/'), root = path.join(here, game ? 'game' : 'site'), name = decodeURIComponent(game ? u.pathname.slice(6) : u.pathname.slice(1)) || 'index.html', file = path.normalize(path.join(root, name));
+    const game = u.pathname.startsWith('/game/'), voice = u.pathname.startsWith('/game/voice/'), root = path.join(here, voice ? 'voice' : game ? 'game' : 'site'), name = decodeURIComponent(u.pathname.slice(voice ? 12 : game ? 6 : 1)) || 'index.html', file = path.normalize(path.join(root, name)); // her voice lies outside game/, which build.mjs writes anew
     if (!file.startsWith(root + path.sep)) throw Object.assign(new Error(), { code: 'ENOENT' });
     const data = await readFile(file); s.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }); s.end(data);
   } catch (e) {

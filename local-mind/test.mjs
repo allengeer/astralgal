@@ -50,7 +50,7 @@ try {
     if (shots) await q.screenshot({ path: shots + '/game.png' });
     // Near an edge the game takes the land made in the workshop, without asking the model. The page's own globe is given a stand-in core.
     const before = asked.length, got = await q.evaluate(async home => {
-      const put = []; const g = Globe({ call: o => o.op === 'sky' ? { on_the_map: true, outside: false, vision: 1, beside: [11, 7, 0, 12], ways: [false, false, false, false], part: 'day', weather: 'clear', bolts: [] } : o.op === 'coast' ? home : put.push(o), sample: async () => null, plan() {}, wrote() {}, notice() {}, may: () => true });
+      const put = []; const g = Globe({ life: () => undefined, call: o => o.op === 'sky' ? { on_the_map: true, outside: false, vision: 1, beside: [11, 7, 0, 12], ways: [false, false, false, false], part: 'day', weather: 'clear', bolts: [] } : o.op === 'coast' ? home : put.push(o), sample: async () => null, plan() {}, wrote() {}, notice() {}, may: () => true });
       g.tick({ p: [60, 30, 17], zone: 'Land', attributes: { vision: 8 }, names: [] }, { number: 0, star: 0, body: 0, index: 0 }, { index: 0, section: 6 }); await new Promise(r => setTimeout(r, 800)); return put;
     }, home); const mine = (await (await fetch(me + '/api/lands?planet=0-0-0')).json()).lands[7];
     assert.equal(got.length, 1); assert.equal(got[0].section, 7); assert.deepEqual(got[0].recipe, mine.recipe); assert.equal(got[0].seed, mine.seed); assert.equal(asked.length, before);

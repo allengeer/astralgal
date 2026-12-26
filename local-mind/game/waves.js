@@ -3,6 +3,8 @@
    const w = WAVES.make(world.wavelengths, entities)
    w.entity(e, bands)          the SVG of a fundamental, object, material or book in those bands. e is its entry in entities.json or books.json.
    w.art(name, svg, bands)     the same for a drawing of art.js: name is its name there, svg what ART[name]() gives. Returns the inside of the SVG, 200 x 200.
+   w.sprite(spec, bands)       colors for a moving animal of ../sprites; spec is SPRITES.specs[name]
+   w.learn(name, SPRITES.stuff(name))   lets w.art draw an animal that has no line below
    w.uri(svg)                  a data: address, for an <img> or a canvas
    w.made_of(e)                the names of what an entity's drawing is made of, such as ['metal', 'wood']; w.art_made_of(name, svg) for art.js
    w.bands                     world.wavelengths.bands
@@ -100,6 +102,7 @@ const WAVES = (() => {
       });
       kept.set(key, out); return out;
     }
+    const letterOf = Object.fromEntries(Object.entries(STUFF).map(([k, v]) => [v, k]));
     const map = {}; for (const [n, [d, more = {}]] of Object.entries(ART_OF)) { map[n] = { d }; for (const [k, cs] of Object.entries(more)) for (const c of cs.split(' ')) map[n]['#' + c] = k }
     function art(name, svg, bands) {
       bands = list(bands); if (VISIBLE.every((b, i) => bands[i] === b)) return svg;
@@ -112,9 +115,17 @@ const WAVES = (() => {
       }) + extra(name, bands);
       kept.set(key, out); return out;
     }
+    // A color function for a moving animal: SPRITES.make({ color: w.sprite(SPRITES.specs[name], bands) }).
+    function sprite(spec, bands) {
+      bands = list(bands); if (!bands.length || VISIBLE.every((b, i) => bands[i] === b)) return undefined; const body = letterOf[spec.made_of || 'flesh_warm'], of = spec.of || {}, sums = {}, done = new Map();
+      for (const [k, c] of Object.entries(spec.colors)) { const l = letterOf[of[k]] || body; (sums[l] ||= []).push(lum(hex(c))) } const mean = l => sums[l] ? sums[l].reduce((a, b) => a + b, 0) / sums[l].length : .5;
+      return (c, stuff) => { const key = c + stuff; if (!done.has(key)) { const l = letterOf[stuff] || body; done.set(key, paint(l, bands, hex(c), lum(hex(c)) - mean(l)) + (clear(l, bands) ? bands.includes('x_ray') ? '73' : '99' : '')) } return done.get(key) };
+    }
+    // Lets art() know a drawing that has no line in ART_OF: its main substance, and { '#hex': another }.
+    const learn = (name, [d, more = {}]) => { map[name] ||= { d: letterOf[d], ...Object.fromEntries(Object.entries(more).map(([c, v]) => [c, letterOf[v]])) } };
     const names = l => [...new Set(l)].map(k => STUFF[k]);
     return {
-      bands: waves.bands, entity, art, color: (s, bands) => paint(LETTER[s], list(bands)), uri: svg => 'data:image/svg+xml,' + encodeURIComponent(svg),
+      bands: waves.bands, entity, art, sprite, learn, color: (s, bands) => paint(LETTER[s], list(bands)), uri: svg => 'data:image/svg+xml,' + encodeURIComponent(svg),
       made_of: e => names(letters(e)), art_made_of: (name, svg) => { const m = map[name]; return m ? names([...svg.matchAll(/(?:fill|stroke)="(#\w+)"/g)].map(x => m[x[1]] || m.d)) : [] },
       known: e => e.kind === 'book' || !!THINGS[e.name] || (e.blueprint || []).length > 0 && e.blueprint.every(c => THINGS[base[c]?.name]), has: name => !!map[name],
     };
