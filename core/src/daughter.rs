@@ -1327,7 +1327,7 @@ pub fn obey(w: &mut World, r: &Rules, id: u32, verb: u8, hz: u8, t: f64) -> Opti
     let mut a = json!({"id": id, "species": r.species[c.sp as usize].name});
     let (cp, camp) = (c.at(), r.iron_amp * c.iron as f32);
     if !c.reads().has_verb(verb) {
-        a["answer"] = json!("no, that verb is not in my strand");
+        a["answer"] = json!(if c.g.has_verb(verb) { "no, the part of me that leads does not use that verb now" } else { "no, that verb is not in my strand" });
     } else if !crate::mind::obeys(w, r, i) || !things::follows(w, r, id, t) {
         a["answer"] = json!("no");
     } else {
