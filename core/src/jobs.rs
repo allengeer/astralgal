@@ -95,11 +95,14 @@ pub struct Job {
     worked: bool, // some job of this round came to something
     #[serde(default)]
     rest: f64, // it waits until then before the next round
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    laid: Option<P>, // on an errand: where it last put something down
     pub load: Vec<Thing>,
     pub stuff: Vec<(u8, u16)>,
     now: Now,
 }
 impl Job {
+    pub fn carries(&self) -> u16 { self.weight() }
     pub fn shift(&mut self, d: f64) {
         self.rest += d;
         self.now.since += d;
@@ -232,7 +235,7 @@ pub fn give(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<(), String> {
     }
     set_down(w, r, i);
     let rounds = if s["repeat"] == "until stopped" { 0 } else { s["repeat"].as_u64().unwrap_or(1).clamp(1, 99) as u16 };
-    let mut job = Job { steps, at: 0, round: 1, rounds, start: at.p, found: None, tired: false, worked: false, rest: 0.0, load: vec![], stuff: vec![], now: Now::default() };
+    let mut job = Job { steps, at: 0, round: 1, rounds, start: at.p, found: None, tired: false, worked: false, rest: 0.0, laid: None, load: vec![], stuff: vec![], now: Now::default() };
     begin(&mut job, t);
     let text = format!("{name} said yes and starts: {}.", job.steps.iter().map(|s| words(w, r, s)).collect::<Vec<_>>().join(", then "));
     w.all[i].job = Some(Box::new(job));
@@ -299,6 +302,7 @@ pub fn set_down(w: &mut World, _r: &Rules, i: usize) {
 pub fn leaves(w: &mut World, r: &Rules, id: u32) { if let Some(i) = w.at(id) { over(w, r, i) } }
 /// It has died, or left the map: its load stays behind and its program ends.
 pub fn over(w: &mut World, r: &Rules, i: usize) {
+    drop_errand(w, i);
     if w.all[i].job.is_none() { return }
     set_down(w, r, i);
     w.all[i].job = None;
@@ -376,7 +380,9 @@ fn where_is(w: &World, a: &Aim, j: &Job, i: usize) -> Option<P> {
 #[derive(Clone, Copy)]
 enum Source { Lying(u32), Cell(usize), Patch(usize), Creature(u32), Place }
 /// Every place on the map that gives this now, with a point for each.
-fn sources(w: &World, r: &Rules, item: Item, t: f64, me: u32) -> Vec<(P, Source)> {
+fn sources(w: &World, r: &Rules, item: Item, t: f64, me: u32) -> Vec<(P, Source)> { sources_by(w, r, item, t, me, None) }
+/// The same, but of what grows only the cells around `by`, if it is given. That is far quicker, and enough for what is in reach.
+fn sources_by(w: &World, r: &Rules, item: Item, t: f64, me: u32, by: Option<P>) -> Vec<(P, Source)> {
     let mut out = vec![];
     let gift = match item { Item::Base(f) => Gift::Base(f), Item::Stuff(m) => Gift::Stuff(m) };
     let o = match item { Item::Base(f) => &r.origins.base[f as usize], Item::Stuff(m) => &r.origins.stuff[m as usize] };
@@ -389,7 +395,8 @@ fn sources(w: &World, r: &Rules, item: Item, t: f64, me: u32) -> Vec<(P, Source)
     if let Some(m) = patch {
         out.extend(w.patches.iter().enumerate().filter(|x| x.1.m == m).map(|(k, x)| (center(x.cell), if matches!(item, Item::Stuff(_)) { Source::Patch(k) } else { Source::Place })));
     } else if o.collected && o.species.is_none() && o.heights.is_none() && o.liminal.is_none() {
-        out.extend((TOP * N * N..w.grid.len()).filter(|&c| crate::origin::fits(w, o, c)).filter(|&c| if let Item::Stuff(m) = item { left(w, r, place_key(c, m as usize)) } else { true }).map(|c| (center(c), if matches!(item, Item::Stuff(_)) { Source::Cell(c) } else { Source::Place })));
+        let cells: Vec<usize> = match by { Some(p) => crate::matter::cube(p).filter(|c| *c >= TOP * N * N).collect(), None => (TOP * N * N..w.grid.len()).collect() };
+        out.extend(cells.into_iter().filter(|&c| crate::origin::fits(w, o, c)).filter(|&c| if let Item::Stuff(m) = item { left(w, r, place_key(c, m as usize)) } else { true }).map(|c| (center(c), if matches!(item, Item::Stuff(_)) { Source::Cell(c) } else { Source::Place })));
     }
     out.extend(w.all.iter().filter(|c| c.id != me && !c.space && c.iron > 0 && !crate::origin::busy(c) && crate::origin::gives(r, c.sp, gift))
         .filter(|c| if let Item::Stuff(m) = item { left(w, r, gift_key(c.id, m)) } else { true }).map(|c| (c.p, Source::Creature(c.id))));
@@ -448,17 +455,7 @@ pub fn work(w: &mut World, r: &Rules, i: usize, t: f64) -> Option<P> {
     let (p, id) = (w.all[i].p, w.all[i].id);
     if t < j.rest { w.all[i].job = Some(j); return Some(p) }
     let step = j.steps[j.at].clone();
-    let then = match &step {
-        Step::Collect { item, n } => collect(w, r, i, &mut j, *item, *n, t),
-        Step::Scout { toward, seconds } => scout(w, r, i, &mut j, *toward, *seconds, t),
-        Step::Refine { m, n } => refine(w, r, i, &mut j, *m, *n, t),
-        Step::Build { shape, size, m } => build(w, r, i, &mut j, *shape, *size, *m, t),
-        Step::Join { made } => join(w, r, i, &mut j, *made, t),
-        Step::Follow { who, seconds } => follow(w, r, i, &mut j, who, *seconds, t),
-        Step::Look { what } => look(w, r, i, &mut j, what, t),
-        Step::Return { to } => back(w, r, i, &mut j, to, t),
-        Step::Transfer { item, n, from, to } => transfer(w, r, i, &mut j, *item, *n, from, to, t),
-    };
+    let then = one(w, r, i, &mut j, &step, t);
     if matches!(then, Then::Done(_)) && !matches!(step, Step::Return { .. }) { j.worked = true }
     let (text, go) = match then { Then::Go(g) => (None, g), Then::Stay => (None, p), Then::Done(x) => (Some(x), p), Then::Fail(x) => (Some(format!("could not {}: {x}", words(w, r, &step))), p) };
     if let Some(x) = text {
@@ -481,6 +478,116 @@ pub fn work(w: &mut World, r: &Rules, i: usize, t: f64) -> Option<P> {
     }
     w.all[i].job = Some(j);
     Some(go)
+}
+fn one(w: &mut World, r: &Rules, i: usize, j: &mut Job, step: &Step, t: f64) -> Then {
+    match step {
+        Step::Collect { item, n } => collect(w, r, i, j, *item, *n, t),
+        Step::Scout { toward, seconds } => scout(w, r, i, j, *toward, *seconds, t),
+        Step::Refine { m, n } => refine(w, r, i, j, *m, *n, t),
+        Step::Build { shape, size, m } => build(w, r, i, j, *shape, *size, *m, t),
+        Step::Join { made } => join(w, r, i, j, *made, t),
+        Step::Follow { who, seconds } => follow(w, r, i, j, who, *seconds, t),
+        Step::Look { what } => look(w, r, i, j, what, t),
+        Step::Return { to } => back(w, r, i, j, to, t),
+        Step::Transfer { item, n, from, to } => transfer(w, r, i, j, *item, *n, from, to, t),
+    }
+}
+
+// ---- errands: what a mind has an animal fetch and carry ----
+#[derive(Clone, Copy, PartialEq)]
+pub enum Errand { Search(f64), Collect(u16), Take(u16), Put }
+/// How an errand stands: where it goes now, or whether it came to something. A search gives the place.
+pub enum Got { On(Option<P>), Done(Option<P>), Not }
+/// How much one of a species carries on an errand. Everyone can carry one thing.
+pub fn holds(r: &Rules, sp: u8) -> u16 { r.jobs[sp as usize].load.max(1) }
+/// A quarter of a second of an errand that began at `since`. `aim` is whom or what it is about, or empty.
+pub fn errand(w: &mut World, r: &Rules, i: usize, what: Errand, aim: &str, since: f64, t: f64) -> Got {
+    let p = w.all[i].p;
+    if w.all[i].space { return Got::Not }
+    let new = || Box::new(Job { steps: vec![Step::Return { to: Aim::Start }], at: 0, round: 1, rounds: 1, start: p, found: None, tired: false, worked: false, rest: -1.0, laid: None, load: vec![], stuff: vec![], now: Now::default() });
+    let mut j = w.all[i].errand.take().unwrap_or_else(new);
+    let mut ok = true;
+    if j.rest != since {
+        // Its first moment.
+        match first(w, r, i, &j, what, aim) { Some(s) => { j.steps = vec![s]; begin(&mut j, t); j.rest = since } None => ok = false }
+    }
+    let got = if !ok { Got::Not } else {
+        let step = j.steps[0].clone();
+        let then = match (what, &step) { (Errand::Take(_), Step::Transfer { item, n, .. }) => pick(w, r, i, &mut j, *item, *n, t), _ => one(w, r, i, &mut j, &step, t) };
+        match then {
+            Then::Go(g) => Got::On(Some(g)),
+            Then::Stay => Got::On(None),
+            Then::Done(_) => { if what == Errand::Put { j.laid = Some(w.all[i].p) } Got::Done(j.found.filter(|_| matches!(what, Errand::Search(_)))) }
+            Then::Fail(_) => Got::Not,
+        }
+    };
+    w.all[i].errand = Some(j);
+    got
+}
+fn first(w: &World, r: &Rules, i: usize, j: &Job, what: Errand, aim: &str) -> Option<Step> {
+    let c = &w.all[i];
+    let room = holds(r, c.sp).saturating_sub(j.weight());
+    let some = |n: u16| if n == 0 { room } else { n.min(room) };
+    let v = Value::from(aim);
+    Some(match what {
+        Errand::Search(_) => Step::Look { what: match (ZONES.iter().position(|z| z.eq_ignore_ascii_case(aim)).filter(|z| (1..ROCK as usize).contains(z)), species_of(r, aim)) { (Some(z), _) => What::Zone(z as u8), (_, Some(k)) => What::Species(k), _ => What::Item(item_of(r, &v).ok()?) } },
+        Errand::Collect(n) if room > 0 => Step::Collect { item: if aim.is_empty() { nearest(w, r, i)? } else { item_of(r, &v).ok().filter(|x| if let Item::Stuff(m) = x { r.matter.all[*m as usize].needs.is_empty() } else { true })? }, n: some(n) },
+        Errand::Take(n) if room > 0 => Step::Transfer { item: if aim.is_empty() { None } else { Some(item_of(r, &v).ok()?) }, n: some(n), from: None, to: Aim::Start },
+        Errand::Put if j.weight() > 0 => Step::Transfer { item: None, n: 0, from: None, to: if aim.is_empty() { Aim::Start } else { aim_of(w, r, &v).ok()? } },
+        _ => return None,
+    })
+}
+/// What it can collect nearest to it, when it was not told what. It looks outward from where it is, and stops at the first.
+fn nearest(w: &World, r: &Rules, i: usize) -> Option<Item> {
+    let grown: Vec<(u8, &crate::origin::Origin)> = r.origins.stuff.iter().enumerate().filter(|(m, o)| r.matter.all[*m].needs.is_empty() && o.collected && o.species.is_none() && o.heights.is_none() && o.liminal.is_none()).map(|(m, o)| (m as u8, o)).collect();
+    let mut lies: Vec<(usize, Item)> = w.things.iter().filter(|x| x.0.wild && !x.1.space && x.0.parts.len() == 1).map(|x| (cell(x.1.p), Item::Base(x.0.parts[0].f))).collect();
+    lies.extend(w.patches.iter().filter(|x| r.matter.all[x.m as usize].needs.is_empty()).map(|x| (x.cell, Item::Stuff(x.m))));
+    let here = |c: usize| {
+        let p = center(c);
+        lies.iter().find(|x| line(center(x.0), p) <= 1.1).map(|x| x.1).or_else(|| crate::matter::cube(p).filter(|&q| q / N / N >= TOP && line(center(q), p) <= 1.1)
+            .find_map(|q| grown.iter().find(|(m, o)| crate::origin::fits(w, o, q) && left(w, r, place_key(q, *m as usize))).map(|x| Item::Stuff(x.0))))
+    };
+    let (path, _) = way(w, r, i, &|c| here(c).is_some(), None)?;
+    here(path[0] as usize)
+}
+/// It takes up what somebody put down, but not what it laid down itself where it takes things to.
+fn pick(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>, n: u16, t: f64) -> Then {
+    let own = j.laid;
+    let free = move |a: &At| !a.space && own.is_none_or(|o| line(o, a.p) > 2.0 * REACH);
+    let base = |x: &Thing| !x.wild && match item { None => true, Some(Item::Base(f)) => x.parts.len() == 1 && x.parts[0].f == f, Some(Item::Stuff(_)) => false };
+    let stuff = |m: u8| match item { None => true, Some(Item::Stuff(x)) => x == m, Some(Item::Base(_)) => false };
+    let at = w.all[i].at();
+    while j.now.got < n {
+        if let Some(k) = w.things.iter().position(|x| free(&x.1) && dist(x.1, at) <= REACH && base(&x.0)) { j.load.push(w.things.remove(k).0) }
+        else if let Some(k) = w.piles.iter().position(|x| free(&x.at) && dist(x.at, at) <= REACH && stuff(x.m)) { j.add(w.piles[k].m, 1); w.piles[k].n -= 1; w.piles.retain(|x| x.n > 0) }
+        else { break }
+        j.now.got += 1;
+        j.now.path.clear();
+    }
+    if j.now.got >= n { return Then::Done("took it".into()) }
+    if t >= j.now.next || j.now.path.is_empty() {
+        j.now.next = t + 4.0;
+        let spots: Vec<P> = w.things.iter().filter(|x| free(&x.1) && base(&x.0)).map(|x| x.1.p).chain(w.piles.iter().filter(|x| free(&x.at) && stuff(x.m)).map(|x| x.at.p)).collect();
+        let mut good = vec![false; w.grid.len()];
+        for q in &spots { for c in crate::matter::cube(*q).filter(|&c| line(center(c), *q) <= 1.1) { good[c] = true } }
+        match if spots.is_empty() { None } else { way(w, r, i, &|c| good[c], None) } {
+            Some((path, _)) => j.now.path = path,
+            None if j.now.got > 0 => return Then::Done("took what there was".into()),
+            None => return Then::Fail("nothing lies there".into()),
+        }
+    }
+    walk(w, r, i, j, t).map_or_else(|| { j.now.next = 0.0; Then::Stay }, Then::Go)
+}
+/// What it carries for its mind goes to the ground where it is.
+pub fn drop_errand(w: &mut World, i: usize) {
+    let at = w.all[i].at();
+    let Some(mut j) = w.all[i].errand.take() else { return };
+    for x in std::mem::take(&mut j.load) { w.things.push((x, at)) }
+    for (m, n) in std::mem::take(&mut j.stuff) { pile(w, m, n, at) }
+}
+/// What it carries for its mind, in words.
+pub fn bag(r: &Rules, c: &Creature) -> Vec<String> {
+    c.errand.iter().flat_map(|j| j.load.iter().map(|x| x.title(&r.kinds).to_string()).chain(j.stuff.iter().map(|x| many(x.1, &r.matter.all[x.0 as usize].name)))).collect()
 }
 fn load_of(w: &World, r: &Rules, i: usize) -> u16 { r.jobs[w.all[i].sp as usize].load }
 /// Take the load to the place it returns to, and put it down there.
@@ -575,7 +682,7 @@ fn collect(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Item, n: u16, 
     let (p, id) = (w.all[i].p, w.all[i].id);
     let (secs, cost) = match item { Item::Base(_) => (r.origins.seconds, r.origins.energy), Item::Stuff(_) => (r.matter.grind_seconds, r.matter.grind_energy) };
     if let Some(until) = j.now.busy {
-        let Some(from) = in_reach(p, &sources(w, r, item, t, id)) else { j.now.busy = None; return Then::Stay };
+        let Some(from) = in_reach(p, &sources_by(w, r, item, t, id, Some(p))) else { j.now.busy = None; return Then::Stay };
         if let Source::Creature(c) = from { if let Some(c) = w.get(c) { c.still = t + 0.4 } }
         if t < until { return Then::Stay }
         j.now.busy = None;

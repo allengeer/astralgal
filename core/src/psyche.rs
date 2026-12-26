@@ -126,6 +126,8 @@ pub struct When {
     #[serde(skip_serializing_if = "Option::is_none")] pub energy_below: Option<f32>, // part of a full store
     #[serde(skip_serializing_if = "Option::is_none")] pub energy_above: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")] pub trapped: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")] pub carries: Option<bool>, // something it collected or took
+    #[serde(skip_serializing_if = "Option::is_none")] pub full: Option<bool>, // as much as it can carry
     #[serde(skip_serializing_if = "Option::is_none")] pub night: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")] pub prey_within: Option<f32>, // cells
     #[serde(skip_serializing_if = "Option::is_none")] pub her_within: Option<f32>, // Daughter
@@ -154,6 +156,8 @@ pub struct Move {
     pub what: String,
     #[serde(default)]
     pub gene: String, // the verb it comes from, or several, of which it needs one
+    #[serde(default, skip_serializing_if = "plain")]
+    pub aim: String, // whom or what it is about: a species, "daughter", an item, a zone or a named spot. Empty: whatever is usual
     #[serde(default)]
     pub when: When,
     pub steps: Vec<Step>,
@@ -181,6 +185,14 @@ pub enum Do {
     Share(Target),             // gives it a tenth of a full store
     Free(Target),
     Call(String),              // a segment, or "all", in every animal of this mind that hears it
+    Hit(Target),               // a blow, which costs it one iron
+    Ram(Target),               // straight at it, and it is stunned for a moment
+    Follow(Target),            // stays near it
+    // These use the aim of the move, and work on the map only.
+    Search(f64),               // for so many seconds at most
+    Collect(u16),              // so many from where they grow or lie wild; 0 for all it can carry
+    Take(u16),                 // what somebody put down
+    Put(bool),                 // all it carries, at the aim, or where its work began
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Step {
@@ -225,6 +237,10 @@ pub struct State {
     pub doing: Option<Doing>,
     #[serde(default, skip_serializing_if = "plain")]
     pub saved: Vec<Move>, // moves this animal's psyche has been given, for all segments
+    #[serde(default, skip_serializing_if = "plain")]
+    pub told: Option<Move>, // what Daughter asked it to do. It goes before its own moves and is forgotten once done
+    #[serde(skip)]
+    pub ended: bool, // the last move came to its end, and was not given up
     // Kept too, so that a map which is opened again goes on just as it was.
     #[serde(default, skip_serializing_if = "plain")]
     pub now: Drive,
@@ -234,7 +250,7 @@ pub struct State {
 /// Who it noticed when it last looked around.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct Near { #[serde(skip_serializing_if = "plain")] pub prey: Option<u32>, #[serde(skip_serializing_if = "plain")] pub kin: Option<u32>, #[serde(skip_serializing_if = "plain")] pub hurt: Option<u32>, #[serde(skip_serializing_if = "plain")] pub trapped: Option<u32>, #[serde(skip_serializing_if = "plain")] pub hungry: Option<u32>, #[serde(skip_serializing_if = "plain")] pub group: Vec<u32> }
+pub struct Near { #[serde(skip_serializing_if = "plain")] pub prey: Option<u32>, #[serde(skip_serializing_if = "plain")] pub kin: Option<u32>, #[serde(skip_serializing_if = "plain")] pub hurt: Option<u32>, #[serde(skip_serializing_if = "plain")] pub trapped: Option<u32>, #[serde(skip_serializing_if = "plain")] pub hungry: Option<u32>, #[serde(skip_serializing_if = "plain")] pub group: Vec<u32>, #[serde(skip_serializing_if = "plain")] pub aims: BTreeMap<String, u32> }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Memory { pub what: Target, pub space: bool, pub p: [f32; 3], pub t: f64 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -268,11 +284,13 @@ pub struct Drive {
     pub quiet: f32,
     pub goal: Option<(bool, [f32; 3])>,
     pub still: bool,
+    #[serde(skip_serializing_if = "plain")]
+    pub errand: bool, // it may leave its zone as one with a program may
     #[serde(skip)] // read again from the leading segment when the map is opened
     pub genome: Option<Genome>,
 }
 impl Default for Drive {
-    fn default() -> Self { Drive { eats: None, chase: 1.0, pace: 1.0, quiet: 1.0, goal: None, still: false, genome: None } }
+    fn default() -> Self { Drive { eats: None, chase: 1.0, pace: 1.0, quiet: 1.0, goal: None, still: false, errand: false, genome: None } }
 }
 
 /// What the animal notices now. A distance is in cells, and missing when there is none.
@@ -281,6 +299,9 @@ impl Default for Drive {
 pub struct Facts {
     pub energy: f32, // part of a full store
     pub trapped: bool,
+    pub carries: bool,
+    pub full: bool,
+    pub aims: BTreeMap<String, f32>, // the nearest of each species that one of its moves is about
     pub night: bool,
     pub prey: Option<f32>,
     pub her: Option<f32>,
@@ -298,12 +319,12 @@ impl Step {
     /// Those it cannot be done without.
     pub fn targets(&self) -> Vec<Target> {
         match &self.act {
-            Do::Go(t) | Do::Away(t) | Do::Circle(t) | Do::Strike(t) | Do::Snare(t) | Do::Share(t) | Do::Free(t) => vec![*t],
+            Do::Go(t) | Do::Away(t) | Do::Circle(t) | Do::Strike(t) | Do::Snare(t) | Do::Share(t) | Do::Free(t) | Do::Hit(t) | Do::Ram(t) | Do::Follow(t) => vec![*t],
             Do::Between(two) => two.to_vec(),
             _ => vec![],
         }
     }
-    fn travels(&self) -> bool { matches!(self.act, Do::Go(_) | Do::Away(_) | Do::Circle(_) | Do::Between(_) | Do::Roam(_) | Do::Strike(_)) }
+    fn travels(&self) -> bool { matches!(self.act, Do::Go(_) | Do::Away(_) | Do::Circle(_) | Do::Between(_) | Do::Roam(_) | Do::Strike(_) | Do::Ram(_) | Do::Follow(_) | Do::Search(_) | Do::Collect(_) | Do::Take(_) | Do::Put(_)) }
 }
 impl Move {
     /// Whether this genome has what it takes: the gene of the move, and one to travel with if the move goes anywhere.
@@ -372,6 +393,7 @@ impl Psyche {
     pub fn fits(&self, m: &Move) -> Result<(), String> {
         let e = |x: String| Err(format!("move \"{}\": {x}", m.name));
         if m.name.trim().is_empty() || m.steps.is_empty() || m.steps.len() > 12 { return e("it needs a name and 1 to 12 steps".into()) }
+        if m.aim.chars().count() > 60 { return e("the name of its aim is too long".into()) }
         if !(1.0..=300.0).contains(&m.most) || !(1.0..=3600.0).contains(&m.rest) { return e("it lasts 1 to 300 seconds and rests 1 to 3600".into()) }
         if m.gene.trim().is_empty() { return e("it needs a gene, since every action is part of the genome".into()) }
         for b in m.gene.split_whitespace() { if let Err(x) = block(b, &["GCG"]) { return e(x) } }
@@ -392,7 +414,7 @@ fn block(b: &str, marks: &[&str]) -> Result<(), String> {
     Err(format!("{b} is not a block of six letters that starts with {}", marks.join(" or ")))
 }
 /// Whether a block, which may have an N in it, names this descriptor.
-fn is(b: &str, mark: &str, v: u8) -> bool {
+pub fn is(b: &str, mark: &str, v: u8) -> bool {
     b.len() == 6 && b.starts_with(mark) && b.bytes().skip(3).zip([4, 2, 0]).all(|(c, at)| c == b'N' || c == b"ACGT"[(v >> at & 3) as usize])
 }
 /// The part of the animal's genome that these blocks name. It is never more than the animal has at that moment. A sense
@@ -417,7 +439,7 @@ impl State {
     pub fn new(m: &Psyche, born: f64) -> State {
         let lead = m.stages[0].awake.first().and_then(|s| m.seg(s));
         State { mind: m.id.clone(), born, stage: 0, lead, stage_at: born, lead_at: born, deaths: 0, died_at: NEVER, hurt_at: NEVER, fed_at: NEVER, memory: vec![vec![]; m.segments.len()], said: vec![],
-            acted: vec![NEVER; m.triggers.len()], rested: BTreeMap::new(), doing: None, saved: vec![], now: Drive::default(), near: Near::default() }
+            acted: vec![NEVER; m.triggers.len()], rested: BTreeMap::new(), doing: None, saved: vec![], told: None, ended: false, now: Drive::default(), near: Near::default() }
     }
     /// Whether it can be the state of this mind, which may have been changed since it was kept.
     pub fn fits(&self, m: &Psyche) -> bool {
@@ -474,7 +496,7 @@ impl State {
             && lately(self.died_at, w.died_within) && lately(self.hurt_at, w.hurt_within) && lately(self.fed_at, w.fed_within)
             && w.deaths.is_none_or(|n| self.deaths >= n)
             && w.energy_below.is_none_or(|e| f.energy < e) && w.energy_above.is_none_or(|e| f.energy >= e)
-            && w.trapped.is_none_or(|x| x == f.trapped) && w.night.is_none_or(|x| x == f.night)
+            && w.trapped.is_none_or(|x| x == f.trapped) && w.carries.is_none_or(|x| x == f.carries) && w.full.is_none_or(|x| x == f.full) && w.night.is_none_or(|x| x == f.night)
             && near(f.prey, w.prey_within) && near(f.her, w.her_within)
             && near(f.hurt_kin, w.hurt_kin_within) && near(f.trapped_kin, w.trapped_kin_within) && near(f.hungry_kin, w.hungry_kin_within)
             && w.kin.is_none_or(|k| f.kin.iter().filter(|d| **d <= k.within).count() >= k.count)
@@ -541,7 +563,7 @@ impl State {
         }
         None
     }
-    pub fn find<'a>(&'a self, m: &'a Psyche, name: &str) -> Option<&'a Move> { self.saved.iter().chain(&m.moves).find(|x| x.name == name) }
+    pub fn find<'a>(&'a self, m: &'a Psyche, name: &str) -> Option<&'a Move> { self.told.iter().chain(&self.saved).chain(&m.moves).find(|x| x.name == name) }
     /// The moves it can begin with this genome: those saved to it, then those of the segment that leads.
     pub fn choices<'a>(&'a self, m: &'a Psyche, own: &Genome) -> Vec<&'a Move> {
         let part = self.reads(m, own);
@@ -552,7 +574,10 @@ impl State {
     /// If it is doing nothing yet, the first of its moves that fits the moment.
     pub fn choose(&mut self, m: &Psyche, own: &Genome, f: &Facts, t: f64, rng: &mut Rng) -> Option<String> {
         if self.doing.is_some() { return None }
-        let name = self.choices(m, own).into_iter().find(|x| self.rested.get(&x.name).is_none_or(|u| t >= *u) && self.holds(m, &x.when, f, t, rng))?.name.clone();
+        let name = self.choices(m, own).into_iter().find(|x| self.rested.get(&x.name).is_none_or(|u| t >= *u) && if x.aim.is_empty() { self.holds(m, &x.when, f, t, rng) } else {
+            // What it says of prey is then said of whom it is about.
+            self.holds(m, &x.when, &Facts { prey: f.aims.get(&x.aim).copied(), ..f.clone() }, t, rng)
+        })?.name.clone();
         self.begin(&name, None, false, t);
         Some(name)
     }
@@ -562,6 +587,7 @@ impl State {
     pub fn finish(&mut self, m: &Psyche, t: f64) {
         let Some(d) = self.doing.take() else { return };
         let rest = self.find(m, &d.name).map_or(0.0, |x| x.rest);
+        self.told = None;
         self.rested.insert(d.name, t + rest);
         self.rested.retain(|_, u| *u > t);
     }

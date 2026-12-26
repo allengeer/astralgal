@@ -4982,7 +4982,7 @@
        "Sit it out",
        "Come to help"
       ],
-      "genome": "GCGCNN GCGGNN GCGTNN AGANNN",
+      "genome": "GCGCNN GCGGAN GCGGCN GCGGGN GCGGTA GCGGTC GCGGTG GCGTNN AGANNN",
       "attributes": {
        "retain_genome": false,
        "retain_memories": false,
@@ -5559,7 +5559,7 @@
      {
       "name": "Carry free",
       "what": "Goes to one of its kind that is trapped, and frees it.",
-      "gene": "GCGTCG GCGCAT",
+      "gene": "GCGTCG",
       "when": {
        "trapped_kin_within": 16
       },
@@ -6354,7 +6354,7 @@
      {
       "name": "Share",
       "what": "Gives a tenth of its full store of energy to a hungry one of its kind.",
-      "gene": "GCGCCC GCGCCT",
+      "gene": "GCGCCC",
       "when": {
        "hungry_kin_within": 12,
        "energy_above": 0.5
@@ -6518,6 +6518,17 @@
     }
    }
   ],
+  "commands": [
+   "Collect",
+   "Search",
+   "Take",
+   "Put",
+   "Stalk",
+   "Follow",
+   "Trap",
+   "Charge",
+   "Attack"
+  ],
   "actions": [
    {
     "name": "Hunt",
@@ -6631,9 +6642,9 @@
    {
     "name": "Trap",
     "what": "Lies still, and holds whatever comes by.",
-    "gene": "GCGGAG GCGCTA",
+    "gene": "GCGATT",
     "when": {
-     "energy_below": 0.8
+     "energy_below": 0.95
     },
     "steps": [
      {
@@ -6644,10 +6655,6 @@
      {
       "snare": "prey",
       "for": 8
-     },
-     {
-      "strike": "prey",
-      "for": 8
      }
     ],
     "rest": 90,
@@ -6656,7 +6663,7 @@
    {
     "name": "Share",
     "what": "Gives a tenth of its full store of energy to a hungry one of its kind.",
-    "gene": "GCGCCC GCGCCT",
+    "gene": "GCGCCC",
     "when": {
      "hungry_kin_within": 12,
      "energy_above": 0.5
@@ -6675,7 +6682,7 @@
    {
     "name": "Carry free",
     "what": "Goes to one of its kind that is trapped, and frees it.",
-    "gene": "GCGTCG GCGCAT",
+    "gene": "GCGTCG",
     "when": {
      "trapped_kin_within": 16
     },
@@ -6859,6 +6866,130 @@
      }
     ],
     "rest": 20
+   },
+   {
+    "name": "Search",
+    "what": "Looks for its aim over the map, goes there, and tells the others of its mind.",
+    "gene": "GCGATC",
+    "when": {
+     "energy_above": 0.35
+    },
+    "steps": [
+     {
+      "search": 240.0
+     },
+     {
+      "go": "told_place",
+      "until": 2,
+      "for": 20
+     },
+     {
+      "call": "all",
+      "say": "Here it is."
+     }
+    ],
+    "rest": 60,
+    "most": 300
+   },
+   {
+    "name": "Follow",
+    "what": "Stays near its aim, or near one of its own kind.",
+    "gene": "GCGACA",
+    "when": {
+     "energy_above": 0.35
+    },
+    "steps": [
+     {
+      "follow": "kin",
+      "until": 3,
+      "for": 60
+     }
+    ],
+    "rest": 5,
+    "most": 70
+   },
+   {
+    "name": "Collect",
+    "what": "Gathers from where things grow or lie, as much as it can carry.",
+    "gene": "GCGCAT",
+    "when": {
+     "full": false,
+     "energy_above": 0.35
+    },
+    "steps": [
+     {
+      "collect": 0
+     }
+    ],
+    "rest": 10,
+    "most": 300
+   },
+   {
+    "name": "Take",
+    "what": "Picks up what somebody put down.",
+    "gene": "GCGCCT",
+    "when": {
+     "full": false,
+     "energy_above": 0.35
+    },
+    "steps": [
+     {
+      "take": 0
+     }
+    ],
+    "rest": 10,
+    "most": 180
+   },
+   {
+    "name": "Put",
+    "what": "Brings what it carries to its aim, or to where its work began, and puts it down.",
+    "gene": "GCGTTT",
+    "when": {
+     "carries": true
+    },
+    "steps": [
+     {
+      "put": true
+     }
+    ],
+    "rest": 5,
+    "most": 240
+   },
+   {
+    "name": "Charge",
+    "what": "Runs straight at its aim, or at prey, and stuns it for 3 seconds.",
+    "gene": "GCGTTG",
+    "when": {
+     "prey_within": 14,
+     "energy_below": 0.9
+    },
+    "steps": [
+     {
+      "ram": "prey",
+      "pace": 2.2,
+      "for": 10
+     }
+    ],
+    "rest": 20,
+    "most": 12
+   },
+   {
+    "name": "Attack",
+    "what": "Strikes its aim, or prey, a blow that costs one iron.",
+    "gene": "GCGGTT",
+    "when": {
+     "prey_within": 8,
+     "energy_below": 0.9
+    },
+    "steps": [
+     {
+      "hit": "prey",
+      "pace": 1.4,
+      "for": 10
+     }
+    ],
+    "rest": 20,
+    "most": 12
    }
   ],
   "of_species": {

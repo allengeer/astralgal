@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26, 75 species",
+ "version": "2026-12-26, 75 species, nine commands",
  "letters": "A=0 C=1 G=2 T=3",
  "verbs": {
   "AAA": "Match",
@@ -17,15 +17,15 @@
   "ATA": "Align",
   "ATC": "Seek",
   "ATG": "Gauge",
-  "ATT": "Dream",
+  "ATT": "Trap",
   "CAA": "Sing",
   "CAC": "School",
   "CAG": "Shelter",
-  "CAT": "Ferry",
+  "CAT": "Collect",
   "CCA": "Call",
   "CCC": "Share",
   "CCG": "Guard",
-  "CCT": "Trade",
+  "CCT": "Take",
   "CGA": "Dance",
   "CGC": "Flock",
   "CGG": "Pollinate",
@@ -49,7 +49,7 @@
   "GTA": "Endure",
   "GTC": "Sleep",
   "GTG": "Weather",
-  "GTT": "Wake",
+  "GTT": "Attack",
   "TAA": "Swim",
   "TAC": "Dive",
   "TAG": "Drift",
@@ -64,8 +64,8 @@
   "TGT": "Rise",
   "TTA": "Sail",
   "TTC": "Orbit",
-  "TTG": "Spin",
-  "TTT": "Pass"
+  "TTG": "Charge",
+  "TTT": "Put"
  },
  "senses": {
   "AA": "Color",
@@ -118,7 +118,14 @@
    "verbs": [
     "Match",
     "Probe",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Stalk",
+    "Trap",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -150,8 +157,10 @@
     "Rhythm",
     "Ring",
     "Branch",
+    "Flock",
     "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -162,6 +171,13 @@
     "GCGAAA",
     "GCGAAG",
     "GCGTAA",
+    "GCGATC",
+    "GCGACG",
+    "GCGATT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAAGA",
     "AGACAC",
     "AAACCT",
@@ -169,9 +185,9 @@
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT",
-   "strand_male": "AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTT",
-   "with_iron": "FeFe-AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT",
+   "strand_male": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTT",
+   "with_iron": "FeFe-AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     63
@@ -202,7 +218,17 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Trap",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Creeps up, throws its web over prey, and carries shells home."
   },
   {
    "name": "Coral",
@@ -218,7 +244,8 @@
    "verbs": [
     "Build",
     "Filter",
-    "Shelter"
+    "Shelter",
+    "Trap"
    ],
    "senses": [
     {
@@ -253,7 +280,9 @@
     "Flock",
     "Edge",
     "Spiral",
-    "Rest"
+    "Rest",
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "AA",
@@ -261,6 +290,7 @@
     "GCGGAA",
     "GCGGAC",
     "GCGCAG",
+    "GCGATT",
     "AGAGTA",
     "AGACTC",
     "AAAAAA",
@@ -269,9 +299,9 @@
     "CTTTTT",
     "GGGGGG"
    ],
-   "strand": "AACCCGGAGCGGAAGCGGACGCGCAGAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG",
+   "strand": "AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-AACCCGGAGCGGAAGCGGACGCGCAGAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     22,
     41
@@ -295,7 +325,11 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Trap"
+   ],
+   "commands_why": "Catches what drifts into its stinging arms."
   },
   {
    "name": "Humpback whale",
@@ -311,7 +345,12 @@
    "verbs": [
     "Sing",
     "Dive",
-    "Ferry"
+    "Collect",
+    "Track",
+    "Trap",
+    "Take",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -346,6 +385,7 @@
     "Edge",
     "Spiral",
     "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -355,6 +395,11 @@
     "GCGCAA",
     "GCGTAC",
     "GCGCAT",
+    "GCGACA",
+    "GCGATT",
+    "GCGCCT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAGAG",
     "AGAGTT",
     "AAAATT",
@@ -362,9 +407,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     21
@@ -388,7 +433,16 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Follow",
+    "Trap",
+    "Collect",
+    "Take",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Pens fish in a ring of bubbles. Males charge each other."
   },
   {
    "name": "Elephant",
@@ -404,7 +458,14 @@
    "verbs": [
     "Recall",
     "Call",
-    "Carry"
+    "Carry",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -438,6 +499,9 @@
     "Branch",
     "Flock",
     "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -446,6 +510,13 @@
     "GCGACC",
     "GCGCCA",
     "GCGTCG",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAGCG",
     "AGACCG",
     "AAAACT",
@@ -453,9 +524,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     24
@@ -481,7 +552,17 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Finds water, picks things up with its trunk, and charges what threatens the calves."
   },
   {
    "name": "Wolf",
@@ -497,7 +578,13 @@
    "verbs": [
     "Call",
     "Track",
-    "Run"
+    "Run",
+    "Seek",
+    "Stalk",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -531,6 +618,8 @@
     "Flock",
     "Edge",
     "Spiral",
+    "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -540,6 +629,12 @@
     "GCGCCA",
     "GCGACA",
     "GCGTCA",
+    "GCGATC",
+    "GCGACG",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGACCG",
     "AGAGAG",
     "AAAATT",
@@ -548,9 +643,9 @@
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT",
-   "strand_male": "CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT",
+   "strand_male": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     61
@@ -585,7 +680,17 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Searches, follows, charges in a pack, and brings food back to the pups."
   },
   {
    "name": "Oak",
@@ -673,7 +778,9 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "land"
+   "realm": "land",
+   "commands": [],
+   "commands_why": "A tree."
   },
   {
    "name": "Honeybee",
@@ -689,7 +796,12 @@
    "verbs": [
     "Dance",
     "Pollinate",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -724,6 +836,7 @@
     "Flock",
     "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -734,6 +847,11 @@
     "GCGCGA",
     "GCGCGG",
     "GCGTGA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAACC",
     "AGAAGA",
     "AAATTT",
@@ -742,9 +860,9 @@
     "ATTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT",
-   "strand_male": "GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFe-GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT",
+   "strand_male": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTTTTTTT",
+   "with_iron": "FeFe-GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     4
@@ -768,7 +886,15 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Searches for flowers, brings pollen home, and stings."
   },
   {
    "name": "Dandelion seed",
@@ -857,7 +983,9 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "air"
+   "realm": "air",
+   "commands": [],
+   "commands_why": "A seed."
   },
   {
    "name": "Arctic tern",
@@ -873,7 +1001,12 @@
    "verbs": [
     "Fly",
     "Dive",
-    "Flock"
+    "Flock",
+    "Seek",
+    "Track",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -904,7 +1037,9 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -917,6 +1052,11 @@
     "GCGTGA",
     "GCGTAC",
     "GCGCGC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGATGG",
     "AGAAAG",
     "AAAAAT",
@@ -924,9 +1064,9 @@
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     2
@@ -964,7 +1104,15 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Snatches fish, gives them to its mate, and strikes at anyone near the nest."
   },
   {
    "name": "Lichen",
@@ -1053,7 +1201,9 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "space"
+   "realm": "space",
+   "commands": [],
+   "commands_why": "It only grows."
   },
   {
    "name": "Tardigrade",
@@ -1144,7 +1294,9 @@
     "dormant_when_empty": true
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [],
+   "commands_why": "Too small and too slow."
   },
   {
    "name": "Sail-ray",
@@ -1160,7 +1312,10 @@
    "verbs": [
     "Sail",
     "Align",
-    "Orbit"
+    "Orbit",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -1191,6 +1346,8 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Edge",
     "Drift",
     "Orbit",
     "Change"
@@ -1201,6 +1358,9 @@
     "GCGTTA",
     "GCGATA",
     "GCGTTC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGATTA",
     "AGAATG",
     "AAAAAC",
@@ -1208,9 +1368,9 @@
     "AAAAAG",
     "GGGGGG"
    ],
-   "strand": "TTTTTAAGGCGTTAGCGATAGCGTTCAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG",
+   "strand": "TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFeFeFeFe-TTTTTAAGGCGTTAGCGATAGCGTTCAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG-FeFeFeFeFe",
+   "with_iron": "FeFeFeFeFe-TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     3
@@ -1232,7 +1392,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "The long hauler between orbits."
   },
   {
    "name": "Moth",
@@ -1248,7 +1414,11 @@
    "verbs": [
     "Cocoon",
     "Fly",
-    "Blend"
+    "Blend",
+    "Seek",
+    "Track",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -1278,8 +1448,10 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
     "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -1292,6 +1464,10 @@
     "GCGGGT",
     "GCGTGA",
     "GCGAGT",
+    "GCGATC",
+    "GCGACA",
+    "GCGCCT",
+    "GCGTTT",
     "AGACCG",
     "AGAATA",
     "AAACTT",
@@ -1299,9 +1475,9 @@
     "AATACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT",
-   "strand_male": "CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFeFe-CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT",
+   "strand_male": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFeFe-CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     44
@@ -1325,7 +1501,14 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Follows a scent upwind for miles."
   },
   {
    "name": "Axolotl",
@@ -1341,7 +1524,9 @@
    "verbs": [
     "Regrow",
     "Swim",
-    "Wade"
+    "Wade",
+    "Seek",
+    "Attack"
    ],
    "senses": [
     {
@@ -1384,6 +1569,8 @@
     "GCGGAT",
     "GCGTAA",
     "GCGTAT",
+    "GCGATC",
+    "GCGGTT",
     "AGATCC",
     "AGAGTT",
     "AAAACT",
@@ -1392,9 +1579,9 @@
     "ACAGGT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT",
-   "strand_male": "CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTTTTTTT",
-   "with_iron": "FeFeFe-CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT",
+   "strand_male": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTTTTTTT",
+   "with_iron": "FeFeFe-CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     43,
     2
@@ -1418,7 +1605,12 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Attack"
+   ],
+   "commands_why": "Searches the bottom by smell and snaps."
   },
   {
    "name": "Mudskipper",
@@ -1434,7 +1626,10 @@
    "verbs": [
     "Wade",
     "Leap",
-    "Dig"
+    "Dig",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -1465,7 +1660,9 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Drift",
     "Orbit",
@@ -1477,6 +1674,9 @@
     "GCGTAT",
     "GCGTCT",
     "GCGGCG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAA",
     "AGAGGC",
     "AAACTT",
@@ -1484,9 +1684,9 @@
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFe-ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT-FeFe",
+   "strand": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT",
+   "strand_male": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTTTTTTT",
+   "with_iron": "FeFe-ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     41
@@ -1510,7 +1710,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Carries mud in its mouth."
   },
   {
    "name": "Mantis shrimp",
@@ -1526,7 +1732,8 @@
    "verbs": [
     "Aim",
     "Dig",
-    "Guard"
+    "Guard",
+    "Attack"
    ],
    "senses": [
     {
@@ -1560,6 +1767,7 @@
     "Branch",
     "Flock",
     "Spiral",
+    "Rest",
     "Orbit"
    ],
    "blocks": [
@@ -1568,6 +1776,7 @@
     "GCGAGC",
     "GCGGCG",
     "GCGCCG",
+    "GCGGTT",
     "AGAAAC",
     "AGAAGA",
     "AAACTT",
@@ -1575,9 +1784,9 @@
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFe-AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT-FeFe",
+   "strand": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT",
+   "strand_male": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFe-AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     42
@@ -1602,7 +1811,11 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Attack"
+   ],
+   "commands_why": "Strikes from its burrow, the fastest blow in the sea. It never leaves it."
   },
   {
    "name": "Giant kelp",
@@ -1692,7 +1905,9 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [],
+   "commands_why": "A plant."
   },
   {
    "name": "Caribou",
@@ -1708,7 +1923,13 @@
    "verbs": [
     "Run",
     "Flock",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -1742,6 +1963,7 @@
     "Branch",
     "Flock",
     "Edge",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -1751,6 +1973,12 @@
     "GCGTCA",
     "GCGCGC",
     "GCGTAA",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAACA",
     "AGACCG",
     "AAAATT",
@@ -1758,9 +1986,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     23
@@ -1786,7 +2014,16 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Smells food under the snow and follows the herd."
   },
   {
    "name": "Fungal network",
@@ -1802,7 +2039,8 @@
    "verbs": [
     "Share",
     "Merge",
-    "Relay"
+    "Relay",
+    "Trap"
    ],
    "senses": [
     {
@@ -1836,7 +2074,8 @@
     "Flock",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "CC",
@@ -1844,6 +2083,7 @@
     "GCGCCC",
     "GCGCTG",
     "GCGCGT",
+    "GCGATT",
     "AGACGC",
     "AGACTG",
     "AAAAAA",
@@ -1851,9 +2091,9 @@
     "TTTTTT",
     "GGGGGG"
    ],
-   "strand": "CCCCCTTGGCGCCCGCGCTGGCGCGTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG",
+   "strand": "CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-CCCCCTTGGCGCCCGCGCTGGCGCGTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     22,
     63
@@ -1878,7 +2118,11 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Trap"
+   ],
+   "commands_why": "Some fungi catch tiny worms in loops."
   },
   {
    "name": "Bat",
@@ -1894,7 +2138,11 @@
    "verbs": [
     "Echo",
     "Fly",
-    "Dodge"
+    "Dodge",
+    "Seek",
+    "Track",
+    "Take",
+    "Attack"
    ],
    "senses": [
     {
@@ -1925,7 +2173,10 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -1936,6 +2187,10 @@
     "GCGCTT",
     "GCGTGA",
     "GCGAGG",
+    "GCGATC",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
     "AGAGAC",
     "AGAGGC",
     "AAATTT",
@@ -1943,9 +2198,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     62
@@ -1976,7 +2231,14 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Take",
+    "Attack"
+   ],
+   "commands_why": "Searches by echo, follows a moth's every turn and takes it from the air."
   },
   {
    "name": "Crow",
@@ -1992,7 +2254,13 @@
    "verbs": [
     "Recall",
     "Signal",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -2026,6 +2294,7 @@
     "Branch",
     "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -2036,6 +2305,12 @@
     "GCGACC",
     "GCGCTC",
     "GCGTGA",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAAAG",
     "AGAGAA",
     "AAACTT",
@@ -2043,9 +2318,9 @@
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
-   "strand_male": "GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFe-GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     3
@@ -2072,7 +2347,16 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Collects, hides and gives things, and mobs what it dislikes."
   },
   {
    "name": "Star lily",
@@ -2162,7 +2446,9 @@
     "dormant_when_empty": false
    },
    "role": "foundation",
-   "realm": "space"
+   "realm": "space",
+   "commands": [],
+   "commands_why": "Rooted in one rock."
   },
   {
    "name": "Deinococcus",
@@ -2253,7 +2539,9 @@
     "dormant_when_empty": true
    },
    "role": "foundation",
-   "realm": "space"
+   "realm": "space",
+   "commands": [],
+   "commands_why": "A microbe."
   },
   {
    "name": "Bar-headed goose",
@@ -2269,7 +2557,10 @@
    "verbs": [
     "Rise",
     "Flock",
-    "Glide"
+    "Glide",
+    "Track",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -2301,6 +2592,7 @@
     "Rhythm",
     "Ring",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -2313,6 +2605,9 @@
     "GCGTGT",
     "GCGCGC",
     "GCGTGC",
+    "GCGACA",
+    "GCGGTT",
+    "GCGTTG",
     "AGAGTG",
     "AGATGA",
     "AAAACT",
@@ -2320,9 +2615,9 @@
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT",
-   "strand_male": "GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT",
+   "strand_male": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFe-GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     42
@@ -2346,7 +2641,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Follow",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Follows the bird in front, and charges at a nest robber."
   },
   {
    "name": "Siphonophore",
@@ -2362,7 +2663,9 @@
    "verbs": [
     "Merge",
     "Drift",
-    "Signal"
+    "Signal",
+    "Trap",
+    "Attack"
    ],
    "senses": [
     {
@@ -2406,6 +2709,8 @@
     "GCGCTG",
     "GCGTAG",
     "GCGCTC",
+    "GCGATT",
+    "GCGGTT",
     "AGAGGT",
     "AGAATA",
     "AAAACT",
@@ -2413,9 +2718,9 @@
     "AAATTT",
     "AAAAAA"
    ],
-   "strand": "ATCCCATTGCGCTGGCGTAGGCGCTCAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA",
+   "strand": "ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFeFe-ATCCCATTGCGCTGGCGTAGGCGCTCAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA-FeFeFeFe",
+   "with_iron": "FeFeFeFe-ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     16
@@ -2439,7 +2744,12 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Trap",
+    "Attack"
+   ],
+   "commands_why": "A curtain of stinging threads."
   },
   {
    "name": "Orca",
@@ -2455,7 +2765,14 @@
    "verbs": [
     "Call",
     "Track",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Stalk",
+    "Trap",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -2487,11 +2804,13 @@
     "Rhythm",
     "Ring",
     "Branch",
+    "Flock",
     "Edge",
     "Spiral",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "AA",
@@ -2499,6 +2818,13 @@
     "GCGCCA",
     "GCGACA",
     "GCGTAA",
+    "GCGATC",
+    "GCGACG",
+    "GCGATT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAGAG",
     "AGAGTG",
     "AAATTT",
@@ -2507,9 +2833,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AACCCTAAGCGCCAGCGACAGCGTAAAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT",
-   "strand_male": "AACCCTAAGCGCCAGCGACAGCGTAAAGAGAGAGAGTGAAATTTAAAACTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AACCCTAAGCGCCAGCGACAGCGTAAAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT",
+   "strand_male": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFeFe-AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     22,
     49
@@ -2544,7 +2870,18 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Trap",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Hunts as a family, rings its prey in, and shares it."
   },
   {
    "name": "Great white shark",
@@ -2560,7 +2897,10 @@
    "verbs": [
     "Swim",
     "Seek",
-    "Dive"
+    "Dive",
+    "Stalk",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -2593,6 +2933,8 @@
     "Ring",
     "Branch",
     "Flock",
+    "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -2602,6 +2944,9 @@
     "GCGTAA",
     "GCGATC",
     "GCGTAC",
+    "GCGACG",
+    "GCGGTT",
+    "GCGTTG",
     "AGATCC",
     "AGACCG",
     "AAACTT",
@@ -2609,9 +2954,9 @@
     "AAAACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTAGGGCGTAAGCGATCGCGTACAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT",
-   "strand_male": "AATTTAGGGCGTAAGCGATCGCGTACAGATCCAGACCGAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTAGGGCGTAAGCGATCGCGTACAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT",
+   "strand_male": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     11
@@ -2646,7 +2991,14 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Finds it by scent, comes from below, and rushes."
   },
   {
    "name": "Moray eel",
@@ -2662,7 +3014,9 @@
    "verbs": [
     "Stalk",
     "Shelter",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Attack"
    ],
    "senses": [
     {
@@ -2696,6 +3050,7 @@
     "Branch",
     "Flock",
     "Edge",
+    "Rest",
     "Orbit",
     "Change"
    ],
@@ -2705,6 +3060,8 @@
     "GCGACG",
     "GCGCAG",
     "GCGTAA",
+    "GCGATC",
+    "GCGGTT",
     "AGACCC",
     "AGAGGC",
     "AAAATT",
@@ -2712,9 +3069,9 @@
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAACTTGCGACGGCGCAGGCGTAAAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "AAAAACTTGCGACGGCGCAGGCGTAAAGACCCAGAGGCAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-AAAAACTTGCGACGGCGCAGGCGTAAAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT",
+   "strand_male": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFe-AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     32
@@ -2746,7 +3103,13 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Attack"
+   ],
+   "commands_why": "Waits in a hole and strikes."
   },
   {
    "name": "Barracuda",
@@ -2762,7 +3125,10 @@
    "verbs": [
     "Swim",
     "Aim",
-    "School"
+    "School",
+    "Stalk",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -2794,8 +3160,10 @@
     "Rhythm",
     "Ring",
     "Branch",
+    "Flock",
     "Edge",
     "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -2805,6 +3173,9 @@
     "GCGTAA",
     "GCGAGC",
     "GCGCAC",
+    "GCGACG",
+    "GCGGTT",
+    "GCGTTG",
     "AGAAAG",
     "AGAGTT",
     "AAAGTT",
@@ -2812,9 +3183,9 @@
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTACCGCGTAAGCGAGCGCGCACAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AATTTACCGCGTAAGCGAGCGCGCACAGAAAGAGAGTTAAAGTTAAAATTTTTTTT",
-   "with_iron": "FeFeFe-AATTTACCGCGTAAGCGAGCGCGCACAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT-FeFeFe",
+   "strand": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT",
+   "strand_male": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTTTTTTT",
+   "with_iron": "FeFeFe-AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     6
@@ -2844,7 +3215,13 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "One burst."
   },
   {
    "name": "Hagfish",
@@ -2860,7 +3237,11 @@
    "verbs": [
     "Shed",
     "Probe",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -2893,6 +3274,7 @@
     "Ring",
     "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Orbit",
     "Change"
@@ -2903,6 +3285,10 @@
     "GCGGCT",
     "GCGAAG",
     "GCGTAA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGACCG",
     "AGAGGC",
     "AAAAAT",
@@ -2910,9 +3296,9 @@
     "AAACGA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGATTGCGGCTGCGAAGGCGTAAAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT",
-   "strand_male": "AAGGGATTGCGGCTGCGAAGGCGTAAAGACCGAGAGGCAAAAATAAAACTTTTTTT",
-   "with_iron": "FeFeFe-AAGGGATTGCGGCTGCGAAGGCGTAAAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT-FeFeFe",
+   "strand": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT",
+   "strand_male": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTTTTTTT",
+   "with_iron": "FeFeFe-AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     43,
     16
@@ -2937,7 +3323,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Finds the dead by smell."
   },
   {
    "name": "Spider crab",
@@ -2953,7 +3346,11 @@
    "verbs": [
     "Shed",
     "Blend",
-    "Wade"
+    "Wade",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -2988,6 +3385,7 @@
     "Edge",
     "Spiral",
     "Rest",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -2996,6 +3394,10 @@
     "GCGGCT",
     "GCGAGT",
     "GCGTAT",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGACAC",
     "AGAGCA",
     "AAAAAT",
@@ -3003,9 +3405,9 @@
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGACCGCGGCTGCGAGTGCGTATAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT",
-   "strand_male": "AAGGGACCGCGGCTGCGAGTGCGTATAGACACAGAGCAAAAAATAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-AAGGGACCGCGGCTGCGAGTGCGTATAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT",
+   "strand_male": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATTTTTTT",
+   "with_iron": "FeFeFeFe-AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     6
@@ -3030,7 +3432,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Collects what it wears on its back."
   },
   {
    "name": "Green sea turtle",
@@ -3046,7 +3455,10 @@
    "verbs": [
     "Swim",
     "Nest",
-    "Align"
+    "Align",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -3077,6 +3489,8 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Edge",
     "Spiral",
     "Drift",
     "Orbit",
@@ -3088,6 +3502,9 @@
     "GCGTAA",
     "GCGGGA",
     "GCGATA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGATGG",
     "AGAAAA",
     "AAAAAC",
@@ -3095,9 +3512,9 @@
     "AACGAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTGAAGCGTAAGCGGGAGCGATAAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT",
-   "strand_male": "AATTTGAAGCGTAAGCGGGAGCGATAAGATGGAGAAAAAAAAACAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTGAAGCGTAAGCGGGAGCGATAAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT",
+   "strand_male": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     33
@@ -3121,7 +3538,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Bites off seagrass and carries shells and weed along."
   },
   {
    "name": "Manatee",
@@ -3137,7 +3560,11 @@
    "verbs": [
     "Endure",
     "Drift",
-    "Call"
+    "Call",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -3172,7 +3599,8 @@
     "Edge",
     "Spiral",
     "Rest",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "AA",
@@ -3180,6 +3608,10 @@
     "GCGGTA",
     "GCGTAG",
     "GCGCCA",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAGGC",
     "AGAGAA",
     "AAAACT",
@@ -3187,9 +3619,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGCTTGCGGTAGCGTAGGCGCCAAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT",
-   "strand_male": "AAGGGCTTGCGGTAGCGTAGGCGCCAAGAGGCAGAGAAAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AAGGGCTTGCGGTAGCGTAGGCGCCAAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT",
+   "strand_male": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     32
@@ -3215,7 +3647,14 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Goes where the others go and carries weed. It harms no one."
   },
   {
    "name": "Sea urchin",
@@ -3231,7 +3670,10 @@
    "verbs": [
     "Cling",
     "Probe",
-    "Wade"
+    "Wade",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -3262,7 +3704,9 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Edge",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -3271,6 +3715,9 @@
     "GCGCTA",
     "GCGAAG",
     "GCGTAT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAATA",
     "AGAGGC",
     "AAAAAC",
@@ -3278,9 +3725,9 @@
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGCAAGCGCTAGCGAAGGCGTATAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT",
-   "strand_male": "AAGGGCAAGCGCTAGCGAAGGCGTATAGAATAAGAGGCAAAAACAAAAATTTTTTT",
-   "with_iron": "FeFe-AAGGGCAAGCGCTAGCGAAGGCGTATAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT",
+   "strand_male": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTT",
+   "with_iron": "FeFe-AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     43,
     17
@@ -3306,7 +3753,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Covers itself with shells and stones."
   },
   {
    "name": "Parrotfish",
@@ -3322,7 +3775,10 @@
    "verbs": [
     "School",
     "Cocoon",
-    "Swim"
+    "Swim",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -3357,7 +3813,8 @@
     "Flock",
     "Edge",
     "Rest",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "AA",
@@ -3365,6 +3822,9 @@
     "GCGCAC",
     "GCGGGT",
     "GCGTAA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAC",
     "AGACAC",
     "AAACTT",
@@ -3372,9 +3832,9 @@
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AACCCGTTGCGCACGCGGGTGCGTAAAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AACCCGTTGCGCACGCGGGTGCGTAAAGAAACAGACACAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFe-AACCCGTTGCGCACGCGGGTGCGTAAAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT-FeFe",
+   "strand": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT",
+   "strand_male": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTTTTTTT",
+   "with_iron": "FeFe-AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     48
@@ -3400,7 +3860,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Bites off coral and leaves sand."
   },
   {
    "name": "Tiger",
@@ -3416,7 +3882,12 @@
    "verbs": [
     "Stalk",
     "Leap",
-    "Swim"
+    "Swim",
+    "Seek",
+    "Track",
+    "Take",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -3447,7 +3918,9 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -3460,6 +3933,11 @@
     "GCGACG",
     "GCGTCT",
     "GCGTAA",
+    "GCGATC",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
     "AGAATG",
     "AGAGAG",
     "AAACTT",
@@ -3467,9 +3945,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAAGTTGCGACGGCGTCTGCGTAAAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CCAAAGTTGCGACGGCGTCTGCGTAAAGAATGAGAGAGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCAAAGTTGCGACGGCGTCTGCGTAAAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     48
@@ -3502,7 +3980,16 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Take",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Stalks, rushes, and drags its kill away."
   },
   {
    "name": "Brown bear",
@@ -3518,7 +4005,14 @@
    "verbs": [
     "Sleep",
     "Dig",
-    "Climb"
+    "Climb",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -3551,7 +4045,9 @@
     "Ring",
     "Branch",
     "Flock",
+    "Edge",
     "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -3561,6 +4057,13 @@
     "GCGGTC",
     "GCGGCG",
     "GCGTCC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGACCG",
     "AGAGGC",
     "AAAATT",
@@ -3568,9 +4071,9 @@
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGTAAGCGGTCGCGGCGGCGTCCAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT",
-   "strand_male": "CCGGGTAAGCGGTCGCGGCGGCGTCCAGACCGAGAGGCAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCGGGTAAGCGGTCGCGGCGGCGTCCAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT",
+   "strand_male": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     49
@@ -3605,7 +4108,17 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Smells food from miles away, gathers berries, buries what is left, and charges."
   },
   {
    "name": "Red fox",
@@ -3621,7 +4134,14 @@
    "verbs": [
     "Trace",
     "Store",
-    "Run"
+    "Run",
+    "Seek",
+    "Stalk",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -3653,8 +4173,10 @@
     "Rhythm",
     "Ring",
     "Branch",
+    "Flock",
     "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -3665,6 +4187,13 @@
     "GCGACT",
     "GCGGCC",
     "GCGTCA",
+    "GCGATC",
+    "GCGACG",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAGAC",
     "AGATGG",
     "AAACTT",
@@ -3673,9 +4202,9 @@
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAATGGGCGACTGCGGCCGCGTCAAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT",
-   "strand_male": "CCAAATGGGCGACTGCGGCCGCGTCAAGAGACAGATGGAAACTTAAAAATTGTGCTTTTTTT",
-   "with_iron": "FeFeFe-CCAAATGGGCGACTGCGGCCGCGTCAAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT-FeFeFe",
+   "strand": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT",
+   "strand_male": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTTTTTTT",
+   "with_iron": "FeFeFe-CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     59
@@ -3702,7 +4231,17 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Stalks mice under snow and buries what it does not eat."
   },
   {
    "name": "Stoat",
@@ -3718,7 +4257,13 @@
    "verbs": [
     "Run",
     "Dodge",
-    "Dance"
+    "Dance",
+    "Seek",
+    "Stalk",
+    "Track",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -3753,7 +4298,9 @@
     "Flock",
     "Edge",
     "Spiral",
-    "Orbit"
+    "Rest",
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "CC",
@@ -3761,6 +4308,12 @@
     "GCGTCA",
     "GCGAGG",
     "GCGCGA",
+    "GCGATC",
+    "GCGACG",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGACCC",
     "AGAGAC",
     "AAACTT",
@@ -3768,9 +4321,9 @@
     "AAAACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCAAGCGTCAGCGAGGGCGCGAAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT",
-   "strand_male": "CCTTTCAAGCGTCAGCGAGGGCGCGAAGACCCAGAGACAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFeFe-CCTTTCAAGCGTCAGCGAGGGCGCGAAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT",
+   "strand_male": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFeFe-CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     17
@@ -3795,7 +4348,16 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Follows prey into its hole and stores it."
   },
   {
    "name": "Spotted hyena",
@@ -3811,7 +4373,13 @@
    "verbs": [
     "Call",
     "Track",
-    "Run"
+    "Run",
+    "Seek",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -3845,6 +4413,8 @@
     "Flock",
     "Edge",
     "Spiral",
+    "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -3854,6 +4424,12 @@
     "GCGCCA",
     "GCGACA",
     "GCGTCA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGACCG",
     "AGAGAG",
     "AAAACT",
@@ -3861,9 +4437,9 @@
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCATAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT",
-   "strand_male": "CCCCCATAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAACTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-CCCCCATAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT",
+   "strand_male": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFe-CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     13
@@ -3888,7 +4464,17 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Follows for miles, charges and carries bones to the den."
   },
   {
    "name": "Burying beetle",
@@ -3904,7 +4490,11 @@
    "verbs": [
     "Dig",
     "Share",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -3935,6 +4525,7 @@
    "can_host": [
     "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -3947,6 +4538,10 @@
     "GCGGCG",
     "GCGCCC",
     "GCGTGA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGACCG",
     "AGAGCC",
     "AAACTT",
@@ -3954,9 +4549,9 @@
     "AAACTC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGTCCGCGGCGGCGCCCGCGTGAAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT",
-   "strand_male": "CCGGGTCCGCGGCGGCGCCCGCGTGAAGACCGAGAGCCAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CCGGGTCCGCGGCGGCGCCCGCGTGAAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT-FeFe",
+   "strand": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT",
+   "strand_male": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFe-CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     43,
     54
@@ -3981,7 +4576,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Finds the dead by smell and buries them."
   },
   {
    "name": "Hare",
@@ -3997,7 +4599,10 @@
    "verbs": [
     "Run",
     "Leap",
-    "Dodge"
+    "Dodge",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -4027,6 +4632,7 @@
    },
    "can_host": [
     "Rhythm",
+    "Branch",
     "Edge",
     "Spiral",
     "Orbit",
@@ -4038,6 +4644,9 @@
     "GCGTCA",
     "GCGTCT",
     "GCGAGG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAGAA",
     "AGAGCA",
     "AAACTT",
@@ -4045,9 +4654,9 @@
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTAGAGCGTCAGCGTCTGCGAGGAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
-   "strand_male": "CCTTTAGAGCGTCAGCGTCTGCGAGGAGAGAAAGAGCAAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CCTTTAGAGCGTCAGCGTCTGCGAGGAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFe",
+   "strand": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
+   "strand_male": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFe-CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     9
@@ -4071,7 +4680,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Carries a little, as the pack animal of its planet."
   },
   {
    "name": "Giant tortoise",
@@ -4087,7 +4702,10 @@
    "verbs": [
     "Endure",
     "Store",
-    "Climb"
+    "Climb",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -4118,8 +4736,10 @@
    "can_host": [
     "Rhythm",
     "Branch",
+    "Edge",
     "Spiral",
     "Rest",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -4128,6 +4748,9 @@
     "GCGGTA",
     "GCGGCC",
     "GCGTCC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAA",
     "AGATAT",
     "AAAAAT",
@@ -4135,9 +4758,9 @@
     "AAAAGC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGATAGCGGTAGCGGCCGCGTCCAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT",
-   "strand_male": "CCGGGATAGCGGTAGCGGCCGCGTCCAGAAAAAGATATAAAAATAAAAAATTTTTT",
-   "with_iron": "FeFeFeFeFe-CCGGGATAGCGGTAGCGGCCGCGTCCAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT",
+   "strand_male": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAATTTTTT",
+   "with_iron": "FeFeFeFeFe-CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     13
@@ -4163,7 +4786,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Slow, but it carries much."
   },
   {
    "name": "Bison",
@@ -4179,7 +4808,13 @@
    "verbs": [
     "Guard",
     "Weather",
-    "Run"
+    "Run",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -4215,6 +4850,7 @@
     "Edge",
     "Rest",
     "Drift",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -4223,6 +4859,12 @@
     "GCGCCG",
     "GCGGTG",
     "GCGTCA",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGACCG",
     "AGAGCG",
     "AAAACT",
@@ -4230,9 +4872,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCTGGGCGCCGGCGGTGGCGTCAAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCCCCTGGGCGCCGGCGGTGGCGTCAAGACCGAGAGCGAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCCCCTGGGCGCCGGCGGTGGCGTCAAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     22,
     59
@@ -4256,7 +4898,16 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Moves with the herd, and charges."
   },
   {
    "name": "Kangaroo",
@@ -4272,7 +4923,12 @@
    "verbs": [
     "Leap",
     "Carry",
-    "Shelter"
+    "Shelter",
+    "Track",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -4302,9 +4958,12 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
+    "Branch",
     "Flock",
     "Edge",
     "Spiral",
+    "Rest",
     "Orbit",
     "Change"
    ],
@@ -4314,6 +4973,11 @@
     "GCGTCT",
     "GCGTCG",
     "GCGCAG",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAGAA",
     "AGAAAA",
     "AAAATT",
@@ -4322,9 +4986,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCGGGCGTCTGCGTCGGCGCAGAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCTTTCGGGCGTCTGCGTCGGCGCAGAGAGAAAGAAAAAAAATTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-CCTTTCGGGCGTCTGCGTCGGCGCAGAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     27
@@ -4348,7 +5012,15 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Has a pocket, and kicks."
   },
   {
    "name": "Golden eagle",
@@ -4364,7 +5036,14 @@
    "verbs": [
     "Scout",
     "Dive",
-    "Nest"
+    "Nest",
+    "Seek",
+    "Stalk",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -4395,11 +5074,14 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "GG",
@@ -4407,6 +5089,13 @@
     "GCGAGA",
     "GCGTAC",
     "GCGGGA",
+    "GCGATC",
+    "GCGACG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAAAG",
     "AGAACG",
     "AAATTT",
@@ -4414,9 +5103,9 @@
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAAGTGGCGAGAGCGTACGCGGGAAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGAAAGTGGCGAGAGCGTACGCGGGAAGAAAGAGAACGAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGAAAGTGGCGAGAGCGTACGCGGGAAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     47
@@ -4459,7 +5148,17 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Searches from high up, dives at prey, and brings sticks and food to its nest."
   },
   {
    "name": "Great horned owl",
@@ -4475,7 +5174,11 @@
    "verbs": [
     "Seek",
     "Blend",
-    "Glide"
+    "Glide",
+    "Stalk",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -4506,6 +5209,8 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Flock",
     "Spiral",
     "Rest",
     "Drift",
@@ -4518,6 +5223,10 @@
     "GCGATC",
     "GCGAGT",
     "GCGTGC",
+    "GCGACG",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAGAC",
     "AGAATG",
     "AAATTT",
@@ -4525,9 +5234,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATGTGCGATCGCGAGTGCGTGCAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGAAATGTGCGATCGCGAGTGCGTGCAGAGACAGAATGAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-GGAAATGTGCGATCGCGAGTGCGTGCAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFe-GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     60
@@ -4570,7 +5279,15 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Comes without a sound."
   },
   {
    "name": "Peregrine falcon",
@@ -4586,7 +5303,12 @@
    "verbs": [
     "Dive",
     "Aim",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Track",
+    "Take",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -4617,10 +5339,13 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "GG",
@@ -4628,6 +5353,11 @@
     "GCGTAC",
     "GCGAGC",
     "GCGTGA",
+    "GCGATC",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
     "AGAAAG",
     "AGAGTT",
     "AAATTT",
@@ -4635,9 +5365,9 @@
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTGAGGCGTACGCGAGCGCGTGAAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT",
-   "strand_male": "GGTTTGAGGCGTACGCGAGCGCGTGAAGAAAGAGAGTTAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-GGTTTGAGGCGTACGCGAGCGCGTGAAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFe-GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     35
@@ -4670,7 +5400,15 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Take",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "The fastest dive there is."
   },
   {
    "name": "Dragonfly",
@@ -4686,7 +5424,12 @@
    "verbs": [
     "Aim",
     "Hover",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Track",
+    "Trap",
+    "Take",
+    "Attack"
    ],
    "senses": [
     {
@@ -4716,8 +5459,11 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
     "Branch",
+    "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -4728,6 +5474,11 @@
     "GCGAGC",
     "GCGTGG",
     "GCGTGA",
+    "GCGATC",
+    "GCGACA",
+    "GCGATT",
+    "GCGCCT",
+    "GCGGTT",
     "AGAAAA",
     "AGAAGA",
     "AAATTT",
@@ -4735,9 +5486,9 @@
     "ACTTAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATCCGCGAGCGCGTGGGCGTGAAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT",
-   "strand_male": "GGAAATCCGCGAGCGCGTGGGCGTGAAGAAAAAGAAGAAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFe-GGAAATCCGCGAGCGCGTGGGCGTGAAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT-FeFe",
+   "strand": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT",
+   "strand_male": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFe-GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     54
@@ -4765,7 +5516,15 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Trap",
+    "Take",
+    "Attack"
+   ],
+   "commands_why": "Follows a fly and catches it in a basket of its legs."
   },
   {
    "name": "Griffon vulture",
@@ -4781,7 +5540,12 @@
    "verbs": [
     "Glide",
     "Scout",
-    "Share"
+    "Share",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -4817,7 +5581,8 @@
     "Spiral",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "GG",
@@ -4825,6 +5590,11 @@
     "GCGTGC",
     "GCGAGA",
     "GCGCCC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAG",
     "AGAGTG",
     "AAACTT",
@@ -4832,9 +5602,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTACAGCGTGCGCGAGAGCGCCCAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGTTTACAGCGTGCGCGAGAGCGCCCAGAAAGAGAGTGAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-GGTTTACAGCGTGCGCGAGAGCGCCCAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFe-GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     5
@@ -4859,7 +5629,15 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Watches the other vultures and follows them down."
   },
   {
    "name": "Marabou stork",
@@ -4875,7 +5653,12 @@
    "verbs": [
     "Nest",
     "Wade",
-    "Time"
+    "Time",
+    "Seek",
+    "Stalk",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -4905,6 +5688,10 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Orbit",
@@ -4916,6 +5703,11 @@
     "GCGGGA",
     "GCGTAT",
     "GCGAAT",
+    "GCGATC",
+    "GCGACG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAA",
     "AGATAA",
     "AAAATT",
@@ -4923,9 +5715,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGGGGTATGCGGGAGCGTATGCGAATAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGGGGTATGCGGGAGCGTATGCGAATAGAAAAAGATAAAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-GGGGGTATGCGGGAGCGTATGCGAATAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFe-GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     52
@@ -4950,7 +5742,15 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Walks up slowly and picks things out."
   },
   {
    "name": "Hummingbird",
@@ -4966,7 +5766,12 @@
    "verbs": [
     "Hover",
     "Pollinate",
-    "Sleep"
+    "Sleep",
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -4999,9 +5804,11 @@
     "Ring",
     "Branch",
     "Flock",
+    "Edge",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "GG",
@@ -5009,6 +5816,11 @@
     "GCGTGG",
     "GCGCGG",
     "GCGGTC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGAACC",
     "AGAAAC",
     "AAATTT",
@@ -5016,9 +5828,9 @@
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTGCCGCGTGGGCGCGGGCGGTCAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGTTTGCCGCGTGGGCGCGGGCGGTCAGAACCAGAAACAAATTTAAATTTTTTTTT",
-   "with_iron": "FeFe-GGTTTGCCGCGTGGGCGCGGGCGGTCAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT-FeFe",
+   "strand": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTTTTTTT",
+   "with_iron": "FeFe-GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     38
@@ -5042,7 +5854,15 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Collect",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Collects nectar, and dives at rivals."
   },
   {
    "name": "Monarch butterfly",
@@ -5058,7 +5878,8 @@
    "verbs": [
     "Fly",
     "Align",
-    "Flock"
+    "Flock",
+    "Seek"
    ],
    "senses": [
     {
@@ -5102,6 +5923,7 @@
     "GCGTGA",
     "GCGATA",
     "GCGCGC",
+    "GCGATC",
     "AGATGG",
     "AGACAC",
     "AAAAAC",
@@ -5109,9 +5931,9 @@
     "ACGATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTCACGCGTGAGCGATAGCGCGCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT",
-   "strand_male": "GGTTTCACGCGTGAGCGATAGCGCGCAGATGGAGACACAAAAACAAAACTTTTTTT",
-   "with_iron": "FeFe-GGTTTCACGCGTGAGCGATAGCGCGCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT-FeFe",
+   "strand": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT",
+   "strand_male": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTTTTTTT",
+   "with_iron": "FeFe-GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     18
@@ -5135,7 +5957,11 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search"
+   ],
+   "commands_why": "Finds one kind of plant across a continent."
   },
   {
    "name": "Flying fox",
@@ -5151,7 +5977,11 @@
    "verbs": [
     "Pollinate",
     "Seed",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -5182,6 +6012,7 @@
    "can_host": [
     "Branch",
     "Flock",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -5194,6 +6025,10 @@
     "GCGCGG",
     "GCGGGC",
     "GCGTGA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAATG",
     "AGACCG",
     "AAACTT",
@@ -5201,9 +6036,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCGTGGCGCGGGCGGGCGCGTGAAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGCCCGTGGCGCGGGCGGGCGCGTGAAGAATGAGACCGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFe-GGCCCGTGGCGCGGGCGGGCGCGTGAAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFe",
+   "strand": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFe-GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     22,
     47
@@ -5227,7 +6062,14 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Finds fruit, and drops the seeds elsewhere."
   },
   {
    "name": "Macaw",
@@ -5243,7 +6085,12 @@
    "verbs": [
     "Call",
     "Mimic",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -5287,6 +6134,11 @@
     "GCGCCA",
     "GCGAAC",
     "GCGTGA",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAG",
     "AGAGAA",
     "AAACTT",
@@ -5295,9 +6147,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCTATGCGCCAGCGAACGCGTGAAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGCCCTATGCGCCAGCGAACGCGTGAAGAAAGAGAGAAAAACTTAAACTTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-GGCCCTATGCGCCAGCGAACGCGTGAAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     52
@@ -5323,7 +6175,15 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Picks up anything it can hold in a foot."
   },
   {
    "name": "Comet hound",
@@ -5339,7 +6199,14 @@
    "verbs": [
     "Orbit",
     "Call",
-    "Weather"
+    "Weather",
+    "Seek",
+    "Stalk",
+    "Track",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
    ],
    "senses": [
     {
@@ -5384,6 +6251,13 @@
     "GCGTTC",
     "GCGCCA",
     "GCGGTG",
+    "GCGATC",
+    "GCGACG",
+    "GCGACA",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
+    "GCGTTT",
     "AGACCG",
     "AGATTG",
     "AAAAAT",
@@ -5391,9 +6265,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTTTTCGCGCGTTCGCGCCAGCGGTGAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "TTTTTCGCGCGTTCGCGCCAGCGGTGAGACCGAGATTGAAAAATAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-TTTTTCGCGCGTTCGCGCCAGCGGTGAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     26
@@ -5424,7 +6298,17 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Take",
+    "Attack",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "The wolf of the orbits."
   },
   {
    "name": "Shade leviathan",
@@ -5440,7 +6324,11 @@
    "verbs": [
     "Stalk",
     "Signal",
-    "Sail"
+    "Sail",
+    "Seek",
+    "Trap",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -5472,6 +6360,7 @@
     "Rhythm",
     "Ring",
     "Flock",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -5482,6 +6371,10 @@
     "GCGACG",
     "GCGCTC",
     "GCGTTA",
+    "GCGATC",
+    "GCGATT",
+    "GCGGTT",
+    "GCGTTG",
     "AGAATG",
     "AGATTA",
     "AAAATT",
@@ -5489,8 +6382,8 @@
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "TTAAACTCGCGACGGCGCTCGCGTTAAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-TTAAACTCGCGACGGCGCTCGCGTTAAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     30
@@ -5518,7 +6411,15 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Trap",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Dark, patient, and then very fast."
   },
   {
    "name": "Ring eel",
@@ -5534,7 +6435,11 @@
    "verbs": [
     "Trace",
     "Signal",
-    "Orbit"
+    "Orbit",
+    "Seek",
+    "Stalk",
+    "Track",
+    "Attack"
    ],
    "senses": [
     {
@@ -5566,6 +6471,9 @@
     "Rhythm",
     "Ring",
     "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
     "Orbit",
     "Change"
    ],
@@ -5575,6 +6483,10 @@
     "GCGACT",
     "GCGCTC",
     "GCGTTC",
+    "GCGATC",
+    "GCGACG",
+    "GCGACA",
+    "GCGGTT",
     "AGATCC",
     "AGATTT",
     "AAAATT",
@@ -5582,9 +6494,9 @@
     "AAAGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTAAATCTGCGACTGCGCTCGCGTTCAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT",
-   "strand_male": "TTAAATCTGCGACTGCGCTCGCGTTCAGATCCAGATTTAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-TTAAATCTGCGACTGCGCTCGCGTTCAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT",
+   "strand_male": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFe-TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     56
@@ -5612,7 +6524,14 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Attack"
+   ],
+   "commands_why": "Follows one trail among ten thousand stones."
   },
   {
    "name": "Spark spider",
@@ -5628,7 +6547,12 @@
    "verbs": [
     "Build",
     "Time",
-    "Drift"
+    "Drift",
+    "Trap",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -5663,6 +6587,7 @@
     "Flock",
     "Edge",
     "Spiral",
+    "Rest",
     "Orbit",
     "Change"
    ],
@@ -5672,6 +6597,11 @@
     "GCGGAA",
     "GCGAAT",
     "GCGTAG",
+    "GCGATT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGAGCG",
     "AGATCC",
     "AAAATT",
@@ -5679,8 +6609,8 @@
     "AAATGT",
     "AAAAAA"
    ],
-   "strand": "TTGGGACAGCGGAAGCGAATGCGTAGAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA",
-   "with_iron": "FeFeFe-TTGGGACAGCGGAAGCGAATGCGTAGAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA-FeFeFe",
+   "strand": "TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA",
+   "with_iron": "FeFeFe-TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     43,
     5
@@ -5707,7 +6637,15 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Trap",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Its web hangs on nothing."
   },
   {
    "name": "Dust crab",
@@ -5723,7 +6661,11 @@
    "verbs": [
     "Filter",
     "Cling",
-    "Drift"
+    "Drift",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -5754,7 +6696,10 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
+    "Edge",
     "Spiral",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -5763,6 +6708,10 @@
     "GCGGAC",
     "GCGCTA",
     "GCGTAG",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGACTC",
     "AGAGGC",
     "AAAAAT",
@@ -5770,8 +6719,8 @@
     "AAACAT",
     "AAAAAA"
    ],
-   "strand": "TTGGGCTCGCGGACGCGCTAGCGTAGAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA",
-   "with_iron": "FeFeFe-TTGGGCTCGCGGACGCGCTAGCGTAGAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA-FeFeFe",
+   "strand": "TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA",
+   "with_iron": "FeFeFe-TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     43,
     30
@@ -5796,7 +6745,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Sweeps up dust."
   },
   {
    "name": "Wreck worm",
@@ -5812,7 +6768,11 @@
    "verbs": [
     "Cling",
     "Filter",
-    "Drift"
+    "Drift",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -5846,6 +6806,7 @@
     "Branch",
     "Edge",
     "Spiral",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -5854,6 +6815,10 @@
     "GCGCTA",
     "GCGGAC",
     "GCGTAG",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGACTC",
     "AGATAC",
     "AAAAAC",
@@ -5861,8 +6826,8 @@
     "AAACTC",
     "AAAAAA"
    ],
-   "strand": "TTCCCAGGGCGCTAGCGGACGCGTAGAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA",
-   "with_iron": "FeFeFeFe-TTCCCAGGGCGCTAGCGGACGCGTAGAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA-FeFeFeFe",
+   "strand": "TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA",
+   "with_iron": "FeFeFeFe-TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     11
@@ -5887,7 +6852,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Finds old hulls and takes them apart."
   },
   {
    "name": "Crater hopper",
@@ -5903,7 +6875,8 @@
    "verbs": [
     "Leap",
     "Flock",
-    "Endure"
+    "Endure",
+    "Seek"
    ],
    "senses": [
     {
@@ -5937,7 +6910,8 @@
     "Edge",
     "Rest",
     "Drift",
-    "Orbit"
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "TT",
@@ -5945,6 +6919,7 @@
     "GCGTCT",
     "GCGCGC",
     "GCGGTA",
+    "GCGATC",
     "AGAGCA",
     "AGATTA",
     "AAAACT",
@@ -5952,9 +6927,9 @@
     "AAAACC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTTTTGCGGCGTCTGCGCGCGCGGTAAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT",
-   "strand_male": "TTTTTGCGGCGTCTGCGCGCGCGGTAAGAGCAAGATTAAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFe-TTTTTGCGGCGTCTGCGCGCGCGGTAAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT-FeFeFe",
+   "strand": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT",
+   "strand_male": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTTTTTTT",
+   "with_iron": "FeFeFe-TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     39
@@ -5980,7 +6955,11 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Search"
+   ],
+   "commands_why": "One long jump shows a lot of ground."
   },
   {
    "name": "Regolith snail",
@@ -6072,7 +7051,9 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [],
+   "commands_why": "Slower than the moon turns."
   },
   {
    "name": "Glass beetle",
@@ -6088,7 +7069,10 @@
    "verbs": [
     "Match",
     "Shed",
-    "Drift"
+    "Drift",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -6119,6 +7103,7 @@
    "can_host": [
     "Rhythm",
     "Ring",
+    "Branch",
     "Flock",
     "Edge",
     "Orbit",
@@ -6130,6 +7115,9 @@
     "GCGAAA",
     "GCGGCT",
     "GCGTAG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAACA",
     "AGATAT",
     "AAAATT",
@@ -6137,8 +7125,8 @@
     "AAAGCT",
     "AAAAAA"
    ],
-   "strand": "TTAAACGGGCGAAAGCGGCTGCGTAGAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA",
-   "with_iron": "FeFeFe-TTAAACGGGCGAAAGCGGCTGCGTAGAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA-FeFeFe",
+   "strand": "TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA",
+   "with_iron": "FeFeFe-TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     1,
     27
@@ -6164,7 +7152,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Picks grains of glass out of the dust."
   },
   {
    "name": "Halo jelly",
@@ -6180,7 +7174,8 @@
    "verbs": [
     "Merge",
     "Bloom",
-    "Drift"
+    "Drift",
+    "Trap"
    ],
    "senses": [
     {
@@ -6215,6 +7210,7 @@
     "Spiral",
     "Rest",
     "Drift",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -6223,6 +7219,7 @@
     "GCGCTG",
     "GCGGGG",
     "GCGTAG",
+    "GCGATT",
     "AGAATA",
     "AGATGA",
     "AAAAAT",
@@ -6231,8 +7228,8 @@
     "AACGAT",
     "AAAAAA"
    ],
-   "strand": "TTCCCTGTGCGCTGGCGGGGGCGTAGAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA",
-   "with_iron": "FeFeFe-TTCCCTGTGCGCTGGCGGGGGCGTAGAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA-FeFeFe",
+   "strand": "TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA",
+   "with_iron": "FeFeFe-TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     22,
     60
@@ -6258,7 +7255,11 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "space"
+   "realm": "space",
+   "commands": [
+    "Trap"
+   ],
+   "commands_why": "A drifting net."
   },
   {
    "name": "Saltwater crocodile",
@@ -6274,7 +7275,11 @@
    "verbs": [
     "Endure",
     "Guard",
-    "Wade"
+    "Wade",
+    "Stalk",
+    "Take",
+    "Attack",
+    "Charge"
    ],
    "senses": [
     {
@@ -6307,6 +7312,7 @@
     "Branch",
     "Flock",
     "Rest",
+    "Drift",
     "Orbit",
     "Change"
    ],
@@ -6316,6 +7322,10 @@
     "GCGGTA",
     "GCGCCG",
     "GCGTAT",
+    "GCGACG",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTG",
     "AGAGCC",
     "AGAGTT",
     "AAAATT",
@@ -6323,9 +7333,9 @@
     "AAATAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ACGGGTCTGCGGTAGCGCCGGCGTATAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT",
-   "strand_male": "ACGGGTCTGCGGTAGCGCCGGCGTATAGAGCCAGAGTTAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-ACGGGTCTGCGGTAGCGCCGGCGTATAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT",
+   "strand_male": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     56
@@ -6370,7 +7380,14 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Stalk",
+    "Take",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Lies still, then rushes."
   },
   {
    "name": "Giant squid",
@@ -6386,7 +7403,10 @@
    "verbs": [
     "Seek",
     "Probe",
-    "Swim"
+    "Swim",
+    "Stalk",
+    "Take",
+    "Attack"
    ],
    "senses": [
     {
@@ -6416,6 +7436,10 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -6426,6 +7450,9 @@
     "GCGATC",
     "GCGAAG",
     "GCGTAA",
+    "GCGACG",
+    "GCGCCT",
+    "GCGGTT",
     "AGAATG",
     "AGAGGC",
     "AAAATT",
@@ -6433,9 +7460,9 @@
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ATAAATTTGCGATCGCGAAGGCGTAAAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT",
-   "strand_male": "ATAAATTTGCGATCGCGAAGGCGTAAAGAATGAGAGGCAAAATTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-ATAAATTTGCGATCGCGAAGGCGTAAAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT",
+   "strand_male": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFe-ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     64
@@ -6470,7 +7497,14 @@
     "dormant_when_empty": false
    },
    "role": "alpha",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Take",
+    "Attack"
+   ],
+   "commands_why": "Two long arms that seize."
   },
   {
    "name": "Clouded leopard",
@@ -6486,7 +7520,11 @@
    "verbs": [
     "Blend",
     "Climb",
-    "Leap"
+    "Leap",
+    "Seek",
+    "Stalk",
+    "Take",
+    "Attack"
    ],
    "senses": [
     {
@@ -6516,7 +7554,9 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
     "Branch",
+    "Flock",
     "Spiral",
     "Rest",
     "Orbit",
@@ -6528,6 +7568,10 @@
     "GCGAGT",
     "GCGTCC",
     "GCGTCT",
+    "GCGATC",
+    "GCGACG",
+    "GCGCCT",
+    "GCGGTT",
     "AGAATC",
     "AGAGAG",
     "AAACTT",
@@ -6535,9 +7579,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGAAAGCCGCGAGTGCGTCCGCGTCTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CGAAAGCCGCGAGTGCGTCCGCGTCTAGAATCAGAGAGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-CGAAAGCCGCGAGTGCGTCCGCGTCTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFe-CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     38
@@ -6570,7 +7614,14 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Stalk",
+    "Take",
+    "Attack"
+   ],
+   "commands_why": "Hunts along the branches and hauls its prey up."
   },
   {
    "name": "Anglerfish",
@@ -6586,7 +7637,9 @@
    "verbs": [
     "Aim",
     "Signal",
-    "Drift"
+    "Drift",
+    "Trap",
+    "Attack"
    ],
    "senses": [
     {
@@ -6619,6 +7672,7 @@
     "Ring",
     "Flock",
     "Rest",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -6627,6 +7681,8 @@
     "GCGAGC",
     "GCGCTC",
     "GCGTAG",
+    "GCGATT",
+    "GCGGTT",
     "AGAGTC",
     "AGAATC",
     "AAAACT",
@@ -6634,9 +7690,9 @@
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ATAAACGCGCGAGCGCGCTCGCGTAGAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "ATAAACGCGCGAGCGCGCTCGCGTAGAGAGTCAGAATCAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFe-ATAAACGCGCGAGCGCGCTCGCGTAGAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT-FeFeFe",
+   "strand": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT",
+   "strand_male": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTTTTTTT",
+   "with_iron": "FeFeFe-ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     26
@@ -6666,7 +7722,12 @@
     "dormant_when_empty": false
    },
    "role": "beta",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Trap",
+    "Attack"
+   ],
+   "commands_why": "A light, and then teeth."
   },
   {
    "name": "Ghost crab",
@@ -6682,7 +7743,11 @@
    "verbs": [
     "Dodge",
     "Dig",
-    "Run"
+    "Run",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -6712,6 +7777,7 @@
    },
    "can_host": [
     "Rhythm",
+    "Branch",
     "Flock",
     "Edge",
     "Orbit",
@@ -6723,6 +7789,10 @@
     "GCGAGG",
     "GCGGCG",
     "GCGTCA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAGCA",
     "AGAAAA",
     "AAAATT",
@@ -6730,9 +7800,9 @@
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CAAAAGCGGCGAGGGCGGCGGCGTCAAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT",
-   "strand_male": "CAAAAGCGGCGAGGGCGGCGGCGTCAAGAGCAAGAAAAAAAATTAAACTTTTTTTT",
-   "with_iron": "FeFe-CAAAAGCGGCGAGGGCGGCGGCGTCAAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT-FeFe",
+   "strand": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT",
+   "strand_male": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTTTTTTT",
+   "with_iron": "FeFe-CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     39
@@ -6757,7 +7827,14 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Sifts sand and carries it out of its hole."
   },
   {
    "name": "Andean condor",
@@ -6773,7 +7850,12 @@
    "verbs": [
     "Rise",
     "Scout",
-    "Glide"
+    "Glide",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -6803,6 +7885,9 @@
    },
    "can_host": [
     "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
     "Spiral",
     "Rest",
     "Drift",
@@ -6815,6 +7900,11 @@
     "GCGTGT",
     "GCGAGA",
     "GCGTGC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAAAG",
     "AGAGTG",
     "AAACTT",
@@ -6822,9 +7912,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTTTTAAAGCGTGTGCGAGAGCGTGCAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GTTTTAAAGCGTGTGCGAGAGCGTGCAGAAAGAGAGTGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GTTTTAAAGCGTGTGCGAGAGCGTGCAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
+   "strand_male": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     1
@@ -6849,7 +7939,15 @@
     "dormant_when_empty": false
    },
    "role": "scavenger",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Searches a whole mountain range, and follows other birds to food."
   },
   {
    "name": "Marine iguana",
@@ -6865,7 +7963,10 @@
    "verbs": [
     "Flock",
     "Shed",
-    "Dive"
+    "Dive",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -6900,6 +8001,7 @@
     "Flock",
     "Edge",
     "Spiral",
+    "Orbit",
     "Change"
    ],
    "blocks": [
@@ -6908,6 +8010,9 @@
     "GCGCGC",
     "GCGGCT",
     "GCGTAC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGATAT",
     "AGACAC",
     "AAAAAC",
@@ -6915,9 +8020,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CACCCGAAGCGCGCGCGGCTGCGTACAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CACCCGAAGCGCGCGCGGCTGCGTACAGATATAGACACAAAAACAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-CACCCGAAGCGCGCGCGGCTGCGTACAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATTTTTTT",
+   "with_iron": "FeFeFeFe-CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     33
@@ -6941,7 +8046,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "sea"
+   "realm": "sea",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Dives for weed."
   },
   {
    "name": "Sloth",
@@ -6957,7 +8068,10 @@
    "verbs": [
     "Cling",
     "Shelter",
-    "Climb"
+    "Climb",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -6990,7 +8104,9 @@
     "Ring",
     "Branch",
     "Edge",
-    "Spiral"
+    "Spiral",
+    "Orbit",
+    "Change"
    ],
    "blocks": [
     "CG",
@@ -6998,6 +8114,9 @@
     "GCGCTA",
     "GCGCAG",
     "GCGTCC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAGGC",
     "AGACCC",
     "AAAAAC",
@@ -7005,9 +8124,9 @@
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGCCCAGAGCGCTAGCGCAGGCGTCCAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT",
-   "strand_male": "CGCCCAGAGCGCTAGCGCAGGCGTCCAGAGGCAGACCCAAAAACAAAAACTTTTTT",
-   "with_iron": "FeFeFeFe-CGCCCAGAGCGCTAGCGCAGGCGTCCAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT",
+   "strand_male": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACTTTTTT",
+   "with_iron": "FeFeFeFe-CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     9
@@ -7032,7 +8151,13 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Very slow, but it drops nothing."
   },
   {
    "name": "Flying squirrel",
@@ -7048,7 +8173,11 @@
    "verbs": [
     "Glide",
     "Shelter",
-    "Leap"
+    "Leap",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
    ],
    "senses": [
     {
@@ -7089,6 +8218,10 @@
     "GCGTGC",
     "GCGCAG",
     "GCGTCT",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
     "AGAATA",
     "AGAGGC",
     "AAACTT",
@@ -7096,9 +8229,9 @@
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGTTTCCCGCGTGCGCGCAGGCGTCTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CGTTTCCCGCGTGCGCGCAGGCGTCTAGAATAAGAGGCAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CGTTTCCCGCGTGCGCGCAGGCGTCTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFe",
+   "strand": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFe-CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     22
@@ -7122,7 +8255,14 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "land"
+   "realm": "land",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Collects nuts for the winter and finds them again."
   },
   {
    "name": "Alpine bumblebee",
@@ -7138,7 +8278,12 @@
    "verbs": [
     "Pollinate",
     "Gauge",
-    "Fly"
+    "Fly",
+    "Seek",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
    ],
    "senses": [
     {
@@ -7170,7 +8315,9 @@
     "Ring",
     "Branch",
     "Flock",
+    "Edge",
     "Spiral",
+    "Rest",
     "Drift",
     "Orbit",
     "Change"
@@ -7181,6 +8328,11 @@
     "GCGCGG",
     "GCGATG",
     "GCGTGA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGGTT",
+    "GCGTTT",
     "AGATCC",
     "AGAACC",
     "AAACTT",
@@ -7188,9 +8340,9 @@
     "ACAGGT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTCCCGAGGCGCGGGCGATGGCGTGAAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT",
-   "strand_male": "GTCCCGAGGCGCGGGCGATGGCGTGAAGATCCAGAACCAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFe-GTCCCGAGGCGCGGGCGATGGCGTGAAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT-FeFe",
+   "strand": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT",
+   "strand_male": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFe-GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     35
@@ -7216,7 +8368,15 @@
     "dormant_when_empty": false
    },
    "role": "herbivore",
-   "realm": "air"
+   "realm": "air",
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Attack",
+    "Put"
+   ],
+   "commands_why": "Collects pollen from high places, and stings."
   }
  ],
  "companion_types": [
@@ -7249,6 +8409,366 @@
    "code": "AC",
    "status": "imagined",
    "blocks": "UU ACGACA GCGAAA GCGAAC AGAAAC AAAUUU GUGAAU"
+  }
+ ],
+ "most_verbs": 12,
+ "commands": [
+  {
+   "command": "Search",
+   "gene": "GCGATC",
+   "verb": "Seek",
+   "does": "Looks for one kind of creature, item, material or place with its own senses, and remembers where it was.",
+   "species": [
+    "Octopus",
+    "Elephant",
+    "Wolf",
+    "Honeybee",
+    "Arctic tern",
+    "Moth",
+    "Axolotl",
+    "Caribou",
+    "Bat",
+    "Crow",
+    "Orca",
+    "Great white shark",
+    "Moray eel",
+    "Hagfish",
+    "Spider crab",
+    "Tiger",
+    "Brown bear",
+    "Red fox",
+    "Stoat",
+    "Spotted hyena",
+    "Burying beetle",
+    "Golden eagle",
+    "Great horned owl",
+    "Peregrine falcon",
+    "Dragonfly",
+    "Griffon vulture",
+    "Marabou stork",
+    "Monarch butterfly",
+    "Flying fox",
+    "Macaw",
+    "Comet hound",
+    "Shade leviathan",
+    "Ring eel",
+    "Dust crab",
+    "Wreck worm",
+    "Crater hopper",
+    "Giant squid",
+    "Clouded leopard",
+    "Ghost crab",
+    "Andean condor",
+    "Flying squirrel",
+    "Alpine bumblebee"
+   ]
+  },
+  {
+   "command": "Stalk",
+   "gene": "GCGACG",
+   "verb": "Stalk",
+   "does": "Creeps up on one creature with its biofield held low.",
+   "species": [
+    "Octopus",
+    "Wolf",
+    "Orca",
+    "Great white shark",
+    "Moray eel",
+    "Barracuda",
+    "Tiger",
+    "Red fox",
+    "Stoat",
+    "Golden eagle",
+    "Great horned owl",
+    "Marabou stork",
+    "Comet hound",
+    "Shade leviathan",
+    "Ring eel",
+    "Saltwater crocodile",
+    "Giant squid",
+    "Clouded leopard"
+   ]
+  },
+  {
+   "command": "Follow",
+   "gene": "GCGACA",
+   "verb": "Track",
+   "does": "Stays on the trail of one creature, a species or Daughter, without striking.",
+   "species": [
+    "Humpback whale",
+    "Elephant",
+    "Wolf",
+    "Arctic tern",
+    "Moth",
+    "Caribou",
+    "Bat",
+    "Crow",
+    "Bar-headed goose",
+    "Orca",
+    "Manatee",
+    "Tiger",
+    "Brown bear",
+    "Red fox",
+    "Stoat",
+    "Spotted hyena",
+    "Bison",
+    "Kangaroo",
+    "Peregrine falcon",
+    "Dragonfly",
+    "Griffon vulture",
+    "Macaw",
+    "Comet hound",
+    "Ring eel",
+    "Andean condor"
+   ]
+  },
+  {
+   "command": "Trap",
+   "gene": "GCGATT",
+   "verb": "Trap",
+   "does": "Holds fast whatever comes close: a web, a net, a lure or a ring of its own kind.",
+   "species": [
+    "Octopus",
+    "Coral",
+    "Humpback whale",
+    "Fungal network",
+    "Siphonophore",
+    "Orca",
+    "Dragonfly",
+    "Shade leviathan",
+    "Spark spider",
+    "Halo jelly",
+    "Anglerfish"
+   ]
+  },
+  {
+   "command": "Collect",
+   "gene": "GCGCAT",
+   "verb": "Collect",
+   "does": "Gathers a material or an item from its source, as much as it can carry.",
+   "species": [
+    "Octopus",
+    "Humpback whale",
+    "Elephant",
+    "Honeybee",
+    "Sail-ray",
+    "Mudskipper",
+    "Caribou",
+    "Crow",
+    "Hagfish",
+    "Spider crab",
+    "Green sea turtle",
+    "Manatee",
+    "Sea urchin",
+    "Parrotfish",
+    "Brown bear",
+    "Red fox",
+    "Spotted hyena",
+    "Burying beetle",
+    "Hare",
+    "Giant tortoise",
+    "Bison",
+    "Kangaroo",
+    "Golden eagle",
+    "Griffon vulture",
+    "Marabou stork",
+    "Hummingbird",
+    "Flying fox",
+    "Macaw",
+    "Spark spider",
+    "Dust crab",
+    "Wreck worm",
+    "Glass beetle",
+    "Ghost crab",
+    "Andean condor",
+    "Marine iguana",
+    "Sloth",
+    "Flying squirrel",
+    "Alpine bumblebee"
+   ]
+  },
+  {
+   "command": "Take",
+   "gene": "GCGCCT",
+   "verb": "Take",
+   "does": "Picks up one thing that lies there, or takes it from another that lets it.",
+   "species": [
+    "Octopus",
+    "Humpback whale",
+    "Elephant",
+    "Wolf",
+    "Honeybee",
+    "Arctic tern",
+    "Sail-ray",
+    "Moth",
+    "Mudskipper",
+    "Caribou",
+    "Bat",
+    "Crow",
+    "Orca",
+    "Hagfish",
+    "Spider crab",
+    "Green sea turtle",
+    "Manatee",
+    "Sea urchin",
+    "Parrotfish",
+    "Tiger",
+    "Brown bear",
+    "Red fox",
+    "Stoat",
+    "Spotted hyena",
+    "Burying beetle",
+    "Hare",
+    "Giant tortoise",
+    "Bison",
+    "Kangaroo",
+    "Golden eagle",
+    "Great horned owl",
+    "Peregrine falcon",
+    "Dragonfly",
+    "Griffon vulture",
+    "Marabou stork",
+    "Hummingbird",
+    "Flying fox",
+    "Macaw",
+    "Comet hound",
+    "Spark spider",
+    "Dust crab",
+    "Wreck worm",
+    "Glass beetle",
+    "Saltwater crocodile",
+    "Giant squid",
+    "Clouded leopard",
+    "Ghost crab",
+    "Andean condor",
+    "Marine iguana",
+    "Sloth",
+    "Flying squirrel",
+    "Alpine bumblebee"
+   ]
+  },
+  {
+   "command": "Attack",
+   "gene": "GCGGTT",
+   "verb": "Attack",
+   "does": "Strikes a creature that is within reach. It does not travel for it.",
+   "species": [
+    "Octopus",
+    "Elephant",
+    "Wolf",
+    "Honeybee",
+    "Arctic tern",
+    "Axolotl",
+    "Mantis shrimp",
+    "Bat",
+    "Crow",
+    "Bar-headed goose",
+    "Siphonophore",
+    "Orca",
+    "Great white shark",
+    "Moray eel",
+    "Barracuda",
+    "Tiger",
+    "Brown bear",
+    "Red fox",
+    "Stoat",
+    "Spotted hyena",
+    "Bison",
+    "Kangaroo",
+    "Golden eagle",
+    "Great horned owl",
+    "Peregrine falcon",
+    "Dragonfly",
+    "Hummingbird",
+    "Comet hound",
+    "Shade leviathan",
+    "Ring eel",
+    "Spark spider",
+    "Saltwater crocodile",
+    "Giant squid",
+    "Clouded leopard",
+    "Anglerfish",
+    "Alpine bumblebee"
+   ]
+  },
+  {
+   "command": "Charge",
+   "gene": "GCGTTG",
+   "verb": "Charge",
+   "does": "Runs, dives or swims straight at a creature, faster than it can go for long.",
+   "species": [
+    "Humpback whale",
+    "Elephant",
+    "Wolf",
+    "Caribou",
+    "Bar-headed goose",
+    "Orca",
+    "Great white shark",
+    "Barracuda",
+    "Tiger",
+    "Brown bear",
+    "Spotted hyena",
+    "Bison",
+    "Golden eagle",
+    "Peregrine falcon",
+    "Hummingbird",
+    "Comet hound",
+    "Shade leviathan",
+    "Saltwater crocodile"
+   ]
+  },
+  {
+   "command": "Put",
+   "gene": "GCGTTT",
+   "verb": "Put",
+   "does": "Lays down what it carries, at a place or before another creature.",
+   "species": [
+    "Octopus",
+    "Humpback whale",
+    "Elephant",
+    "Wolf",
+    "Honeybee",
+    "Arctic tern",
+    "Sail-ray",
+    "Moth",
+    "Mudskipper",
+    "Caribou",
+    "Crow",
+    "Orca",
+    "Hagfish",
+    "Spider crab",
+    "Green sea turtle",
+    "Manatee",
+    "Sea urchin",
+    "Parrotfish",
+    "Brown bear",
+    "Red fox",
+    "Stoat",
+    "Spotted hyena",
+    "Burying beetle",
+    "Hare",
+    "Giant tortoise",
+    "Bison",
+    "Kangaroo",
+    "Golden eagle",
+    "Great horned owl",
+    "Griffon vulture",
+    "Marabou stork",
+    "Hummingbird",
+    "Flying fox",
+    "Macaw",
+    "Comet hound",
+    "Spark spider",
+    "Dust crab",
+    "Wreck worm",
+    "Glass beetle",
+    "Ghost crab",
+    "Andean condor",
+    "Marine iguana",
+    "Sloth",
+    "Flying squirrel",
+    "Alpine bumblebee"
+   ]
   }
  ],
  "roles": {

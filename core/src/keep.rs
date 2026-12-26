@@ -113,13 +113,15 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     w.count = vec![0; r.species.len()];
     let t = w.time();
     for c in &mut w.all {
+        c.g.catch_up(&r.species[c.sp as usize].base);
         // A mind that has changed since, or that an older version did not know, starts anew.
         if c.psyche.as_ref().is_none_or(|s| r.minds.get(&s.mind).is_none_or(|m| !s.fits(m))) { c.psyche = r.minds.fresh(c.sp, t) }
         if let Some((s, m)) = c.psyche.as_mut().and_then(|s| { let m = r.minds.get(&s.mind)?; Some((s, m)) }) { s.now.genome = s.drive(m, &c.g).genome }
         c.hers = false;
         // A program this version cannot read any more is dropped.
         c.job = c.job.take().filter(|j| j.fits(r) && j.load.iter().all(|x| self::fits(x, &r.kinds)));
-        for x in c.job.iter().flat_map(|j| &j.load) { r.kinds.taken(x) }
+        c.errand = c.errand.take().filter(|j| j.fits(r) && j.load.iter().all(|x| self::fits(x, &r.kinds)));
+        for x in c.job.iter().chain(&c.errand).flat_map(|j| &j.load) { r.kinds.taken(x) }
         w.count[c.sp as usize] += 1;
         w.next = w.next.max(c.id + 1);
     }
@@ -191,7 +193,7 @@ impl Sim {
         let mut ids = vec![];
         for x in &her.bag { x.ids(&mut ids) }
         w.things.retain(|x| !ids.contains(&x.0.id));
-        for j in w.all.iter_mut().filter_map(|c| c.job.as_mut()) { j.load.retain(|x| !ids.contains(&x.id)) }
+        for j in w.all.iter_mut().flat_map(|c| [c.job.as_mut(), c.errand.as_mut()]).flatten() { j.load.retain(|x| !ids.contains(&x.id)) }
         her.body = her.body.filter(|b| w.at(*b).is_some());
         if let Some(c) = her.body.and_then(|b| w.get(b)) { c.hers = true }
         if let Realm::Liminal(l) = her.realm {

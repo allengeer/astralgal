@@ -323,7 +323,7 @@ impl World {
     pub fn may_be_in(&self, r: &Rules, c: &Creature, zone: u8) -> bool {
         let home = r.home[c.sp as usize];
         zone == home || (c.hers && zone == ROCK && self.her.law.rock) || (c.hers && zone < ROCK && zone != 0 && self.her.has("any zone", self.time())) || (self.feeds_in(r, c.sp, zone) && (self.zone(c.at()) != home || self.hungry(r, c)))
-            || (crate::jobs::goes(r, c.sp, zone) && (c.job.is_some() || self.zone(c.at()) != home))
+            || (crate::jobs::goes(r, c.sp, zone) && (c.job.is_some() || c.psyche.as_ref().is_some_and(|s| s.now.errand) || self.zone(c.at()) != home))
     }
     /// How fast sense `s` of a creature samples now. Some food slows it.
     pub fn rate(&self, r: &Rules, c: &Creature, s: usize) -> u8 {

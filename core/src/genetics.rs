@@ -2,7 +2,7 @@
 //! methylation, integration and mutation. Letters count A=0 C=1 G=2 T=3.
 use serde_json::Value;
 
-pub const MAX: usize = 6; // most verbs, senses or rates one strand can hold
+pub const MAX: usize = 12; // most verbs, senses or rates one strand can hold
 const LETTERS: &[u8; 4] = b"ACGT";
 
 #[derive(Clone)]
@@ -42,13 +42,27 @@ pub struct Genome {
     pub nv: u8,
     pub ns: u8,
     pub nr: u8,
+    #[serde(deserialize_with = "up_to_max")]
     pub verb: [u8; MAX],
+    #[serde(deserialize_with = "up_to_max")]
     pub sense: [u8; MAX],
+    #[serde(deserialize_with = "up_to_max")]
     pub rate: [u8; MAX],
+    #[serde(deserialize_with = "up_to_max")]
     pub verb_p: [u16; MAX],
+    #[serde(deserialize_with = "up_to_max")]
     pub sense_p: [u16; MAX],
+    #[serde(deserialize_with = "up_to_max")]
     pub rate_p: [u16; MAX],
     pub code_p: u16,
+}
+
+/// Reads a list of up to MAX. What was saved when a strand could hold six still opens.
+pub fn up_to_max<'de, D: serde::Deserializer<'de>, T: serde::Deserialize<'de> + Default>(d: D) -> Result<[T; MAX], D::Error> {
+    let v: Vec<T> = serde::Deserialize::deserialize(d)?;
+    if v.len() > MAX { return Err(serde::de::Error::custom("too many blocks of one kind")) }
+    let mut v = v.into_iter();
+    Ok(std::array::from_fn(|_| v.next().unwrap_or_default()))
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -111,6 +125,13 @@ impl Genome {
     /// Hz of sense `i`. If rates run out, the last one covers the rest.
     pub fn rate_of(&self, i: usize) -> u8 {
         if self.nr == 0 { 1 } else { self.rate[i.min(self.nr as usize - 1)] + 1 }
+    }
+    /// Takes on the verbs its species has gained since this strand was saved. New ones always stand at the end.
+    pub fn catch_up(&mut self, base: &Genome) {
+        for i in self.nv as usize..base.nv as usize {
+            (self.verb[i], self.verb_p[i]) = (base.verb[i], 0);
+        }
+        self.nv = self.nv.max(base.nv);
     }
     pub fn has_verb(&self, v: u8) -> bool {
         self.verb[..self.nv as usize].contains(&v)

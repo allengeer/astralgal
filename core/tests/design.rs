@@ -53,7 +53,7 @@ fn the_wolf_example() {
     let mut g = w.base;
     g.verb_p[0] = 1 << 5;
     let daughter = write(w, &g, &[], false, 0).concat();
-    assert_eq!(daughter, "CCCCCTTAGCGCCACTCCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT");
+    assert_eq!(daughter, "CCCCCTTAGCGCCACTCCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT");
     assert_eq!(read(&daughter).unwrap().genome, g);
 }
 
@@ -92,9 +92,9 @@ fn mutation_rate_and_places() {
         let c = offspring(&[(w.base, &[])], 0.001, &mut r);
         let d = |a: &[u8; MAX], b: &[u8; MAX]| (0..MAX).map(|i| (0..3).filter(|k| (a[i] ^ b[i]) >> (2 * k) & 3 != 0).count()).sum::<usize>();
         changed += d(&c.verb, &w.base.verb) + d(&c.sense, &w.base.sense) + d(&c.rate, &w.base.rate);
-        assert_eq!((c.nv, c.ns, c.nr), (3, 2, 2));
+        assert_eq!((c.nv, c.ns, c.nr), (w.base.nv, 2, 2));
     }
-    let per = changed as f64 / 200_000.0 / 21.0;
+    let per = changed as f64 / 200_000.0 / (3.0 * (w.base.nv + 4) as f64);
     assert!((per - 0.001).abs() < 0.0001, "{per}");
 }
 
@@ -213,6 +213,9 @@ fn commands_need_hearing_a_verb_and_a_yes() {
     assert!(ask(&mut s, "Fly", 16)[0]["answer"].as_str().unwrap().contains("not in my strand"));
     // A split wolf still has Track in its strand, and says that only the part that leads does not use it.
     let mut parts = 0;
+    // A blow splits it.
+    let i = s.worlds[0].at(id).unwrap();
+    s.worlds[0].all[i].psyche.as_mut().unwrap().hurt(true, false, p, 0.0);
     for _ in 0..400 {
         let i = s.worlds[0].at(id).unwrap(); s.worlds[0].all[i].iron = 4; s.worlds[0].all[i].fuel.energy = 100.0; s.worlds[0].her.fuel.energy = 100.0;
         let a = ask(&mut s, "Track", 16)[0]["answer"].as_str().unwrap_or("").to_string();

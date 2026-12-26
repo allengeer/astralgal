@@ -318,6 +318,8 @@ pub struct Creature {
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub dull: f64,         // cannot see until
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub hush: f64,         // she stalks in it, with its biofield held low, until
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub friend: bool,      // follows her for good
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub hers: bool,        // Daughter is in this body
@@ -325,6 +327,8 @@ pub struct Creature {
     pub job: Option<Box<crate::jobs::Job>>, // what it has been programmed to do
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub psyche: Option<Box<crate::psyche::State>>, // none for a unitary mind
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub errand: Option<Box<crate::jobs::Job>>, // what its mind has it fetch and carry
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub leg: crate::gait::Leg, // what it is doing when it has nowhere to be
 }
@@ -336,19 +340,19 @@ impl Creature {
     }
     /// Move every time in it along, for a clock that is `d` seconds ahead.
     pub fn shift(&mut self, d: f64) {
-        for x in [&mut self.born, &mut self.ready, &mut self.trapped, &mut self.still, &mut self.held, &mut self.crystal, &mut self.calm, &mut self.dull] {
+        for x in [&mut self.born, &mut self.ready, &mut self.trapped, &mut self.still, &mut self.held, &mut self.crystal, &mut self.calm, &mut self.dull, &mut self.hush] {
             *x += d;
         }
         if let Some(o) = &mut self.order { o.1 += d }
         if let Some(s) = &mut self.psyche { s.shift(d) }
-        if let Some(j) = &mut self.job { j.shift(d) }
+        for j in [&mut self.job, &mut self.errand].into_iter().flatten() { j.shift(d) }
         self.leg.until += d;
         let last = self.fuel.last;
         self.fuel.carry(d, last);
     }
     /// The amplitude of its biofield where it stands.
     pub fn loud(&self, r: &Rules, t: f64) -> f32 {
-        r.iron_amp * self.iron as f32 * self.psyche.as_ref().map_or(1.0, |s| s.now.quiet) * if self.fuel.fx.is_empty() { 1.0 } else { self.fuel.factor(r, t, |e| e.glow) }
+        r.iron_amp * self.iron as f32 * self.psyche.as_ref().map_or(1.0, |s| s.now.quiet) * if t < self.hush { 0.25 } else { 1.0 } * if self.fuel.fx.is_empty() { 1.0 } else { self.fuel.factor(r, t, |e| e.glow) }
     }
 }
 #[derive(Clone, Copy, PartialEq)]
@@ -380,7 +384,7 @@ impl Signal {
     }
 }
 pub enum Message {
-    Command { verb: u8, to: Option<u32>, only: Option<u8>, any: bool },
+    Command { verb: u8, to: Option<u32>, only: Option<u8>, any: bool, aim: String },
     Reply { asked: f64, text: Value }, // `asked` is when she sent the command
     Mind(Box<crate::mind::Call>), // to others of the same mind
 }
@@ -561,7 +565,7 @@ impl World {
         let fuel = Fuel::new(r.energy.diets[sp as usize].store * part, p);
         self.all.push(Creature {
             id, sp, male, space: r.home[sp as usize] == 0, p, v: [0.0; 3], g, marks: vec![], iron: r.species[sp as usize].iron, born: t, generation, parents,
-            ready: t + gap, fuel, left: p, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, friend: false, hers: false, job: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
+            ready: t + gap, fuel, left: p, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
         });
         id
     }
@@ -819,9 +823,10 @@ impl World {
                         let (by, from, hz) = (self.signals[k].by, self.signals[k].from, self.signals[k].hz);
                         crate::daughter::answered(self, r, by, from, hz, asked, v, clear, when);
                     }
-                    Message::Command { verb, to, .. } if clear => {
+                    Message::Command { verb, to, aim, .. } if clear => {
+                        let aim = aim.clone();
                         let (verb, hz, alone, asked) = (*verb, self.signals[k].hz, to.is_some(), self.signals[k].t);
-                        let Some(text) = crate::daughter::obey(self, r, who, verb, hz, when) else { continue };
+                        let Some(text) = crate::daughter::obey(self, r, who, verb, &aim, hz, when) else { continue };
                         if alone {
                             self.reply(r, who, hz, when, asked, text);
                         } else {
@@ -1025,7 +1030,7 @@ impl World {
             let out = !at.space && self.zone(at) != r.home[sp];
             let s = &self.all[i].psyche.as_ref().unwrap().now;
             if s.still && self.all[i].order.is_none() { self.all[i].v = [0.0; 3]; return }
-            if let Some((space, p)) = s.goal.filter(|_| hungry || !out) { (goal, stop) = (Some(At { space, p }), 0.8); chase = 1.0 }
+            if let Some((space, p)) = s.goal.filter(|_| hungry || !out || s.errand) { (goal, stop) = (Some(At { space, p }), if s.errand { 0.2 } else { 0.8 }); chase = 1.0 }
             chase *= s.pace;
         }
         let speed = speed * chase * self.all[i].fuel.pace(r, &r.energy.diets[sp], t) * self.slowed(r, at, Some(sp as u8)) * if asleep { 0.5 } else { 1.0 };
@@ -1045,7 +1050,7 @@ impl World {
             }
         } else if let Some(p) = task {
             (goal, stop) = (Some(At { space: at.space, p }), 0.2);
-        } else if c.friend && !hungry {
+        } else if c.friend && !hungry && c.psyche.as_ref().is_none_or(|s| s.told.is_none()) {
             // A friend stays near her.
             goal = self.her.at().filter(|h| dist(*h, at) > 5.0).or(goal);
         }

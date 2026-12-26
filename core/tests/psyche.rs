@@ -174,6 +174,7 @@ fn a_segment_reads_a_part_of_the_genome_and_never_more() {
 fn every_action_needs_its_gene() {
     let sim = sim();
     let (wolf, bison, tiger) = (own(&sim, "Wolf"), own(&sim, "Bison"), own(&sim, "Tiger"));
+    let bison = Genome { nv: 3, ..bison }; // without the commands, so that it has no gene to hunt with
     let m = mind("pentagon");
     let mut s = State::new(&m, 0.0);
     s.hurt(true, false, [1.0; 3], 1.0);

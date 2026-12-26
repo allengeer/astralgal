@@ -47,6 +47,7 @@ pub struct Daughter {
     pub known: BTreeMap<u32, (At, f64)>, // creatures she has sensed, where and when
     pub learned: u16,
     pub log: crate::log::Log, // every kind of thing she has met
+    #[serde(deserialize_with = "crate::genetics::up_to_max")]
     pub obs: [VecDeque<(f64, f32, u32)>; MAX], // last 64 observations per sense of her body
     #[serde(skip)]
     pub plan: VecDeque<Value>,
@@ -526,7 +527,7 @@ fn go_on(w: &mut World, r: &Rules) {
             let me = w.her.at();
             let near = to.map(|id| w.at(id).map(|i| me.map_or(f32::INFINITY, |m| dist(w.all[i].at(), m))));
             if t > *give_up {
-                return w.her.fail("She could not get there in ten minutes.");
+                return w.her.fail("She could not get there in time.");
             }
             if near == Some(None) {
                 return w.her.fail("The creature she was walking to has died.");
@@ -900,6 +901,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             Ok(Some(Doing::Move { path, to, end, give_up: t + 600.0, dash: 1.0 }))
         }
         "jump" => jump(w, r, s, t).map(Some),
+        "ram" => ram(w, r, s, t).map(|_| None),
         "cross" => {
             if w.her.realm != Realm::Map { return Err("she can cross an edge only on the map".into()) }
             if w.her.worn.is_some() { return Err("a companion's genome cannot leave the section where hers lies".into()) }
@@ -1191,6 +1193,9 @@ fn command(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String>
         Some(n) => Some(r.species.iter().position(|x| x.name.eq_ignore_ascii_case(n)).ok_or(format!("there is no species called {n}"))? as u8),
         None => None,
     };
+    // One of the nine commands may say whom or what it is about.
+    let aim: String = s["aim"].as_str().unwrap_or("").trim().chars().take(60).collect();
+    if !aim.is_empty() && r.minds.command(verb).is_none() { return Err(format!("{} takes no aim", r.verbs[verb as usize])) }
     let at = w.her.at().ok_or("nothing in this Liminal space can answer a command")?;
     let amp = w.her.amplitude(t);
     if !std::mem::take(&mut w.her.free) && w.her.law.channels == 0 {
@@ -1199,7 +1204,7 @@ fn command(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String>
     let any = std::mem::take(&mut w.her.wide);
     let whole = w.her.boost("attenuation", t).0 == 0.0;
     let letters = r.command_letters * (w.her.boost("message_seconds", t).0 * w.her.stat("message_seconds").0) as f64;
-    w.send(at, 0, hz, amp, letters, t, Message::Command { verb, to, only, any });
+    w.send(at, 0, hz, amp, letters, t, Message::Command { verb, to, only, any, aim });
     let fading = w.her.stat("message_fading").0;
     let s = w.signals.last_mut().unwrap();
     (s.whole, s.fading) = (whole, fading);
@@ -1256,6 +1261,8 @@ fn act(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing>, Str
     if w.all[i].fuel.energy <= 0.0 {
         return Err("this body has no energy left".into());
     }
+    w.all[i].hush = 0.0;
+    if let Some(x) = r.minds.command(verb).filter(|x| x.name != "Search") { return do_command(w, r, i, &x.name, s, t) }
     let (sp, at, hears) = (w.all[i].sp, w.all[i].at(), w.hears(r, &w.all[i]));
     match verb >> 4 {
         0 => {
@@ -1320,8 +1327,78 @@ fn act(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing>, Str
     }
 }
 
+const TOUCH: f32 = 2.5; // as in a mind's moves
+/// She does one of the nine commands in the body she is in. Search is an ordinary look around, in `act`.
+fn do_command(w: &mut World, r: &Rules, i: usize, name_of: &str, s: &Value, t: f64) -> Result<Option<Doing>, String> {
+    let (me, at, hears) = (w.all[i].id, w.all[i].at(), w.hears(r, &w.all[i]));
+    match name_of {
+        "Collect" => return crate::origin::gather(w, r, s, t),
+        "Take" => return things::take(w, r, s).map(|_| None),
+        "Put" => {
+            // The last thing she picked up, if she does not say which.
+            let last = json!({"item": w.her.bag.last().map(|x| x.id)});
+            return things::put(w, r, if s["item"].is_null() && !w.her.bag.is_empty() { &last } else { s }).map(|_| None);
+        }
+        _ => {}
+    }
+    // The creature she named, or the nearest that this body senses. Only what can move can be trapped or charged.
+    let named = s["to"].as_u64().map(|x| x as u32);
+    let fits = |c: &&Creature| c.id != me && c.iron > 0 && c.space == at.space && named.is_none_or(|n| n == c.id) && (!["Trap", "Charge"].contains(&name_of) || c.g.moves());
+    let (far, id) = w.all.iter().filter(fits).map(|c| (dist(c.at(), at), c)).filter(|x| x.0 <= r.energy.notice.max(TOUCH) || w.felt(r, x.1, at, hears)).map(|x| (x.0, x.1.id)).min_by(|a, b| a.0.total_cmp(&b.0))
+        .ok_or(format!("this body senses nothing to {}", name_of.to_lowercase()))?;
+    let who = name(w, r, id);
+    let j = w.at(id).unwrap();
+    w.her.known.insert(id, (w.all[j].at(), t));
+    match name_of {
+        "Attack" | "Trap" => {
+            if far > TOUCH { return Err(format!("{who} is the nearest, and it is {far:.0} cells away, out of reach")) }
+            if t < w.all[j].held { return Err(format!("{who} holds fast, so nothing can hurt or trap it now")) }
+            let store = r.energy.diets[w.all[i].sp as usize].store;
+            if name_of == "Trap" && t < w.all[j].trapped { return Err(format!("{who} is held already")) }
+            spend(w, r, store * 0.01, "that")?;
+            if name_of == "Trap" { w.all[j].trapped = t + 10.0 }
+            let had = w.all[j].iron;
+            w.hurt(r, j, if name_of == "Trap" { 2 } else { 0 });
+            let left = w.at(id).map_or(0, |j| w.all[j].iron);
+            let (hit, dead) = (left < had, left == 0);
+            let text = match (name_of, hit) {
+                ("Trap", _) => format!("Trap: {who} is held for 10 seconds."),
+                (_, true) => format!("Attack: the blow took one iron from {who}."),
+                _ => format!("Attack: the blow did nothing to {who}."),
+            };
+            w.her.done(text + if dead { " It died." } else { "" }, Value::Null);
+            Ok(None)
+        }
+        _ => {
+            if name_of == "Charge" && far > 14.0 { return Err(format!("{who} is the nearest, and it is too far away to charge")) }
+            let mut go = begin(w, r, &json!({"do": "move", "to": id}), t)?;
+            if let Some(Doing::Move { dash, give_up, .. }) = &mut go {
+                match name_of {
+                    "Stalk" => { *dash = 0.6; w.all[i].hush = t + 60.0; *give_up = t + 60.0 }
+                    "Charge" => { *dash = 2.2; *give_up = t + 30.0; w.her.plan.push_front(json!({"do": "ram", "to": id})) }
+                    _ => {}
+                }
+            }
+            Ok(go)
+        }
+    }
+}
+/// The end of a charge.
+fn ram(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<(), String> {
+    let me = w.her.body.and_then(|b| w.at(b)).ok_or("she can charge only in a body")?;
+    if !w.all[me].reads().verb[..w.all[me].reads().nv as usize].iter().any(|v| r.minds.command(*v).is_some_and(|x| x.name == "Charge")) { return Err("this body cannot charge".into()) }
+    let id = s["to"].as_u64().unwrap_or(0) as u32;
+    let j = w.at(id).ok_or("it is no longer alive")?;
+    let who = name(w, r, id);
+    if dist(w.all[j].at(), w.all[me].at()) > TOUCH { return Err(format!("{who} got away")) }
+    if t < w.all[j].held { return Err(format!("{who} held fast, and the charge did nothing")) }
+    w.all[j].trapped = w.all[j].trapped.max(t + 3.0);
+    w.her.done(format!("Charge: {who} is stunned for 3 seconds."), Value::Null);
+    Ok(())
+}
+
 /// A creature has heard a command at time `t`. It decides and acts. Returns its answer.
-pub fn obey(w: &mut World, r: &Rules, id: u32, verb: u8, hz: u8, t: f64) -> Option<Value> {
+pub fn obey(w: &mut World, r: &Rules, id: u32, verb: u8, aim: &str, hz: u8, t: f64) -> Option<Value> {
     let i = w.at(id)?;
     let c = &w.all[i];
     let mut a = json!({"id": id, "species": r.species[c.sp as usize].name});
@@ -1330,6 +1407,8 @@ pub fn obey(w: &mut World, r: &Rules, id: u32, verb: u8, hz: u8, t: f64) -> Opti
         a["answer"] = json!(if c.g.has_verb(verb) { "no, the part of me that leads does not use that verb now" } else { "no, that verb is not in my strand" });
     } else if !crate::mind::obeys(w, r, i) || !things::follows(w, r, id, t) {
         a["answer"] = json!("no");
+    } else if let Some(x) = r.minds.command(verb).filter(|x| x.name != "Search" || !aim.is_empty()) { // asked to search for nothing in particular, it tells what it senses
+        a["answer"] = json!(crate::mind::told_to(w, r, i, x, aim, t));
     } else {
         let until = t + r.guess("obey_for_seconds") as f64;
         a["answer"] = json!(match verb >> 4 {

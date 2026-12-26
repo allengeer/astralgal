@@ -1,11 +1,13 @@
 //! The psyche of a creature in a world: what it notices, and what its moves do.
 use crate::genetics::Genome;
+use crate::jobs::{self, Errand, Got};
 use crate::psyche::*;
 use crate::world::*;
 use serde_json::{json, Value};
 
 const TOUCH: f32 = 2.5; // near enough to snare, repel, share or free
 const HOLD: f64 = 10.0; // seconds in a snare
+const STUNS: f64 = 3.0; // seconds after a charge
 const GIVES: f32 = 0.1; // of a full store
 const LETTERS: f64 = 6.0; // of a call
 const LOOKS: u64 = 4; // it looks around once in so many quarter seconds
@@ -16,6 +18,7 @@ pub struct Minds {
     pub all: Vec<Psyche>,
     pub of: Vec<Option<String>>, // the mind of each species, none for a unitary one
     own: usize, // how many are the design's own
+    pub commands: Vec<Move>, // AG's nine, each with one gene of its own
 }
 impl Minds {
     pub fn load(v: &Value, species: impl Iterator<Item = String>) -> Result<Minds, String> {
@@ -24,10 +27,14 @@ impl Minds {
             let id = v["of_species"].as_object().into_iter().flatten().find(|(_, l)| l.as_array().is_some_and(|l| l.iter().any(|x| *x == n.as_str()))).map(|x| x.0.clone());
             match id { Some(id) if !all.iter().any(|m| m.id == id) => Err(format!("{n}: there is no psyche {id}")), id => Ok(id) }
         }).collect::<Result<_, _>>()?;
-        Ok(Minds { own: all.len(), all, of })
+        let named = |x: &Value| v["commands"].as_array().is_some_and(|l| l.contains(&x["name"]));
+        let commands = v["actions"].as_array().into_iter().flatten().filter(|x| named(x)).map(|x| serde_json::from_value(x.clone()).map_err(|e| format!("{}: {e}", x["name"]))).collect::<Result<_, _>>()?;
+        Ok(Minds { own: all.len(), all, of, commands })
     }
     pub fn get(&self, id: &str) -> Option<&Psyche> { self.all.iter().find(|m| m.id == id) }
     pub fn fresh(&self, sp: u8, t: f64) -> Option<Box<State>> { self.get(self.of.get(sp as usize)?.as_ref()?).map(|m| Box::new(State::new(m, t))) }
+    /// The command that a verb stands for, if it is one of the nine.
+    pub fn command(&self, verb: u8) -> Option<&Move> { self.commands.iter().find(|x| is(&x.gene, "GCG", verb)) }
     /// Add one that somebody made, or change it. Those of the design stay as they are.
     pub fn make(&mut self, v: &Value) -> Result<Value, String> {
         let (p, fixed) = (Psyche::read(v)?, self.own);
@@ -69,27 +76,36 @@ fn look(w: &World, r: &Rules, i: usize, m: &Psyche, t: f64) -> (Facts, Near) {
         if d > r.bio_max { continue }
         if !calm && r.eats[sp].contains(&o.sp) && !(pal && o.hers) && w.huntable(r, o) { prey.push(x) }
     }
+    // One that cannot move and eats no animal can still hold whatever comes by.
+    if r.eats[sp].is_empty() && !c.g.moves() && !calm { prey.extend(w.all.iter().filter(|o| o.sp != c.sp && !o.hers && o.g.moves() && o.space == c.space && w.huntable(r, o)).map(|o| (o.id, o.at(), dist(o.at(), at))).filter(|x| x.2 <= 4.0)) }
     // It has to notice them, so one that keeps quiet comes nearer.
     let first = |list: &mut Vec<(u32, At, f32)>| {
         list.sort_by(|a, b| a.2.total_cmp(&b.2));
         list.iter().take(TRIES).find(|x| x.2 <= r.energy.notice * 0.5 || w.at(x.0).is_some_and(|j| w.felt(r, &w.all[j], at, hears))).copied()
     };
+    // Whom its moves are about.
+    let mut aims: std::collections::BTreeMap<String, (u32, f32)> = Default::default();
+    for x in s.told.iter().chain(s.choices(m, &c.g)).filter(|x| !x.aim.is_empty()) {
+        let Some(k) = r.species.iter().position(|q| q.name.eq_ignore_ascii_case(&x.aim)) else { continue };
+        if let Some(o) = w.all.iter().filter(|o| o.sp as usize == k && o.id != c.id && o.iron > 0 && !o.hers && o.space == c.space).map(|o| (o.id, dist(o.at(), at))).filter(|o| o.1 <= wide).min_by(|a, b| a.1.total_cmp(&b.1)) { aims.insert(x.aim.clone(), o); }
+    }
+    let load = c.errand.as_ref().map_or(0, |j| j.carries());
     let prey = first(&mut prey);
     mates.sort_by(|a, b| a.0.total_cmp(&b.0));
     mates.truncate(m.pair.map_or(0, |p| p.most));
     let (d, id) = (|x: &Seen| x.map(|x| x.2), |x: Seen| x.map(|x| x.0));
     (Facts {
-        energy: c.fuel.energy / r.energy.diets[sp].store, trapped: t < c.trapped, night: !at.space && w.daylight(at.p) < 0.1,
+        energy: c.fuel.energy / r.energy.diets[sp].store, trapped: t < c.trapped, carries: load > 0, full: load >= crate::jobs::holds(r, c.sp), aims: aims.iter().map(|(k, x)| (k.clone(), x.1)).collect(), night: !at.space && w.daylight(at.p) < 0.1,
         prey: d(&prey), her: w.her.at().filter(|_| w.her.here && !c.hers).map(|h| dist(h, at)), kin, hurt_kin: d(&hurt), trapped_kin: d(&trapped), hungry_kin: d(&hungry),
         group: mates.iter().map(|x| Mate { lead: x.1.psyche.as_ref().and_then(|p| p.lead), older: x.1.id < c.id }).collect(), seconds: LOOKS as f32 / 4.0,
-    }, Near { prey: id(prey), kin: id(near_kin), hurt: id(hurt), trapped: id(trapped), hungry: id(hungry), group: mates.iter().map(|x| x.1.id).collect() })
+    }, Near { prey: id(prey), kin: id(near_kin), hurt: id(hurt), trapped: id(trapped), hungry: id(hungry), group: mates.iter().map(|x| x.1.id).collect(), aims: aims.into_iter().map(|(k, x)| (k, x.0)).collect() })
 }
 
 /// A quarter of a second of a creature's mind. What it asks of the body is left in `now`.
 pub fn live(w: &mut World, r: &Rules, i: usize, working: bool, t: f64) {
     let Some(m) = w.all[i].psyche.as_ref().and_then(|s| r.minds.get(&s.mind)) else { return };
     // One that never splits and has no moves is only the animal itself.
-    if m.triggers.is_empty() && w.all[i].psyche.as_ref().unwrap().choices(m, &w.all[i].g).is_empty() { return }
+    if m.triggers.is_empty() && w.all[i].psyche.as_ref().unwrap().told.is_none() && w.all[i].psyche.as_ref().unwrap().choices(m, &w.all[i].g).is_empty() { return }
     let (id, hers) = (w.all[i].id, w.all[i].hers);
     // It looks around once a second, and at once when it has just been hurt. In between it goes on with what it is doing.
     let looks = (w.ticks / 16 + id as u64 / 16) % LOOKS == 0 || t - w.all[i].psyche.as_ref().unwrap().hurt_at < 0.25;
@@ -107,16 +123,51 @@ pub fn live(w: &mut World, r: &Rules, i: usize, working: bool, t: f64) {
     }
     s.now = s.drive(m, &w.all[i].g);
     // In her body the mind goes on, but she is the one who moves it. One that works on its program begins no moves either.
-    if hers || working || w.all[i].order.is_some() { s.doing = None } else {
+    if hers || working || w.all[i].order.is_some() { (s.doing, s.told) = (None, None) } else {
         if let Some(name) = f.as_ref().and_then(|f| s.choose(m, &w.all[i].g, f, t, &mut w.rng)) {
             if s.find(m, &name).is_some_and(|x| x.together) && !s.near.group.is_empty() {
-                let aim = s.find(m, &name).and_then(|x| x.steps.iter().flat_map(|y| y.targets()).find_map(|k| if k == Target::Prey { s.near.prey } else { None }));
+                let aim = s.find(m, &name).and_then(|x| x.steps.iter().flat_map(|y| y.targets()).find_map(|k| if k == Target::Prey { s.find(m, &name).filter(|x| !x.aim.is_empty()).map_or(s.near.prey, |x| s.near.aims.get(&x.aim).copied()) } else { None }));
                 call(w, r, i, m, s.lead, None, &format!("{name}, together"), Some((name, aim)), None, t);
             }
         }
         act(w, r, i, m, &mut s, t);
     }
+    if s.doing.is_none() { s.told = None }
     w.all[i].psyche = Some(s);
+}
+
+/// Daughter asked for one of the nine commands, and the animal does it. Returns what it says to her. `aim` is a species,
+/// an item, a zone, a named spot or "daughter"; without one it does what is usual, but follows her and brings things to her.
+pub fn told_to(w: &mut World, r: &Rules, i: usize, command: &Move, aim: &str, t: f64) -> String {
+    if w.all[i].job.is_some() { return "no, I am at work on my program".into() }
+    if w.all[i].psyche.is_none() { w.all[i].psyche = r.minds.get("unitary").map(|m| Box::new(State::new(m, w.all[i].born))) }
+    let Some(m) = w.all[i].psyche.as_ref().and_then(|s| r.minds.get(&s.mind)) else { return "no".into() };
+    let mut x = command.clone();
+    x.aim = if aim.is_empty() && ["Follow", "Put"].contains(&x.name.as_str()) { "daughter".into() } else { aim.into() };
+    if m.fits(&x).is_err() { return "no, I do not understand what it is about".into() }
+    if !x.can(&w.all[i].g) { return "no, I cannot leave my place".into() }
+    let name = x.name.clone();
+    w.all[i].order = None;
+    w.all[i].psyche.as_mut().unwrap().told = Some(x);
+    let (_, near) = look(w, r, i, m, t);
+    let mut s = w.all[i].psyche.take().unwrap();
+    s.near = near;
+    s.now = s.drive(m, &w.all[i].g);
+    s.begin(&name, None, true, t);
+    // It tries at once, so that it never says yes to what cannot be done.
+    act(w, r, i, m, &mut s, t);
+    let (going, done) = (s.doing.is_some(), s.ended);
+    if !going { s.told = None }
+    w.all[i].psyche = Some(s);
+    let what = name.to_lowercase();
+    if going { return if aim.is_empty() { format!("yes, I {what}") } else { format!("yes, I {what}: {aim}") } }
+    if done { return "yes, it is done".into() }
+    match name.as_str() {
+        "Put" => "I carry nothing to put down".into(),
+        "Take" | "Collect" if w.all[i].errand.as_ref().is_some_and(|j| j.carries() >= jobs::holds(r, w.all[i].sp)) => "I can carry no more".into(),
+        _ if w.all[i].space => "I cannot do that in orbit".into(),
+        _ => format!("I would, but I find nothing here to {what}"),
+    }
 }
 
 /// Speak to other animals of the same mind. It travels and fades as every message does.
@@ -150,27 +201,31 @@ impl Call {
 }
 
 fn act(w: &mut World, r: &Rules, i: usize, m: &Psyche, s: &mut State, t: f64) {
+    s.ended = false;
     let near = s.near.clone();
     // Steps that take no time follow one another at once.
     for _ in 0..12 {
         let Some(d) = s.doing.clone() else { return };
         let g = s.reads(m, &w.all[i].g).unwrap_or(w.all[i].g);
         let Some(mv) = s.find(m, &d.name).filter(|x| x.can(&g)).cloned() else { s.doing = None; return };
-        let Some(step) = mv.steps.get(d.step) else { return s.finish(m, t) };
+        let Some(step) = mv.steps.get(d.step) else { s.ended = true; return s.finish(m, t) };
         if t - d.began > mv.most { return s.finish(m, t) }
         let (at, sp) = (w.all[i].at(), w.all[i].sp as usize);
         let place = |k: Target| s.recall(k).map(|x| (0, At { space: x.space, p: x.p })).map(|x| (x.0, x.1, dist(x.1, at)));
         let find = |w: &World, k: Target| -> Seen {
             // The one it was called to, if there is one, and otherwise the nearest.
-            let seen = |id: Option<u32>| id.and_then(|id| w.at(id)).map(|j| &w.all[j]).filter(|c| c.iron > 0 && (k != Target::Prey || w.huntable(r, c))).map(|c| (c.id, c.at(), dist(c.at(), at)));
+            let seen = |id: Option<u32>| id.and_then(|id| w.at(id)).map(|j| &w.all[j]).filter(|c| c.iron > 0 && (k != Target::Prey || !mv.aim.is_empty() || w.huntable(r, c))).map(|c| (c.id, c.at(), dist(c.at(), at)));
             seen(d.target.filter(|_| k == Target::Prey)).or_else(|| match k {
+                Target::Prey if !mv.aim.is_empty() => seen(near.aims.get(&mv.aim).copied()),
                 Target::Prey => seen(near.prey), Target::Kin => seen(near.kin), Target::HurtKin => seen(near.hurt), Target::TrappedKin => seen(near.trapped), Target::HungryKin => seen(near.hungry),
                 Target::Food => w.forage(r, i, t).map(|p| (0, p, dist(p, at))),
                 Target::Her => w.her.at().filter(|_| w.her.here).map(|p| (0, p, dist(p, at))),
                 _ => place(k),
             }).filter(|x| x.2 <= FAR || matches!(k, Target::FedPlace | Target::ToldPlace | Target::HurtPlace) && x.2.is_finite())
         };
-        let aims: Vec<Seen> = step.targets().into_iter().map(|k| find(w, k)).collect();
+        // It follows whom the move is about, and one of its kind if it is about nobody.
+        let whom = |k: Target| match &step.act { Do::Follow(_) if mv.aim.eq_ignore_ascii_case("daughter") => Target::Her, Do::Follow(_) if !mv.aim.is_empty() => Target::Prey, _ => k };
+        let aims: Vec<Seen> = step.targets().into_iter().map(|k| find(w, whom(k))).collect();
         if aims.iter().any(|x| x.is_none()) { return s.finish(m, t) } // it is gone
         let aim = aims.first().copied().flatten();
         let past = t - d.step_at;
@@ -193,7 +248,7 @@ fn act(w: &mut World, r: &Rules, i: usize, m: &Psyche, s: &mut State, t: f64) {
                 dist(p, at) <= 1.5 || up(8.0)
             }
             Do::Between(_) => { let (a, b) = (aims[0].unwrap().1, aims[1].unwrap().1); toward(At { space: at.space, p: [0, 1, 2].map(|k| (a.p[k] + b.p[k]) / 2.0) }); up(10.0) }
-            Do::Wait(x) => { n.still = true; past >= *x || step.until.is_some_and(|c| near.prey.and_then(|id| w.at(id)).is_some_and(|j| dist(w.all[j].at(), at) <= c)) }
+            Do::Wait(x) => { n.still = true; past >= *x || step.until.is_some_and(|c| find(w, Target::Prey).is_some_and(|x| x.2 <= c)) }
             Do::Roam(x) => {
                 // One direction for the whole step.
                 let a = (w.all[i].id as f64 * 2.399 + d.step_at) as f32;
@@ -210,7 +265,7 @@ fn act(w: &mut World, r: &Rules, i: usize, m: &Psyche, s: &mut State, t: f64) {
             }
             Do::Snare(_) | Do::Share(_) | Do::Free(_) => {
                 let (id, p, far) = aim.unwrap();
-                if far > step.until.unwrap_or(TOUCH) { toward(p); up(10.0) } else {
+                if far > step.until.unwrap_or(TOUCH) { if g.moves() { toward(p) } up(10.0) } else {
                     let j = w.at(id).unwrap();
                     match &step.act {
                         // Her own body, and what cannot move, are not caught.
@@ -226,8 +281,34 @@ fn act(w: &mut World, r: &Rules, i: usize, m: &Psyche, s: &mut State, t: f64) {
                     true
                 }
             }
+            Do::Hit(_) | Do::Ram(_) => {
+                let ram = matches!(step.act, Do::Ram(_));
+                let (id, p, far) = aim.unwrap();
+                if far > step.until.unwrap_or(TOUCH) { if g.moves() { toward(p) } up(10.0) } else {
+                    let j = w.at(id).unwrap();
+                    if !w.all[j].hers {
+                        if !ram { w.hurt(r, j, 0); } else if w.all[j].g.moves() && t >= w.all[j].held { w.all[j].trapped = w.all[j].trapped.max(t + STUNS) }
+                    }
+                    true
+                }
+            }
+            Do::Follow(_) => { if !within(aim, step.until.unwrap_or(3.0)) { toward(aim.unwrap().1) } else { n.still = true } up(60.0) }
+            Do::Search(_) | Do::Collect(_) | Do::Take(_) | Do::Put(_) => {
+                let what = match step.act { Do::Search(x) => Errand::Search(x), Do::Collect(n) => Errand::Collect(n), Do::Take(n) => Errand::Take(n), _ => Errand::Put };
+                // It has to live first, and nobody looks for ever.
+                if w.all[i].fuel.energy < 0.2 * r.energy.diets[sp].store || matches!(what, Errand::Search(x) if past > x) { return s.finish(m, t) }
+                n.errand = true;
+                match jobs::errand(w, r, i, what, &mv.aim, d.step_at, t) {
+                    Got::On(Some(p)) => { n.goal = Some((false, p)); false }
+                    Got::On(None) => { n.still = true; false }
+                    Got::Done(p) => { if let Some(p) = p { s.remember(Memory { what: Target::ToldPlace, space: false, p, t }) } true }
+                    Got::Not => return s.finish(m, t),
+                }
+            }
             Do::Call(to) => {
-                let known = s.recall(Target::FedPlace).filter(|_| to != "all");
+                // After a search it tells them what it found. Otherwise only one that is called by name hears of food.
+                let found = mv.steps[..d.step].iter().any(|x| matches!(x.act, Do::Search(_)));
+                let known = if found { s.recall(Target::ToldPlace) } else { s.recall(Target::FedPlace).filter(|_| to != "all") };
                 let text = if step.say.is_empty() { d.name.as_str() } else { step.say.as_str() };
                 let lead = s.lead;
                 s.say(m, lead, None, m.seg(to), text, t);
@@ -253,7 +334,7 @@ pub fn show(w: &World, r: &Rules, i: usize) -> Value {
     let (c, t) = (&w.all[i], w.time());
     match c.psyche.as_ref().and_then(|s| Some((s, r.minds.get(&s.mind)?))) {
         None => json!({"mind": "Unitary mind", "id": "unitary", "segments": 1, "stage": "Whole", "whole": true}),
-        Some((s, m)) => told_as(s, m, &c.g, t),
+        Some((s, m)) => { let mut v = told_as(s, m, &c.g, t); v["carries"] = json!(jobs::bag(r, c)); v }
     }
 }
 pub fn told_as(s: &State, m: &Psyche, g: &Genome, t: f64) -> Value {
@@ -270,6 +351,7 @@ pub fn ask(w: &mut World, r: &Rules, q: &Value) -> Result<Value, String> {
     let t = w.time();
     if let Some(id) = q["mind"].as_str() {
         let m = r.minds.get(id).ok_or(format!("there is no psyche {id}"))?;
+        crate::jobs::drop_errand(w, i);
         w.all[i].psyche = Some(Box::new(State::new(m, t)));
         return Ok(show(w, r, i));
     }
