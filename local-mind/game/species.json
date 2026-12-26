@@ -1,0 +1,2392 @@
+{
+ "version": "2026-12-26",
+ "letters": "A=0 C=1 G=2 T=3",
+ "verbs": {
+  "AAA": "Match",
+  "AAC": "Mimic",
+  "AAG": "Probe",
+  "AAT": "Time",
+  "ACA": "Track",
+  "ACC": "Recall",
+  "ACG": "Stalk",
+  "ACT": "Trace",
+  "AGA": "Scout",
+  "AGC": "Aim",
+  "AGG": "Dodge",
+  "AGT": "Blend",
+  "ATA": "Align",
+  "ATC": "Seek",
+  "ATG": "Gauge",
+  "ATT": "Dream",
+  "CAA": "Sing",
+  "CAC": "School",
+  "CAG": "Shelter",
+  "CAT": "Ferry",
+  "CCA": "Call",
+  "CCC": "Share",
+  "CCG": "Guard",
+  "CCT": "Trade",
+  "CGA": "Dance",
+  "CGC": "Flock",
+  "CGG": "Pollinate",
+  "CGT": "Relay",
+  "CTA": "Cling",
+  "CTC": "Signal",
+  "CTG": "Merge",
+  "CTT": "Echo",
+  "GAA": "Build",
+  "GAC": "Filter",
+  "GAG": "Anchor",
+  "GAT": "Regrow",
+  "GCA": "Root",
+  "GCC": "Store",
+  "GCG": "Dig",
+  "GCT": "Shed",
+  "GGA": "Nest",
+  "GGC": "Seed",
+  "GGG": "Bloom",
+  "GGT": "Cocoon",
+  "GTA": "Endure",
+  "GTC": "Sleep",
+  "GTG": "Weather",
+  "GTT": "Wake",
+  "TAA": "Swim",
+  "TAC": "Dive",
+  "TAG": "Drift",
+  "TAT": "Wade",
+  "TCA": "Run",
+  "TCC": "Climb",
+  "TCG": "Carry",
+  "TCT": "Leap",
+  "TGA": "Fly",
+  "TGC": "Glide",
+  "TGG": "Hover",
+  "TGT": "Rise",
+  "TTA": "Sail",
+  "TTC": "Orbit",
+  "TTG": "Spin",
+  "TTT": "Pass"
+ },
+ "senses": {
+  "AA": "Color",
+  "AC": "Ultraviolet",
+  "AG": "Polarized light",
+  "AT": "Dim light",
+  "CA": "Taste",
+  "CC": "Scent",
+  "CG": "Moisture",
+  "CT": "Minerals",
+  "GA": "Sound",
+  "GC": "Vibration",
+  "GG": "Touch",
+  "GT": "Flow",
+  "TA": "Warmth",
+  "TC": "Electric",
+  "TG": "Magnetic",
+  "TT": "Gravity"
+ },
+ "focus": {
+  "A": "wide",
+  "C": "close",
+  "G": "far",
+  "T": "change"
+ },
+ "patterns": {
+  "AA": "Rhythm",
+  "AC": "Ring",
+  "CC": "Branch",
+  "CG": "Flock",
+  "CA": "Edge",
+  "GA": "Spiral",
+  "GT": "Rest",
+  "TG": "Drift",
+  "TT": "Orbit",
+  "AT": "Change"
+ },
+ "species": [
+  {
+   "name": "Octopus",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "AAATTG",
+   "klass": "Seer",
+   "skill": "Match: take on the color and texture of anything she touches",
+   "blind_letter": "C",
+   "blind_spot": "lives alone",
+   "verbs": [
+    "Match",
+    "Probe",
+    "Swim"
+   ],
+   "senses": [
+    {
+     "sense": "Polarized light",
+     "focus": "wide",
+     "hz": 24
+    },
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 4096,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Ring",
+    "pair": "AC",
+    "acts_on": "Taste",
+    "kind": "sense",
+    "methylated_block": "AGAC(AC)",
+    "seconds_between_writes": 2.6666666666666665
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AA",
+    "AAATTG",
+    "GCGAAA",
+    "GCGAAG",
+    "GCGTAA",
+    "AGAAGA",
+    "AGACAC",
+    "AAACCT",
+    "AAAACT",
+    "TTTTTT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT",
+   "strand_male": "AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTT",
+   "with_iron": "FeFe-AAAAATTGGCGAAAGCGAAGGCGTAAAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT-FeFe",
+   "biofield_channels_hz": [
+    1,
+    63
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    12,
+    4.4
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Mantis shrimp"
+    ],
+    "bite_energy_if_eaten": 40.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Coral",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "CCCGGA",
+   "klass": "Weaver",
+   "skill": "Reef: build a home that others move into",
+   "blind_letter": "T",
+   "blind_spot": "cannot move",
+   "verbs": [
+    "Build",
+    "Filter",
+    "Shelter"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 1
+    },
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 2048,
+   "iron_per_end": 2,
+   "accepts_companion": true,
+   "companion_permissions": "GCT",
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Build",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest"
+   ],
+   "blocks": [
+    "AA",
+    "CCCGGA",
+    "GCGGAA",
+    "GCGGAC",
+    "GCGCAG",
+    "AGAGTA",
+    "AGACTC",
+    "AAAAAA",
+    "AAAAAA",
+    "TGTGCT",
+    "CTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "AACCCGGAGCGGAAGCGGACGCGCAGAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFe-AACCCGGAGCGGAAGCGGACGCGCAGAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    22,
+    41
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    7.5,
+    5.5
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": true,
+    "light_per_second": 0.3,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 40.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Humpback whale",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "TTTCCA",
+   "klass": "Wanderer",
+   "skill": "Long song: send a message across an ocean",
+   "blind_letter": "G",
+   "blind_spot": "slow to heal",
+   "verbs": [
+    "Sing",
+    "Dive",
+    "Ferry"
+   ],
+   "senses": [
+    {
+     "sense": "Sound",
+     "focus": "far",
+     "hz": 16
+    },
+    {
+     "sense": "Flow",
+     "focus": "change",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Sing",
+    "kind": "verb",
+    "methylated_block": "GCGC(AA)",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AA",
+    "TTTCCA",
+    "GCGCAA",
+    "GCGTAC",
+    "GCGCAT",
+    "AGAGAG",
+    "AGAGTT",
+    "AAAATT",
+    "AAAAAT",
+    "AAAAAA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTCCAGCGCAAGCGTACGCGCATAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    64,
+    21
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    6.4,
+    11.1
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 64.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Elephant",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AAACCT",
+   "klass": "Seer",
+   "skill": "Old paths: recall a place the herd once knew",
+   "blind_letter": "G",
+   "blind_spot": "needs a lot to live on",
+   "verbs": [
+    "Recall",
+    "Call",
+    "Carry"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "far",
+     "hz": 8
+    },
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Ring",
+    "pair": "AC",
+    "acts_on": "Recall",
+    "kind": "verb",
+    "methylated_block": "GCG(AC)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AAACCT",
+    "GCGACC",
+    "GCGCCA",
+    "GCGTCG",
+    "AGAGCG",
+    "AGACCG",
+    "AAAACT",
+    "AAAAAT",
+    "AAAAAA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCAAACCTGCGACCGCGCCAGCGTCGAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    1,
+    24
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    12,
+    3.5
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Grass and leaves"
+    ],
+    "eats_creatures": [
+     "Oak"
+    ],
+    "bite_energy_if_eaten": 64.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Wolf",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCCTTA",
+   "klass": "Weaver",
+   "skill": "Pack call: act as many bodies with one plan",
+   "blind_letter": "G",
+   "blind_spot": "cannot wait long",
+   "verbs": [
+    "Call",
+    "Track",
+    "Run"
+   ],
+   "senses": [
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 16
+    },
+    {
+     "sense": "Sound",
+     "focus": "far",
+     "hz": 16
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 5,
+   "iron_per_end": 4,
+   "accepts_companion": true,
+   "companion_permissions": "GCT",
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Call",
+    "kind": "verb",
+    "methylated_block": "GCG(CC)A",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCCTTA",
+    "GCGCCA",
+    "GCGACA",
+    "GCGTCA",
+    "AGACCG",
+    "AGAGAG",
+    "AAAATT",
+    "AAAATT",
+    "TGTGCT",
+    "AAAACA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT",
+   "strand_male": "CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-CCCCCTTAGCGCCAGCGACAGCGTCAAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "biofield_channels_hz": [
+    22,
+    61
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    3.3,
+    2.0
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Remains"
+    ],
+    "eats_creatures": [
+     "Caribou"
+    ],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Oak",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGGCCA",
+   "klass": "Grower",
+   "skill": "Deep root: hold firm and share with its neighbors",
+   "blind_letter": "T",
+   "blind_spot": "cannot move",
+   "verbs": [
+    "Root",
+    "Share",
+    "Store"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "close",
+     "hz": 1
+    },
+    {
+     "sense": "Warmth",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 1024,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Edge",
+    "pair": "CA",
+    "acts_on": "Root",
+    "kind": "verb",
+    "methylated_block": "GCGG(CA)",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGGCCA",
+    "GCGGCA",
+    "GCGCCC",
+    "GCGGCC",
+    "AGACGC",
+    "AGATAT",
+    "AAAAAA",
+    "AAAAAA",
+    "ATTTTT",
+    "GGGGGG"
+   ],
+   "strand": "CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAATTTTTGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFe-CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAATTTTTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    43,
+    21
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    1.8,
+    2.6
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": true,
+    "light_per_second": 0.8485,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 80.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Honeybee",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "CCCAAT",
+   "klass": "Weaver",
+   "skill": "Waggle dance: tell others exactly where to go",
+   "blind_letter": "G",
+   "blind_spot": "a short life",
+   "verbs": [
+    "Dance",
+    "Pollinate",
+    "Fly"
+   ],
+   "senses": [
+    {
+     "sense": "Ultraviolet",
+     "focus": "close",
+     "hz": 64
+    },
+    {
+     "sense": "Polarized light",
+     "focus": "wide",
+     "hz": 16
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1024,
+   "iron_per_end": 2,
+   "accepts_companion": true,
+   "companion_permissions": "GCT",
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Dance",
+    "kind": "verb",
+    "methylated_block": "GCG(CG)A",
+    "seconds_between_writes": 1.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GG",
+    "CCCAAT",
+    "GCGCGA",
+    "GCGCGG",
+    "GCGTGA",
+    "AGAACC",
+    "AGAAGA",
+    "AAATTT",
+    "AAAATT",
+    "TGTGCT",
+    "ATTTTT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT",
+   "strand_male": "GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTTTTTTT",
+   "with_iron": "FeFe-GGCCCAATGCGCGAGCGCGGGCGTGAAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT-FeFe",
+   "biofield_channels_hz": [
+    22,
+    4
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    5.0,
+    11.8
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Nectar"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Dandelion seed",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "GGGTTC",
+   "klass": "Grower",
+   "skill": "Let go: ride any wind and start again where it lands",
+   "blind_letter": "A",
+   "blind_spot": "cannot see ahead",
+   "verbs": [
+    "Seed",
+    "Drift",
+    "Glide"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "change",
+     "hz": 2
+    },
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 150,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Glide",
+    "kind": "verb",
+    "methylated_block": "GCG(TG)C",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Flock",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "GG",
+    "GGGTTC",
+    "GCGGGC",
+    "GCGTAG",
+    "GCGTGC",
+    "AGACGT",
+    "AGAGTA",
+    "AAAAAC",
+    "AAAACT",
+    "AAGCCC",
+    "AAAAAA"
+   ],
+   "strand": "GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTAAGCCCAAAAAA",
+   "strand_male": null,
+   "with_iron": "FeFeFe-GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTAAGCCCAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    43,
+    62
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    4.3,
+    3.6
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": true,
+    "light_per_second": 0.1061,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 6.7,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Arctic tern",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "TTTAAC",
+   "klass": "Wanderer",
+   "skill": "Two summers: cross the whole world without getting lost",
+   "blind_letter": "G",
+   "blind_spot": "cannot stay put",
+   "verbs": [
+    "Fly",
+    "Dive",
+    "Flock"
+   ],
+   "senses": [
+    {
+     "sense": "Magnetic",
+     "focus": "far",
+     "hz": 4
+    },
+    {
+     "sense": "Color",
+     "focus": "far",
+     "hz": 48
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Magnetic",
+    "kind": "sense",
+    "methylated_block": "AGA(TG)G",
+    "seconds_between_writes": 16.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GG",
+    "TTTAAC",
+    "GCGTGA",
+    "GCGTAC",
+    "GCGCGC",
+    "AGATGG",
+    "AGAAAG",
+    "AAAAAT",
+    "AAAGTT",
+    "AAAAAC",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGTTTAACGCGTGAGCGTACGCGCGCAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    64,
+    2
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    4.2,
+    12
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [
+     "Mudskipper"
+    ],
+    "bite_energy_if_eaten": 8.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Lichen",
+   "invented": false,
+   "zone": "Space",
+   "zone_code": "TT",
+   "crossing": null,
+   "species_code": "CCCGGT",
+   "klass": "Weaver",
+   "skill": "First soil: live on bare rock and make it livable",
+   "blind_letter": "A",
+   "blind_spot": "senses little",
+   "verbs": [
+    "Weather",
+    "Cling",
+    "Merge"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "change",
+     "hz": 1
+    },
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 8,
+   "iron_per_end": 4,
+   "accepts_companion": true,
+   "companion_permissions": "GCT",
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Weather",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)G",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Flock",
+    "Rest",
+    "Drift"
+   ],
+   "blocks": [
+    "TT",
+    "CCCGGT",
+    "GCGGTG",
+    "GCGCTA",
+    "GCGCTG",
+    "AGACGT",
+    "AGACTC",
+    "AAAAAA",
+    "AAAAAA",
+    "TGTGCT",
+    "AAAACT",
+    "AAAAAA"
+   ],
+   "strand": "TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAATGTGCTAAAACTAAAAAA",
+   "strand_male": null,
+   "with_iron": "FeFeFeFe-TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAATGTGCTAAAACTAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    22,
+    44
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    12,
+    9.5
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": true,
+    "light_per_second": 0.1061,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 5.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Tardigrade",
+   "invented": false,
+   "zone": "Space",
+   "zone_code": "TT",
+   "crossing": null,
+   "species_code": "GGGAAT",
+   "klass": "Grower",
+   "skill": "Tun: curl up, dry out and outlast almost anything",
+   "blind_letter": "C",
+   "blind_spot": "too small to be noticed",
+   "verbs": [
+    "Sleep",
+    "Endure",
+    "Cling"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 4
+    },
+    {
+     "sense": "Moisture",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 10,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Sleep",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)C",
+    "seconds_between_writes": 16.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Change"
+   ],
+   "blocks": [
+    "TT",
+    "GGGAAT",
+    "GCGGTC",
+    "GCGGTA",
+    "GCGCTA",
+    "AGAGGC",
+    "AGACGT",
+    "AAAAAT",
+    "AAAAAA",
+    "AAAAGC",
+    "AAAAAA"
+   ],
+   "strand": "TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAAAAAGCAAAAAA",
+   "strand_male": null,
+   "with_iron": "FeFeFeFe-TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAAAAAGCAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    43,
+    4
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    9.6,
+    12
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Lichen",
+     "Deinococcus"
+    ],
+    "bite_energy_if_eaten": 5.0,
+    "dormant_when_empty": true
+   }
+  },
+  {
+   "name": "Sail-ray",
+   "invented": true,
+   "zone": "Space",
+   "zone_code": "TT",
+   "crossing": null,
+   "species_code": "TTTAAG",
+   "klass": "Wanderer",
+   "skill": "Ride light: cross the dark on wide living sails",
+   "blind_letter": "C",
+   "blind_spot": "long years alone",
+   "verbs": [
+    "Sail",
+    "Align",
+    "Orbit"
+   ],
+   "senses": [
+    {
+     "sense": "Gravity",
+     "focus": "wide",
+     "hz": 2
+    },
+    {
+     "sense": "Dim light",
+     "focus": "far",
+     "hz": 8
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 3,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Orbit",
+    "pair": "TT",
+    "acts_on": "Orbit",
+    "kind": "verb",
+    "methylated_block": "GCG(TT)C",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "TT",
+    "TTTAAG",
+    "GCGTTA",
+    "GCGATA",
+    "GCGTTC",
+    "AGATTA",
+    "AGAATG",
+    "AAAAAC",
+    "AAAACT",
+    "AAAAAG",
+    "GGGGGG"
+   ],
+   "strand": "TTTTTAAGGCGTTAGCGATAGCGTTCAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFeFeFeFe-TTTTTAAGGCGTTAGCGATAGCGTTCAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    64,
+    3
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    8.5,
+    12
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": true,
+    "light_per_second": 0.5045,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Moth",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "CG",
+   "crossing": "treetops",
+   "species_code": "AAAGGT",
+   "klass": "Seer",
+   "skill": "Remake: rearrange into any species code for one challenge, once per zone",
+   "blind_letter": "C",
+   "blind_spot": "few companions",
+   "verbs": [
+    "Cocoon",
+    "Fly",
+    "Blend"
+   ],
+   "senses": [
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Dim light",
+     "focus": "wide",
+     "hz": 32
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 200,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Dim light",
+    "kind": "sense",
+    "methylated_block": "AGA(AT)A",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CG",
+    "AAAGGT",
+    "GCGGGT",
+    "GCGTGA",
+    "GCGAGT",
+    "AGACCG",
+    "AGAATA",
+    "AAACTT",
+    "AAACTT",
+    "AATACT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT",
+   "strand_male": "CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFeFe-CGAAAGGTGCGGGTGCGTGAGCGAGTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    1,
+    44
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    12,
+    3.2
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Nectar"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 6.7,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Axolotl",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "CA",
+   "crossing": "shore, from Land",
+   "species_code": "GGGAAC",
+   "klass": "Grower",
+   "skill": "Regrow: restore a lost part, in itself or a friend",
+   "blind_letter": "T",
+   "blind_spot": "stays in its pool",
+   "verbs": [
+    "Regrow",
+    "Swim",
+    "Wade"
+   ],
+   "senses": [
+    {
+     "sense": "Electric",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Flow",
+     "focus": "change",
+     "hz": 8
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 300,
+   "iron_per_end": 3,
+   "accepts_companion": true,
+   "companion_permissions": "GCT",
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Regrow",
+    "kind": "verb",
+    "methylated_block": "GCGG(AT)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CA",
+    "GGGAAC",
+    "GCGGAT",
+    "GCGTAA",
+    "GCGTAT",
+    "AGATCC",
+    "AGAGTT",
+    "AAAACT",
+    "AAAACT",
+    "TGTGCT",
+    "ACAGGT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT",
+   "strand_male": "CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTTTTTTT",
+   "with_iron": "FeFeFe-CAGGGAACGCGGATGCGTAAGCGTATAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    43,
+    2
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    4.3,
+    12
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Mudskipper",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AC",
+   "crossing": "shore, from Sea",
+   "species_code": "TTTGGA",
+   "klass": "Wanderer",
+   "skill": "Two worlds: breathe and move on both sides of a border",
+   "blind_letter": "C",
+   "blind_spot": "guards its own burrow",
+   "verbs": [
+    "Wade",
+    "Leap",
+    "Dig"
+   ],
+   "senses": [
+    {
+     "sense": "Color",
+     "focus": "wide",
+     "hz": 32
+    },
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1000,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Color",
+    "kind": "sense",
+    "methylated_block": "AGA(AA)A",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Flock",
+    "Spiral",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AC",
+    "TTTGGA",
+    "GCGTAT",
+    "GCGTCT",
+    "GCGGCG",
+    "AGAAAA",
+    "AGAGGC",
+    "AAACTT",
+    "AAAACT",
+    "ATTGCT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT",
+   "strand_male": "ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTTTTTTT",
+   "with_iron": "FeFe-ACTTTGGAGCGTATGCGTCTGCGGCGAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT-FeFe",
+   "biofield_channels_hz": [
+    64,
+    41
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.9,
+    3.7
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Mantis shrimp",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "AAAGGC",
+   "klass": "Seer",
+   "skill": "Hidden colors: see light that no other form can",
+   "blind_letter": "T",
+   "blind_spot": "keeps to its burrow",
+   "verbs": [
+    "Aim",
+    "Dig",
+    "Guard"
+   ],
+   "senses": [
+    {
+     "sense": "Color",
+     "focus": "close",
+     "hz": 32
+    },
+    {
+     "sense": "Polarized light",
+     "focus": "wide",
+     "hz": 32
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 2000,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Color",
+    "kind": "sense",
+    "methylated_block": "AGA(AA)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Spiral",
+    "Orbit"
+   ],
+   "blocks": [
+    "AA",
+    "AAAGGC",
+    "GCGAGC",
+    "GCGGCG",
+    "GCGCCG",
+    "AGAAAC",
+    "AGAAGA",
+    "AAACTT",
+    "AAACTT",
+    "CTTATT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT",
+   "strand_male": "AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTTTTTTT",
+   "with_iron": "FeFe-AAAAAGGCGCGAGCGCGGCGGCGCCGAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT-FeFe",
+   "biofield_channels_hz": [
+    1,
+    42
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    12,
+    5.4
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Giant kelp",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "GGGCCT",
+   "klass": "Grower",
+   "skill": "Tall forest: rise from the seabed and shelter a crowd",
+   "blind_letter": "A",
+   "blind_spot": "cannot see what is coming",
+   "verbs": [
+    "Anchor",
+    "Shelter",
+    "Drift"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 1
+    },
+    {
+     "sense": "Dim light",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 4096,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Orbit",
+    "pair": "TT",
+    "acts_on": "Dim light",
+    "kind": "sense",
+    "methylated_block": "AGAA(TT)",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AA",
+    "GGGCCT",
+    "GCGGAG",
+    "GCGCAG",
+    "GCGTAG",
+    "AGAGTA",
+    "AGAATT",
+    "AAAAAA",
+    "AAAAAA",
+    "TTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAATTTTTTGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFe-AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    43,
+    24
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    5.4,
+    7.2
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": true,
+    "light_per_second": 0.8485,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 80.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Caribou",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTTCCG",
+   "klass": "Wanderer",
+   "skill": "Great migration: move a whole herd over any ground",
+   "blind_letter": "A",
+   "blind_spot": "follows the herd, right or wrong",
+   "verbs": [
+    "Run",
+    "Flock",
+    "Swim"
+   ],
+   "senses": [
+    {
+     "sense": "Ultraviolet",
+     "focus": "wide",
+     "hz": 16
+    },
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Flock",
+    "kind": "verb",
+    "methylated_block": "GCG(CG)C",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "TTTCCG",
+    "GCGTCA",
+    "GCGCGC",
+    "GCGTAA",
+    "AGAACA",
+    "AGACCG",
+    "AAAATT",
+    "AAAAAT",
+    "AAAAAA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    64,
+    23
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    2.1,
+    3.5
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Grass and leaves"
+    ],
+    "eats_creatures": [
+     "Fungal network"
+    ],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Fungal network",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCCTTG",
+   "klass": "Weaver",
+   "skill": "Under-web: carry food and news between roots",
+   "blind_letter": "A",
+   "blind_spot": "cannot see or hear",
+   "verbs": [
+    "Share",
+    "Merge",
+    "Relay"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "close",
+     "hz": 1
+    },
+    {
+     "sense": "Minerals",
+     "focus": "far",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 4096,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Share",
+    "kind": "verb",
+    "methylated_block": "GCG(CC)C",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Flock",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "CC",
+    "CCCTTG",
+    "GCGCCC",
+    "GCGCTG",
+    "GCGCGT",
+    "AGACGC",
+    "AGACTG",
+    "AAAAAA",
+    "AAAAAA",
+    "TTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "CCCCCTTGGCGCCCGCGCTGGCGCGTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFe-CCCCCTTGGCGCCCGCGCTGGCGCGTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    22,
+    63
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.5,
+    1.5
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Litter",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 80.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Bat",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "AAATTC",
+   "klass": "Seer",
+   "skill": "Echo map: see a dark place by sound",
+   "blind_letter": "G",
+   "blind_spot": "must feed every night",
+   "verbs": [
+    "Echo",
+    "Fly",
+    "Dodge"
+   ],
+   "senses": [
+    {
+     "sense": "Sound",
+     "focus": "close",
+     "hz": 64
+    },
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 32
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Orbit",
+    "pair": "TT",
+    "acts_on": "Echo",
+    "kind": "verb",
+    "methylated_block": "GCGC(TT)",
+    "seconds_between_writes": 1.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Spiral",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GG",
+    "AAATTC",
+    "GCGCTT",
+    "GCGTGA",
+    "GCGAGG",
+    "AGAGAC",
+    "AGAGGC",
+    "AAATTT",
+    "AAACTT",
+    "AAAAAA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGAAATTCGCGCTTGCGTGAGCGAGGAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    1,
+    62
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    12,
+    4.3
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Moth"
+    ],
+    "bite_energy_if_eaten": 8.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Crow",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "CCCAAG",
+   "klass": "Weaver",
+   "skill": "Never forget a face: know who helped and who harmed",
+   "blind_letter": "T",
+   "blind_spot": "stays close to home",
+   "verbs": [
+    "Recall",
+    "Signal",
+    "Fly"
+   ],
+   "senses": [
+    {
+     "sense": "Color",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Sound",
+     "focus": "wide",
+     "hz": 16
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 4,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Ring",
+    "pair": "AC",
+    "acts_on": "Recall",
+    "kind": "verb",
+    "methylated_block": "GCG(AC)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GG",
+    "CCCAAG",
+    "GCGACC",
+    "GCGCTC",
+    "GCGTGA",
+    "AGAAAG",
+    "AGAGAA",
+    "AAACTT",
+    "AAAATT",
+    "AAAAAT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTTTTTTT",
+   "with_iron": "FeFeFeFe-GGCCCAAGGCGACCGCGCTCGCGTGAAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFeFeFe",
+   "biofield_channels_hz": [
+    22,
+    3
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    6.7,
+    12
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Remains"
+    ],
+    "eats_creatures": [
+     "Moth",
+     "Mudskipper"
+    ],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Star lily",
+   "invented": true,
+   "zone": "Space",
+   "zone_code": "TT",
+   "crossing": null,
+   "species_code": "AAACCG",
+   "klass": "Seer",
+   "skill": "Listening flower: turn toward the faintest signal",
+   "blind_letter": "T",
+   "blind_spot": "rooted in one rock",
+   "verbs": [
+    "Align",
+    "Signal",
+    "Bloom"
+   ],
+   "senses": [
+    {
+     "sense": "Dim light",
+     "focus": "far",
+     "hz": 1
+    },
+    {
+     "sense": "Gravity",
+     "focus": "change",
+     "hz": 2
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 12,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Align",
+    "kind": "verb",
+    "methylated_block": "GCG(AT)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "TT",
+    "AAACCG",
+    "GCGATA",
+    "GCGCTC",
+    "GCGGGG",
+    "AGAATG",
+    "AGATTT",
+    "AAAAAA",
+    "AAAAAC",
+    "AAAAGT",
+    "GGGGGG"
+   ],
+   "strand": "TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACAAAAGTGGGGGG",
+   "strand_male": null,
+   "with_iron": "FeFeFeFe-TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACAAAAGTGGGGGG-FeFeFeFe",
+   "biofield_channels_hz": [
+    1,
+    23
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    12,
+    12
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": true,
+    "light_per_second": 0.3,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Deinococcus",
+   "invented": false,
+   "zone": "Space",
+   "zone_code": "TT",
+   "crossing": null,
+   "species_code": "GGGTTA",
+   "klass": "Grower",
+   "skill": "Mend: piece its own broken strand back together",
+   "blind_letter": "C",
+   "blind_spot": "cannot signal for help",
+   "verbs": [
+    "Regrow",
+    "Endure",
+    "Drift"
+   ],
+   "senses": [
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 1
+    },
+    {
+     "sense": "Warmth",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Regrow",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)T",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "TT",
+    "GGGTTA",
+    "GCGGAT",
+    "GCGGTA",
+    "GCGTAG",
+    "AGACTC",
+    "AGATAT",
+    "AAAAAA",
+    "AAAAAA",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAAAAAACAAAAAA",
+   "strand_male": null,
+   "with_iron": "FeFeFeFeFe-TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAAAAAACAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    43,
+    61
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    10.3,
+    8.7
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Dust",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 4.0,
+    "dormant_when_empty": true
+   }
+  },
+  {
+   "name": "Bar-headed goose",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "GT",
+   "crossing": "thin air",
+   "species_code": "TTTGGC",
+   "klass": "Wanderer",
+   "skill": "Over the top: cross the highest mountains",
+   "blind_letter": "A",
+   "blind_spot": "trusts the old route",
+   "verbs": [
+    "Rise",
+    "Flock",
+    "Glide"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "far",
+     "hz": 8
+    },
+    {
+     "sense": "Magnetic",
+     "focus": "wide",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 5,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Rise",
+    "kind": "verb",
+    "methylated_block": "GCG(TG)T",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GT",
+    "TTTGGC",
+    "GCGTGT",
+    "GCGCGC",
+    "GCGTGC",
+    "AGAGTG",
+    "AGATGA",
+    "AAAACT",
+    "AAAAAT",
+    "AAAACA",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT",
+   "strand_male": "GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATTTTTTT",
+   "with_iron": "FeFeFeFe-GTTTTGGCGCGTGTGCGCGCGCGTGCAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "biofield_channels_hz": [
+    64,
+    42
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    5.9,
+    7.3
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Dandelion seed"
+    ],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   }
+  },
+  {
+   "name": "Siphonophore",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark",
+   "species_code": "CCCATT",
+   "klass": "Weaver",
+   "skill": "Many as one: a colony of small bodies that acts as a single animal",
+   "blind_letter": "G",
+   "blind_spot": "easily torn",
+   "verbs": [
+    "Merge",
+    "Drift",
+    "Signal"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "change",
+     "hz": 8
+    },
+    {
+     "sense": "Dim light",
+     "focus": "wide",
+     "hz": 4
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 64,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Touch",
+    "kind": "sense",
+    "methylated_block": "AGAG(GT)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AT",
+    "CCCATT",
+    "GCGCTG",
+    "GCGTAG",
+    "GCGCTC",
+    "AGAGGT",
+    "AGAATA",
+    "AAAACT",
+    "AAAAAT",
+    "AAATTT",
+    "AAAAAA"
+   ],
+   "strand": "ATCCCATTGCGCTGGCGTAGGCGCTCAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA",
+   "strand_male": null,
+   "with_iron": "FeFeFeFe-ATCCCATTGCGCTGGCGTAGGCGCTCAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    22,
+    16
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    11.7,
+    12
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   }
+  }
+ ],
+ "companion_types": [
+  {
+   "type": "Person",
+   "code": "AA",
+   "status": "now",
+   "blocks": "UU AACAGC GCGAAU AGAAAU AAAAAA GUGAAC"
+  },
+  {
+   "type": "Animal",
+   "code": "CC",
+   "status": "now",
+   "blocks": "UU CCACAG GCGAAU AGAAAC AAAAUU GUGAAG"
+  },
+  {
+   "type": "Plant",
+   "code": "GG",
+   "status": "now",
+   "blocks": "UU GGACAC AGAAAG AAAAAA GUGAAA"
+  },
+  {
+   "type": "Microbe",
+   "code": "UU",
+   "status": "now",
+   "blocks": "UU UUACGA AGAAAG AAAAAA GUGAAU"
+  },
+  {
+   "type": "DNA antenna",
+   "code": "AC",
+   "status": "imagined",
+   "blocks": "UU ACGACA GCGAAA GCGAAC AGAAAC AAAUUU GUGAAU"
+  }
+ ]
+}
