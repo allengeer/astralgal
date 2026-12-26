@@ -341,6 +341,11 @@ fn somebody_can_make_a_new_psyche() {
     s.call(&json!({"op": "psyche", "id": a, "mind": "mine"})).unwrap();
     s.step(0, 64 * 7);
     assert_eq!(show(&mut s, a)["lead"], "Night");
+    // Changed to fewer segments while the one that is gone leads, it starts afresh and goes on.
+    s.call(&json!({"op": "psyche_make", "psyche": {"id": "mine", "name": "Mine", "broadcast_hz": 8, "segments": [{"name": "Day", "hz": 1}], "stages": [{"name": "One", "awake": ["Day"]}]}})).unwrap();
+    assert_eq!(show(&mut s, a)["lead"], "Day");
+    s.step(0, 64 * 7);
+    assert_eq!(show(&mut s, a)["segments"], 1);
 }
 
 #[test]

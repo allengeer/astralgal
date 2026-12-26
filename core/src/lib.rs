@@ -232,7 +232,16 @@ impl Sim {
         }
         if op == "psyches" { return Ok(json!(r.minds.all)) }
         // One that somebody made. Send these before the maps that were kept, so that animals with it still have it.
-        if op == "psyche_make" { return self.rules.minds.make(&q["psyche"]) }
+        if op == "psyche_make" {
+            self.rules.minds.make(&q["psyche"])?;
+            // One that was changed may have fewer segments than before: an animal it no longer fits starts with it afresh.
+            let m = q["psyche"]["id"].as_str().and_then(|id| self.rules.minds.get(id)).ok_or("it needs an id")?;
+            for w in &mut self.worlds {
+                let t = w.time();
+                for s in w.all.iter_mut().filter_map(|c| c.psyche.as_mut()).filter(|s| s.mind == m.id && !s.fits(m)) { **s = psyche::State::new(m, t) }
+            }
+            return Ok(Value::Null);
+        }
         if op == "wake" {
             return self.wake(q["her"].as_str().unwrap_or(""));
         }

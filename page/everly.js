@@ -9,18 +9,16 @@
 
   // voice/model/files.json says which files are here. A big file may be cut in parts, each named in order.
   const look = () => there ??= fetch(BASE + 'model/files.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  // A public page may only carry text, so there the files are base64 in .txt parts, each decoded by itself.
-  const bytes = t => Uint8Array.fromBase64?.(t) ?? Uint8Array.from(atob(t), c => c.charCodeAt(0));
   async function whole(parts) {
-    if (parts.length === 1 && !parts[0].endsWith('.txt')) return new URL(parts[0], BASE + 'model/').href;
-    const all = await Promise.all(parts.map(async p => { const r = await fetch(BASE + 'model/' + p); if (!r.ok) throw err('upstream_error', p + ': ' + r.status); return p.endsWith('.txt') ? bytes(await r.text()) : r.arrayBuffer() }));
+    if (parts.length === 1) return new URL(parts[0], BASE + 'model/').href;
+    const all = await Promise.all(parts.map(async p => { const r = await fetch(BASE + 'model/' + p); if (!r.ok) throw err('upstream_error', p + ': ' + r.status); return r.arrayBuffer() }));
     return URL.createObjectURL(new Blob(all));
   }
   const load = () => engine ??= (async () => {
     const f = await look(); if (!f) throw err('capability_disabled', 'Her voice files are not here.');
     const { PhononTTS } = await import(BASE + 'phonon/index.js'), at = n => whole([].concat(f[n]));
     const [weights, tokenizer, config, everly] = await Promise.all(['weights', 'tokenizer', 'config', 'voice'].map(at));
-    const cut = weights.startsWith('blob:');
+    const cut = [].concat(f.weights).length > 1;
     // Without cross-origin isolation there is one thread, which is several times faster than speech.
     const e = await PhononTTS.load({ lang: 'en', threads: 1, cache: !cut && !/^(localhost|127\.)/.test(location.hostname), model: { weights: { q8: weights }, tokenizer, config, voices: { Everly: everly }, defaultVoice: 'Everly' } });
     for (const u of [weights, tokenizer, config, everly]) if (u.startsWith('blob:')) URL.revokeObjectURL(u);
@@ -47,6 +45,7 @@
     if (!await look()) return old;
     if (/^(localhost|127\.)/.test(location.hostname)) load().catch(e => console.warn('Everly:', e.message)); // from disk, so at once
     return {
+      everly: true, // the page asks for her voice only when it is here: elsewhere an unknown name is read in another one
       stop() { quit(); old?.stop?.() },
       async speak(text, o = {}) {
         if (o.voice !== 'everly') { quit(); if (old) return old.speak(text, o); throw err('capability_disabled', 'That voice is not here.') }

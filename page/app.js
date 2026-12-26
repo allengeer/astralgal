@@ -688,6 +688,7 @@ function actions() {
       for (const v of q.verbs) out.push(button(`Ask it: ${v}`, () => direct([{ do: 'command', verb: v, channel: Math.min(+$('chan').value, q.hears_up_to_hz), to: q.id }]), busyNow));
     }
     if (near && !c[11] && h.body !== picked && programs.can(q.species)) out.push(button('Program it', () => { openPage('Programs'); programs.begin(q.id) }));
+    out.push(button('Its mind', () => { openPage('Minds'); psyches.begin(q.id) }));
     if (!c[11]) { const b = button('Keep it in view', () => { const on = track !== q.id; loose(); if (on) { track = q.id; want.z = Math.max(want.z, 3) } }); b.setAttribute('aria-pressed', track === q.id); out.push(b) }
     out.push(button(`Look up the ${it}`, () => lookUp(it)));
   } else if (spot) {
@@ -809,7 +810,7 @@ function chooseCell(x, y) {
 // An animal's mind: which part of it leads, what it is doing, and what was said in it.
 const mindOf = name => { const id = Object.keys(WORLD.psyche.of_species).find(k => WORLD.psyche.of_species[k].includes(name)); return id && WORLD.psyche.psyches.find(m => m.id === id) };
 function mindView(s) {
-  const m = WORLD.psyche.psyches.find(m => m.id === s.id), out = [el('h3', s.mind)];
+  const m = psyches.find(s.id), out = [el('h3', s.mind)];
   if (s.segments < 2) return out.concat(el('p', 'One awareness that never splits.'));
   out.push(el('p', s.whole ? `Still whole. It can split into ${m ? m.segments.length : s.segments}: ${m ? m.segments.map(x => x.name).join(', ') : ''}.` : `Split. ${s.lead} leads now.${s.times_killed ? ` It has been killed ${s.times_killed === 1 ? 'once' : s.times_killed + ' times'} and got up again.` : ''}`));
   if (!s.whole) { const r = el('div', null, 'segs'); r.append(...s.awake.map(n => { const x = el('span', n, 'chip' + (n === s.lead ? ' leads' : '')), g = m?.segments.find(q => q.name === n); if (g?.what) x.title = g.what; return x })); out.push(r) }
@@ -993,7 +994,7 @@ function keep() {
   if (now !== keep.was) { const first = !keep.was; keep.was = now; if (!first && !soon) { soon = true; setTimeout(() => { soon = false; save(true) }, 500) } }
 }
 async function back(docs, one) {
-  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
+  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, psychesWas = docs.some(x => x.id === 'psyches') ? await KEEP.text(docs, 'psyches') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
   for (const x of docs) if (/^map-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) maps.push([x.id, t]) }
   for (const x of docs) if (/^planet-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) lands.push([x.id.slice(7), t]) }
   for (const x of docs) if (x.id.startsWith('blocks-')) oldBlocks.set(x.id.replace('blocks', 'map'), x.data().json);
@@ -1006,7 +1007,7 @@ async function back(docs, one) {
     if (text) { exampleId = hst.coils.find(c => c.name === EXAMPLE.name)?.id ?? -1; exampleAt = hers } else { oldBlocks.delete(mapId(hst)); exampleAgain() }
     wasRealm = ''; lookAt(hers); refresh(); line(text ? 'Everything is as you left it. No time has passed.' : 'Daughter is as you left her.', 'step'); holdSave = false; if (!$('resume').hidden) goalsBack(); $('resume').hidden = true;
   };
-  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas);
+  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas); if (psychesWas) psyches.read(psychesWas); mapWas.set('psyches', psyches.text()); // before the maps, whose animals may have one of these minds
   if (text || older) G.awake = true; // someone who has been here before
   if (her && !text) { line('Your last visit could not be read. It is still kept, and nothing is saved over it.', 'no'); return }
   if (!text && !older) holdSave = false;
@@ -1018,7 +1019,7 @@ async function save(all) {
   const every = all || document.hidden || Date.now() - mapsAt > 30000, places = call({ op: 'worlds' });
   const her = call({ op: 'keep_her', world: hers }), attrs = attrsNow(), key = her + JSON.stringify(attrs), jobs = [];
   if (every) places.forEach((w, i) => { const id = mapId(w); if (mapWas.get(id) !== w.time || all && i === hers) jobs.push([id, w.time, call({ op: 'keep_map', world: i })]) });
-  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()]].filter(([k, t]) => mapWas.get(k) !== t);
+  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()], ['psyches', psyches.text()]].filter(([k, t]) => mapWas.get(k) !== t);
   if (key === herWas && !jobs.length && !found.length && !minds.length) { savedAt = Date.now(); return telling() }
   saving = true;
   try {
@@ -1049,7 +1050,7 @@ setInterval(() => { save(); telling() }, 5000); document.addEventListener('visib
 function blocksBack() { const id = mapId(hst), b = oldBlocks.get(id); if (!b || holdSave) return; oldBlocks.delete(id); try { call({ op: 'rebuild', world: hers, blocks: JSON.parse(b) }) } catch { } }
 $('startover').onclick = async e => {
   const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to lose what she carries, and every world as it is now'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Start her over' }, 5000); return }
-  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|people)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
+  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|people|psyches)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes, the minds you made and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
 };
 // The core has to know whether her companion is joined to her: refining needs it.
 const link = () => call({ op: 'link', world: hers, bonded, voice: micState !== 'checking' });
@@ -1381,7 +1382,7 @@ function speak(text) { text = inWords(text); lastTalk = performance.now(); line(
 async function next() {
   if (speaking || listening || !queue.length || !aloud) return;
   speaking = true; hearing(); const q = queue.shift(), text = q.text ?? q;
-  try { await aloud.speak(text, { voice: q.voice || 'everly' }) }
+  try { await aloud.speak(text, { voice: q.voice || (aloud.everly ? 'everly' : 'airy') }) }
   catch (e) { if (e?.code === 'not_granted') { aloud = null; $('aloudl').hidden = true } else if (e?.code === 'busy' && listening) queue.unshift(q) }
   speaking = false; hearing(); next();
 }
@@ -1540,7 +1541,7 @@ function steer(dt) {
 $('runsteps').onclick = () => { try { const s = JSON.parse($('steps').value); if (!Array.isArray(s)) throw 0; direct(s) } catch { line('Those steps are not a JSON list.', 'no') } };
 
 // ---- the panel beside the map ----
-const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
+const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Minds', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
 function openPage(name, focus, first) {
   page = name; for (const p of document.querySelectorAll('[data-page]')) p.hidden = p.dataset.page !== name;
   for (const b of $('tabs').children) { const on = b.dataset.p === name; b.setAttribute('aria-selected', on); b.tabIndex = on || (!TABS.includes(name) && b.dataset.p === TABS[0]) ? 0 : -1 }
@@ -1586,6 +1587,11 @@ const programs = Programs({ call, state: () => hst, world: () => hers, guide: ()
   items: () => [...STUFF.filter(m => !m.needs && !['Haze', 'Regolith'].includes(m.name)), ...BASE].map(e => e.name), materials: () => STUFF.map(m => m.name), objects: () => TWO.map(o => o.name), zones: ['Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark'],
   show: id => { CALM.sheet(false); clear(); picked = id; loose(); track = id; refresh() } });
 programs.box = $('jobbox'); setInterval(() => { if (hst) programs.draw() }, 500);
+// The minds of animals, and the minds the player makes.
+const psyches = Psyches({ call, state: () => hst, world: () => shown, data: WORLD.psyche, letters: SPECIES, picked: () => picked, el, button, save: () => { refresh(); save(true) },
+  animals: () => { const p = hst.her.p, out = []; each(c => out.push({ id: c[0], species: SPECIES.species[c[1]].name, far: Math.hypot(c[2] - p[0], c[3] - p[1], c[4] - p[2]) + (c[11] ? 1000 : 0) })); return out },
+  show: id => { CALM.sheet(false); clear(); picked = id; loose(); if (!creature(id)?.[11]) track = id; refresh() } });
+psyches.box = $('psychebox'); setInterval(() => { if (hst) psyches.draw() }, 500);
 jamming.box = $('jambox'); setInterval(() => { if (hst) { jamming.tick(); jamming.draw() } }, 125);
 // With the speakers off she still hears what calls near her; the page only does not play it.
 setInterval(() => { if (!hst || document.hidden || !speed || (ears.on && !listening && ears.ctx?.state === 'running')) return; const a = call({ op: 'around', world: hers, after: 1e9 }), c = a.creatures[Math.floor(Math.random() * a.creatures.length)], n = c && SPECIES.species[c[1]].name, s = c && window.SOUND_DATA?.sounds[n]?.find(s => s.when === 'call'); if (s && call({ op: 'hear', world: hers, sounds: [[s.db, ...c[2]]] })[0].length) mind.fire({ event: 'hears_call', species: n }) }, 4000);
