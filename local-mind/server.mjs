@@ -13,7 +13,7 @@ const places = process.env.MODEL_URL ? [{ kind: process.env.MODEL_KIND || 'opena
 mkdirSync(DATA, { recursive: true });
 const load = (n, d) => { const f = path.join(DATA, n); return existsSync(f) ? JSON.parse(readFileSync(f)) : d }, keep = (n, v) => writeFileSync(path.join(DATA, n), JSON.stringify(v));
 let settings = { model: null, most: 65536, ...load('settings.json', {}) }, planets = load('lands.json', {}), known = [], knownAt = 0;
-const home = JSON.parse(readFileSync(path.join(here, 'game/home.json'))), agent = makeAgent({ file: path.join(DATA, 'agent.json'), look: library(new URL('./game/', import.meta.url)) });
+const home = JSON.parse(readFileSync(path.join(here, 'game/home.json'))), lives = JSON.parse(readFileSync(path.join(here, 'game/lives.json'))), agent = makeAgent({ file: path.join(DATA, 'agent.json'), look: library(new URL('./game/', import.meta.url)) });
 
 async function all(fresh) { if (fresh || !known.length || Date.now() - knownAt > (known.some(m => m.known === false) ? 3000 : 60000)) { known = await models(places); knownAt = Date.now() } return known }
 const chosen = async () => { const a = await all(); return a.find(m => m.id === settings.model) || a[0] || null };
@@ -27,8 +27,8 @@ const planet = key => { if (!KEY.test(key)) throw oops('invalid_request', 'There
 const shown = key => ({ planet: key, home: home[key] || null, lands: planet(key) });
 async function make(key, k, wish, signal) {
   if (!isLand(k)) throw oops('invalid_request', 'There is no such land.');
-  const m = await chosen(), lands = planet(key), seed = Math.floor(Math.random() * 2 ** 31), t = Date.now();
-  const r = await L.write(m, L.prompt(k, lands, wish), { signal, most: settings.most }), recipe = r.recipe || L.P.byRule(seed, k);
+  const m = await chosen(), lands = planet(key), species = lives[key], seed = Math.floor(Math.random() * 2 ** 31), t = Date.now();
+  const r = await L.write(m, L.prompt(k, lands, wish, species), { species, signal, most: settings.most }), recipe = r.recipe || L.P.byRule(seed, k, species);
   const land = { recipe, seed, by: r.recipe ? m.name : 'rule', tries: r.tries, seconds: Math.round((Date.now() - t) / 100) / 10, ...(wish ? { wish } : {}), ...(r.why && !r.recipe ? { why: r.why } : {}) };
   // The planet may have changed while the model was writing.
   const now = planets[key] ||= {}; land.sea = L.coast(k, recipe, seed, now, home[key]); now[k] = land; keep('lands.json', planets); return land;

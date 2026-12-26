@@ -28,6 +28,9 @@ try {
   const land = await (await post('lands/make', { planet: '0-0-0', land: 7, wish: 'a quiet lake' })).json();
   assert.equal(land.tries, 2, 'the refused one is asked again'); assert.equal(land.recipe.sea, 0.8); assert.deepEqual(land.recipe.many, ['Wolf', 'Oak']); assert.deepEqual(land.recipe.few, ['Bat']); assert.equal(land.recipe.food.Litter, 1.5); assert.equal(land.sea.length, 1024);
   assert(asked.at(-1).messages[0].content.includes('a quiet lake')); assert(asked.every(a => a.options.num_ctx >= 8192));
+  // Every planet has species of its own, and a land may name only those.
+  await post('lands/make', { planet: '0-3-2', land: 7 }); const there = asked.at(-1); assert(there.messages[0].content.includes('Great white shark')); assert(!there.messages[0].content.includes('Wolf'));
+  assert(!there.format.properties.many.items.enum.includes('Wolf')); assert((await (await fetch(me + '/api/lands?planet=0-3-2')).json()).lands[7].recipe.many.every(n => n !== 'Wolf'));
   // The coast meets the first land's coast.
   const L = await import('./lands.mjs'), home = (await (await fetch(me + '/api/lands?planet=0-0-0')).json()).home; assert.deepEqual(L.P.edge(L.unpack(land.sea), 'west'), L.P.edge(L.unpack(home), 'east'));
   const long = await post('ask', { input: 'x '.repeat(150000) }); assert.equal((await long.json()).error.code, 'prompt_too_large');
@@ -50,7 +53,7 @@ try {
     if (shots) await q.screenshot({ path: shots + '/game.png' });
     // Near an edge the game takes the land made in the workshop, without asking the model. The page's own globe is given a stand-in core.
     const before = asked.length, got = await q.evaluate(async home => {
-      const put = []; const g = Globe({ life: () => undefined, call: o => o.op === 'sky' ? { on_the_map: true, outside: false, vision: 1, beside: [11, 7, 0, 12], ways: [false, false, false, false], part: 'day', weather: 'clear', bolts: [] } : o.op === 'coast' ? home : put.push(o), sample: async () => null, plan() {}, wrote() {}, notice() {}, may: () => true });
+      const put = []; const g = Globe({ life: () => Planet.SPECIES, call: o => o.op === 'sky' ? { on_the_map: true, outside: false, vision: 1, beside: [11, 7, 0, 12], ways: [false, false, false, false], part: 'day', weather: 'clear', bolts: [] } : o.op === 'coast' ? home : put.push(o), sample: async () => null, plan() {}, wrote() {}, notice() {}, may: () => true });
       g.tick({ p: [60, 30, 17], zone: 'Land', attributes: { vision: 8 }, names: [] }, { number: 0, star: 0, body: 0, index: 0 }, { index: 0, section: 6 }); await new Promise(r => setTimeout(r, 800)); return put;
     }, home); const mine = (await (await fetch(me + '/api/lands?planet=0-0-0')).json()).lands[7];
     assert.equal(got.length, 1); assert.equal(got[0].section, 7); assert.deepEqual(got[0].recipe, mine.recipe); assert.equal(got[0].seed, mine.seed); assert.equal(asked.length, before);

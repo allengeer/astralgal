@@ -35,7 +35,8 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   async function write(p, k, world) {
     const seed = P.mix(world.number, world.star, world.body, k, Math.floor(Math.random() * 2 ** 31)), here = planet(p), sides = P.beside(at(k)), near = {}, live = life(); let recipe = null, why = '';
     for (const s of SIDES) { const n = P.id(sides[s][0]); if (n === HOME || here.sections[n]) near[s] = like(here.sections[n]?.recipe) }
-    const made = await window.LOCAL?.land(p, k); if (made?.recipe && !P.check(made.recipe).length) return { recipe: made.recipe, seed: made.seed, by: 'you' };
+    const made = await window.LOCAL?.land(p, k); if (made?.recipe) for (const l of ['many', 'few']) made.recipe[l] = made.recipe[l].filter(n => live.includes(n));
+    if (made?.recipe && !P.check(made.recipe, live).length) return { recipe: made.recipe, seed: made.seed, by: 'you' };
     calls = calls.filter(t => Date.now() - t < 36e5);
     const ask = calls.length < HOURLY && may() ? await sample().catch(() => null) : null, until = Date.now() + WAIT;
     for (let i = 0; ask && i < 2 && !recipe && Date.now() < until; i++) {

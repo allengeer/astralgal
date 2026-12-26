@@ -13,7 +13,7 @@ function change(name, list) {
 }
 change('globe.js', [
   ['WAIT = 20000', 'WAIT = 180000'], // a local model is slower
-  ['    calls = calls.filter(', '    const made = await window.LOCAL?.land(p, k); if (made?.recipe && !P.check(made.recipe).length) return { recipe: made.recipe, seed: made.seed, by: \'you\' };\n    calls = calls.filter('],
+  ['    calls = calls.filter(', '    const made = await window.LOCAL?.land(p, k); if (made?.recipe) for (const l of [\'many\', \'few\']) made.recipe[l] = made.recipe[l].filter(n => live.includes(n));\n    if (made?.recipe && !P.check(made.recipe, live).length) return { recipe: made.recipe, seed: made.seed, by: \'you\' };\n    calls = calls.filter('],
   ["by: recipe ? 'Claude' : 'rule'", "by: recipe ? 'local model' : 'rule'"],
 ]);
 // Where an answer says that Claude did something, this copy says what is true here.
@@ -72,7 +72,7 @@ change('agents.js', [
 ]);
 change('index.html', [['<script src="icons.js">', '<script src="/shim.js"></script><script src="icons.js">'], ['<title>', '<base href="/game/"><title>']]);
 
-// The coast of the first land of every planet of world 0, so that made lands can be fitted to it.
+// The coast of the first land of every planet of world 0, so that made lands can be fitted to it, and the species that live there.
 const box = {}; vm.createContext(box); vm.runInContext(['core.js', 'data.js'].map(n => readFileSync(path.join(out, n), 'utf8')).join('\n') + '\nthis.all = { CORE, SPECIES, WORLD, GUESSES, ENTITIES };', box);
 const core = (await WebAssembly.instantiate(Buffer.from(box.all.CORE, 'base64'), {})).instance.exports, enc = new TextEncoder();
 const send = (core, fn, o) => {
@@ -80,9 +80,10 @@ const send = (core, fn, o) => {
   const r = core[fn](p, b.length), a = new Uint8Array(core.memory.buffer, r, core.reply_len()).slice(), v = JSON.parse(new TextDecoder().decode(a.slice(1))); if (!a[0]) throw new Error(v); return v;
 };
 send(core, 'init', { species: box.all.SPECIES, world: box.all.WORLD, guesses: box.all.GUESSES, entities: box.all.ENTITIES });
-const homes = {}; send(core, 'call', { op: 'new_world', number: 0, seed: 1 });
+const homes = {}, lives = {}; send(core, 'call', { op: 'new_world', number: 0, seed: 1 });
 for (let star = 0; star < box.all.WORLD.space.stars; star++) for (let body = 0; body < box.all.WORLD.space.bodies_per_star; body++) {
   const at = star || body ? send(core, 'call', { op: 'new_world', number: 0, star, body }) : 0, coast = send(core, 'call', { op: 'coast', world: at });
   if (!/^[0-9a-f]{1024}$/.test(coast)) throw new Error(`The first coast of ${star}-${body} could not be read.`); homes[`0-${star}-${body}`] = coast;
+  lives[`0-${star}-${body}`] = send(core, 'call', { op: 'cast', world: at }).filter(c => c.realm !== 'space').map(c => c.species); // as globe.js reads them
 }
-writeFileSync(path.join(out, 'home.json'), JSON.stringify(homes)); console.log('game/ is ready', has ? '(the page has the agents itself)' : '');
+writeFileSync(path.join(out, 'home.json'), JSON.stringify(homes)); writeFileSync(path.join(out, 'lives.json'), JSON.stringify(lives)); console.log('game/ is ready', has ? '(the page has the agents itself)' : '');
