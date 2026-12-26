@@ -12,7 +12,7 @@ Play it: https://claude.ai/artifact/KoXwmGvm345R78Dmb7kP3f
 - `page/`: the browser display, and the loop that asks a model for Daughter's plans.
 - `data/`: the game's data (species, objects, books, sounds, sprites, weather). `guesses.json` holds values the design does not set.
 - `build.sh`: writes `dist/`, which is the finished page.
-- `voice/`: fetches Daughter's voice, Everly, for `page/everly.js`: `node voice/get.mjs dist` after building. She is spoken by [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) by Gradium (Apache 2.0), inside the browser. The page works without her.
+- `voice/`: fetches Daughter's voice, Everly, for `page/everly.js`: `node voice/get.mjs dist` after building (Node 18 or newer). She is spoken by [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en) by Gradium (Apache 2.0), inside the browser. The page works without her.
 - `local-mind/`: a program that runs a copy of the game on your own computer with a local model. See its README.
 
 ## Build and run
