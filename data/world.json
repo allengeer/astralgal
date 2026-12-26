@@ -1,0 +1,4929 @@
+{
+ "status": "proposal: AG set the concepts, these numbers are first values",
+ "name": "Astral Gal",
+ "grid": {
+  "x": 64,
+  "y": 64,
+  "depth_levels": 24,
+  "depth_direction": "8 is the top of the map, 31 is the bottom",
+  "depth_level_range": [
+   8,
+   31
+  ],
+  "applies_to": "Sea, Land, Air and the four crossings on the map"
+ },
+ "depth_levels": {
+  "Thin air": [
+   8,
+   9
+  ],
+  "Air": [
+   10,
+   15
+  ],
+  "Air over sea": [
+   16,
+   16
+  ],
+  "Treetops over land": [
+   16,
+   16
+  ],
+  "Land": [
+   17,
+   18
+  ],
+  "Shore": [
+   17,
+   18
+  ],
+  "Sea": [
+   17,
+   29
+  ],
+  "Deep dark": [
+   30,
+   31
+  ]
+ },
+ "zone_codes": {
+  "Space": "TT",
+  "Thin air": "GT/TG",
+  "Air": "GG",
+  "Treetops": "CG/GC",
+  "Land": "CC",
+  "Shore": "AC/CA",
+  "Sea": "AA",
+  "Deep dark": "AT/TA"
+ },
+ "shore_width_cells": 2,
+ "rock": "levels 19-31 under land, solid",
+ "tick_seconds": 0.015625,
+ "channels_hz": [
+  1,
+  64
+ ],
+ "attenuation": {
+  "formula": "A(d)=A0*exp(-sum(d_i/L_i)); L=base*sqrt(8/f)",
+  "base_cells": {
+   "Space": 16,
+   "Thin air": 12,
+   "Air": 8,
+   "Treetops": 6,
+   "Land": 4,
+   "Shore": 8,
+   "Sea": 12,
+   "Deep dark": 14,
+   "Sleep": 10,
+   "Dreams": 10,
+   "Rock": 2
+  },
+  "heard_at_or_above": 1
+ },
+ "biofield": {
+  "channels": "species code read as two 3-letter values, plus one each",
+  "amplitude": "4 * iron per end",
+  "reach_factor": 0.5,
+  "max_cells": 12,
+  "nonliving": {
+   "channel_hz": 1,
+   "amplitude": 2
+  }
+ },
+ "receive_rule": "a sense hears channels from 1 Hz up to its own sampling rate",
+ "daughter": {
+  "projection": {
+   "min": 1,
+   "max": 64,
+   "start": 12,
+   "unit": "cells at 8 Hz in Air",
+   "amplitude": "exp(projection/8)"
+  },
+  "speed": {
+   "min": 1,
+   "max": 8,
+   "start": 2,
+   "unit": "cells per second"
+  },
+  "channels": {
+   "min": 1,
+   "max": 64,
+   "start": 4,
+   "unit": "channels at once"
+  },
+  "skill": {
+   "min": 1,
+   "max": 10,
+   "start": 1
+  },
+  "follow_chance": "skill/(skill + iron per end)",
+  "companion": {
+   "accepts": "TGTGCT",
+   "held_by": "Daughter herself, not the body she is in; the bond stays through every body, zone, place and world, and through a body's death",
+   "at_start": {
+    "type": "Person",
+    "who": "the person at the simulator",
+    "strand": "UU AACUAU GCGAAU AGAAAC AGAAAU AAACUU AAAAAA GUGAAG GUGAAC"
+   },
+   "max_companions": 1,
+   "voice": {
+    "both_ways": true,
+    "when": "at any time, also while she is asleep, in a Liminal space, or in the middle of a plan",
+    "delay_seconds": 0,
+    "is_a_signal": false,
+    "note": "passes along the third strand: uses no channel, loses no strength, cannot collide, costs no energy, and creatures cannot hear it",
+    "companion_to_her": "speech becomes text and is added to her prompt, marked as from her companion; typing does the same",
+    "mid_plan": "she finishes the step she is on, reads it, then keeps, changes or drops the rest of her plan",
+    "her_to_companion": "a step called say, open to her at any time; played on the speakers and shown as text"
+   },
+   "her_requests": {
+    "get_information": "allowed, the companion reports back",
+    "control_physical": "she asks first",
+    "show_information": "free",
+    "may_refuse": true
+   },
+   "private": "the page and her prompt hold only the game part, never the measured letters"
+  },
+  "retina": {
+   "min": 1,
+   "max": 64,
+   "start": 28,
+   "unit": "8 dots across, and as many down; so 8 to 512, and 224 at the start"
+  },
+  "vision": {
+   "min": 1,
+   "max": 64,
+   "start": 16,
+   "unit": "cells she sees in full detail",
+   "beyond": "dots merge into square blocks, block side = 2^floor(log2(distance/vision)) dots, each block one average brightness; so 2 dots from twice the distance, 4 from four times"
+  },
+  "attributes_order": [
+   "projection",
+   "speed",
+   "channels",
+   "skill",
+   "retina",
+   "vision"
+  ],
+  "genome": {
+   "strand": "GACAGT GACAAC GACAAT GACAAA GACCGT GACATT TGTGCT",
+   "rule": "GAC + 3 letters for each attribute in attributes_order, value = the three letters read in base 4, plus 1; then one block for each gene she has, in the order of their codes; then her companion section",
+   "no_zone_or_species": "she takes those from the body she is in",
+   "retina_and_vision": "stay hers in every body, and do not mutate",
+   "addendum": {
+    "asked_for": "update the genome addendum with all the new genes",
+    "genes": [
+     {
+      "number": 1,
+      "gene": "Astral Spirit Mother",
+      "block": "ATGAAA",
+      "changes_attribute": null
+     },
+     {
+      "number": 2,
+      "gene": "Whale Song",
+      "block": "ATGAAC",
+      "changes_attribute": {
+       "attribute": "projection",
+       "block_from": "GACAGT",
+       "block_to": "GACCAC",
+       "value_from": 12,
+       "value_to": 18
+      }
+     },
+     {
+      "number": 3,
+      "gene": "Octopus Hands",
+      "block": "ATGAAG",
+      "changes_attribute": null
+     },
+     {
+      "number": 4,
+      "gene": "Kelp Light",
+      "block": "ATGAAT",
+      "changes_attribute": null
+     },
+     {
+      "number": 5,
+      "gene": "Mantis Eye",
+      "block": "ATGACA",
+      "changes_attribute": {
+       "attribute": "retina",
+       "block_from": "GACCGT",
+       "block_to": "GACGAT",
+       "value_from": 28,
+       "value_to": 36
+      }
+     },
+     {
+      "number": 6,
+      "gene": "Elephant Memory",
+      "block": "ATGACC",
+      "changes_attribute": null
+     },
+     {
+      "number": 7,
+      "gene": "Wolf Pack",
+      "block": "ATGACG",
+      "changes_attribute": null
+     },
+     {
+      "number": 8,
+      "gene": "Oak Patience",
+      "block": "ATGACT",
+      "changes_attribute": null
+     },
+     {
+      "number": 9,
+      "gene": "Root Network",
+      "block": "ATGAGA",
+      "changes_attribute": null
+     },
+     {
+      "number": 10,
+      "gene": "Bee Hands",
+      "block": "ATGAGC",
+      "changes_attribute": null
+     },
+     {
+      "number": 11,
+      "gene": "Tern Compass",
+      "block": "ATGAGG",
+      "changes_attribute": null
+     },
+     {
+      "number": 12,
+      "gene": "Bat Echo",
+      "block": "ATGAGT",
+      "changes_attribute": {
+       "attribute": "vision",
+       "block_from": "GACATT",
+       "block_to": "GACCCT",
+       "value_from": 16,
+       "value_to": 24
+      }
+     },
+     {
+      "number": 13,
+      "gene": "Crow Words",
+      "block": "ATGATA",
+      "changes_attribute": {
+       "attribute": "channels",
+       "block_from": "GACAAT",
+       "block_to": "GACACT",
+       "value_from": 4,
+       "value_to": 8
+      }
+     },
+     {
+      "number": 14,
+      "gene": "Goose Height",
+      "block": "ATGATC",
+      "changes_attribute": {
+       "attribute": "speed",
+       "block_from": "GACAAC",
+       "block_to": "GACAAG",
+       "value_from": 2,
+       "value_to": 3
+      }
+     },
+     {
+      "number": 15,
+      "gene": "Sail-ray Wind",
+      "block": "ATGATG",
+      "changes_attribute": null
+     },
+     {
+      "number": 16,
+      "gene": "Tardigrade Sleep",
+      "block": "ATGATT",
+      "changes_attribute": null
+     },
+     {
+      "number": 17,
+      "gene": "Star Lily Turn",
+      "block": "ATGCAA",
+      "changes_attribute": null
+     },
+     {
+      "number": 18,
+      "gene": "Axolotl Mend",
+      "block": "ATGCAC",
+      "changes_attribute": null
+     },
+     {
+      "number": 19,
+      "gene": "Siphonophore Thread",
+      "block": "ATGCAG",
+      "changes_attribute": null
+     },
+     {
+      "number": 20,
+      "gene": "Reader's Bone",
+      "block": "ATGCAT",
+      "changes_attribute": {
+       "attribute": "skill",
+       "block_from": "GACAAA",
+       "block_to": "GACAAC",
+       "value_from": 1,
+       "value_to": 2
+      }
+     },
+     {
+      "number": 21,
+      "gene": "Crow Count",
+      "block": "ATGCCA",
+      "changes_attribute": null
+     },
+     {
+      "number": 22,
+      "gene": "Bee Hour",
+      "block": "ATGCCC",
+      "changes_attribute": null
+     },
+     {
+      "number": 23,
+      "gene": "Octopus Second Thought",
+      "block": "ATGCCG",
+      "changes_attribute": null
+     },
+     {
+      "number": 24,
+      "gene": "Whale Years",
+      "block": "ATGCCT",
+      "changes_attribute": null
+     },
+     {
+      "number": 25,
+      "gene": "Wolf Faces",
+      "block": "ATGCGA",
+      "changes_attribute": null
+     },
+     {
+      "number": 26,
+      "gene": "Oak Rings",
+      "block": "ATGCGC",
+      "changes_attribute": null
+     },
+     {
+      "number": 27,
+      "gene": "Root Threads",
+      "block": "ATGCGG",
+      "changes_attribute": null
+     },
+     {
+      "number": 28,
+      "gene": "Moth Dream",
+      "block": "ATGCGT",
+      "changes_attribute": null
+     },
+     {
+      "number": 29,
+      "gene": "Ember Eye",
+      "block": "ATGCTA",
+      "changes_attribute": null
+     },
+     {
+      "number": 30,
+      "gene": "Leaf Eye",
+      "block": "ATGCTC",
+      "changes_attribute": null
+     },
+     {
+      "number": 31,
+      "gene": "Tide Eye",
+      "block": "ATGCTG",
+      "changes_attribute": null
+     },
+     {
+      "number": 32,
+      "gene": "Haze Eye",
+      "block": "ATGCTT",
+      "changes_attribute": null
+     },
+     {
+      "number": 33,
+      "gene": "Warmth Eye",
+      "block": "ATGGAA",
+      "changes_attribute": null
+     },
+     {
+      "number": 34,
+      "gene": "Petal Eye",
+      "block": "ATGGAC",
+      "changes_attribute": null
+     },
+     {
+      "number": 35,
+      "gene": "Bone Eye",
+      "block": "ATGGAG",
+      "changes_attribute": null
+     },
+     {
+      "number": 36,
+      "gene": "First Light Eye",
+      "block": "ATGGAT",
+      "changes_attribute": null
+     },
+     {
+      "number": 37,
+      "gene": "Long Eye",
+      "block": "ATGGCA",
+      "changes_attribute": null
+     },
+     {
+      "number": 38,
+      "gene": "Star Heart Eye",
+      "block": "ATGGCC",
+      "changes_attribute": null
+     },
+     {
+      "number": 39,
+      "gene": "Bear's Nose",
+      "block": "ATGGCG",
+      "changes_attribute": null
+     },
+     {
+      "number": 40,
+      "gene": "Wish Tongue",
+      "block": "ATGGCT",
+      "changes_attribute": null
+     },
+     {
+      "number": 41,
+      "gene": "Making Hand",
+      "block": "ATGGGA",
+      "changes_attribute": null
+     },
+     {
+      "number": 42,
+      "gene": "Answering World",
+      "block": "ATGGGC",
+      "changes_attribute": null
+     },
+     {
+      "number": 43,
+      "gene": "First Spark",
+      "block": "ATGGGG",
+      "changes_attribute": null
+     },
+     {
+      "number": 44,
+      "gene": "Shaping Hand",
+      "block": "ATGGGT",
+      "changes_attribute": null
+     },
+     {
+      "number": 45,
+      "gene": "Matter Sense",
+      "block": "ATGGTA",
+      "changes_attribute": null
+     },
+     {
+      "number": 46,
+      "gene": "Living Verb",
+      "block": "ATGGTC",
+      "changes_attribute": null
+     },
+     {
+      "number": 47,
+      "gene": "True Name",
+      "block": "ATGGTG",
+      "changes_attribute": null
+     },
+     {
+      "number": 48,
+      "gene": "First Downbeat",
+      "block": "ATGGTT",
+      "changes_attribute": null
+     },
+     {
+      "number": 49,
+      "gene": "Thunder Hands",
+      "block": "ATGTAA",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 50,
+      "gene": "Heartbeat Palm",
+      "block": "ATGTAC",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 51,
+      "gene": "Deep Walker",
+      "block": "ATGTAG",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 52,
+      "gene": "Low Current",
+      "block": "ATGTAT",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 53,
+      "gene": "Front Song",
+      "block": "ATGTCA",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 54,
+      "gene": "Second Song",
+      "block": "ATGTCC",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 55,
+      "gene": "Six Small Roads",
+      "block": "ATGTCG",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 56,
+      "gene": "Lightning String",
+      "block": "ATGTCT",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 57,
+      "gene": "Bird Breath",
+      "block": "ATGTGA",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 58,
+      "gene": "Night Reed",
+      "block": "ATGTGC",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 59,
+      "gene": "Morning Brass",
+      "block": "ATGTGG",
+      "changes_attribute": null,
+      "copies": 5
+     },
+     {
+      "number": 60,
+      "gene": "Long Slide",
+      "block": "ATGTGT",
+      "changes_attribute": null,
+      "copies": 5
+     }
+    ],
+    "strand_with_all": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAC ATGTAG ATGTAT ATGTCA ATGTCC ATGTCG ATGTCT ATGTGA ATGTGC ATGTGG ATGTGT TGTGCT",
+    "letters_at_start": 42,
+    "letters_with_all": 402,
+    "codes_left": 4,
+    "live": "her genome is written with the blocks of the genes she has now; a new gene goes in the moment she gets it",
+    "strand_with_every_copy": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAA ATGTAA ATGTAA ATGTAA ATGTAC ATGTAC ATGTAC ATGTAC ATGTAC ATGTAG ATGTAG ATGTAG ATGTAG ATGTAG ATGTAT ATGTAT ATGTAT ATGTAT ATGTAT ATGTCA ATGTCA ATGTCA ATGTCA ATGTCA ATGTCC ATGTCC ATGTCC ATGTCC ATGTCC ATGTCG ATGTCG ATGTCG ATGTCG ATGTCG ATGTCT ATGTCT ATGTCT ATGTCT ATGTCT ATGTGA ATGTGA ATGTGA ATGTGA ATGTGA ATGTGC ATGTGC ATGTGC ATGTGC ATGTGC ATGTGG ATGTGG ATGTGG ATGTGG ATGTGG ATGTGT ATGTGT ATGTGT ATGTGT ATGTGT TGTGCT",
+    "letters_with_every_copy": 690,
+    "copies": "a music gene can be there 1 to 5 times side by side; the number of copies is her level on that instrument"
+   }
+  },
+  "astral_spirit_mother": {
+   "name": "Astral Spirit Mother",
+   "block": "ATGAAA",
+   "rule": "marker ATG + 3 letters that name the gene; AAA is this one. See progress.json for all 20",
+   "gained_when": "she first hears her father's voice: the first time her companion speaks to her aloud over the voice link; typing does not count, except in a browser that has no microphone",
+   "place": "after her attributes, before her companion section",
+   "strand_after": "GACAGT GACAAC GACAAT GACAAA GACCGT GACATT ATGAAA TGTGCT",
+   "permanent": true,
+   "cannot": "mutate, be methylated, or pass to the offspring of a body she is in",
+   "lets_her": "refine building materials",
+   "record": [
+    "world time",
+    "place"
+   ]
+  },
+  "own_actions": {
+   "Gather": {
+    "asked_for": "a way to collect items from the animals and trees; she had no native action for it",
+    "hers": "she always has it, as herself and in any body; it is not a verb in a strand and needs no letters",
+    "works_on": [
+     "any of the 75 species: entities.json, origins.from_species",
+     "trees and other plants on the map: Treetops cells, grass, nectar, plankton",
+     "every other source in entities.json: 'origin' with way 'collected', and the patches of random materials"
+    ],
+    "not_for": "things that already lie on the map; she takes those with Take",
+    "reach_cells": 1.5,
+    "free_place": "needs one, or a stack of the same material with room",
+    "choose": "if a source gives more than one item she names the one she wants",
+    "fundamental": {
+     "seconds": 10,
+     "energy": 3,
+     "gives": 1,
+     "then": "that map gives no more of that fundamental by gathering for 600 seconds, whichever source she uses"
+    },
+    "material": {
+     "seconds": 5,
+     "energy": 2,
+     "gives": 1,
+     "from_a_cell": "4 portions, then none for 300 seconds",
+     "from_a_patch": "6 portions, then it is gone",
+     "from_a_creature": "4 portions, then none from that creature for 300 seconds"
+    },
+    "energy_from": "the body she is in, or her own store as herself",
+    "the_creature": "holds still until she is done and loses nothing: no iron, no energy; a creature that is fleeing or hunting will not hold still, and she has to wait",
+    "stops_if": "she moves, is struck, or the creature dies; nothing is gained and only the energy used so far is spent",
+    "own_body": "in a body she can gather from the body she is in",
+    "button": "shown only when something in reach can be gathered, naming the item, such as 'Gather Pollen'; key F",
+    "replaces": "'grind' and 'work at the source' in the earlier rules; same numbers",
+    "tools": {
+     "needed": "none, for anything",
+     "Blade": "while she carries one, gathering Wood, Fiber or Resin gives 3 portions each time instead of 1, and wears the Blade by 1 use"
+    }
+   },
+   "Look for": {
+    "why": "AG and Daughter were struggling to find a Blade; its hum reaches about 5 cells on Land",
+    "does": "she names one item; after 5 seconds of standing still she knows the general direction and how far the nearest one is, lying on the map or in a source, or that there is none on this map",
+    "seconds": 5,
+    "energy": 2,
+    "again_after_seconds": 10,
+    "says": "by speaking_of_places, from where she stands",
+    "hers": "always, as herself and in any body",
+    "compass_is_better": "it keeps pointing for 120 seconds while she walks"
+   },
+   "Turn": {
+    "asked_for": "let her turn left and right, with keys",
+    "keys": {
+     "left": [
+      "ArrowLeft",
+      "J"
+     ],
+     "right": [
+      "ArrowRight",
+      "L"
+     ]
+    },
+    "does": "turns the way she faces, standing or moving; the arrow on the map and her view turn with it",
+    "energy": 0,
+    "seconds": 0
+   },
+   "Jump": {
+    "asked_for": "let her jump, with a key",
+    "key": "Space",
+    "step": {
+     "do": "jump",
+     "toward": [
+      "dx",
+      "dy"
+     ]
+    },
+    "hers": "always, as herself and in any body",
+    "where": "decided by the cell she is in: on Land, Shore and Treetops she always comes down again; in water and air it is one stroke up",
+    "rise_levels": 1,
+    "seconds": 0.8,
+    "forward_cells": {
+     "standing": 0,
+     "moving": 2,
+     "if_no_room": [
+      1.5,
+      1
+     ]
+    },
+    "direction": "the way she is moving when it starts",
+    "clears": "one placed block, one step of rock one level high, or a trap",
+    "lands": "on the far side, or on top if that is where the two cells end; if there is no free cell to land in she goes straight up and down",
+    "in_the_air": "traps cannot catch her and strikes from the ground miss; the wind and flying hunters still reach her",
+    "energy": "1 as herself, 1% of the store in a body",
+    "again_after_seconds": "1, counted from landing",
+    "needs": "more energy than it costs; under a quarter of the store she cannot jump",
+    "in_water_or_air": "one stroke up, 1 level, at the same cost",
+    "orbit": "none",
+    "liminal": "none",
+    "not": "the verb Leap, which stays a dash of the bodies that have it",
+    "while_gathering": "stops the gathering, as any move does"
+   },
+   "Use or collect": {
+    "asked_for": "use the item in her hand, or collect, with a key",
+    "key": "F",
+    "order": [
+     "use the item in her hand; a book is read",
+     "collect, if her hand is empty or the item has no use"
+    ],
+    "two_actions": "an item with several actions uses its first; the others stay on its card",
+    "asks_first": "an action that takes her to another place or world, or uses the item's last use, asks once: press F again within 3 seconds",
+    "material_in_hand": "is placed as a block in the cell in front of her",
+    "nothing": "with an empty hand and nothing in reach she says so",
+    "button": "one button that names what F will do now, such as 'Gather Wood' or 'Use Lantern'",
+    "always_collect": "Shift+F",
+    "why": "water, rock or air is nearly always in reach, so collecting first would leave the item unused"
+   },
+   "Walk": {
+    "keys": {
+     "forward": [
+      "W",
+      "ArrowUp"
+     ],
+     "back": [
+      "S",
+      "ArrowDown"
+     ]
+    },
+    "map_cell_by_keyboard": "Shift with the arrows"
+   },
+   "as_built": "live since 2026-12-26, 20:05 UTC"
+  },
+  "speaking_of_places": {
+   "asked_for": "her voice gives no coordinate values, only the general location from the start, such as SSW",
+   "applies_to": "everything she says, aloud and in text; never cell numbers, levels, heights or address numbers",
+   "form": "[how far] [direction] of where we started, and the kind of place; for example 'a short walk south-southwest of where we started, by the trees'",
+   "start": "where she was when the world began; on any other map, the cell where she first arrived, called 'where we came in'",
+   "direction": "16 compass points from start to the thing, north is the top of the map; said in full aloud (south-southwest), short in text (SSW)",
+   "how_far_cells": {
+    "right here": [
+     0,
+     4
+    ],
+    "close by": [
+     4,
+     12
+    ],
+    "a short walk": [
+     12,
+     24
+    ],
+    "far": [
+     24,
+     91
+    ]
+   },
+   "directly_under_or_over": "when it is within 4 cells across but not at the same depth, say above or below",
+   "depth": "by place, not number: in the treetops, on the ground, near the surface, in the deep",
+   "from_her": "she may use the same words from where she stands ('close by, to the west') when giving directions to walk now",
+   "space": "which body, and near the surface, in low orbit, in high orbit",
+   "liminal": "near where we came in, or a long way in",
+   "names": "a named place is said by its name first",
+   "her_model": "still gets the numbers for planning, with an instruction never to say them; the page also replaces any it says by mistake"
+  },
+  "genes": {
+   "file": "/mnt/project-files/game/progress/progress.json",
+   "count": 47,
+   "at_start": 0,
+   "strand_with_all_genes": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG TGTGCT"
+  },
+  "memory": {
+   "asked_for": "a memory file with basic info on things she has seen and where they are; 8 short-term items that stay 10 minutes and then move to a long-term memory of 32; when that is full she may delete one to add one; genes that upgrade it",
+   "file": "one JSON record, 'memory', kept with her other saved state in the page; {short: [items], long: [items], forgotten: count}; the companion can open it as a panel, and nobody else sees it",
+   "item": {
+    "what": "creature, source, item, place, event, or something her companion said",
+    "name": "what it was",
+    "where": "the map or space, and the general direction and distance from the start of that map, by speaking_of_places",
+    "how_many": "one, a few (2 to 4), several (5 to 9), many",
+    "note": "one line in her own words, under 80 characters",
+    "importance": "1 to 5, chosen by her",
+    "first_seen": "world time",
+    "last_seen": "world time",
+    "times_seen": "count",
+    "exact": "cell, height or address; null unless she had Elephant Memory when she saw it",
+    "count": "number; null unless she had Crow Count when she saw it"
+   },
+   "gets_in": "things she notices: a new kind of creature, source, item or place, a portal or door, a creature that follows, flees or fights, something she makes or puts down, and what her companion asks her to remember; not every cell or every blade of grass",
+   "seen_again": "updates the item she has (last_seen, times_seen, where) wherever it is kept, and does not add a new one",
+   "short_term": {
+    "items": 8,
+    "stays_seconds": 600,
+    "clock": "world time, so it stops when the world is paused",
+    "if_a_ninth_comes": "she lets go of the least important of the nine, the oldest first when equal"
+   },
+   "to_long_term": "600 seconds after it came in, an item moves to long-term memory if there is room",
+   "long_term": {
+    "items": 32,
+    "when_full": "she decides: give up one old memory for the new one, or let the new one go; she may say what she is giving up",
+    "who_decides": "her model, with the 32 and the new one in front of it, at most once every 60 seconds with all waiting items together; without an answer in 20 seconds, the lowest importance goes, the least recently seen first when equal",
+    "nothing_is_forgotten_by_age": true
+   },
+   "what_her_model_gets": "what she senses now, both memories, her genes, her inventory and the notes from finished books; not the simulator's full map, so what she has forgotten she really does not know",
+   "separate": "names of places, book notes, genes, achievements and the pages she writes in The Hundredth Book are records of their own and take no memory places",
+   "genes_change_only_new_memories": "a gene adds detail to what she sees from then on, or sees again",
+   "exact_is_for_walking": "with Elephant Memory she walks straight to the cell, but still speaks of places in general terms",
+   "own_action_Remember": "her companion can ask her to remember or forget something; remembered on request comes in with importance 5",
+   "genes": {
+    "Elephant Memory": {
+     "rule": "memory_exact_place"
+    },
+    "Crow Count": {
+     "rule": "memory_exact_count"
+    },
+    "Bee Hour": {
+     "rule": "memory_time"
+    },
+    "Octopus Second Thought": {
+     "rule": "stm_items",
+     "add": 4
+    },
+    "Whale Years": {
+     "rule": "ltm_items",
+     "add": 32
+    },
+    "Wolf Faces": {
+     "rule": "memory_individuals"
+    },
+    "Oak Rings": {
+     "rule": "memory_pins",
+     "count": 8
+    },
+    "Root Threads": {
+     "rule": "memory_uses"
+    },
+    "Moth Dream": {
+     "rule": "memory_merge_in_sleep"
+    }
+   }
+  },
+  "thoughts": {
+   "asked_for": "a random spoken thought or idea from time to time",
+   "every_seconds": [
+    120,
+    300
+   ],
+   "drawn": "a new random wait after each one",
+   "not_while": "she or her companion is speaking, within 30 seconds of their last words, while a banner shows, or while the world is paused",
+   "length": "one sentence or two, at most 25 words",
+   "about": "one of these at random: what is near, a memory, the body she is in, something she carries, a book she has read, an idea of what to do next, a question for her companion",
+   "sounds_like": "curious, kind, funny now and then, wise beyond her years; no lecture, no coordinates, never the same line twice in a session",
+   "made_by": "her model, 4 at a time to save calls, and thrown away if she has changed place or body since; if it gives none, a line from thoughts.json that fits",
+   "file": "/mnt/project-files/game/progress/thoughts.json",
+   "setting": "Off, Now and then (as above, at the start) or Often (every 45 to 120 seconds)",
+   "shown_too": "as text beside her, so it works with the sound off",
+   "an_idea": "can become an intent, which she may act on by herself when she is free (daughter.own_goals)"
+  },
+  "goals": {
+   "asked_for": "the ability to set a goal for her, and for her to take actions until the goal is fulfilled or impossible",
+   "set_by": "her companion, with a Goal box and button, or by saying it, such as 'your goal is to ...'; an ordinary message is still a request, not a goal",
+   "she_answers": "says back in one sentence what she will do and how she will know it is done, and starts at once; her companion can correct it at any time",
+   "record": {
+    "text": "as given",
+    "means": "her one-sentence reading",
+    "done_when": "list of tests, all must be true, or 'judged'",
+    "parts": "0 to 8 smaller steps she sets herself, each with its own test if it has one",
+    "state": "waiting, working, paused, fulfilled, impossible, no_way_found, dropped",
+    "ways_tried": "list of {way, why it failed}",
+    "plans": "count",
+    "started": "world time",
+    "ended": "world time",
+    "reason": "one sentence",
+    "time_limit": "world seconds, or null; only if her companion gives one",
+    "owner": "companion or Daughter"
+   },
+   "tests": {
+    "checked_by": "the simulator, after every step; never by her model's word",
+    "counted_from": "the moment the goal is set for 'does' and 'sees'; what she has or is already counts for the others",
+    "kinds": {
+     "has": "n of an item or material in her inventory",
+     "is": "in the body of a species, or herself",
+     "at": "in a zone, on a body or star, in a Liminal space, or within 2 cells of a named place, a portal or a source",
+     "sees": "a species, item or place has come within her senses",
+     "does": "an action has succeeded n times, with an optional species, item or place",
+     "has_gene": "a gene by name",
+     "followers": "n creatures following her at once",
+     "energy": "her own energy or the body's at least n",
+     "placed": "n blocks of a material placed",
+     "read": "a book finished",
+     "named": "a place she has given a name"
+    },
+    "judged": "for a goal no test can measure, such as 'make somewhere beautiful': she says it is done and why, and her companion answers Yes or Not yet; without an answer it stays paused as 'waiting for you'"
+   },
+   "loop": [
+    "look: what she senses, her memory, her inventory, the goal, its parts and the ways she has tried",
+    "plan: up to 8 steps toward the next part",
+    "act: the simulator checks and runs each step",
+    "check: the tests after every step; if all are true she stops there",
+    "think again: keep the plan, change it or try another way; then from the top"
+   ],
+   "no_limit_on_plans": "the limit of six plans stays for ordinary requests only",
+   "looks_after_herself": "below 20 energy she eats or rests first, then goes on with the goal",
+   "progress": "a test's number has gone up, a part is done, or she has sensed a thing, place or source the goal needs for the first time",
+   "ends": {
+    "fulfilled": "every test is true, or her companion said Yes to a judged one",
+    "impossible": {
+     "needs": "one of 'proofs', and the simulator must agree",
+     "proofs": [
+      "a rule forbids it",
+      "the only thing it needs is used up or gone for good and nothing else can give it",
+      "the time limit has passed"
+     ],
+     "if_not_agreed": "she hears only that it is still possible, not where or how, and goes on"
+    },
+    "no_way_found": "10 plans in a row without progress end one way of doing it, and she must try a different one; after 3 such ways she stops and says what she tried. This is not called impossible. 'Keep trying' clears the count",
+    "dropped": "her companion ends it"
+   },
+   "says": {
+    "at_the_end": "one or two sentences: done, or why not",
+    "on_the_way": "when a part is done, at most once every 60 seconds"
+   },
+   "pauses": {
+    "when": "her companion presses Pause or takes the keys, her model cannot be reached or its usage limit is reached, or the page is closed or hidden",
+    "then": "the goal is saved and goes on where it was; after a pause by hand or a usage limit only when her companion presses Resume"
+   },
+   "talking_to_her": "does not end the goal: she finishes the step, answers, and goes on; a message can change the goal",
+   "several": "one at a time; up to 5 more wait in line; 'instead' puts the new one first and drops the old one",
+   "shown": "the goal, its test with a count such as 6 of 10, the parts, plans used so far, and Pause, Resume and Drop",
+   "kept_in": "its own record beside her memory; takes no memory places",
+   "same_rules": "a goal lets her do nothing she could not do by a request: refining still needs the link, the energy and the gene",
+   "thoughts": "her idle thoughts go on; an idea becomes an intent of her own, and she begins it only when she is free (daughter.own_goals)"
+  },
+  "own_goals": {
+   "asked_for": "she can have her own goals and intents and take action on those independently",
+   "intent": {
+    "what": "something she would like to do, not yet begun",
+    "record": {
+     "text": "one sentence in her own words",
+     "from": "one of 'comes_from'",
+     "strength": "1 to 5, chosen by her",
+     "since": "world time"
+    },
+    "most": 5,
+    "full": "a new one replaces the weakest",
+    "comes_from": [
+     "a need: low energy, a hurt body",
+     "curiosity: a creature, place, sound or item she does not know",
+     "a memory: something she saw and wants to go back to",
+     "a gene she is close to getting",
+     "something she wants to make",
+     "a book: a note she wants to test, or a disputed one she wants to settle",
+     "a creature she cares about",
+     "something her companion said"
+    ]
+   },
+   "goal": "when she is free she turns one intent into a goal of her own, with the same record, tests, loop, energy rule and checks as daughter.goals; its owner is 'Daughter'",
+   "begins": {
+    "when": "no request, no goal from her companion that can go on, no paused goal of theirs waiting for Resume by hand, and 60 seconds since either of them last spoke",
+    "asks_first": false,
+    "says": "one sentence on what she is off to do; no answer is needed"
+   },
+   "chosen_by": "her model, from her intents, her senses and her memory; needs first, then what she likes",
+   "companion_comes_first": "a request or a goal from her companion interrupts at the end of the step; her own goal is kept and she can take it up again after. She may say what she would rather do, and then does what was asked",
+   "ends": "like any goal, and she may also let go of her own at any time, with a reason; after 10 plans in a row without progress she tries one other way, then lets go",
+   "judged": "for her own goals she decides herself whether a goal no test can measure is done",
+   "asks_before": [
+    "using up an item that exists once in a world, such as a legendary one",
+    "giving a world or a star its first name",
+    "going to another world",
+    "making a new world"
+   ],
+   "usage": {
+    "why": "each plan uses her companion's Claude usage",
+    "plans_an_hour": 30,
+    "clock": "real time; the companion can change the number",
+    "when_spent": "she rests, wanders and looks around by simple rules that need no model, until the hour is over",
+    "counts": "only her own goals, not her companion's"
+   },
+   "setting": "Her own goals: On (at the start) or Off; Off keeps her intents but she only talks about them",
+   "not_while": "the page is hidden or the world is paused",
+   "shown": "a panel with her intents, her goal now and how far she is, marked as hers; buttons Not now (puts it aside) and Help her (makes it a goal of her companion's too)",
+   "memory": "intents and goals are kept in their own record and take no memory places; a goal she finishes becomes one memory"
+  },
+  "food_highlighter": {
+   "asked_for": "a gene for a food highlighter that highlights food items",
+   "gene": "Bear's Nose",
+   "shows": "an outline and a soft glow on everything she can eat now, in her view and on the map",
+   "within_cells": 24,
+   "through_walls": false,
+   "brightness": "by the energy it would give: 5 faint, 25 clear, 50 or more bright",
+   "includes": [
+    "food on the ground and in cells",
+    "items she carries or sees whose action gives her energy",
+    "creatures the body she is in can eat"
+   ],
+   "who": "as herself what she can eat; in a body what that body can eat",
+   "warns": "a second, dashed outline on food with a bad effect",
+   "in_every_band": true,
+   "costs": 0,
+   "setting": "can be turned off"
+  },
+  "in_hand": {
+   "rule": "she holds one item at a time; see on_her_rules in entities.json",
+   "step": "Take in hand",
+   "at_start": null
+  }
+ },
+ "genetics": {
+  "mutation_per_letter": 0.001,
+  "mutates": "descriptors of actions, senses and rates only",
+  "max_per_species": 64,
+  "start_per_species": 4,
+  "start_by_role": {
+   "alpha": 4,
+   "beta": 6,
+   "scavenger": 6,
+   "herbivore": 16,
+   "foundation": "as before: 16 if something here eats it, 4 if not",
+   "eaters_start_cells_from_prey": [
+    8,
+    14
+   ],
+   "prey_means": "the first of its eats_creatures that lives on this planet"
+  }
+ },
+ "version": 33,
+ "position_by_zone": {
+  "Sea": [
+   "world",
+   "star",
+   "body",
+   "x",
+   "y",
+   "depth"
+  ],
+  "Land": [
+   "world",
+   "star",
+   "body",
+   "x",
+   "y",
+   "depth"
+  ],
+  "Air": [
+   "world",
+   "star",
+   "body",
+   "x",
+   "y",
+   "depth"
+  ],
+  "Space": [
+   "world",
+   "star",
+   "body",
+   "orbit_height",
+   "speed"
+  ],
+  "Liminal": [
+   "star",
+   "space_name",
+   "vector"
+  ]
+ },
+ "shared_by_all": [
+  "time",
+  "channel"
+ ],
+ "space": {
+  "stars": 8,
+  "bodies_per_star": 8,
+  "orbit_height": [
+   0,
+   64
+  ],
+  "height_0": "surface of the body",
+  "speed": [
+   0,
+   64
+  ],
+  "steady_speed": "64/sqrt(height)",
+  "rule": "faster than steady rises, slower sinks",
+  "leave_body": "speed >= 1.4 * steady speed, then she can move to another body of the same star, still in orbit",
+  "change_star": "only through a Liminal space",
+  "home": {
+   "star": 0,
+   "body": 0
+  },
+  "distance": "same body: difference in height; other bodies and stars: out of reach",
+  "enter": "rising out of Thin air (level 8) arrives above the body that the map belongs to, height 2; sinking to height 0 on a body arrives at level 8 of that body's map",
+  "daughter_speed_attribute": "how much she can change her speed per second",
+  "arrive_at_new_star": "height 16",
+  "height_change_per_second": "(speed - steady_speed) / 16",
+  "each_body_has_its_own_map": true
+ },
+ "liminal": {
+  "value_range": [
+   0,
+   63
+  ],
+  "letters_per_number": 3,
+  "distance": "sqrt(mean((a_i-b_i)^2))",
+  "spaces": [
+   {
+    "name": "Shore",
+    "dimensions": 2,
+    "zone_code": "AC/CA",
+    "base_cells": 8,
+    "entrance": "map"
+   },
+   {
+    "name": "Treetops",
+    "dimensions": 3,
+    "zone_code": "CG/GC",
+    "base_cells": 6,
+    "entrance": "map"
+   },
+   {
+    "name": "Thin air",
+    "dimensions": 8,
+    "zone_code": "GT/TG",
+    "base_cells": 12,
+    "entrance": "map"
+   },
+   {
+    "name": "Sleep",
+    "dimensions": 16,
+    "zone_code": "AG/GA",
+    "base_cells": 10,
+    "entrance": "sleeping"
+   },
+   {
+    "name": "Dreams",
+    "dimensions": 32,
+    "zone_code": "CT/TC",
+    "base_cells": 10,
+    "entrance": "dreaming"
+   },
+   {
+    "name": "Deep dark",
+    "dimensions": 100,
+    "zone_code": "AT/TA",
+    "base_cells": 14,
+    "entrance": "map"
+   }
+  ],
+  "doors": {
+   "per_space": 8,
+   "leads_to": "another world, or another star",
+   "opens_within": 2,
+   "signal": {
+    "channel_hz": 1,
+    "amplitude": 64
+   },
+   "split": "half lead to a world, half to a star",
+   "to_a_world": "the shore of body 0 of the same star in that world",
+   "to_a_star": "a different star in the same world, body 0, height 16"
+  },
+  "movement": "steers at most Channels numbers at once, each by up to Speed per second",
+  "shared_between_worlds": "yes: a star's spaces and their door addresses are the same in every world",
+  "enter": "from a crossing, sleep or dreams on any body, or through a portal in Air, Land or Space, into the spaces of that body's star",
+  "leave": "back to the place she came in from, or through a door",
+  "each_star_has_its_own_set": true
+ },
+ "signals": {
+  "speed_cells_per_second": {
+   "Rock": 128,
+   "Sea": 64,
+   "Deep dark": 64,
+   "Space": 64,
+   "Shore": 48,
+   "Thin air": 40,
+   "Land": 32,
+   "Treetops": 24,
+   "Air": 16,
+   "Sleep": 16,
+   "Dreams": 16
+  },
+  "delay": "sum(d_i / speed_i) along the straight line; same for every channel",
+  "origin": "fixed at the place where the message started, even if the sender moves",
+  "message": {
+   "letters_per_second": "channel in Hz",
+   "command_letters": 6,
+   "reply_letters": 3,
+   "yes": "TTT",
+   "no": "AAA",
+   "reading_letters": 3
+  },
+  "heard_when": "listener is within reach when the last letter arrives",
+  "boundary_amplitude_factor": {
+   "into or out of a crossing": 1,
+   "into or out of Rock": 0.5,
+   "Air-Sea": 0.25,
+   "map-Space": 0,
+   "any other": 1
+  },
+  "attenuation_with_boundaries": "A = A0 * product(boundary factors) * exp(-sum(d_i/L_i))",
+  "collision": "messages overlapping at a listener on one channel: the loudest is understood only if at least 2x the next loudest, otherwise none",
+  "collision_ignores": [
+   "biofields",
+   "door signals",
+   "the listener's own messages"
+  ],
+  "replies": {
+   "to_one_creature": "at once",
+   "to_everyone": {
+    "random_pause_max_reply_lengths": 32,
+    "if_channel_busy": "wait until the channel is quiet where it stands, then pick a new random pause",
+    "give_up_seconds_after_hearing_command": 30
+   }
+  }
+ },
+ "genetics_note_information_partners": "any number (AG's rule); no cap below the species population",
+ "energy": {
+  "store_by_size": {
+   "Tiny": 25,
+   "Small": 50,
+   "Medium": 100,
+   "Large": 200,
+   "Giant": 400
+  },
+  "rest_per_second": "0.1 * (store/100)^0.75",
+  "move_cost_per_cell": "0.5 * rest_per_second",
+  "send_cost": "0.08 * letters * ln(amplitude)",
+  "write_pattern_cost": "0.1 * store",
+  "light_income_per_second": "3 * rest_per_second * light",
+  "light": {
+   "default": 1,
+   "Sea and Deep dark": "0.5^((level-17)/4)",
+   "Giant kelp": "always 1, it reaches the surface"
+  },
+  "foods": {
+   "Plankton": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Sea",
+     "Deep dark",
+     "Shore"
+    ]
+   },
+   "Grass and leaves": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Land"
+    ]
+   },
+   "Nectar": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Treetops",
+     "Air level 15"
+    ]
+   },
+   "Litter": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Land"
+    ]
+   },
+   "Dust": {
+    "portion": 5,
+    "regrow_seconds": 60,
+    "where": [
+     "Space"
+    ],
+    "note": "one portion per creature"
+   },
+   "Remains": {
+    "portion": 10,
+    "where": [
+     "where a creature died"
+    ],
+    "total": "half the dead creature's energy store; a fifth of it if it was eaten",
+    "fades_after_seconds": 300,
+    "scraps": "0.2 of the store of a creature that was eaten stays where it died, so a scavenger can follow the hunters"
+   }
+  },
+  "bite_energy": "prey store / prey starting iron per end * digestible",
+  "digestible": {
+   "animals, seeds, lichen and bacteria": 0.8,
+   "plants and fungi": 0.4
+  },
+  "bite_cost_to_prey": "one iron from each end",
+  "hungry_below": 0.75,
+  "start_fraction": 0.75,
+  "weak_below": {
+   "fraction": 0.25,
+   "speed_factor": 0.5,
+   "can_breed": false
+  },
+  "empty": "cannot move, send or breed; loses one iron from each end every 60 s; stops resting cost; dormant species lose none",
+  "breeding": {
+   "needs_fraction": 0.75,
+   "each_parent_pays_fraction": 0.25,
+   "young_start_fraction": 0.25,
+   "who_pays": "asexual: the parent; sexual: both; information plane: only the one that starts it"
+  },
+  "effects": {
+   "Nectar": {
+    "speed_factor": 1.25,
+    "seconds": 30
+   },
+   "Grass and leaves": {
+    "speed_factor": 0.75,
+    "seconds": 20
+   },
+   "Plankton": {
+    "biofield_amplitude_factor": 1.25,
+    "seconds": 60
+   },
+   "Remains": {
+    "chance": 0.1,
+    "sampling_rate_factor": 0.5,
+    "seconds": 60,
+    "immune": [
+     "Fungal network",
+     "Deinococcus",
+     "Crow"
+    ]
+   },
+   "Oak": {
+    "energy_released_over_seconds": 60
+   },
+   "Caribou": {
+    "speed_factor": 0.5,
+    "seconds": 60
+   },
+   "Mantis shrimp": {
+    "chance": 0.1,
+    "eater_loses_iron_per_end": 1
+   },
+   "Moth": {
+    "chance": 0.25,
+    "sense": "Sound",
+    "sampling_rate_factor": 0.5,
+    "seconds": 10,
+    "only": [
+     "Bat"
+    ]
+   },
+   "Mudskipper": {
+    "rest_cost_factor": 1.25,
+    "seconds": 60,
+    "immune": [
+     "Arctic tern"
+    ]
+   }
+  },
+  "effects_rule": "eating the same food again restarts the time and does not stack",
+  "daughter": {
+   "store": 100,
+   "rest_per_second": 0.1,
+   "eats_food": [
+    "Nectar",
+    "Plankton",
+    "Grass and leaves"
+   ],
+   "in_a_body": "uses that body's energy and food; her own store waits unchanged",
+   "empty": "she falls asleep into the Sleep space and wakes with a quarter of her store"
+  },
+  "hunting": {
+   "prey_found_within_cells": 12,
+   "chase_speed_factor": 2,
+   "prey_hides_at_population": 12,
+   "leaves_home_zone_to_eat": "yes, any zone but rock and Space, when its food lives in another zone; goes back once fed",
+   "hungry_wander": "keeps one direction four times as long as a fed one"
+  }
+ },
+ "places": {
+  "place": "world + star + body: one map (Sea, Land, Air and crossings) and the orbits around that body, with its own creatures and clock",
+  "bodies_per_world": 64,
+  "species_start_on": "the planets of their cast; the eight foundation species start on every body",
+  "map_belongs_to": "exactly one body",
+  "liminal_belongs_to": "exactly one star; every star has its own set of all the spaces in liminal.spaces",
+  "liminal_sets_per_world": 8,
+  "liminal_spaces_in_all": 48,
+  "home": {
+   "world": 0,
+   "star": 0,
+   "body": 0
+  }
+ },
+ "own_verbs": {
+  "Attune": "tells her what is near",
+  "Connect": "calls its own kind; each comes with the usual follow chance",
+  "Grow": "holds fast for 10 seconds, when blows and traps cannot hurt it",
+  "Travel": "dashes 6 cells at double speed; Dive goes down, Rise and Climb go up; in Space, Sail and Rise climb 8"
+ },
+ "mountains": {
+  "why": "Air had no stone to hold a portal",
+  "per_map": "2 where they fit, always at least 1",
+  "material": "Rock",
+  "foot": {
+   "cells": [
+    8,
+    8
+   ],
+   "levels": [
+    16,
+    18
+   ]
+  },
+  "tower": {
+   "cells": [
+    6,
+    6
+   ],
+   "levels": [
+    12,
+    15
+   ],
+   "inset_cells": 1
+  },
+  "placed": "only where the foot and one cell around it are all Land; mountains at least 12 cells apart",
+  "if_none_fits": "draw the map again from the next seed (2 of 1,000 test maps needed this)"
+ },
+ "portals": {
+  "cell_type": "Portal",
+  "min_size": [
+   4,
+   3
+  ],
+  "sizes": [
+   [
+    4,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "replaces": "Rock only; every cell replaced must be Rock and must face the portal's own zone",
+  "per_body": {
+   "Air": 1,
+   "Land": 1,
+   "Space": 1
+  },
+  "Air": "upright, in the wall of a mountain tower (levels 12 to 15)",
+  "Land": "flat, in the stone under the ground (level 19), opening upward; not on the shore or in the sea",
+  "Space": "flat, in the bare stone of the body, facing up; no grid cells, so it is stored as a size only; opens at height 1 or lower but above 0",
+  "warps_when": "Daughter is within 1.5 cells of any of its cells and steps in; it never pulls her in by accident",
+  "leads_to": "one of the six Liminal spaces of the body's star, and one address in it; both chosen from the map seed and always the same",
+  "return": "leaving the Liminal space puts her back in front of the portal",
+  "creatures": "treat it as Rock and cannot use it",
+  "signals_through": "as Rock",
+  "hum": {
+   "channel_hz": 1,
+   "amplitude": 16
+  }
+ },
+ "entities": {
+  "file": "/mnt/project-files/game/entities/entities.json",
+  "version": 10,
+  "fundamentals": 64,
+  "inventory_places": 16,
+  "objects_by_level": {
+   "1": 64,
+   "2": 128,
+   "3": 48,
+   "4": 36,
+   "5": 24,
+   "6": 12
+  },
+  "materials": 24,
+  "books": {
+   "type": "book_type in entities.json",
+   "file": "/mnt/project-files/game/books/books.json",
+   "count": 100
+  },
+  "instruments": 10
+ },
+ "names": {
+  "what": [
+   "world",
+   "star",
+   "body",
+   "Liminal space",
+   "portal",
+   "spot on a map"
+  ],
+  "spot": "covers every cell of the same zone within 8 cells of where she stands",
+  "who_can_name": [
+   "Daughter",
+   "her companion"
+  ],
+  "companion_names": "where Daughter is, by asking her",
+  "rule": "only a place with no name can be named; the first name stays",
+  "taken": "for a spot, taken if she stands inside a spot that already has a name; where two spots overlap, the older name counts",
+  "name": "1 to 40 characters, used only once in a world",
+  "record": [
+   "name",
+   "place",
+   "named_by",
+   "named_at_world_time",
+   "body she was in"
+  ],
+  "named_by": "Daughter or companion",
+  "in_the_catalog_or_shared_page": "write companion, not the person's own name",
+  "built_in_names": "Sea, Land, Sleep and the like are kinds of place, not names, so they do not count"
+ },
+ "sound": {
+  "asked_for": "sound travels only so far, so it attenuates, and it echoes on hard surfaces",
+  "not_a_signal": "sound carries no commands and uses no channel; signals are not heard as sound",
+  "sounds": "each animal and item has 3 to 10; they are in /mnt/project-files/catalog/sounds/sounds.json with 'db', the loudness one cell away",
+  "cell_is": "about 10 m for sound, so the speeds match real air and sea water",
+  "loudness_db_at_1_cell": {
+   "quiet": 20,
+   "normal": 40,
+   "loud": 60,
+   "huge": 75
+  },
+  "speed_cells_per_second": {
+   "Air": 34,
+   "Treetops": 34,
+   "Land": 34,
+   "Shore": 34,
+   "Thin air": 30,
+   "Sea": 148,
+   "Deep dark": 148,
+   "Rock": 400
+  },
+  "fade_db_per_cell": {
+   "Air": 0.4,
+   "Treetops": 0.8,
+   "Land": 0.5,
+   "Shore": 0.5,
+   "Thin air": 1,
+   "Sea": 0.15,
+   "Deep dark": 0.1,
+   "Rock": 6
+  },
+  "loudness": "db - 20*log10(max(1, d)) - sum(cells of each medium * its fade) - 30 for each change between water (Sea, Deep dark) and anything above it; along the straight line; heard above 0",
+  "delay": "sum(cells of each medium / its speed)",
+  "muffling": "low-pass at 12000 / (1 + d/16) Hz, and at 500 Hz if any Rock is on the line",
+  "reach_in_air_cells": {
+   "quiet": 8,
+   "normal": 28,
+   "loud": 61,
+   "huge": 90
+  },
+  "echo": {
+   "hard": [
+    "Rock",
+    "Portal",
+    "placed blocks of any material with durability 4 or more"
+   ],
+   "soft": "everything else sends nothing back",
+   "find": "from the source, 26 directions (the neighbours of a cell), up to 32 cells; the first hard cell sends one copy back to the listener, if no Rock is on either leg",
+   "loss_db": 3,
+   "path": "source to surface to listener, with the same loudness and delay rules over the whole path",
+   "drop": "any that arrive within 0.05 s after the direct sound (one with it), and any not above 0",
+   "merge": "of echoes arriving within 0.02 s of each other keep the loudest",
+   "at_most": 6,
+   "bounces": 1
+  },
+  "space": "silent: sound does not travel there; she hears only what she carries or touches (within 1.5 cells)",
+  "map_to_space": "no sound passes",
+  "liminal": "1 unit of distance counts as 1 cell of Air; no hard surfaces, so no echoes",
+  "who_hears": "Daughter, wherever she is; a creature only if it has the sense Sound. What she hears goes to her model as words: what, how loud, which way"
+ },
+ "sound_link": {
+  "asked_for": "a button that links the companion's current location to a location in the world Daughter is in; sound heard in one is broadcast in the other, both ways; items can be connected to real locations too",
+  "button": "Link this place",
+  "real_end": "where the companion is now, under a label they type, such as 'kitchen'; the page cannot read a position, and no rule uses one",
+  "world_end": [
+   "a spot: the cell where Daughter stands when it is pressed",
+   "an item: one she carries or one within 1.5 cells; the link goes where the item goes"
+  ],
+  "into_her_world": "the microphone's sound comes from that point, 40 db at normal speech and never above 75, and fades and echoes like any other sound",
+  "out_of_her_world": "the speakers play what can be heard at that point, by the same rules",
+  "without_a_link": "the speakers play what Daughter hears",
+  "live": "one link at a time is live, since the companion is in one place; up to 8 can be kept by label and picked again",
+  "in_space": "only an item she carries can be a link's end there",
+  "ends": "when the companion presses the button again, closes the page, or the item breaks; if Daughter leaves that map, the link pauses until she is back",
+  "voice_link": "separate: talk to her prompt mutes the sound link, and speech heard through the sound link is only a sound, so it does not reach her prompt and does not give her the Astral Spirit Mother gene",
+  "own_sound": "use the browser's echo cancelling, and drop what the speakers just played, so the two ends do not howl",
+  "privacy": "labels and links live in page memory only; no sound is recorded, saved or sent anywhere, and her model gets at most 'a sound from the linked place', never the label or the audio; a light shows whenever the microphone is on"
+ },
+ "achievements": {
+  "file": "/mnt/project-files/game/progress/progress.json"
+ },
+ "companion_genomes": {
+  "asked_for": [
+   "add a custom companion genome on the map; she can shed her current genome, put on the new one, and control that companion in the real world",
+   "a custom genome takes an image of the entity in the real world and creates the DNA representation of it"
+  ],
+  "honest": {
+   "letters": "the game's own, worked out from what the picture shows; never the entity's real DNA. The page says so beside every strand",
+   "control": "simulated: nothing in the real world moves, switches or answers yet. The page marks every command and answer 'Simulated'"
+  },
+  "making": {
+   "steps": [
+    "the companion gives a picture and a name",
+    "their Claude looks at the picture and fills in the reading",
+    "the page shows the reading in plain words, and the companion can change any part",
+    "companions/companion-genome.js writes the strand from the reading, so the model never writes letters",
+    "the companion ticks the agreement if one is needed, and places it"
+   ],
+   "reading": {
+    "type": "person, animal, plant, microbe or device",
+    "color": "dark, warm, green_or_blue, light: the main color",
+    "size": "hand, knee, person, larger: how big it is in life",
+    "shape": "round, long, branching, boxy",
+    "covering": "smooth, soft, rough, hard",
+    "moves": "still, legs, wheels, wings_or_fins",
+    "does": "from switch, move, press, fetch",
+    "learns": "from look, listen, measure, look_up",
+    "shows": "from picture, words, voice, light"
+   },
+   "judge_by": "what can be seen, and what that kind of thing can commonly do; if unsure leave it out, and say so. If there are several things in the picture, the companion picks one; if none can be made out, no genome",
+   "strand": "UU, 6 letters of identity (type, then color, size, shape, covering), GCG for each thing it does, AGA and AAA for each way it learns, CAC carrier, GAC for projection, speed, channels, skill, GUG for each way it shows",
+   "numbers": "projection 6, 9, 12, 18, carrier and rate 32, 16, 8, 4 Hz by size; plants and microbes check once a second; speed 1, 2, 3, 4 by how it moves; channels = how many things it can do in all; skill 1",
+   "device": "not made with DNA, so it is written as a thing behind a DNA antenna, which is imagined",
+   "typed": "a strand can also be typed or pasted and is checked by the same file; text with a T, such as real DNA letters, is refused"
+  },
+  "people": {
+   "read_only": "pose, clothing, how big, and what people can commonly do; color and covering are the clothing's",
+   "never": "who it is, a name, age, health, ancestry, skin, face or feelings; not in the reading, her prompt or anything she says",
+   "agreement": "the companion ticks 'This person knows and agrees'; the same for an animal's keeper"
+  },
+  "private": "the picture goes to the companion's own Claude once, to be read, and is then kept only in the page's memory, like the reading; neither goes into project files, the shared data, a published page or her prompt, which gets the name, the type and what it can do",
+  "on_the_map": {
+   "place": "on a free cell the companion picks on the map she is on, or beside her",
+   "looks_like": "a coil of light with the drawing of its type and its name, not the picture",
+   "hum": "on its carrier, amplitude 8, so she can sense it or be told which way it is",
+   "most_on_a_map": 8,
+   "lasts": "until the companion takes it away; it does not wear out, cannot be eaten and cannot be put in her inventory"
+  },
+  "putting_on": {
+   "action": "Shed and put on",
+   "reach_cells": 1.5,
+   "seconds": 10,
+   "energy": 5,
+   "as": "herself: in a creature's body she goes back to herself first, by the usual rule, and the creature lives on",
+   "not_while": "asleep, in a Liminal space, or being struck",
+   "by": "a request, a goal of either of them, or the button; it is something her companion put there for her, so her own goals may use it"
+  },
+  "her_own_genome": {
+   "where": "lies folded on the cell where she shed it, safe: nobody can take, strike, eat or change it, and it does not age",
+   "genes": "rest until she puts it on again, and all come back; none is lost and none can be gained meanwhile. Memory genes rest too, but no memory is dropped",
+   "attributes": "rest; the companion's own are used"
+  },
+  "stays_hers": [
+   "her memory and book notes",
+   "her inventory, though out of reach until she is back",
+   "her goals and intents; one that needs her body waits",
+   "achievements",
+   "the bond and the voice link with her companion, which she holds herself and not in the strand"
+  ],
+  "while_worn": {
+   "where_she_is": "she walks the map on her own feet at the companion's speed, projection and channels: move, sense, look and look for all work. She cannot be hurt and her energy neither falls nor rises. She cannot gather, eat, take, or enter other places. Return, or taking the coil away, puts her back where her own genome lies",
+   "she_can": "only what the strand holds: each GCG is a command, each AGA a way to learn, each GUG a way to show, as buttons and as steps",
+   "controls": "placing the genome is her companion's yes to control inside the simulation, so she need not ask each time",
+   "may_refuse": "a person or an animal may refuse a command or leave; simulated as 1 command in 10 refused, and a refused command is not repeated within 60 seconds",
+   "view": "her first-person view shows the stand-in place, in the same purple on black",
+   "where_commands_work": "anywhere on the map"
+  },
+  "stand_in": {
+   "what": "a small made-up place that answers the commands until a real companion can; never the companion's own home",
+   "places": [
+    "door",
+    "window",
+    "table",
+    "shelf",
+    "plant pot",
+    "middle of the room"
+   ],
+   "starts_at": "middle of the room",
+   "things": {
+    "lamp": "on or off",
+    "screen": "on or off",
+    "door": "open or closed",
+    "bell": "rings when pressed",
+    "ball, cup, book": "can be fetched",
+    "plant pot": "moisture 0 to 100",
+    "room": "warmth in degrees C, light 0 to 100"
+   },
+   "commands": {
+    "switch": "lamp or screen, 1 s",
+    "move": "to one of the places, 6 cells apart on average, at its speed",
+    "press": "bell or door button, 1 s",
+    "fetch": "brings one of three things to the table: there and back at its speed",
+    "look": "what stands where",
+    "listen": "what sounds in the room, such as the bell or rain",
+    "measure": "moisture, warmth or light",
+    "look_up": "a line from her book notes or the game's own data",
+    "show": "a picture, words, a voice or a light in the room"
+   }
+  },
+  "returning": {
+   "how": "the action Return, at any time, or her companion's button",
+   "seconds": 2,
+   "then": "she wears her own genome again on the cell where she left it, and the companion genome lies beside her, ready to use again",
+   "forced": "she returns at once if the companion genome is taken away, the companion leaves, or its strand is refused"
+  },
+  "later": "a real companion or device would need its own link and the agreement of whoever it belongs to; then control of real things asks first every time (TGT GCT), whatever the simulation allowed"
+ },
+ "wavelengths": {
+  "asked_for": "10 wavelength vision band genes that grant the visible, ir, uv, xray, micro, radio, gamma spectrum",
+  "split": "seven names, ten genes: visible as red, green and blue; infrared as near and far; the other five one each",
+  "without_a_gene": "her purple on black view, as before; it always stays one of her choices",
+  "tuning": {
+   "action": "Tune her eyes",
+   "at_once": "1 to 3 bands she has the genes for",
+   "one": "shades of that band's tint on black",
+   "two_or_three": "shown as red, green and blue in the order of the list; red, green and blue together give true color",
+   "energy_per_second": {
+    "red, green, blue": 0,
+    "each other band": 0.05
+   },
+   "in_a_body": "works in every body, on top of what the body senses"
+  },
+  "bands": [
+   {
+    "id": "red",
+    "name": "Red",
+    "gene": "Ember Eye",
+    "wavelength": "600 to 750 nm",
+    "tint": "#ff5a4d",
+    "lit_by": "starlight and lights",
+    "shows": "rust, embers, flesh, dawn",
+    "passes_through": []
+   },
+   {
+    "id": "green",
+    "name": "Green",
+    "gene": "Leaf Eye",
+    "wavelength": "500 to 600 nm",
+    "tint": "#6fe07a",
+    "lit_by": "starlight and lights",
+    "shows": "leaves and grass",
+    "passes_through": []
+   },
+   {
+    "id": "blue",
+    "name": "Blue",
+    "gene": "Tide Eye",
+    "wavelength": "380 to 500 nm, violet too",
+    "tint": "#5b8cff",
+    "lit_by": "starlight and lights; the last to fade under water",
+    "shows": "water, haze and ice",
+    "passes_through": []
+   },
+   {
+    "id": "near_infrared",
+    "name": "Near infrared",
+    "gene": "Haze Eye",
+    "wavelength": "750 nm to 3 micrometers",
+    "tint": "#ff9a8a",
+    "lit_by": "starlight and lights",
+    "shows": "leaves shine white, water is black",
+    "passes_through": [
+     "haze"
+    ]
+   },
+   {
+    "id": "far_infrared",
+    "name": "Far infrared",
+    "gene": "Warmth Eye",
+    "wavelength": "3 micrometers to 1 mm",
+    "tint": "#ffb347",
+    "lit_by": "the warmth of the thing itself, so it needs no light",
+    "shows": "warm creatures, fires, warm stone",
+    "passes_through": []
+   },
+   {
+    "id": "ultraviolet",
+    "name": "Ultraviolet",
+    "gene": "Petal Eye",
+    "wavelength": "10 to 380 nm",
+    "tint": "#b98cff",
+    "lit_by": "starlight",
+    "shows": "marks on flowers and feathers, ice, resin",
+    "passes_through": []
+   },
+   {
+    "id": "x_ray",
+    "name": "X-ray",
+    "gene": "Bone Eye",
+    "wavelength": "0.01 to 10 nm",
+    "tint": "#d9f3ff",
+    "lit_by": "sent out by her eyes",
+    "shows": "bone, shell, metal, and how much iron a creature has left",
+    "passes_through": [
+     "flesh",
+     "leaf",
+     "wood",
+     "cloth_paper",
+     "haze"
+    ],
+    "partly_imagined": "real eyes cannot send X-rays, and iron telomeres are part of the game"
+   },
+   {
+    "id": "microwave",
+    "name": "Microwave",
+    "gene": "First Light Eye",
+    "wavelength": "1 mm to 1 m",
+    "tint": "#7fe3d4",
+    "lit_by": "warmth, and the old glow of the whole sky",
+    "shows": "water inside things, open ground under leaves",
+    "passes_through": [
+     "haze",
+     "leaf",
+     "cloth_paper",
+     "ice"
+    ]
+   },
+   {
+    "id": "radio",
+    "name": "Radio",
+    "gene": "Long Eye",
+    "wavelength": "longer than 1 m",
+    "tint": "#9fd36a",
+    "lit_by": "every message and hum",
+    "shows": "messages as they sweep past, who sent them in the last moments, and what hums",
+    "passes_through": [
+     "haze",
+     "leaf",
+     "wood",
+     "cloth_paper",
+     "flesh",
+     "ice",
+     "rock_earth"
+    ],
+    "partly_imagined": "the game has its messages at 1 to 64 Hz show here"
+   },
+   {
+    "id": "gamma",
+    "name": "Gamma",
+    "gene": "Star Heart Eye",
+    "wavelength": "shorter than 0.01 nm",
+    "tint": "#fff36b",
+    "lit_by": "stars, portals and hidden doors themselves",
+    "shows": "stars, portals, and things of light and spirit",
+    "passes_through": [
+     "flesh",
+     "leaf",
+     "wood",
+     "cloth_paper",
+     "haze",
+     "water",
+     "ice",
+     "glass_crystal"
+    ],
+    "partly_imagined": "portals, doors and spirit are part of the game"
+   }
+  ],
+  "brightness": {
+   "order_of_bands": [
+    "red",
+    "green",
+    "blue",
+    "near_infrared",
+    "far_infrared",
+    "ultraviolet",
+    "x_ray",
+    "microwave",
+    "radio",
+    "gamma"
+   ],
+   "scale": "0 black to 9 brightest, for a thing in full light of that band; for X-ray and gamma it is how much the thing stops or sends out",
+   "substances": {
+    "leaf": [
+     1,
+     6,
+     2,
+     9,
+     4,
+     1,
+     1,
+     3,
+     1,
+     0
+    ],
+    "wood": [
+     5,
+     3,
+     2,
+     7,
+     4,
+     1,
+     2,
+     2,
+     1,
+     0
+    ],
+    "flesh_warm": [
+     6,
+     4,
+     3,
+     6,
+     9,
+     2,
+     2,
+     5,
+     1,
+     1
+    ],
+    "flesh_cold": [
+     5,
+     4,
+     4,
+     5,
+     3,
+     3,
+     2,
+     5,
+     1,
+     1
+    ],
+    "bone_shell": [
+     8,
+     8,
+     7,
+     7,
+     4,
+     6,
+     7,
+     3,
+     1,
+     1
+    ],
+    "microbe_fungus": [
+     4,
+     5,
+     3,
+     4,
+     3,
+     5,
+     1,
+     3,
+     1,
+     0
+    ],
+    "water": [
+     1,
+     3,
+     5,
+     0,
+     3,
+     1,
+     3,
+     6,
+     2,
+     0
+    ],
+    "ice": [
+     7,
+     8,
+     9,
+     3,
+     1,
+     6,
+     2,
+     2,
+     1,
+     0
+    ],
+    "haze": [
+     5,
+     5,
+     6,
+     2,
+     3,
+     4,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rock_earth": [
+     5,
+     4,
+     3,
+     5,
+     4,
+     2,
+     6,
+     4,
+     2,
+     2
+    ],
+    "metal": [
+     6,
+     6,
+     6,
+     8,
+     1,
+     4,
+     9,
+     9,
+     9,
+     2
+    ],
+    "glass_crystal": [
+     5,
+     6,
+     6,
+     5,
+     5,
+     2,
+     5,
+     2,
+     1,
+     1
+    ],
+    "cloth_paper": [
+     7,
+     7,
+     6,
+     8,
+     5,
+     3,
+     1,
+     2,
+     1,
+     0
+    ],
+    "fire_light": [
+     9,
+     7,
+     4,
+     9,
+     9,
+     5,
+     1,
+     3,
+     4,
+     1
+    ],
+    "star_stuff": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     7,
+     7,
+     9
+    ],
+    "spirit": [
+     4,
+     4,
+     8,
+     2,
+     0,
+     7,
+     0,
+     3,
+     7,
+     9
+    ]
+   },
+   "per_thing": "a drawing is made once; each part of it has one substance, and its shade in a band is that substance's number. A thing of several substances uses each for its own part",
+   "not_measured": "the numbers follow how such stuff behaves in broad terms, but are rounded choices for the game"
+  },
+  "warm": "a creature is flesh_warm if it is a bird, a mammal or a moth in flight; other animals are flesh_cold",
+  "distance": "her vision and retina set reach and sharpness as in the purple view; a band that passes through something sees on behind it, at half the brightness for each such cell"
+ },
+ "custom": {
+  "code": "/mnt/project-files/game/custom/custom.js; node custom/test.js checks it",
+  "only_known_effects": "18 effects the simulator already has, each inside limits. Nothing kills, copies, lasts for good, or makes or changes a world. Any unknown word refuses the whole recipe",
+  "truth": "the card is written from the effects, never from the model's own claim about them",
+  "usage": "one call of the companion's Claude for each new recipe, two if the first is refused; doing or using it again needs none. When she makes one by herself it counts as one plan of her own hourly number",
+  "actions": {
+   "asked_for": "the three genes that together allow you to perform custom actions and get results that the llm defines",
+   "genes": [
+    "Wish Tongue",
+    "Making Hand",
+    "Answering World"
+   ],
+   "needs": "all three",
+   "step": "Do a new thing",
+   "flow": [
+    "she or her companion says what they want, in words",
+    "their Claude gets the words, what she senses and carries, and the list of allowed effects from Custom.words(), and writes a recipe",
+    "custom/custom.js checks it; if it is refused, Claude gets the reasons and may try once more",
+    "she and her companion see the name, the effects in the game's own words, and the cost, before anything happens",
+    "she pays, the simulator draws one outcome by its chance, tells its line and runs its effects"
+   ],
+   "outcomes": "1 to 3, written by Claude, with chances that add up to 100",
+   "effects_each": "1 to 3",
+   "cost": "energy for the dearest outcome, from 5 to 60; from the body she is in, or her own store as herself",
+   "seconds": 5,
+   "wait": "30 seconds between two custom actions",
+   "kept": "up to 16 she knows and can do again; she may forget one for a new one"
+  },
+  "items": {
+   "asked_for": "the five genes that allow you to create custom items from llm prompt",
+   "genes": [
+    "First Spark",
+    "Shaping Hand",
+    "Matter Sense",
+    "Living Verb",
+    "True Name"
+   ],
+   "needs": "all five",
+   "step": "Make a new thing",
+   "flow": [
+    "she or her companion says what they want, in words",
+    "their Claude gets the words, what she senses and carries, and the list of allowed effects from Custom.words(), and writes a recipe",
+    "custom/custom.js checks it; if it is refused, Claude gets the reasons and may try once more",
+    "she and her companion see the name, the effects in the game's own words, and the cost, before anything happens",
+    "she pays, the parts are used up, and the item is in her inventory"
+   ],
+   "made_from": "2 to 4 things she carries; one portion of a material counts as one thing; legendary things, books and custom items cannot be used",
+   "level": "one above its highest part, 2 to 4",
+   "action": "one, with 1 to 3 effects worth at most 20, 30 or 40 for level 2, 3 or 4",
+   "uses": "4, 6 or 8; then it is gone",
+   "in_hand": "one effect on her, 5% for each level",
+   "drawing": "1 to 12 plain shapes, checked, in one color",
+   "energy": 30,
+   "seconds": 10,
+   "most_in_a_world": 64,
+   "name": "kept for good in that world, and never the same as another item",
+   "not": "a part of any recipe, a legendary, or a copy"
+  }
+ },
+ "planet": {
+  "asked_for": "random weather; a night and day cycle; rotation dynamics in each planet's definition; her location as an azimuth and altitude that map cleanly to 60 x 60 degree sections of the sphere; a fog of unknown over air, land and sea; a new section written by an LLM at the edge; all worlds and her stats saved in real time",
+  "code": "/mnt/project-files/game/planet/planet.js; node planet/test.js checks it",
+  "globe": {
+   "sections": 18,
+   "columns": 6,
+   "rows": 3,
+   "section_degrees": [
+    60,
+    60
+   ],
+   "section_is": "one map of 64 x 64 cells, with all 24 levels",
+   "cell_degrees": 0.9375,
+   "azimuth": "60 * column + 0.9375 * x, 0 to 360, growing to the east",
+   "altitude": "90 - 60 * row - 0.9375 * y: 90 is the north pole, 0 the equator, -90 the south pole",
+   "home": "column 0, row 1: the map that exists today, unchanged; every other planet's first map is the same section of it",
+   "flat": "maps stay square, so land near a pole looks wider than it is",
+   "edges": "east and west go round; between rows, north meets south",
+   "poles": "stepping over the top or bottom edge brings her to the section halfway round the globe, 180 degrees on, at the same edge and x, and turns the way she faces by 180 degrees. Going straight on, she goes south again",
+   "position_by_zone": {
+    "Sea, Land, Air": [
+     "world",
+     "star",
+     "body",
+     "section",
+     "x",
+     "y",
+     "depth"
+    ]
+   },
+   "from_space": "from an orbit at height 4 or less she can come down on any section she knows",
+   "corners": "where four sections meet, she crosses one edge at a time"
+  },
+  "speaking": "she never says azimuth, altitude or a section's number; from another section she says how many lands away: 'two lands east of where we began, and one north'. The page may show the two numbers",
+  "rotation": {
+   "in_each_planet": [
+    "day_seconds",
+    "tilt_degrees",
+    "direction",
+    "year_days",
+    "start_hour"
+   ],
+   "home": {
+    "day_seconds": 1200,
+    "tilt_degrees": 23,
+    "direction": 1,
+    "year_days": 24,
+    "start_hour": 9
+   },
+   "others": "from the world's seed: a day of 600 to 3,600 seconds, a tilt of 0 to 45 degrees, a year of 12 to 48 days; 1 in 8 turns the other way, so its sun rises in the west",
+   "clock": "the world's time, which stands still while the world is paused",
+   "seasons": "the tilt moves the sun north and south over the year, so the poles have days and nights that last for many turns",
+   "parts": "day from 10 degrees up, night from 6 degrees under the horizon, dawn and dusk between",
+   "computed": "for a cell's own azimuth and altitude; once a second for patches of 8 x 8 cells is close enough",
+   "space": "no day or night in orbit",
+   "liminal": "none"
+  },
+  "night": {
+   "light": "0.05 to 1 from Planet.daylight(), times the weather's; what she sees in visible, near infrared and ultraviolet light is multiplied by it; far infrared, X-ray, radio, microwave and gamma are not",
+   "lights": "Lantern, Torch and other lights work at full strength at night",
+   "light_eaters": "light income is multiplied by Planet.growth(), which averages 1 over each day, so a day feeds a plant as much as before; when it is under 0.1 they rest at a quarter of the cost. Weather does not change it",
+   "awake": {
+    "night": [
+     "Bat",
+     "Moth",
+     "Octopus",
+     "Axolotl",
+     "Wolf",
+     "Moray eel",
+     "Hagfish",
+     "Brown bear",
+     "Red fox",
+     "Spotted hyena",
+     "Burying beetle",
+     "Great horned owl",
+     "Flying fox",
+     "Clouded leopard",
+     "Ghost crab",
+     "Flying squirrel",
+     "Tiger",
+     "Sea urchin"
+    ],
+    "dawn_and_dusk": [
+     "Wolf",
+     "Great white shark",
+     "Red fox",
+     "Hare",
+     "Kangaroo",
+     "Tiger",
+     "Brown bear",
+     "Spotted hyena",
+     "Bison",
+     "Saltwater crocodile"
+    ],
+    "day": [
+     "Honeybee",
+     "Arctic tern",
+     "Crow",
+     "Bar-headed goose",
+     "Mudskipper",
+     "Mantis shrimp",
+     "Barracuda",
+     "Green sea turtle",
+     "Parrotfish",
+     "Giant tortoise",
+     "Golden eagle",
+     "Peregrine falcon",
+     "Dragonfly",
+     "Griffon vulture",
+     "Marabou stork",
+     "Hummingbird",
+     "Monarch butterfly",
+     "Macaw",
+     "Marine iguana",
+     "Andean condor",
+     "Alpine bumblebee"
+    ],
+    "any": "all others"
+   },
+   "asleep": "outside its hours a creature moves at half speed and hunts only when it is under half its store",
+   "her": "she is never made to sleep",
+   "her_view": "dims at night but never to black: the light to the power 0.45"
+  },
+  "weather": {
+   "kinds": "WEATHER in planet.js: 10 kinds, each with how often it comes in cold, mild and warm places, how long it lasts, and what it does",
+   "where": "one weather for each section, over Air, Treetops, Land, Shore and the top level of the Sea; none in deeper water, in Space or in Liminal spaces",
+   "drawn": "at random from the section's seed and a count, so it is the same after a reload; the same kind never comes twice in a row, except clear",
+   "change": "20 seconds from one to the next",
+   "lightning": "in a storm, every 20 seconds or so, on the highest thing in a random cell; a creature there loses 1 iron from each end. Never on her, and never on the body she is in",
+   "shown": "on the map, in her view and by sound",
+   "weather_machine": "carrying a Weather machine or Weather station lets her set the weather of her section for 300 seconds; it costs no use",
+   "table": [
+    {
+     "name": "clear",
+     "often": [
+      5,
+      6,
+      7
+     ],
+     "seconds": [
+      180,
+      600
+     ],
+     "does": {}
+    },
+    {
+     "name": "cloudy",
+     "often": [
+      5,
+      5,
+      3
+     ],
+     "seconds": [
+      180,
+      480
+     ],
+     "does": {
+      "light": 0.7
+     }
+    },
+    {
+     "name": "wind",
+     "often": [
+      3,
+      3,
+      2
+     ],
+     "seconds": [
+      120,
+      360
+     ],
+     "does": {
+      "fliers_speed": 0.8,
+      "carries_drifters": 2,
+      "scent_reach": 0.7
+     }
+    },
+    {
+     "name": "rain",
+     "often": [
+      1,
+      4,
+      4
+     ],
+     "seconds": [
+      120,
+      420
+     ],
+     "does": {
+      "light": 0.6,
+      "vision": 0.8,
+      "sound_db": -5,
+      "plants_regrow": 2
+     }
+    },
+    {
+     "name": "storm",
+     "often": [
+      0,
+      1,
+      2
+     ],
+     "seconds": [
+      60,
+      180
+     ],
+     "does": {
+      "light": 0.4,
+      "vision": 0.6,
+      "sound_db": -10,
+      "fliers_speed": 0.6,
+      "plants_regrow": 2,
+      "message_reach": 0.7,
+      "lightning_every_seconds": 20
+     }
+    },
+    {
+     "name": "fog",
+     "often": [
+      2,
+      2,
+      1
+     ],
+     "seconds": [
+      120,
+      360
+     ],
+     "does": {
+      "light": 0.8,
+      "vision": 0.5,
+      "message_reach": 0.9
+     }
+    },
+    {
+     "name": "snow",
+     "often": [
+      5,
+      1,
+      0
+     ],
+     "seconds": [
+      180,
+      480
+     ],
+     "does": {
+      "light": 0.8,
+      "vision": 0.7,
+      "sound_db": -8,
+      "walkers_speed": 0.8,
+      "plants_regrow": 0.5
+     }
+    },
+    {
+     "name": "hail",
+     "often": [
+      1,
+      1,
+      0
+     ],
+     "seconds": [
+      30,
+      90
+     ],
+     "does": {
+      "vision": 0.7,
+      "fliers_speed": 0.7,
+      "rest_cost": 1.25
+     }
+    },
+    {
+     "name": "heat wave",
+     "often": [
+      0,
+      1,
+      3
+     ],
+     "seconds": [
+      180,
+      420
+     ],
+     "does": {
+      "rest_cost": 1.25,
+      "walkers_speed": 0.9
+     }
+    },
+    {
+     "name": "aurora",
+     "often": [
+      3,
+      0,
+      0
+     ],
+     "seconds": [
+      120,
+      300
+     ],
+     "only": "night",
+     "does": {
+      "light_at_least": 0.35,
+      "channels": 1
+     }
+    }
+   ]
+  },
+  "fog": {
+   "sheets": [
+    "Air",
+    "Land",
+    "Sea"
+   ],
+   "air": "levels 8 to 16",
+   "land": "Land and Shore, levels 17 and 18",
+   "sea": "Sea and Deep dark",
+   "cell": "one bit for each cell across in each sheet, 1,536 bytes for a section",
+   "lifts": "in the sheet she is in, within half of her Vision of where she is or where a scout she sent is, 8 cells at the start; over land or sea in the Air, the sheet below as well, within a quarter of her Vision",
+   "stays": "for good",
+   "hides": "on the map: the ground, creatures, food, items and portals, drawn as mist. Her own view is not changed",
+   "she": "is not told what is under it; 'Look for' still gives a direction through it",
+   "items": "what an item shows, it shows through the fog for its time; an Atlas also lifts the fog of the whole section",
+   "start": "8 cells round the place where she is when this first runs, and round every place she has named",
+   "space": "orbits and Liminal spaces have no fog",
+   "shore": "on the Shore she uncovers both the Land and the Sea sheet"
+  },
+  "new_sections": {
+   "when": "she comes within 12 cells of an edge with nothing known behind it: her companion's Claude is asked then, so the land is ready when she gets there",
+   "asks": "one call for each new section, two if the first is refused; it gets Planet.words(), what the sections beside it are like, and how warm that part of the globe is",
+   "checked": "Planet.check(); it can choose only the shape, the share of water, hills, warmth, wetness, food, which species are common, one landmark of eleven, or none, and two lines of text",
+   "otherwise": "no answer in 20 seconds, no usage left, or refused twice: Planet.byRule() makes one, at no cost",
+   "made": "the simulator draws the map from the recipe and a seed, and the coast goes on over every edge already known; then mountains, one portal each in Air and Land, creatures, food and items by the same rules as the first map",
+   "stays": "for good: the recipe, the seed and what has happened there; no edge is written twice",
+   "mist": "if it is not ready she waits at the edge in mist, at most 20 seconds",
+   "own_goals": "when she goes exploring by herself, each call counts as one plan of her hourly number",
+   "limits": {
+    "at_most_an_hour": 20,
+    "many": "twice as many at the start",
+    "few": "half as many, at least 2",
+    "food_total": "the portions a cell holds stay; only how often it grows back changes"
+   },
+   "all_18": "the planet is whole: no more edges and no more calls on it. She sees it as a turning globe, can come down anywhere on it from orbit, and earns 'The whole globe'. New land is then on the other 63 planets of the world, and in other worlds"
+  },
+  "landmarks": {
+   "stone circle": "sounds made inside it come back twice as loud",
+   "giant tree": "light-eaters within 6 cells grow twice as fast",
+   "hot spring": "rest costs nothing within 3 cells",
+   "old wreck": "one item of level 2 lies in it",
+   "great arch": "messages sent through it go twice as far",
+   "crater": "one Fallen star lies in it",
+   "whale bones": "Bone can be collected here",
+   "sleeping giant": "one of the hills breathes; it does nothing else",
+   "broken tower": "one book lies in it",
+   "field of flowers": "Nectar grows on the ground here",
+   "black pool": "it shows the sky of another body"
+  },
+  "only_near": "only the section she is in runs. The others stand still and are kept as she left them",
+  "saved": {
+   "asked_for": "save all worlds and her stats in real time",
+   "proposal": "to be agreed with the simulator",
+   "at_once": [
+    "a new section",
+    "a name",
+    "a gene",
+    "an achievement",
+    "an item made or used up",
+    "a block placed or broken"
+   ],
+   "every_5_seconds_if_changed": [
+    "where she is and what she is in",
+    "her energy, attributes, skill, inventory and hand",
+    "the world's time",
+    "the fog of her section",
+    "her memory and goals"
+   ],
+   "every_30_seconds_and_on_leaving": [
+    "the creatures of her section: species, place, energy, iron, sex, strand if changed",
+    "food, sources and items on the ground",
+    "the weather's count"
+   ],
+   "one_record_each": "Daughter, each world, each planet, each section",
+   "on_close": "saved again when the page is hidden or closed",
+   "back": "everything is as it was; no time has passed",
+   "never_saved": [
+    "microphone sound",
+    "a real location or its label",
+    "pictures given for companion genomes"
+   ],
+   "failure": "she says so after 60 seconds without a save",
+   "as_built": "Daughter every 5 seconds, maps every 30 seconds, a planet's sections and fog at once or within 5 seconds"
+  },
+  "landmarks_not_working_yet": [
+   "whale bones",
+   "broken tower",
+   "black pool",
+   "sleeping giant"
+  ],
+  "tested": "simulator thread, 2026-12-26: 20 worlds of one hour with day, night and weather: wolf gone in 7, octopus in 2, caribou in 1. With wolves awake at every hour the wolf was still gone in 7, so their hours are not the cause; 4 without day and night is within chance of 7. If wolves should be safer, try their food or the weather",
+  "landmark_kinds": [
+   "stone circle",
+   "giant tree",
+   "hot spring",
+   "old wreck",
+   "great arch",
+   "crater",
+   "whale bones",
+   "sleeping giant",
+   "broken tower",
+   "field of flowers",
+   "black pool",
+   "none"
+  ]
+ },
+ "notices": {
+  "file": "/mnt/project-files/game/planet/notices.json",
+  "count": 24
+ },
+ "jam": {
+  "file": "/mnt/project-files/game/jam/jam.json",
+  "code": "/mnt/project-files/game/jam/jam.js",
+  "steps": [
+   "Start a jam",
+   "Change the jam"
+  ],
+  "data": {
+   "chairs": [
+    "Percussion",
+    "Bass",
+    "Vocals",
+    "Guitar",
+    "Winds",
+    "Brass"
+   ],
+   "levels": [
+    {
+     "level": 1,
+     "needs": "the gene",
+     "degrees": 5,
+     "notes_in_a_bar": 4,
+     "at_once": 1,
+     "options_of_her_own": 2,
+     "calls_within": 16
+    },
+    {
+     "level": 2,
+     "needs": "32 bars played on it",
+     "bars": 32,
+     "degrees": 8,
+     "notes_in_a_bar": 6,
+     "at_once": 1,
+     "options_of_her_own": 3,
+     "calls_within": 20
+    },
+    {
+     "level": 3,
+     "needs": "128 bars played on it, in at least 3 jams",
+     "bars": 128,
+     "jams": 3,
+     "degrees": 12,
+     "notes_in_a_bar": 8,
+     "at_once": 2,
+     "options_of_her_own": 3,
+     "calls_within": 24,
+     "solo": true
+    },
+    {
+     "level": 4,
+     "needs": "320 bars played on it, 64 of them with a full band",
+     "bars": 320,
+     "bars_full_band": 64,
+     "degrees": 15,
+     "notes_in_a_bar": 12,
+     "at_once": 3,
+     "options_of_her_own": 4,
+     "calls_within": 28,
+     "solo": true
+    },
+    {
+     "level": 5,
+     "needs": "640 bars played on it, in at least 3 zones",
+     "bars": 640,
+     "zones": 3,
+     "degrees": 21,
+     "notes_in_a_bar": 16,
+     "at_once": 4,
+     "options_of_her_own": 4,
+     "calls_within": 32,
+     "solo": true
+    }
+   ],
+   "instruments": [
+    {
+     "name": "Drum kit",
+     "chair": "Percussion",
+     "needs": {
+      "Wood": 1,
+      "Fiber": 1,
+      "Copper ore": 1
+     },
+     "gene": "Thunder Hands"
+    },
+    {
+     "name": "Hand drum",
+     "chair": "Percussion",
+     "needs": {
+      "Clay": 1,
+      "Fiber": 1
+     },
+     "gene": "Heartbeat Palm"
+    },
+    {
+     "name": "Upright bass",
+     "chair": "Bass",
+     "needs": {
+      "Wood": 2,
+      "Fiber": 1,
+      "Resin": 1
+     },
+     "gene": "Deep Walker"
+    },
+    {
+     "name": "Electric bass",
+     "chair": "Bass",
+     "needs": {
+      "Wood": 1,
+      "Copper": 1
+     },
+     "gene": "Low Current"
+    },
+    {
+     "name": "Lead voice",
+     "chair": "Vocals",
+     "needs": null,
+     "gene": "Front Song"
+    },
+    {
+     "name": "Harmony voice",
+     "chair": "Vocals",
+     "needs": null,
+     "gene": "Second Song"
+    },
+    {
+     "name": "Acoustic guitar",
+     "chair": "Guitar",
+     "needs": {
+      "Wood": 1,
+      "Fiber": 1,
+      "Resin": 1
+     },
+     "gene": "Six Small Roads"
+    },
+    {
+     "name": "Electric guitar",
+     "chair": "Guitar",
+     "needs": {
+      "Wood": 1,
+      "Copper": 1,
+      "Iron ore": 1
+     },
+     "gene": "Lightning String"
+    },
+    {
+     "name": "Flute",
+     "chair": "Winds",
+     "needs": {
+      "Bone": 1,
+      "Resin": 1
+     },
+     "gene": "Bird Breath"
+    },
+    {
+     "name": "Saxophone",
+     "chair": "Winds",
+     "needs": {
+      "Copper": 1,
+      "Fiber": 1
+     },
+     "gene": "Night Reed"
+    },
+    {
+     "name": "Trumpet",
+     "chair": "Brass",
+     "needs": {
+      "Shell": 1,
+      "Copper ore": 1
+     },
+     "gene": "Morning Brass"
+    },
+    {
+     "name": "Trombone",
+     "chair": "Brass",
+     "needs": {
+      "Copper": 2,
+      "Resin": 1
+     },
+     "gene": "Long Slide"
+    }
+   ],
+   "band": {
+    "Octopus": {
+     "plays": [
+      "Hand drum",
+      "Acoustic guitar"
+     ],
+     "with": "eight arms"
+    },
+    "Coral": {
+     "plays": [
+      "Trombone",
+      "Hand drum"
+     ],
+     "with": "ten thousand small mouths"
+    },
+    "Humpback whale": {
+     "plays": [
+      "Lead voice",
+      "Upright bass"
+     ],
+     "with": "its own song"
+    },
+    "Mantis shrimp": {
+     "plays": [
+      "Drum kit",
+      "Electric bass"
+     ],
+     "with": "the snap of its clubs"
+    },
+    "Giant kelp": {
+     "plays": [
+      "Flute",
+      "Upright bass"
+     ],
+     "with": "water moving through its stalks"
+    },
+    "Elephant": {
+     "plays": [
+      "Trombone",
+      "Upright bass"
+     ],
+     "with": "its trunk, and a rumble under it"
+    },
+    "Wolf": {
+     "plays": [
+      "Lead voice",
+      "Saxophone"
+     ],
+     "with": "its howl"
+    },
+    "Oak": {
+     "plays": [
+      "Flute",
+      "Hand drum"
+     ],
+     "with": "wind in its leaves and knocks on its trunk"
+    },
+    "Caribou": {
+     "plays": [
+      "Drum kit",
+      "Trumpet"
+     ],
+     "with": "clicking feet, and a call"
+    },
+    "Fungal network": {
+     "plays": [
+      "Acoustic guitar",
+      "Electric bass"
+     ],
+     "with": "threads pulled tight between roots"
+    },
+    "Honeybee": {
+     "plays": [
+      "Trumpet",
+      "Electric bass"
+     ],
+     "with": "a buzz with an edge"
+    },
+    "Dandelion seed": {
+     "plays": [
+      "Flute",
+      "Hand drum"
+     ],
+     "with": "its small parachute"
+    },
+    "Arctic tern": {
+     "plays": [
+      "Harmony voice",
+      "Trumpet"
+     ],
+     "with": "a call made for long distances"
+    },
+    "Bat": {
+     "plays": [
+      "Drum kit",
+      "Electric guitar"
+     ],
+     "with": "clicks, slowed until she can hear them"
+    },
+    "Crow": {
+     "plays": [
+      "Electric guitar",
+      "Lead voice"
+     ],
+     "with": "a stick, and an opinion"
+    },
+    "Lichen": {
+     "plays": [
+      "Hand drum",
+      "Flute"
+     ],
+     "with": "a crust that taps as it dries"
+    },
+    "Tardigrade": {
+     "plays": [
+      "Upright bass",
+      "Drum kit"
+     ],
+     "with": "eight slow feet"
+    },
+    "Sail-ray": {
+     "plays": [
+      "Electric guitar",
+      "Saxophone"
+     ],
+     "with": "the edge of its sail"
+    },
+    "Star lily": {
+     "plays": [
+      "Trumpet",
+      "Harmony voice"
+     ],
+     "with": "its open flower"
+    },
+    "Deinococcus": {
+     "plays": [
+      "Harmony voice",
+      "Electric bass"
+     ],
+     "with": "four cells, four notes"
+    },
+    "Moth": {
+     "plays": [
+      "Hand drum",
+      "Flute"
+     ],
+     "with": "the beat of its wings"
+    },
+    "Axolotl": {
+     "plays": [
+      "Lead voice",
+      "Electric bass"
+     ],
+     "with": "a small round song, and bubbles"
+    },
+    "Mudskipper": {
+     "plays": [
+      "Upright bass",
+      "Drum kit"
+     ],
+     "with": "its tail on wet mud"
+    },
+    "Bar-headed goose": {
+     "plays": [
+      "Trumpet",
+      "Saxophone"
+     ],
+     "with": "its honk"
+    },
+    "Siphonophore": {
+     "plays": [
+      "Acoustic guitar",
+      "Saxophone"
+     ],
+     "with": "forty meters of string"
+    },
+    "Orca": {
+     "plays": [
+      "Harmony voice",
+      "Trombone"
+     ],
+     "with": "the calls of her family"
+    },
+    "Great white shark": {
+     "plays": [
+      "Electric bass",
+      "Drum kit"
+     ],
+     "with": "a heartbeat that is not its own"
+    },
+    "Moray eel": {
+     "plays": [
+      "Saxophone",
+      "Upright bass"
+     ],
+     "with": "a mouth that opens and closes in time"
+    },
+    "Barracuda": {
+     "plays": [
+      "Electric guitar",
+      "Trumpet"
+     ],
+     "with": "a very straight line"
+    },
+    "Hagfish": {
+     "plays": [
+      "Trombone",
+      "Acoustic guitar"
+     ],
+     "with": "it slides from note to note"
+    },
+    "Spider crab": {
+     "plays": [
+      "Acoustic guitar",
+      "Hand drum"
+     ],
+     "with": "ten long legs"
+    },
+    "Green sea turtle": {
+     "plays": [
+      "Hand drum",
+      "Flute"
+     ],
+     "with": "its shell, and one long breath"
+    },
+    "Manatee": {
+     "plays": [
+      "Harmony voice",
+      "Upright bass"
+     ],
+     "with": "small squeaks from a large friend"
+    },
+    "Sea urchin": {
+     "plays": [
+      "Hand drum",
+      "Acoustic guitar"
+     ],
+     "with": "all its spines, one after another"
+    },
+    "Parrotfish": {
+     "plays": [
+      "Drum kit",
+      "Trumpet"
+     ],
+     "with": "a beak on coral"
+    },
+    "Tiger": {
+     "plays": [
+      "Lead voice",
+      "Electric bass"
+     ],
+     "with": "a roar you feel before you hear"
+    },
+    "Brown bear": {
+     "plays": [
+      "Upright bass",
+      "Trombone"
+     ],
+     "with": "a scratch on a big tree"
+    },
+    "Red fox": {
+     "plays": [
+      "Harmony voice",
+      "Acoustic guitar"
+     ],
+     "with": "a bark at the edge of the light"
+    },
+    "Stoat": {
+     "plays": [
+      "Drum kit",
+      "Flute"
+     ],
+     "with": "a dance too fast to follow"
+    },
+    "Spotted hyena": {
+     "plays": [
+      "Lead voice",
+      "Saxophone"
+     ],
+     "with": "a laugh that climbs"
+    },
+    "Burying beetle": {
+     "plays": [
+      "Hand drum",
+      "Electric guitar"
+     ],
+     "with": "wing cases rubbed together"
+    },
+    "Hare": {
+     "plays": [
+      "Drum kit",
+      "Flute"
+     ],
+     "with": "one back foot"
+    },
+    "Giant tortoise": {
+     "plays": [
+      "Upright bass",
+      "Hand drum"
+     ],
+     "with": "one note, held for a verse"
+    },
+    "Bison": {
+     "plays": [
+      "Drum kit",
+      "Trombone"
+     ],
+     "with": "hooves"
+    },
+    "Kangaroo": {
+     "plays": [
+      "Electric bass",
+      "Hand drum"
+     ],
+     "with": "its tail on hard ground"
+    },
+    "Golden eagle": {
+     "plays": [
+      "Flute",
+      "Trumpet"
+     ],
+     "with": "a thin whistle from very high"
+    },
+    "Great horned owl": {
+     "plays": [
+      "Upright bass",
+      "Harmony voice"
+     ],
+     "with": "four soft hoots"
+    },
+    "Peregrine falcon": {
+     "plays": [
+      "Electric guitar",
+      "Trumpet"
+     ],
+     "with": "the air it cuts"
+    },
+    "Dragonfly": {
+     "plays": [
+      "Electric guitar",
+      "Drum kit"
+     ],
+     "with": "four wings that keep their own time"
+    },
+    "Griffon vulture": {
+     "plays": [
+      "Saxophone",
+      "Hand drum"
+     ],
+     "with": "a hiss with feeling"
+    },
+    "Marabou stork": {
+     "plays": [
+      "Hand drum",
+      "Trombone"
+     ],
+     "with": "a clap of its beak"
+    },
+    "Hummingbird": {
+     "plays": [
+      "Flute",
+      "Electric bass"
+     ],
+     "with": "a hum, and that is its name"
+    },
+    "Monarch butterfly": {
+     "plays": [
+      "Acoustic guitar",
+      "Flute"
+     ],
+     "with": "wings opened and closed"
+    },
+    "Flying fox": {
+     "plays": [
+      "Harmony voice",
+      "Acoustic guitar"
+     ],
+     "with": "an argument in a tree"
+    },
+    "Macaw": {
+     "plays": [
+      "Lead voice",
+      "Saxophone"
+     ],
+     "with": "whatever it heard last"
+    },
+    "Comet hound": {
+     "plays": [
+      "Lead voice",
+      "Saxophone"
+     ],
+     "with": "a howl in its own field"
+    },
+    "Shade leviathan": {
+     "plays": [
+      "Electric bass",
+      "Trombone"
+     ],
+     "with": "a note too low for anyone"
+    },
+    "Ring eel": {
+     "plays": [
+      "Electric guitar",
+      "Flute"
+     ],
+     "with": "a spark run along its side"
+    },
+    "Spark spider": {
+     "plays": [
+      "Acoustic guitar",
+      "Electric guitar"
+     ],
+     "with": "its web, plucked"
+    },
+    "Dust crab": {
+     "plays": [
+      "Hand drum",
+      "Drum kit"
+     ],
+     "with": "claws and a small stone"
+    },
+    "Wreck worm": {
+     "plays": [
+      "Trombone",
+      "Electric bass"
+     ],
+     "with": "an old hull that rings"
+    },
+    "Crater hopper": {
+     "plays": [
+      "Drum kit",
+      "Trumpet"
+     ],
+     "with": "landings"
+    },
+    "Regolith snail": {
+     "plays": [
+      "Upright bass",
+      "Flute"
+     ],
+     "with": "a slow scrape"
+    },
+    "Glass beetle": {
+     "plays": [
+      "Trumpet",
+      "Harmony voice"
+     ],
+     "with": "a wing case that rings like a glass"
+    },
+    "Halo jelly": {
+     "plays": [
+      "Harmony voice",
+      "Flute"
+     ],
+     "with": "many of them on one chord"
+    },
+    "Saltwater crocodile": {
+     "plays": [
+      "Electric bass",
+      "Drum kit"
+     ],
+     "with": "a rumble that makes the water dance"
+    },
+    "Giant squid": {
+     "plays": [
+      "Acoustic guitar",
+      "Upright bass"
+     ],
+     "with": "ten arms, two of them very long"
+    },
+    "Clouded leopard": {
+     "plays": [
+      "Harmony voice",
+      "Electric guitar"
+     ],
+     "with": "a call from the next tree"
+    },
+    "Anglerfish": {
+     "plays": [
+      "Trumpet",
+      "Harmony voice"
+     ],
+     "with": "a large mouth"
+    },
+    "Ghost crab": {
+     "plays": [
+      "Drum kit",
+      "Acoustic guitar"
+     ],
+     "with": "one claw on the other"
+    },
+    "Andean condor": {
+     "plays": [
+      "Saxophone",
+      "Flute"
+     ],
+     "with": "wind through its longest feathers"
+    },
+    "Marine iguana": {
+     "plays": [
+      "Trumpet",
+      "Hand drum"
+     ],
+     "with": "a sneeze, on the beat"
+    },
+    "Sloth": {
+     "plays": [
+      "Lead voice",
+      "Upright bass"
+     ],
+     "with": "one long high note, when it gets to it"
+    },
+    "Flying squirrel": {
+     "plays": [
+      "Flute",
+      "Harmony voice"
+     ],
+     "with": "chirps nobody else can hear"
+    },
+    "Alpine bumblebee": {
+     "plays": [
+      "Electric bass",
+      "Trumpet"
+     ],
+     "with": "a buzz in thin air"
+    }
+   }
+  }
+ },
+ "as_built": {
+  "note": "choices the simulator made where the rules left room, 2026-12-26",
+  "list": [
+   "in her hand, a thing she joined herself works as all its parts do in hand",
+   "Destiny turns the first failed chance in each 60 seconds",
+   "going back in time uses the nearest record, one every 20 seconds; the clock keeps running",
+   "new worlds are numbered from 100",
+   "'pushed' has no effect until something pushes her",
+   "a legendary inside a bigger object still counts as existing",
+   "a creature refuses Gather only at the start, if it is hunting or fleeing",
+   "not built: the Scrying glass's view of another body",
+   "with Tern Compass, Look for is instant and free",
+   "meeting the same creature again counts after a minute without it"
+  ]
+ },
+ "life": {
+  "asked_for": "10 more animals in each zone; on each planet one alpha predator, one beta predator, one scavenger and three herbivores",
+  "read_as": "species, not single creatures: each of the six is a population that breeds. Unconfirmed",
+  "species": 75,
+  "animals_by_zone": {
+   "Sea": 13,
+   "Land": 13,
+   "Air": 14,
+   "Space": 12,
+   "Liminal": 15
+  },
+  "data": "species.json: role and realm of each; species/new50.py and species/build.py make it",
+  "roles": {
+   "alpha": "eats the beta and herbivores",
+   "beta": "eats herbivores",
+   "scavenger": "lives on what is left, and on litter or dust",
+   "herbivore": "eats what grows",
+   "foundation": "what the others live on. Not counted among the six, and on every planet or orbit"
+  },
+  "foundation": [
+   "Oak",
+   "Giant kelp",
+   "Coral",
+   "Dandelion seed",
+   "Fungal network",
+   "Lichen",
+   "Star lily",
+   "Deinococcus"
+  ],
+  "cast": {
+   "code": "planet/cast.js, Cast.world(species, seed); node planet/cast.test.js checks it",
+   "planet": "6 species: alpha, beta and scavenger from the Sea, Land, Air or a border, and one herbivore each for Sea, Land and Air. The two hunters come from different realms, and each has a herbivore to eat",
+   "orbit": "space round a planet has six of its own, all from Space",
+   "liminal": "a Liminal space has no cast, because no creatures are simulated there; the Liminal zone's animals live on the borders of planets: shore, treetops, thin air and deep dark",
+   "all_sections": "one cast for the whole planet, on all 18 sections",
+   "home": {
+    "alpha": "Wolf",
+    "beta": "Bat",
+    "scavenger": "Crow",
+    "herbivore": [
+     "Humpback whale",
+     "Caribou",
+     "Honeybee"
+    ],
+    "why": "the same in every world, so the first genes and items are within reach"
+   },
+   "every_species_somewhere": "each of the 67 lives on at least 5 of the 64 planets or orbits of every world"
+  },
+  "newcomers": {
+   "every_seconds": 600,
+   "when": "a species of the cast or a foundation species has fewer than 2 left on the map",
+   "then": "4 arrive together, somewhere in its own zone, at three quarters of a full store",
+   "why": "a planet never stays without one of its six"
+  },
+  "eats": "by rule from role, realm and size: species/build.py. On a planet a hunter meets only the prey in its cast",
+  "sections_with_more_or_fewer": "'many' and 'few' of a new section choose from this planet's cast and its foundation: Planet.check(recipe, here), Planet.words(here), Planet.byRule(seed, id, here). A name in an old section that does not live here is ignored",
+  "saved_worlds": {
+   "when": "once, the first time an older save is opened",
+   "stay": "species in the cast and the foundation, as they were saved; the body she is in, her followers, and any creature she wrote a pattern into, until they die",
+   "leave": "all others: they have gone to the planets where their kind lives",
+   "arrive": "species of the cast that were not there, in the starting numbers",
+   "she_says": "Some of them have moved on. There are new tracks here.",
+   "kept": "names, places, items, genes, memory, sections and fog do not change"
+  },
+  "tested": "in a copy of the simulator with these start numbers, scraps and newcomers: 10 planets with their orbits, 4 worlds each, one hour. Every species was alive at the end. Newcomers were needed most by Andean condor, Griffon vulture, Marabou stork, Stoat, Hagfish and Peregrine falcon",
+  "band": "all 75 can play (jam/jam.json). On about 1 planet in 9 no animal sings, so there she is the singer or the band plays without one"
+ },
+ "automata": {
+  "version": 2,
+  "status": "AG approved the list on 2026-12-26, if each planet has a pack animal and one that refines and collects",
+  "asked_for": "program the appropriate animals to collect a type of item, scout, refine into an item, build something, follow something, look for something, and return to a location after; then: add transfer too",
+  "jobs": {
+   "collect": {
+    "told": [
+     "one item or material",
+     "how many"
+    ],
+    "does": "goes to the nearest source it can reach and gathers with Gather's times and limits, paid from its own energy; also picks up things that turned up by themselves, never what somebody put down",
+    "full": "brings a full load to the return place, then goes again until the number is reached",
+    "ends": "number reached, or no source left on this map"
+   },
+   "scout": {
+    "told": [
+     "a direction, or all around",
+     "how long, 10 minutes at most"
+    ],
+    "does": "goes out, lifts the fog where it passes, and notes creatures, sources and unnamed places",
+    "ends": "time is up; it reports on its return"
+   },
+   "refine": {
+    "told": [
+     "a material it can make",
+     "how many"
+    ],
+    "does": "uses the needs, seconds and energy in materials_rules.refining",
+    "starts_only_if": "Daughter and her companion are linked and she has the Astral Spirit Mother gene, when the job is given",
+    "energy": "its own, not hers; paid in parts if the cost is over half its store, resting and eating between them",
+    "parts_from": "what it carries, and what lies within 1.5 cells; it fetches from up to 12 cells away",
+    "ends": "number reached, or parts still missing after 10 minutes"
+   },
+   "build": {
+    "told": [
+     "blocks: wall, ring, floor or tower, its size and material; or one level 2 object"
+    ],
+    "does": "places one block at a time, or joins the object's parts",
+    "parts_from": "what it carries, and what lies within 1.5 cells; it fetches from up to 12 cells away",
+    "ends": "finished, or parts still missing after 10 minutes"
+   },
+   "follow": {
+    "told": [
+     "one creature, a species, or Daughter",
+     "how long"
+    ],
+    "does": "stays within 3 cells and does not strike what it follows",
+    "ends": "time is up, or it has lost the trail for 60 seconds; it reports where, as a general direction"
+   },
+   "look_for": {
+    "told": [
+     "one item, material, species or kind of place"
+    ],
+    "does": "searches with its own senses until it finds one, touches nothing, and remembers the place",
+    "ends": "found, or the reachable map has been searched; the find can be the target of the next job"
+   },
+   "transfer": {
+    "told": [
+     "what and how many, or all there is",
+     "from an animal or a place, or what it carries now",
+     "to an animal, Daughter or a place"
+    ],
+    "does": "takes from the load of an animal at work or from what lies there, brings it over in as many trips as its load needs, and hands it over; what the other has no room for is laid beside it",
+    "ends": "the number is over, or there is no more, or nothing came for 10 minutes"
+   },
+   "return": {
+    "told": [
+     "a place: where it started, a named place, or Daughter"
+    ],
+    "does": "goes there, puts down its load and reports",
+    "ends": "it is there"
+   },
+   "program": {
+    "steps": "1 to 6 jobs in order",
+    "always_last": "return; not for a workshop, which stays where it is",
+    "repeat": "once, a number of times, or until stopped",
+    "a_job_that_cannot_finish": "is skipped, and said in the report",
+    "one_program_per_animal": true,
+    "running_at_once": 6,
+    "a_round_that_came_to_nothing": "is tried again after 60 seconds"
+   },
+   "giving_a_program": {
+    "who": "her companion or Daughter",
+    "from": "within 1.5 cells, or by a call it can hear",
+    "agrees": "daughter.follow_chance, as for any command; ask again after 60 seconds"
+   },
+   "goes_first": [
+    "staying alive",
+    "eating when hungry",
+    "a spoken command from Daughter",
+    "a jam",
+    "its program",
+    "its own wandering"
+   ],
+   "manners": "while it has a program it does not hunt Daughter or others with a program",
+   "if_it_dies": "the program ends and its load lies where it fell",
+   "range": "its own planet section, in its own zone; one that flies also comes down to the Treetops, Land and Shore, one of the Land to the Shore, and one of the Shore to the Land",
+   "load": {
+    "Tiny": 1,
+    "Small": 2,
+    "Medium": 4,
+    "Large": 8,
+    "Giant": 16,
+    "counts": "items or portions"
+   },
+   "report": "Daughter says it, with general directions and never coordinates",
+   "pack_animal": "the land herbivore of every planet: it collects, transfers, and carries at least 4"
+  },
+  "animals": [
+   {
+    "name": "Octopus",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "build",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Eight arms that open, carry and join. It works alone."
+   },
+   {
+    "name": "Coral",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "foundation",
+    "kind": "workshop",
+    "jobs": [
+     "refine",
+     "build"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     },
+     {
+      "material": "Concrete",
+      "needs": {
+       "Stone": 2,
+       "Mortar": 1,
+       "Sand": 1
+      },
+      "energy": 20,
+      "payments": 1.0
+     }
+    ],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0,
+    "why": "A workshop on the seabed. It lays blocks around itself."
+   },
+   {
+    "name": "Humpback whale",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 16,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "The biggest load in the sea, and its hearing reaches far."
+   },
+   {
+    "name": "Mantis shrimp",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "scavenger",
+    "kind": "workshop",
+    "jobs": [
+     "refine"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0,
+    "why": "Cracks shells at its burrow. It never travels."
+   },
+   {
+    "name": "Giant kelp",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "A place to shelter, not a worker."
+   },
+   {
+    "name": "Orca",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Tracks, calls and hunts for things as a family."
+   },
+   {
+    "name": "Great white shark",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Finds one thing by scent and spark, and is no use for much else."
+   },
+   {
+    "name": "Moray eel",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Waits in a hole. It will not run errands."
+   },
+   {
+    "name": "Barracuda",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "One burst, then it is tired."
+   },
+   {
+    "name": "Hagfish",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     },
+     {
+      "material": "Canvas",
+      "needs": {
+       "Fiber": 3,
+       "Resin": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Its slime is a thread, so it weaves. Its nose finds what lies on the bottom."
+   },
+   {
+    "name": "Spider crab",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Already carries the seabed on its back. Slow."
+   },
+   {
+    "name": "Green sea turtle",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Always finds its way back to one beach."
+   },
+   {
+    "name": "Manatee",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 8,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "A calm carrier for shallow water."
+   },
+   {
+    "name": "Sea urchin",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Too slow to send anywhere."
+   },
+   {
+    "name": "Parrotfish",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Makes sand, and grinds shell into mortar."
+   },
+   {
+    "name": "Elephant",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "build",
+     "follow",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 16,
+    "pack": true,
+    "cells_per_second": 0.5,
+    "why": "The strongest worker on land, and it remembers places."
+   },
+   {
+    "name": "Wolf",
+    "zone": "Land",
+    "realm": "land",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "The best tracker on land. Give it no loads."
+   },
+   {
+    "name": "Oak",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Rooted. It gives wood and is worth more as a source."
+   },
+   {
+    "name": "Caribou",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 8,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "A pack animal that keeps up with anyone."
+   },
+   {
+    "name": "Fungal network",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "workshop",
+    "jobs": [
+     "refine"
+    ],
+    "refines": [
+     {
+      "material": "Timber",
+      "needs": {
+       "Wood": 3
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0,
+    "why": "A workshop under the ground. Seasons wood where it lies."
+   },
+   {
+    "name": "Tiger",
+    "zone": "Land",
+    "realm": "land",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Hunts alone, and would hunt the other workers."
+   },
+   {
+    "name": "Brown bear",
+    "zone": "Land",
+    "realm": "land",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Will not share, and sleeps through the season."
+   },
+   {
+    "name": "Red fox",
+    "zone": "Land",
+    "realm": "land",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Traces small things and stores them."
+   },
+   {
+    "name": "Stoat",
+    "zone": "Land",
+    "realm": "land",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Always hungry, so it would never finish."
+   },
+   {
+    "name": "Spotted hyena",
+    "zone": "Land",
+    "realm": "land",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "follow",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Jaws that grind bone and shell. It follows a scent for hours."
+   },
+   {
+    "name": "Burying beetle",
+    "zone": "Land",
+    "realm": "land",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Brick",
+      "needs": {
+       "Clay": 2,
+       "Sand": 1
+      },
+      "energy": 15,
+      "payments": 2.0
+     }
+    ],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Digs, packs clay and covers things over."
+   },
+   {
+    "name": "Hare",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "The fast one for small loads. It startles at everything, but it comes back."
+   },
+   {
+    "name": "Giant tortoise",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 0.5,
+    "why": "Very slow, but it never gives up a load."
+   },
+   {
+    "name": "Bison",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 8,
+    "pack": true,
+    "cells_per_second": 0.5,
+    "why": "Broad enough for a big load, and walks beside someone as a guard."
+   },
+   {
+    "name": "Kangaroo",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Has a pocket."
+   },
+   {
+    "name": "Honeybee",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Canvas",
+      "needs": {
+       "Fiber": 3,
+       "Resin": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Collects, dances the way to a find, waxes cloth and builds."
+   },
+   {
+    "name": "Dandelion seed",
+    "zone": "Air",
+    "realm": "air",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Goes where the wind goes."
+   },
+   {
+    "name": "Arctic tern",
+    "zone": "Air",
+    "realm": "air",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Crosses the whole map without getting lost."
+   },
+   {
+    "name": "Bat",
+    "zone": "Air",
+    "realm": "air",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Scouts the dark by sound."
+   },
+   {
+    "name": "Crow",
+    "zone": "Air",
+    "realm": "air",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Timber",
+      "needs": {
+       "Wood": 3
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Clever feet, good eyes, and it remembers who asked."
+   },
+   {
+    "name": "Golden eagle",
+    "zone": "Air",
+    "realm": "air",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "build",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Sees furthest of all by day, and builds with branches."
+   },
+   {
+    "name": "Great horned owl",
+    "zone": "Air",
+    "realm": "air",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Finds small things at night."
+   },
+   {
+    "name": "Peregrine falcon",
+    "zone": "Air",
+    "realm": "air",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "The quick look: out and back."
+   },
+   {
+    "name": "Dragonfly",
+    "zone": "Air",
+    "realm": "air",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "follow",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Flies to where the other one will be."
+   },
+   {
+    "name": "Griffon vulture",
+    "zone": "Air",
+    "realm": "air",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "scout",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Brick",
+      "needs": {
+       "Clay": 2,
+       "Sand": 1
+      },
+      "energy": 15,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Circles high, spots what lies on the ground, and bakes clay on hot cliffs."
+   },
+   {
+    "name": "Marabou stork",
+    "zone": "Air",
+    "realm": "air",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Charcoal",
+      "needs": {
+       "Wood": 3
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Follows fires, so it brings back charcoal."
+   },
+   {
+    "name": "Hummingbird",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Tiny loads, from flowers only."
+   },
+   {
+    "name": "Monarch butterfly",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "No single one finishes the trip."
+   },
+   {
+    "name": "Flying fox",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Collects and scouts by night."
+   },
+   {
+    "name": "Macaw",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Carries in its beak and repeats what it heard on the way."
+   },
+   {
+    "name": "Lichen",
+    "zone": "Space",
+    "realm": "space",
+    "role": "foundation",
+    "kind": "workshop",
+    "jobs": [
+     "refine"
+    ],
+    "refines": [
+     {
+      "material": "Moon brick",
+      "needs": {
+       "Regolith": 3,
+       "Basalt": 1
+      },
+      "energy": 35,
+      "payments": 3.0
+     }
+    ],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0,
+    "why": "A slow workshop on bare rock."
+   },
+   {
+    "name": "Tardigrade",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Too small to be noticed, and mostly asleep."
+   },
+   {
+    "name": "Sail-ray",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 8,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "The long hauler between orbits."
+   },
+   {
+    "name": "Star lily",
+    "zone": "Space",
+    "realm": "space",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Rooted in one rock."
+   },
+   {
+    "name": "Deinococcus",
+    "zone": "Space",
+    "realm": "space",
+    "role": "foundation",
+    "kind": "workshop",
+    "jobs": [
+     "refine"
+    ],
+    "refines": [
+     {
+      "material": "Copper",
+      "needs": {
+       "Copper ore": 3,
+       "Charcoal": 1
+      },
+      "energy": 25,
+      "payments": 2.0
+     }
+    ],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0,
+    "why": "A microbe that works metal out of ore."
+   },
+   {
+    "name": "Comet hound",
+    "zone": "Space",
+    "realm": "space",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "The wolf of the orbits."
+   },
+   {
+    "name": "Shade leviathan",
+    "zone": "Space",
+    "realm": "space",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "A starving giant is not safe near a crew."
+   },
+   {
+    "name": "Ring eel",
+    "zone": "Space",
+    "realm": "space",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Finds one thing among ten thousand stones."
+   },
+   {
+    "name": "Spark spider",
+    "zone": "Space",
+    "realm": "space",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Canvas",
+      "needs": {
+       "Fiber": 3,
+       "Resin": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     },
+     {
+      "material": "Steel",
+      "needs": {
+       "Wrought iron": 2,
+       "Charcoal": 1
+      },
+      "energy": 40,
+      "payments": 2.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Weaves, welds and hangs structures on nothing."
+   },
+   {
+    "name": "Dust crab",
+    "zone": "Space",
+    "realm": "space",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Moon brick",
+      "needs": {
+       "Regolith": 3,
+       "Basalt": 1
+      },
+      "energy": 35,
+      "payments": 2.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Sweeps up dust and presses it into brick."
+   },
+   {
+    "name": "Wreck worm",
+    "zone": "Space",
+    "realm": "space",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Wrought iron",
+      "needs": {
+       "Iron ore": 3,
+       "Charcoal": 1
+      },
+      "energy": 30,
+      "payments": 2.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Eats old hulls and leaves clean iron."
+   },
+   {
+    "name": "Crater hopper",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "One long jump shows a lot of ground."
+   },
+   {
+    "name": "Regolith snail",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Slower than the moon turns."
+   },
+   {
+    "name": "Glass beetle",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Glass",
+      "needs": {
+       "Sand": 3,
+       "Shell": 1
+      },
+      "energy": 25,
+      "payments": 2.0
+     }
+    ],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Made of the stuff."
+   },
+   {
+    "name": "Halo jelly",
+    "zone": "Space",
+    "realm": "space",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Goes where it is pushed."
+   },
+   {
+    "name": "Moth",
+    "zone": "Liminal",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Dream glass",
+      "needs": {
+       "Haze": 2,
+       "Glass": 1,
+       "Copper": 1
+      },
+      "energy": 40,
+      "payments": 4.0
+     }
+    ],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "The only one that can remake something from Liminal haze."
+   },
+   {
+    "name": "Axolotl",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Does not leave its pool."
+   },
+   {
+    "name": "Mudskipper",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Brick",
+      "needs": {
+       "Clay": 2,
+       "Sand": 1
+      },
+      "energy": 15,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Carries clay across the shore, dries it and stacks it."
+   },
+   {
+    "name": "Bar-headed goose",
+    "zone": "Liminal",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Scouts over the mountains."
+   },
+   {
+    "name": "Siphonophore",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Tears too easily."
+   },
+   {
+    "name": "Saltwater crocodile",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Cannot be bothered to move."
+   },
+   {
+    "name": "Giant squid",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Nobody has met one, so nobody can ask it."
+   },
+   {
+    "name": "Clouded leopard",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Never leaves its trees."
+   },
+   {
+    "name": "Anglerfish",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Barely swims."
+   },
+   {
+    "name": "Ghost crab",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Glass",
+      "needs": {
+       "Sand": 3,
+       "Shell": 1
+      },
+      "energy": 25,
+      "payments": 2.0
+     }
+    ],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Sifts sand for a living, close to its hole."
+   },
+   {
+    "name": "Andean condor",
+    "zone": "Liminal",
+    "realm": "air",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "scout",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Timber",
+      "needs": {
+       "Wood": 3
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Crosses a mountain range, and dries wood in the high wind."
+   },
+   {
+    "name": "Marine iguana",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Dives for things on the rocks. Useless when cold."
+   },
+   {
+    "name": "Sloth",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 0.5,
+    "why": "Very, very slow, but nothing it hangs on to is ever dropped."
+   },
+   {
+    "name": "Flying squirrel",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Fills a winter store in the treetops."
+   },
+   {
+    "name": "Alpine bumblebee",
+    "zone": "Liminal",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Pollen from high places, tiny loads."
+   }
+  ]
+ }
+}
