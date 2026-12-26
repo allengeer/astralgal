@@ -6,6 +6,7 @@ pub mod books;
 pub mod waves;
 pub mod custom;
 pub mod coil;
+pub mod gait;
 pub mod genes;
 pub mod genetics;
 pub mod goal;
@@ -19,6 +20,8 @@ pub mod smooth;
 pub mod matter;
 pub mod origin;
 pub mod jam;
+pub mod mind;
+pub mod psyche;
 pub mod jobs;
 pub mod keep;
 pub mod notice;
@@ -185,11 +188,12 @@ impl Sim {
                 c.marks.len() as f32, c.g.integrated() as f32,
                 c.space as u8 as f32,
                 c.hers as u8 as f32 + if w.her.known.contains_key(&c.id) { 2.0 } else { 0.0 },
-                // What it is busy with, for its picture: asleep 1, eating 2, hunting 4, calling 8.
-                (!c.hers && w.asleep(r, c.sp, c.at())) as u8 as f32
+                // What it is busy with, for its picture: asleep 1, eating 2, hunting 4, calling 8, come down to rest 16.
+                (!c.hers && c.v == [0.0; 3] && w.asleep(r, c.sp, c.at())) as u8 as f32
                     + (c.fuel.mouth - t > meal - 1.5) as u8 as f32 * 2.0
                     + c.hunting as u8 as f32 * 4.0
-                    + w.signals.iter().any(|s| s.by == c.id && t - s.t < 1.4) as u8 as f32 * 8.0,
+                    + w.signals.iter().any(|s| s.by == c.id && t - s.t < 1.4) as u8 as f32 * 8.0
+                    + (!c.hers && c.landed(r)) as u8 as f32 * 16.0,
             ]);
         }
         w.all.len()
@@ -226,6 +230,9 @@ impl Sim {
             let seed = land.map_or_else(|| self.seed((at.0, at.1, at.2)), |l| (l.seed as u64) << 8 | at.3 as u64);
             return Ok(json!(planet::face(&world::ground(at.1, seed, land, r).1)));
         }
+        if op == "psyches" { return Ok(json!(r.minds.all)) }
+        // One that somebody made. Send these before the maps that were kept, so that animals with it still have it.
+        if op == "psyche_make" { return self.rules.minds.make(&q["psyche"]) }
         if op == "wake" {
             return self.wake(q["her"].as_str().unwrap_or(""));
         }
@@ -255,6 +262,7 @@ impl Sim {
                 w.her.plan = q["steps"].as_array().ok_or("no steps")?.iter().cloned().collect();
                 Ok(Value::Null)
             }
+            "psyche" => mind::ask(w, r, q),
             "source" => origin::nearest(w, r, &q["name"]),
             "save" => Ok(save::save(w)),
             "notice" => Ok(notice::facts(w, r)),
@@ -489,7 +497,7 @@ fn look(w: &World, r: &Rules) -> Value {
 fn inspect(w: &World, r: &Rules, i: usize) -> Value {
     let c = &w.all[i];
     let s = &r.species[c.sp as usize];
-    let g = &c.g;
+    let g = c.reads();
     json!({
         "id": c.id, "species": s.name, "sex": if s.repro != Repro::Sexual { "" } else if c.male { "male" } else { "female" },
         "at": daughter::place(c.at()), "zone": ZONES[w.zone(c.at()) as usize],
@@ -501,8 +509,8 @@ fn inspect(w: &World, r: &Rules, i: usize) -> Value {
         "native_pattern": r.pattern_name(s.native_pair), "crystal_beat_seconds": 64.0 / g.rate_of(0) as f32,
         "marks": c.marks.iter().map(|m| r.pattern_name(m.pair)).collect::<Vec<_>>(),
         "joined": (0..16u8).filter(|&p| g.has_pattern(p)).map(|p| r.pattern_name(p)).collect::<Vec<_>>(),
-        "strand": write(s, g, &c.marks, c.male, c.iron),
-        "accepts_companion": s.companion.is_some(), "she_is_here": c.hers,
+        "strand": write(s, &c.g, &c.marks, c.male, c.iron),
+        "accepts_companion": s.companion.is_some(), "she_is_here": c.hers, "psyche": mind::show(w, r, i),
     })
 }
 
@@ -515,7 +523,7 @@ fn guide(r: &Rules) -> Value {
             "senses": (0..g.ns as usize).map(|k| r.sense_name(g.sense[k])).collect::<Vec<_>>(),
             "can_be_programmed": jobs::can(r, i), "can_move": g.moves(), "native_pattern": r.pattern_name(s.native_pair), "crystal_beat_seconds": 64.0 / g.rate_of(0) as f32,
             "reproduction": format!("{:?}", s.repro).to_lowercase(), "offspring": s.offspring, "accepts_companion": s.companion.is_some(),
-            "energy_store": r.energy.diets[i].store, "makes_energy_from_light": r.energy.diets[i].light > 0.0,
+            "mind": r.minds.of[i].as_ref().and_then(|m| r.minds.get(m)).map_or("Unitary mind", |m| &m.name), "energy_store": r.energy.diets[i].store, "makes_energy_from_light": r.energy.diets[i].light > 0.0,
             "eats": r.energy.diets[i].foods.iter().map(|&k| &r.energy.foods[k as usize].name).chain(r.eats[i].iter().map(|&e| &r.species[e as usize].name)).collect::<Vec<_>>()})
     }).collect()
 }

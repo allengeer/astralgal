@@ -1251,7 +1251,7 @@ fn act(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing>, Str
     let me = w.her.body.ok_or("she has no such verb as herself; she must be in a body")?;
     let v = s["verb"].as_str().unwrap_or("");
     let i = w.at(me).ok_or("that body is no longer alive")?;
-    let verb = r.verbs.iter().position(|n| n.eq_ignore_ascii_case(v)).filter(|&n| w.all[i].g.has_verb(n as u8)).ok_or(format!("this body has no verb called {v}"))? as u8;
+    let verb = r.verbs.iter().position(|n| n.eq_ignore_ascii_case(v)).filter(|&n| w.all[i].reads().has_verb(n as u8)).ok_or(format!("this body has no verb called {v}"))? as u8;
     let v = &r.verbs[verb as usize];
     if w.all[i].fuel.energy <= 0.0 {
         return Err("this body has no energy left".into());
@@ -1326,9 +1326,9 @@ pub fn obey(w: &mut World, r: &Rules, id: u32, verb: u8, hz: u8, t: f64) -> Opti
     let c = &w.all[i];
     let mut a = json!({"id": id, "species": r.species[c.sp as usize].name});
     let (cp, camp) = (c.at(), r.iron_amp * c.iron as f32);
-    if !c.g.has_verb(verb) {
+    if !c.reads().has_verb(verb) {
         a["answer"] = json!("no, that verb is not in my strand");
-    } else if !things::follows(w, r, id, t) {
+    } else if !crate::mind::obeys(w, r, i) || !things::follows(w, r, id, t) {
         a["answer"] = json!("no");
     } else {
         let until = t + r.guess("obey_for_seconds") as f64;

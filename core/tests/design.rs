@@ -211,7 +211,7 @@ fn commands_need_hearing_a_verb_and_a_yes() {
     let ask = |s: &mut Sim, verb: &str, hz: u32| { let p = s.worlds[0].all[s.worlds[0].at(id).unwrap()].p; s.worlds[0].her.p = p; run(s, json!([{"do": "command", "verb": verb, "channel": hz, "to": id}]))[0]["data"].clone() };
     assert_eq!(ask(&mut s, "Run", 17), json!([])); // a wolf samples at 16 Hz
     assert!(ask(&mut s, "Fly", 16)[0]["answer"].as_str().unwrap().contains("not in my strand"));
-    let yes = (0..400).filter(|_| { let i = s.worlds[0].at(id).unwrap(); s.worlds[0].all[i].iron = 4; s.worlds[0].all[i].fuel.energy = 100.0; s.worlds[0].her.fuel.energy = 100.0; ask(&mut s, "Track", 16)[0]["answer"].as_str().unwrap().starts_with("yes") }).count();
+    let yes = (0..400).filter(|_| { let i = s.worlds[0].at(id).unwrap(); s.worlds[0].all[i].iron = 4; s.worlds[0].all[i].fuel.energy = 100.0; s.worlds[0].all[i].fuel.fx.clear(); s.worlds[0].all[i].psyche = None; /* a split mind may be led by a part that does not read Track */ s.worlds[0].her.fuel.energy = 100.0; ask(&mut s, "Track", 16)[0]["answer"].as_str().unwrap().starts_with("yes") }).count();
     assert!((50..115).contains(&yes), "{yes} of 400, 80 expected at skill 1 against 4 Fe");
 }
 

@@ -110,6 +110,7 @@ pub struct Rules {
     pub shore_width: i32,
     pub levels: Value,
     pub eats: Vec<Vec<u8>>,
+    pub ways: Vec<crate::gait::Way>, // how each species gets about
     pub liminal: Vec<Liminal>,
     pub waves: Vec<crate::waves::Band>,
     pub portal_sizes: Vec<[i32; 2]>,
@@ -127,6 +128,7 @@ pub struct Rules {
     pub jobs: Vec<crate::jobs::Can>, // by species
     pub air: crate::sound::Air,
     pub sight: Option<u8>, // the sense that ash dulls
+    pub minds: crate::mind::Minds,
     pub g: Value,
 }
 
@@ -186,6 +188,8 @@ impl Rules {
         let foods: Vec<String> = fuel.foods.iter().map(|f| f.name.clone()).collect();
         let (kinds, matter) = (crate::things::Kinds::load(entities)?, crate::matter::Matter::load(entities)?);
         Ok(Rules {
+            ways: crate::gait::Way::load(&guesses["movement"], &sp, |n| foods.iter().position(|f| f == n).map(|i| i as u8))?,
+            minds: crate::mind::Minds::load(&world["psyche"], sp.iter().map(|s| s.name.clone()))?,
             energy: fuel,
             music: crate::jam::Music::load(&world["jam"]["data"], entities, &kinds, &matter, sp.iter().map(|s| s.name.clone()))?,
             kinds,
@@ -319,8 +323,14 @@ pub struct Creature {
     pub hers: bool,        // Daughter is in this body
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub job: Option<Box<crate::jobs::Job>>, // what it has been programmed to do
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub psyche: Option<Box<crate::psyche::State>>, // none for a unitary mind
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub leg: crate::gait::Leg, // what it is doing when it has nowhere to be
 }
 impl Creature {
+    /// Its genome as the segment that leads reads it. What it passes on is always `g`.
+    pub fn reads(&self) -> &Genome { self.psyche.as_ref().and_then(|s| s.now.genome.as_ref()).unwrap_or(&self.g) }
     pub fn at(&self) -> At {
         At { space: self.space, p: self.p }
     }
@@ -330,13 +340,15 @@ impl Creature {
             *x += d;
         }
         if let Some(o) = &mut self.order { o.1 += d }
+        if let Some(s) = &mut self.psyche { s.shift(d) }
         if let Some(j) = &mut self.job { j.shift(d) }
+        self.leg.until += d;
         let last = self.fuel.last;
         self.fuel.carry(d, last);
     }
     /// The amplitude of its biofield where it stands.
     pub fn loud(&self, r: &Rules, t: f64) -> f32 {
-        r.iron_amp * self.iron as f32 * if self.fuel.fx.is_empty() { 1.0 } else { self.fuel.factor(r, t, |e| e.glow) }
+        r.iron_amp * self.iron as f32 * self.psyche.as_ref().map_or(1.0, |s| s.now.quiet) * if self.fuel.fx.is_empty() { 1.0 } else { self.fuel.factor(r, t, |e| e.glow) }
     }
 }
 #[derive(Clone, Copy, PartialEq)]
@@ -370,6 +382,7 @@ impl Signal {
 pub enum Message {
     Command { verb: u8, to: Option<u32>, only: Option<u8>, any: bool },
     Reply { asked: f64, text: Value }, // `asked` is when she sent the command
+    Mind(Box<crate::mind::Call>), // to others of the same mind
 }
 /// A creature waiting for its turn to answer a call to many.
 struct Turn {
@@ -548,7 +561,7 @@ impl World {
         let fuel = Fuel::new(r.energy.diets[sp as usize].store * part, p);
         self.all.push(Creature {
             id, sp, male, space: r.home[sp as usize] == 0, p, v: [0.0; 3], g, marks: vec![], iron: r.species[sp as usize].iron, born: t, generation, parents,
-            ready: t + gap, fuel, left: p, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, friend: false, hers: false, job: None,
+            ready: t + gap, fuel, left: p, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, friend: false, hers: false, job: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
         });
         id
     }
@@ -561,7 +574,7 @@ impl World {
     }
     /// The same creature arrives here, with a new number. This clock is `d` seconds ahead of its last one.
     pub fn arrive(&mut self, mut c: Creature, p: P, d: f64) -> u32 {
-        (c.id, c.p, c.left, c.v, c.order) = (self.next, p, p, [0.0; 3], None);
+        (c.id, c.p, c.left, c.v, c.order, c.leg) = (self.next, p, p, [0.0; 3], None, Default::default());
         c.shift(d);
         c.fuel.last = p;
         self.next += 1;
@@ -627,7 +640,7 @@ impl World {
         c.loud(r, self.time()) * w.gain * (-w.loss / r.bio_factor / k).exp()
     }
     /// True if `c`'s biofield reaches `b` on a channel up to `hz`.
-    fn felt(&self, r: &Rules, c: &Creature, b: At, hz: u8) -> bool {
+    pub fn felt(&self, r: &Rules, c: &Creature, b: At, hz: u8) -> bool {
         r.species[c.sp as usize].channels.iter().any(|&h| h <= hz && self.bio(r, c, b, h) >= 1.0)
     }
 
@@ -769,6 +782,7 @@ impl World {
                     let farthest = if s.whole { 1e9 } else { 1.0 / s.fading } * s.amp.max(1.0).ln() * r.base.iter().fold(0.0f32, |a, &b| a.max(b)) * (8.0 / s.hz as f32).sqrt();
                     let hears: Vec<u32> = match &s.says {
                         Message::Reply { .. } => vec![0],
+                        Message::Mind(x) => self.all.iter().filter(|c| c.sp == x.sp && c.id != s.by && !c.hers && c.psyche.as_ref().is_some_and(|p| p.mind == x.mind) && self.hears(r, c) >= s.hz).map(|c| c.id).collect(),
                         Message::Command { to, only, any, .. } => self.all.iter()
                             .filter(|c| !c.hers && to.map_or(true, |x| x == c.id) && only.map_or(true, |x| x == c.sp) && (*any || self.hears(r, c) >= s.hz))
                             .map(|c| c.id).collect(),
@@ -815,6 +829,7 @@ impl World {
                             self.turns.push(Turn { who, hz, heard: when, at, hush: false, asked, text });
                         }
                     }
+                    Message::Mind(x) if clear => { let (x, by) = (x.parts(), self.signals[k].by); crate::mind::told(self, r, who, by, x, when) }
                     _ => {} // jammed: it cannot tell what was asked, so it says nothing
                 }
             }
@@ -878,6 +893,8 @@ impl World {
             return true;
         }
         c.iron -= 1;
+        let (space, p) = (c.space, c.p);
+        if let Some(s) = &mut c.psyche { s.hurt(matches!(cause, 0 | 1 | 4), space, p, t) }
         self.her.struck |= c.hers;
         if c.hers { self.her.struck_at = Some(self.ticks as f64 / TICKS as f64) }
         let (id, left, hers, sp) = (c.id, c.iron, c.hers, c.sp as usize);
@@ -946,15 +963,18 @@ impl World {
         let working = crate::jobs::ready(self, r, i, able, t);
         let mut goal: Option<At> = None;
         let (mut chase, mut stop) = (1.0, 0.8);
-        let hungry = self.hungry(r, &self.all[i]);
         let asleep = !hers && self.asleep(r, sp as u8, at);
         if !hers && crate::jam::plays(self, id) { return crate::jam::moves(self, r, i, able && t >= self.all[i].trapped) }
+        crate::mind::live(self, r, i, working, t);
+        let moves = moves && self.all[i].reads().moves();
+        let hungry = self.hungry(r, &self.all[i]);
         let was = self.all[i].hunting;
         self.all[i].hunting = false;
         // Eating: when hungry it eats what it touches, goes for prey it
         // notices or senses, or looks for food that grows.
         if hungry {
             let ate = self.mouthful(r, Some(i), t).is_some();
+            if ate { let c = &mut self.all[i]; let (space, p) = (c.space, c.p); if let Some(s) = &mut c.psyche { s.fed(space, p, t) } }
             if self.all[i].iron == 0 {
                 return; // its food struck back
             }
@@ -970,7 +990,7 @@ impl World {
                     .min_by(|a, b| a.1.total_cmp(&b.1));
                 goal = match prey {
                     Some((j, _)) => {
-                        chase = r.energy.chase;
+                        chase = r.energy.chase * self.all[i].psyche.as_ref().map_or(1.0, |s| s.now.chase);
                         self.all[i].hunting = true;
                         if self.all[j].hers { self.her.hunter = Some((self.all[i].id, t)) }
                         Some(self.all[j].at())
@@ -1000,6 +1020,14 @@ impl World {
             return;
         }
         let speed = r.guess("creature_speed_per_T") * r.species[sp].code.iter().filter(|&&l| l == 3).count().max(1) as f32;
+        // A move of its mind goes before what the body would do by itself, but it does not lead it out of its zone.
+        if self.all[i].psyche.is_some() {
+            let out = !at.space && self.zone(at) != r.home[sp];
+            let s = &self.all[i].psyche.as_ref().unwrap().now;
+            if s.still && self.all[i].order.is_none() { self.all[i].v = [0.0; 3]; return }
+            if let Some((space, p)) = s.goal.filter(|_| hungry || !out) { (goal, stop) = (Some(At { space, p }), 0.8); chase = 1.0 }
+            chase *= s.pace;
+        }
         let speed = speed * chase * self.all[i].fuel.pace(r, &r.energy.diets[sp], t) * self.slowed(r, at, Some(sp as u8)) * if asleep { 0.5 } else { 1.0 };
         let c = &mut self.all[i];
         if let Some((o, until)) = c.order {
@@ -1021,20 +1049,8 @@ impl World {
             // A friend stays near her.
             goal = self.her.at().filter(|h| dist(*h, at) > 5.0).or(goal);
         }
-        let c = &mut self.all[i];
-        if let Some(g) = goal {
-            let d = dist(g, at).max(0.01);
-            if d < stop || d > 100.0 || (at.space && g.p[1] != at.p[1]) {
-                c.v = [0.0; 3];
-            } else {
-                c.v = [0, 1, 2].map(|k| (g.p[k] - at.p[k]) / d * speed);
-            }
-        } else if c.v == [0.0; 3] || (id as u64 + self.ticks / 16) % if hungry { 92 } else { 23 } == 0 {
-            // A hungry one keeps its direction four times as long.
-            let a = self.rng.f() * std::f32::consts::TAU;
-            let s = speed * (0.3 + 0.7 * self.rng.f());
-            c.v = if at.space { [0.0, 0.0, a.cos() * s] } else { [a.cos() * s, a.sin() * s, (self.rng.f() - 0.5) * 0.3 * s] };
-        }
+        let hunting = self.all[i].hunting;
+        self.get_about(r, i, t, goal, stop, speed, hungry, asleep, hunting);
     }
 
     /// Try to reproduce. Returns where to go if a partner must be reached first.

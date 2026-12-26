@@ -111,7 +111,11 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
         w.grid[c] = BUILT;
     }
     w.count = vec![0; r.species.len()];
+    let t = w.time();
     for c in &mut w.all {
+        // A mind that has changed since, or that an older version did not know, starts anew.
+        if c.psyche.as_ref().is_none_or(|s| r.minds.get(&s.mind).is_none_or(|m| !s.fits(m))) { c.psyche = r.minds.fresh(c.sp, t) }
+        if let Some((s, m)) = c.psyche.as_mut().and_then(|s| { let m = r.minds.get(&s.mind)?; Some((s, m)) }) { s.now.genome = s.drive(m, &c.g).genome }
         c.hers = false;
         // A program this version cannot read any more is dropped.
         c.job = c.job.take().filter(|j| j.fits(r) && j.load.iter().all(|x| self::fits(x, &r.kinds)));

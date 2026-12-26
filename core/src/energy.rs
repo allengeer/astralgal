@@ -275,6 +275,8 @@ impl Larder {
         let Some(f) = r.energy.foods.iter().position(|x| x.name == food && x.kind == Kind::Grows) else { return };
         for c in around(cell(at), within as i32).filter(|&c| grid[c] == 4 && line(center(c), at) <= within) { self.ripe[f][c] = 0.0; self.near[f][c] = c as u32 }
     }
+    /// The closest place to a point where this food grows, ripe or not.
+    pub fn nearest(&self, f: u8, p: P) -> Option<P> { self.near[f as usize].get(cell(p)).filter(|&&c| c != u32::MAX).map(|&c| center(c as usize)) }
     /// Does this food grow in this cell?
     pub fn grows(&self, f: u8, c: usize) -> bool {
         self.ripe[f as usize].get(c).is_some_and(|x| x.is_finite())
@@ -315,7 +317,7 @@ impl World {
                 || r.energy.diets[sp as usize].foods.iter().any(|&f| r.energy.foods[f as usize].zones[zone as usize]))
     }
     pub fn hungry(&self, r: &Rules, c: &Creature) -> bool {
-        c.fuel.energy < r.energy.hungry * r.energy.diets[c.sp as usize].store
+        c.fuel.energy < c.psyche.as_ref().and_then(|s| s.now.eats).unwrap_or(r.energy.hungry) * r.energy.diets[c.sp as usize].store
     }
     /// A creature lives in one zone. It may be elsewhere only to eat, or on its way back.
     pub fn may_be_in(&self, r: &Rules, c: &Creature, zone: u8) -> bool {
@@ -325,6 +327,8 @@ impl World {
     }
     /// How fast sense `s` of a creature samples now. Some food slows it.
     pub fn rate(&self, r: &Rules, c: &Creature, s: usize) -> u8 {
+        let part = c.reads();
+        if !part.sense[..part.ns as usize].contains(&c.g.sense[s]) { return 0 } // the segment that leads does not read this sense
         let hz = c.g.rate_of(s);
         if self.time() < c.dull && Some(c.g.sense[s] >> 2) == r.sight {
             return 0;

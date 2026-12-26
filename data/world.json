@@ -4925,5 +4925,1965 @@
     "why": "Pollen from high places, tiny loads."
    }
   ]
+ },
+ "psyche": {
+  "version": 2,
+  "status": "AG asked for the structure, the five minds and the triggers. Which species has which mind, and every number, are Claude's choices.",
+  "rules": [
+   "A segment reads a part of the genome that its animal has at that moment, or all of it, and never more.",
+   "Every action comes from a gene. It can be done only while that gene is read, and going anywhere also takes a verb of travel."
+  ],
+  "limits": {
+   "segments": [
+    1,
+    21
+   ],
+   "saved_moves": 8,
+   "memories_per_segment": 8,
+   "channels_hz": [
+    1,
+    64
+   ]
+  },
+  "psyches": [
+   {
+    "id": "unitary",
+    "name": "Unitary mind",
+    "what": "One awareness that never splits. An animal with it lives exactly as it did before there were psyches.",
+    "broadcast_hz": 8,
+    "segments": [
+     {
+      "name": "Self",
+      "what": "All of it.",
+      "hz": 4
+     }
+    ],
+    "stages": [
+     {
+      "name": "Whole",
+      "awake": [
+       "Self"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "good-evil",
+    "name": "Good/Evil mind",
+    "what": "It is born whole. After 20 minutes, or after it has been killed once and got up again, it splits in two. Good does not know that Evil is there. Evil knows about Good.",
+    "broadcast_hz": 8,
+    "segments": [
+     {
+      "name": "Good",
+      "what": "Eats only when it must, and stays by its own kind. It does not read the genes that attune, such as Stalk.",
+      "hz": 4,
+      "actions": [
+       "Stand guard",
+       "Sit it out",
+       "Come to help"
+      ],
+      "genome": "GCGCNN GCGGNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "retain_memories": false,
+       "pack": true,
+       "eats_below": 0.4
+      }
+     },
+     {
+      "name": "Evil",
+      "what": "Hunts when it is not hungry, and does not listen to Daughter. It does not read the genes that connect, such as Guard.",
+      "hz": 6,
+      "actions": [
+       "Pounce",
+       "Stalk",
+       "Lie in wait"
+      ],
+      "genome": "GCGANN GCGGNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true,
+       "obeys": false,
+       "hidden_from": [
+        "Good"
+       ],
+       "chase": 1.2
+      }
+     }
+    ],
+    "stages": [
+     {
+      "name": "Whole"
+     },
+     {
+      "name": "Split",
+      "awake": [
+       "Good",
+       "Evil"
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "Good",
+      "to": "Evil",
+      "kind": "falls to"
+     },
+     {
+      "from": "Evil",
+      "to": "Good",
+      "kind": "gives way to"
+     }
+    ],
+    "triggers": [
+     {
+      "name": "The split",
+      "in": [
+       "Whole"
+      ],
+      "when": {
+       "any": [
+        {
+         "age": 1200
+        },
+        {
+         "deaths": 1
+        }
+       ]
+      },
+      "go": {
+       "stage": "Split"
+      },
+      "says": "Something in here has come apart."
+     },
+     {
+      "name": "Evil wakes",
+      "from": [
+       "Good"
+      ],
+      "when": {
+       "lead_for": 10,
+       "any": [
+        {
+         "hurt_within": 3
+        },
+        {
+         "energy_below": 0.3
+        },
+        {
+         "night": true,
+         "chance_per_minute": 0.5
+        }
+       ]
+      },
+      "go": {
+       "lead": "Evil"
+      },
+      "says": "My turn."
+     },
+     {
+      "name": "Good is called",
+      "from": [
+       "Evil"
+      ],
+      "when": {
+       "called": "Good"
+      },
+      "go": {
+       "lead": "Good"
+      },
+      "says": "I am here."
+     },
+     {
+      "name": "Good returns",
+      "from": [
+       "Evil"
+      ],
+      "when": {
+       "lead_for": 60,
+       "any": [
+        {
+         "fed_within": 5
+        },
+        {
+         "energy_above": 0.8
+        },
+        {
+         "her_within": 4
+        },
+        {
+         "lead_for": 240
+        }
+       ]
+      },
+      "go": {
+       "lead": "Good"
+      },
+      "says": "Where was I?"
+     }
+    ],
+    "moves": [
+     {
+      "name": "Stalk",
+      "what": "Creeps up on prey with its biofield held low, then strikes.",
+      "gene": "GCGACG",
+      "when": {
+       "prey_within": 12,
+       "energy_below": 0.9
+      },
+      "steps": [
+       {
+        "go": "prey",
+        "until": 4,
+        "pace": 0.6,
+        "quiet": 0.25,
+        "for": 20
+       },
+       {
+        "strike": "prey",
+        "pace": 1.3,
+        "for": 10
+       }
+      ],
+      "rest": 30,
+      "most": 35,
+      "together": true
+     },
+     {
+      "name": "Pounce",
+      "what": "Jumps on prey that is close.",
+      "gene": "GCGTCT",
+      "when": {
+       "prey_within": 5,
+       "energy_below": 0.9
+      },
+      "steps": [
+       {
+        "strike": "prey",
+        "pace": 1.5,
+        "for": 4
+       }
+      ],
+      "rest": 20,
+      "most": 6
+     },
+     {
+      "name": "Lie in wait",
+      "what": "Lies still where it last ate, with its biofield held low, and strikes whatever comes by.",
+      "gene": "GCGAAA GCGAGT GCGGTA",
+      "when": {
+       "knows": "fed_place",
+       "energy_below": 0.8
+      },
+      "steps": [
+       {
+        "go": "fed_place",
+        "until": 2,
+        "for": 20
+       },
+       {
+        "wait": 25,
+        "quiet": 0.2,
+        "until": 2.5
+       },
+       {
+        "strike": "prey",
+        "for": 8
+       }
+      ],
+      "rest": 90,
+      "most": 60
+     },
+     {
+      "name": "Stand guard",
+      "what": "Stays beside one of its kind that was hurt.",
+      "gene": "GCGCCG GCGCAG",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.3
+       },
+       {
+        "wait": 6
+       }
+      ],
+      "rest": 20
+     },
+     {
+      "name": "Sit it out",
+      "what": "Keeps still after a blow, with its biofield held low.",
+      "gene": "GCGGTG GCGGTA GCGGGT GCGGTC",
+      "when": {
+       "hurt_within": 20
+      },
+      "steps": [
+       {
+        "wait": 10,
+        "quiet": 0.3
+       }
+      ],
+      "rest": 60
+     },
+     {
+      "name": "Come to help",
+      "what": "Goes to one of its kind that was hurt.",
+      "gene": "GCGTNN",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.2
+       }
+      ],
+      "rest": 15
+     }
+    ],
+    "pair": {
+     "within": 16,
+     "most": 1
+    }
+   },
+   {
+    "id": "drama-triangle",
+    "name": "Drama Triangle mind",
+    "what": "Victim, Rescuer and Persecutor. Trouble splits it: a loss of iron, or ten minutes in company. Each corner turns into another as things go on. Fifteen quiet minutes make it whole again.",
+    "broadcast_hz": 8,
+    "segments": [
+     {
+      "name": "Victim",
+      "what": "Gets away and calls for a rescuer.",
+      "hz": 3,
+      "actions": [
+       "Call for help",
+       "Get away"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "eats_below": 0.4
+      }
+     },
+     {
+      "name": "Rescuer",
+      "what": "Goes to whoever is trapped or hurt, until it has nothing left.",
+      "hz": 5,
+      "actions": [
+       "Carry free",
+       "Come to help"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false
+      }
+     },
+     {
+      "name": "Persecutor",
+      "what": "Blames, and takes what it remembers. It retains the whole genome.",
+      "hz": 7,
+      "actions": [
+       "Blame",
+       "Go back for more"
+      ],
+      "attributes": {
+       "obeys": false,
+       "chase": 1.1
+      }
+     }
+    ],
+    "stages": [
+     {
+      "name": "Whole"
+     },
+     {
+      "name": "Triangle",
+      "awake": [
+       "Victim",
+       "Rescuer",
+       "Persecutor"
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "Persecutor",
+      "to": "Victim",
+      "kind": "blames"
+     },
+     {
+      "from": "Victim",
+      "to": "Rescuer",
+      "kind": "calls"
+     },
+     {
+      "from": "Rescuer",
+      "to": "Victim",
+      "kind": "saves"
+     },
+     {
+      "from": "Victim",
+      "to": "Persecutor",
+      "kind": "turns into"
+     },
+     {
+      "from": "Rescuer",
+      "to": "Persecutor",
+      "kind": "turns into"
+     }
+    ],
+    "triggers": [
+     {
+      "name": "The triangle forms",
+      "in": [
+       "Whole"
+      ],
+      "when": {
+       "any": [
+        {
+         "hurt_within": 5
+        },
+        {
+         "stage_for": 600,
+         "kin": {
+          "count": 1,
+          "within": 12
+         }
+        }
+       ]
+      },
+      "go": {
+       "stage": "Triangle"
+      },
+      "says": "Why does this happen to me?"
+     },
+     {
+      "name": "The triangle dissolves",
+      "in": [
+       "Triangle"
+      ],
+      "when": {
+       "stage_for": 900,
+       "safe_for": 300,
+       "energy_above": 0.6
+      },
+      "go": {
+       "stage": "Whole"
+      }
+     },
+     {
+      "name": "Struck down",
+      "from": [
+       "Rescuer",
+       "Persecutor"
+      ],
+      "when": {
+       "hurt_within": 3
+      },
+      "go": {
+       "lead": "Victim"
+      },
+      "says": "After all I did!"
+     },
+     {
+      "name": "Fights back",
+      "from": [
+       "Victim"
+      ],
+      "when": {
+       "lead_for": 10,
+       "hurt_within": 3
+      },
+      "go": {
+       "lead": "Persecutor"
+      },
+      "says": "Now it is their turn."
+     },
+     {
+      "name": "Answers a call",
+      "from": [
+       "Victim",
+       "Persecutor"
+      ],
+      "when": {
+       "lead_for": 10,
+       "called": "Rescuer"
+      },
+      "go": {
+       "lead": "Rescuer"
+      },
+      "says": "I will save you."
+     },
+     {
+      "name": "Sees another in trouble",
+      "from": [
+       "Victim",
+       "Persecutor"
+      ],
+      "when": {
+       "lead_for": 20,
+       "any": [
+        {
+         "hurt_kin_within": 12
+        },
+        {
+         "trapped_kin_within": 12
+        }
+       ]
+      },
+      "go": {
+       "lead": "Rescuer"
+      },
+      "says": "They need me."
+     },
+     {
+      "name": "Has given too much",
+      "from": [
+       "Rescuer"
+      ],
+      "when": {
+       "lead_for": 10,
+       "energy_below": 0.35
+      },
+      "go": {
+       "lead": "Victim"
+      },
+      "says": "Nobody helps me."
+     },
+     {
+      "name": "Nobody was grateful",
+      "from": [
+       "Rescuer"
+      ],
+      "when": {
+       "lead_for": 120
+      },
+      "go": {
+       "lead": "Persecutor"
+      },
+      "says": "They should thank me."
+     },
+     {
+      "name": "Nobody came",
+      "from": [
+       "Victim"
+      ],
+      "when": {
+       "lead_for": 90
+      },
+      "go": {
+       "lead": "Persecutor"
+      },
+      "says": "Whose fault is this?"
+     },
+     {
+      "name": "Takes the open corner",
+      "when": {
+       "lead_for": 15,
+       "lead_shared": true
+      },
+      "go": "open",
+      "rest": 30
+     }
+    ],
+    "moves": [
+     {
+      "name": "Call for help",
+      "what": "Calls the Rescuer in every one of its kind that hears.",
+      "gene": "GCGCCA GCGCTC GCGCAA GCGCGT GCGCTT GCGCGA",
+      "when": {
+       "kin": {
+        "count": 1,
+        "within": 24
+       },
+       "any": [
+        {
+         "hurt_within": 20
+        },
+        {
+         "trapped": true
+        },
+        {
+         "energy_below": 0.35
+        }
+       ]
+      },
+      "steps": [
+       {
+        "call": "Rescuer",
+        "say": "Help me!"
+       }
+      ],
+      "rest": 30
+     },
+     {
+      "name": "Blame",
+      "what": "Calls the Victim in others.",
+      "gene": "GCGCCA GCGCTC GCGCAA GCGCGT GCGCTT GCGCGA GCGAAC",
+      "when": {
+       "kin": {
+        "count": 1,
+        "within": 12
+       }
+      },
+      "steps": [
+       {
+        "call": "Victim",
+        "say": "This is because of you."
+       }
+      ],
+      "rest": 90
+     },
+     {
+      "name": "Get away",
+      "what": "Leaves the place where it was hurt.",
+      "gene": "GCGTNN",
+      "when": {
+       "knows": "hurt_place",
+       "hurt_within": 8
+      },
+      "steps": [
+       {
+        "away": "hurt_place",
+        "for": 6,
+        "pace": 1.3
+       }
+      ],
+      "rest": 10
+     },
+     {
+      "name": "Carry free",
+      "what": "Goes to one of its kind that is trapped, and frees it.",
+      "gene": "GCGTCG GCGCAT",
+      "when": {
+       "trapped_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "trapped_kin",
+        "until": 2,
+        "pace": 1.3
+       },
+       {
+        "free": "trapped_kin"
+       }
+      ],
+      "rest": 10
+     },
+     {
+      "name": "Come to help",
+      "what": "Goes to one of its kind that was hurt.",
+      "gene": "GCGTNN",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.2
+       }
+      ],
+      "rest": 15
+     },
+     {
+      "name": "Go back for more",
+      "what": "Goes back to where it last ate.",
+      "gene": "GCGACC GCGCGG GCGGCC",
+      "when": {
+       "knows": "fed_place",
+       "energy_below": 0.6
+      },
+      "steps": [
+       {
+        "go": "fed_place",
+        "until": 1.5,
+        "for": 25
+       }
+      ],
+      "rest": 45,
+      "most": 30
+     }
+    ],
+    "pair": {
+     "within": 16,
+     "most": 2
+    }
+   },
+   {
+    "id": "pentagon",
+    "name": "Pentagon mind",
+    "what": "Five segments, with two ways of moving. Defending, the lead goes around the five sides. Attacking, it goes along the five lines of the star inside them. Animals of this mind that are near each other take a corner each.",
+    "broadcast_hz": 8,
+    "segments": [
+     {
+      "name": "Watch",
+      "what": "Looks out, and warns.",
+      "hz": 3,
+      "actions": [
+       "Raise the alarm",
+       "Range out"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Shield",
+      "what": "Stays by those who were hurt.",
+      "hz": 4,
+      "actions": [
+       "Stand guard",
+       "Sit it out",
+       "Close ranks"
+      ],
+      "genome": "GCGCNN GCGGNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Snare",
+      "what": "Comes from the other side.",
+      "hz": 5,
+      "actions": [
+       "Cut off",
+       "Range out"
+      ],
+      "genome": "GCGANN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true,
+       "chase": 1.1
+      }
+     },
+     {
+      "name": "Mender",
+      "what": "Goes to those in trouble and keeps the others together.",
+      "hz": 6,
+      "actions": [
+       "Come to help",
+       "Close ranks"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true,
+       "eats_below": 0.5
+      }
+     },
+     {
+      "name": "Spear",
+      "what": "Strikes.",
+      "hz": 7,
+      "actions": [
+       "Hunt",
+       "Range out"
+      ],
+      "genome": "GCGANN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true,
+       "chase": 1.15
+      }
+     }
+    ],
+    "stages": [
+     {
+      "name": "Whole"
+     },
+     {
+      "name": "Defend",
+      "awake": [
+       "Watch",
+       "Shield",
+       "Snare",
+       "Mender",
+       "Spear"
+      ]
+     },
+     {
+      "name": "Attack",
+      "awake": [
+       "Spear",
+       "Watch",
+       "Snare",
+       "Shield",
+       "Mender"
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "Watch",
+      "to": "Shield",
+      "kind": "side"
+     },
+     {
+      "from": "Shield",
+      "to": "Snare",
+      "kind": "side"
+     },
+     {
+      "from": "Snare",
+      "to": "Mender",
+      "kind": "side"
+     },
+     {
+      "from": "Mender",
+      "to": "Spear",
+      "kind": "side"
+     },
+     {
+      "from": "Spear",
+      "to": "Watch",
+      "kind": "side"
+     },
+     {
+      "from": "Watch",
+      "to": "Snare",
+      "kind": "star"
+     },
+     {
+      "from": "Shield",
+      "to": "Mender",
+      "kind": "star"
+     },
+     {
+      "from": "Snare",
+      "to": "Spear",
+      "kind": "star"
+     },
+     {
+      "from": "Mender",
+      "to": "Watch",
+      "kind": "star"
+     },
+     {
+      "from": "Spear",
+      "to": "Shield",
+      "kind": "star"
+     }
+    ],
+    "triggers": [
+     {
+      "name": "The five form",
+      "in": [
+       "Whole"
+      ],
+      "when": {
+       "any": [
+        {
+         "age": 300,
+         "kin": {
+          "count": 1,
+          "within": 16
+         }
+        },
+        {
+         "age": 1200
+        },
+        {
+         "deaths": 1
+        }
+       ]
+      },
+      "go": {
+       "stage": "Defend"
+      },
+      "says": "Take your corners."
+     },
+     {
+      "name": "Under attack",
+      "in": [
+       "Attack"
+      ],
+      "when": {
+       "any": [
+        {
+         "died_within": 5
+        },
+        {
+         "called": "Shield"
+        }
+       ]
+      },
+      "go": {
+       "stage": "Defend"
+      },
+      "says": "Close up."
+     },
+     {
+      "name": "To the attack",
+      "in": [
+       "Defend"
+      ],
+      "when": {
+       "stage_for": 15,
+       "energy_below": 0.5,
+       "prey_within": 12,
+       "safe_for": 10
+      },
+      "go": {
+       "stage": "Attack"
+      },
+      "says": "Now."
+     },
+     {
+      "name": "The attack is over",
+      "in": [
+       "Attack"
+      ],
+      "when": {
+       "stage_for": 20,
+       "any": [
+        {
+         "energy_above": 0.8
+        },
+        {
+         "stage_for": 180
+        }
+       ]
+      },
+      "go": {
+       "stage": "Defend"
+      },
+      "says": "Back to the sides."
+     },
+     {
+      "name": "Takes the open corner",
+      "when": {
+       "lead_for": 5,
+       "lead_shared": true
+      },
+      "go": "open",
+      "rest": 15
+     },
+     {
+      "name": "Around the sides",
+      "in": [
+       "Defend"
+      ],
+      "when": {
+       "group": 0,
+       "any": [
+        {
+         "lead_for": 3,
+         "hurt_within": 3
+        },
+        {
+         "lead_for": 60
+        }
+       ]
+      },
+      "go": {
+       "along": "side"
+      }
+     },
+     {
+      "name": "Along the star",
+      "in": [
+       "Attack"
+      ],
+      "when": {
+       "any": [
+        {
+         "lead_for": 5,
+         "fed_within": 3
+        },
+        {
+         "lead_for": 20
+        }
+       ]
+      },
+      "go": {
+       "along": "star"
+      }
+     }
+    ],
+    "moves": [
+     {
+      "name": "Raise the alarm",
+      "what": "Calls all of its mind when it has been hurt.",
+      "gene": "GCGCCA GCGCTC GCGCAA GCGCGT GCGCTT GCGCGA",
+      "when": {
+       "hurt_within": 5,
+       "group": 1
+      },
+      "steps": [
+       {
+        "call": "Shield",
+        "say": "We are under attack!"
+       }
+      ],
+      "rest": 30
+     },
+     {
+      "name": "Range out",
+      "what": "Goes far in one direction.",
+      "gene": "GCGTNN",
+      "when": {
+       "energy_above": 0.4
+      },
+      "steps": [
+       {
+        "roam": 12
+       }
+      ],
+      "rest": 20
+     },
+     {
+      "name": "Stand guard",
+      "what": "Stays beside one of its kind that was hurt.",
+      "gene": "GCGCCG GCGCAG",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.3
+       },
+       {
+        "wait": 6
+       }
+      ],
+      "rest": 20
+     },
+     {
+      "name": "Sit it out",
+      "what": "Keeps still after a blow, with its biofield held low.",
+      "gene": "GCGGTG GCGGTA GCGGGT GCGGTC",
+      "when": {
+       "hurt_within": 20
+      },
+      "steps": [
+       {
+        "wait": 10,
+        "quiet": 0.3
+       }
+      ],
+      "rest": 60
+     },
+     {
+      "name": "Close ranks",
+      "what": "Goes to the nearest of its kind.",
+      "gene": "GCGTNN",
+      "when": {
+       "kin": {
+        "count": 1,
+        "within": 24
+       }
+      },
+      "steps": [
+       {
+        "go": "kin",
+        "until": 3
+       }
+      ],
+      "rest": 30
+     },
+     {
+      "name": "Cut off",
+      "what": "Circles to the far side of the prey and strikes from there.",
+      "gene": "GCGACA GCGATC GCGACT",
+      "when": {
+       "prey_within": 12,
+       "energy_below": 0.6
+      },
+      "steps": [
+       {
+        "circle": "prey",
+        "until": 4,
+        "for": 6,
+        "pace": 1.2
+       },
+       {
+        "strike": "prey",
+        "for": 8
+       }
+      ],
+      "rest": 60
+     },
+     {
+      "name": "Come to help",
+      "what": "Goes to one of its kind that was hurt.",
+      "gene": "GCGTNN",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.2
+       }
+      ],
+      "rest": 15
+     },
+     {
+      "name": "Hunt",
+      "what": "Runs prey down.",
+      "gene": "GCGACA GCGATC GCGAGC",
+      "when": {
+       "prey_within": 12,
+       "energy_below": 0.6
+      },
+      "steps": [
+       {
+        "strike": "prey",
+        "for": 15
+       }
+      ],
+      "rest": 30,
+      "most": 20,
+      "together": true
+     }
+    ],
+    "pair": {
+     "within": 16,
+     "most": 4
+    }
+   },
+   {
+    "id": "bee",
+    "name": "Bee mind",
+    "what": "Six segments, one for each job in a hive. A bee grows from one job into the next, as real bees do, and changes jobs early when the others need it. A scout that can dance calls the foragers to the food it found.",
+    "broadcast_hz": 8,
+    "segments": [
+     {
+      "name": "Cleaner",
+      "what": "The first job. Stays with the others.",
+      "hz": 2,
+      "actions": [
+       "Close ranks"
+      ],
+      "genome": "GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Nurse",
+      "what": "Goes to those in trouble.",
+      "hz": 3,
+      "actions": [
+       "Share",
+       "Come to help",
+       "Close ranks"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Builder",
+      "what": "Gathers with the others and holds still, as wax makers do.",
+      "hz": 4,
+      "actions": [
+       "Hang together"
+      ],
+      "genome": "GCGGNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Guard",
+      "what": "Stays by those who were hurt, and warns.",
+      "hz": 5,
+      "actions": [
+       "Raise the alarm",
+       "Come to help",
+       "Close ranks"
+      ],
+      "genome": "GCGCNN GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true
+      }
+     },
+     {
+      "name": "Forager",
+      "what": "Goes to food that a scout has told of, or that it knows.",
+      "hz": 6,
+      "actions": [
+       "Follow the dance",
+       "Go back for more"
+      ],
+      "genome": "GCGCGG GCGTNN AGANNN",
+      "attributes": {
+       "retain_genome": false,
+       "pack": true,
+       "eats_below": 0.8
+      }
+     },
+     {
+      "name": "Scout",
+      "what": "Looks for food where nobody has been, and tells the foragers. It retains the whole genome.",
+      "hz": 7,
+      "actions": [
+       "Waggle dance",
+       "Look around",
+       "Range out"
+      ],
+      "attributes": {
+       "pack": true,
+       "eats_below": 0.7
+      }
+     }
+    ],
+    "stages": [
+     {
+      "name": "Brood"
+     },
+     {
+      "name": "Hive",
+      "awake": [
+       "Cleaner",
+       "Nurse",
+       "Builder",
+       "Guard",
+       "Forager",
+       "Scout"
+      ]
+     }
+    ],
+    "links": [
+     {
+      "from": "Cleaner",
+      "to": "Nurse",
+      "kind": "grows into"
+     },
+     {
+      "from": "Nurse",
+      "to": "Builder",
+      "kind": "grows into"
+     },
+     {
+      "from": "Builder",
+      "to": "Guard",
+      "kind": "grows into"
+     },
+     {
+      "from": "Guard",
+      "to": "Forager",
+      "kind": "grows into"
+     },
+     {
+      "from": "Forager",
+      "to": "Scout",
+      "kind": "grows into"
+     },
+     {
+      "from": "Scout",
+      "to": "Forager",
+      "kind": "calls"
+     },
+     {
+      "from": "Guard",
+      "to": "Nurse",
+      "kind": "protects"
+     },
+     {
+      "from": "Nurse",
+      "to": "Builder",
+      "kind": "feeds"
+     },
+     {
+      "from": "Scout",
+      "to": "Forager",
+      "kind": "goes back to"
+     }
+    ],
+    "triggers": [
+     {
+      "name": "Comes out of the cell",
+      "in": [
+       "Brood"
+      ],
+      "when": {
+       "age": 30
+      },
+      "go": {
+       "stage": "Hive"
+      },
+      "says": "Six of us, one bee."
+     },
+     {
+      "name": "A guard is needed",
+      "from": [
+       "Cleaner",
+       "Nurse",
+       "Builder",
+       "Forager",
+       "Scout"
+      ],
+      "when": {
+       "nobody_leads": "Guard",
+       "any": [
+        {
+         "hurt_within": 3
+        },
+        {
+         "hurt_kin_within": 10
+        },
+        {
+         "called": "Guard"
+        }
+       ]
+      },
+      "go": {
+       "lead": "Guard"
+      },
+      "says": "To the door!"
+     },
+     {
+      "name": "The stores are low",
+      "from": [
+       "Cleaner",
+       "Nurse",
+       "Builder",
+       "Guard"
+      ],
+      "when": {
+       "lead_for": 10,
+       "energy_below": 0.35
+      },
+      "go": {
+       "lead": "Forager"
+      },
+      "says": "Out for food."
+     },
+     {
+      "name": "Hears the dance",
+      "from": [
+       "Builder",
+       "Guard",
+       "Scout"
+      ],
+      "when": {
+       "lead_for": 20,
+       "called": "Forager",
+       "energy_below": 0.7
+      },
+      "go": {
+       "lead": "Forager"
+      },
+      "says": "I know the way."
+     },
+     {
+      "name": "Grows into the next job",
+      "from": [
+       "Cleaner",
+       "Nurse",
+       "Builder",
+       "Guard"
+      ],
+      "when": {
+       "lead_for": 120
+      },
+      "go": {
+       "along": "grows into"
+      }
+     },
+     {
+      "name": "Turns scout",
+      "from": [
+       "Forager"
+      ],
+      "when": {
+       "lead_for": 60,
+       "nobody_leads": "Scout",
+       "energy_above": 0.5,
+       "chance_per_minute": 1
+      },
+      "go": {
+       "lead": "Scout"
+      },
+      "says": "Somebody has to look."
+     },
+     {
+      "name": "Back to foraging",
+      "from": [
+       "Scout"
+      ],
+      "when": {
+       "lead_for": 180
+      },
+      "go": {
+       "along": "goes back to"
+      }
+     }
+    ],
+    "moves": [
+     {
+      "name": "Close ranks",
+      "what": "Goes to the nearest of its kind.",
+      "gene": "GCGTNN",
+      "when": {
+       "kin": {
+        "count": 1,
+        "within": 24
+       }
+      },
+      "steps": [
+       {
+        "go": "kin",
+        "until": 2.5
+       },
+       {
+        "wait": 3
+       }
+      ],
+      "rest": 15
+     },
+     {
+      "name": "Share",
+      "what": "Gives a tenth of its full store of energy to a hungry one of its kind.",
+      "gene": "GCGCCC GCGCCT",
+      "when": {
+       "hungry_kin_within": 12,
+       "energy_above": 0.5
+      },
+      "steps": [
+       {
+        "go": "hungry_kin",
+        "until": 2
+       },
+       {
+        "share": "hungry_kin"
+       }
+      ],
+      "rest": 20
+     },
+     {
+      "name": "Come to help",
+      "what": "Goes to one of its kind that was hurt.",
+      "gene": "GCGTNN",
+      "when": {
+       "hurt_kin_within": 16
+      },
+      "steps": [
+       {
+        "go": "hurt_kin",
+        "until": 2,
+        "pace": 1.2
+       }
+      ],
+      "rest": 15
+     },
+     {
+      "name": "Raise the alarm",
+      "what": "Calls all of its mind when it has been hurt.",
+      "gene": "GCGCCA GCGCTC GCGCAA GCGCGT GCGCTT GCGCGA",
+      "when": {
+       "hurt_within": 5,
+       "group": 1
+      },
+      "steps": [
+       {
+        "call": "Guard",
+        "say": "At the door!"
+       }
+      ],
+      "rest": 30
+     },
+     {
+      "name": "Go back for more",
+      "what": "Goes back to where it last ate.",
+      "gene": "GCGACC GCGCGG GCGGCC",
+      "when": {
+       "knows": "fed_place",
+       "energy_below": 0.6
+      },
+      "steps": [
+       {
+        "go": "fed_place",
+        "until": 1.5,
+        "for": 25
+       }
+      ],
+      "rest": 45,
+      "most": 30
+     },
+     {
+      "name": "Look around",
+      "what": "Goes a short way, stops and looks.",
+      "gene": "GCGAAG GCGAGA GCGATG GCGACT",
+      "when": {
+       "energy_above": 0.4
+      },
+      "steps": [
+       {
+        "roam": 6
+       },
+       {
+        "wait": 3
+       }
+      ],
+      "rest": 30
+     },
+     {
+      "name": "Range out",
+      "what": "Goes far in one direction.",
+      "gene": "GCGTNN",
+      "when": {
+       "energy_above": 0.4
+      },
+      "steps": [
+       {
+        "roam": 12
+       }
+      ],
+      "rest": 20
+     },
+     {
+      "name": "Hang together",
+      "what": "Joins the nearest other and holds still.",
+      "gene": "GCGTNN",
+      "when": {
+       "kin": {
+        "count": 1,
+        "within": 16
+       },
+       "energy_above": 0.5
+      },
+      "steps": [
+       {
+        "go": "kin",
+        "until": 1.5
+       },
+       {
+        "wait": 12
+       }
+      ],
+      "rest": 25
+     },
+     {
+      "name": "Follow the dance",
+      "what": "Flies to the food that a scout told of.",
+      "gene": "GCGCGG",
+      "when": {
+       "knows": "told_place",
+       "energy_below": 0.8,
+       "called": "Forager"
+      },
+      "steps": [
+       {
+        "go": "told_place",
+        "until": 1.5,
+        "for": 30
+       }
+      ],
+      "rest": 30,
+      "most": 40
+     },
+     {
+      "name": "Waggle dance",
+      "what": "Tells every forager that hears where it just ate.",
+      "gene": "GCGCGA",
+      "when": {
+       "fed_within": 10,
+       "group": 1
+      },
+      "steps": [
+       {
+        "wait": 2
+       },
+       {
+        "call": "Forager",
+        "say": "Food, this way."
+       }
+      ],
+      "rest": 30
+     }
+    ],
+    "pair": {
+     "within": 24,
+     "most": 5
+    }
+   }
+  ],
+  "actions": [
+   {
+    "name": "Hunt",
+    "what": "Runs prey down.",
+    "gene": "GCGACA GCGATC GCGAGC",
+    "when": {
+     "prey_within": 12,
+     "energy_below": 0.6
+    },
+    "steps": [
+     {
+      "strike": "prey",
+      "for": 15
+     }
+    ],
+    "rest": 30,
+    "most": 20
+   },
+   {
+    "name": "Stalk",
+    "what": "Creeps up on prey with its biofield held low, then strikes.",
+    "gene": "GCGACG",
+    "when": {
+     "prey_within": 12,
+     "energy_below": 0.9
+    },
+    "steps": [
+     {
+      "go": "prey",
+      "until": 4,
+      "pace": 0.6,
+      "quiet": 0.25,
+      "for": 20
+     },
+     {
+      "strike": "prey",
+      "pace": 1.3,
+      "for": 10
+     }
+    ],
+    "rest": 30,
+    "most": 35
+   },
+   {
+    "name": "Pounce",
+    "what": "Jumps on prey that is close.",
+    "gene": "GCGTCT",
+    "when": {
+     "prey_within": 5,
+     "energy_below": 0.9
+    },
+    "steps": [
+     {
+      "strike": "prey",
+      "pace": 1.5,
+      "for": 4
+     }
+    ],
+    "rest": 20,
+    "most": 6
+   },
+   {
+    "name": "Cut off",
+    "what": "Circles to the far side of the prey and strikes from there.",
+    "gene": "GCGACA GCGATC GCGACT",
+    "when": {
+     "prey_within": 12,
+     "energy_below": 0.6
+    },
+    "steps": [
+     {
+      "circle": "prey",
+      "until": 4,
+      "for": 6,
+      "pace": 1.2
+     },
+     {
+      "strike": "prey",
+      "for": 8
+     }
+    ],
+    "rest": 60
+   },
+   {
+    "name": "Lie in wait",
+    "what": "Lies still where it last ate, with its biofield held low, and strikes whatever comes by.",
+    "gene": "GCGAAA GCGAGT GCGGTA",
+    "when": {
+     "knows": "fed_place",
+     "energy_below": 0.8
+    },
+    "steps": [
+     {
+      "go": "fed_place",
+      "until": 2,
+      "for": 20
+     },
+     {
+      "wait": 25,
+      "quiet": 0.2,
+      "until": 2.5
+     },
+     {
+      "strike": "prey",
+      "for": 8
+     }
+    ],
+    "rest": 90,
+    "most": 60
+   },
+   {
+    "name": "Trap",
+    "what": "Lies still, and holds whatever comes by.",
+    "gene": "GCGGAG GCGCTA",
+    "when": {
+     "energy_below": 0.8
+    },
+    "steps": [
+     {
+      "wait": 25,
+      "quiet": 0.2,
+      "until": 2.5
+     },
+     {
+      "snare": "prey",
+      "for": 8
+     },
+     {
+      "strike": "prey",
+      "for": 8
+     }
+    ],
+    "rest": 90,
+    "most": 60
+   },
+   {
+    "name": "Share",
+    "what": "Gives a tenth of its full store of energy to a hungry one of its kind.",
+    "gene": "GCGCCC GCGCCT",
+    "when": {
+     "hungry_kin_within": 12,
+     "energy_above": 0.5
+    },
+    "steps": [
+     {
+      "go": "hungry_kin",
+      "until": 2
+     },
+     {
+      "share": "hungry_kin"
+     }
+    ],
+    "rest": 20
+   },
+   {
+    "name": "Carry free",
+    "what": "Goes to one of its kind that is trapped, and frees it.",
+    "gene": "GCGTCG GCGCAT",
+    "when": {
+     "trapped_kin_within": 16
+    },
+    "steps": [
+     {
+      "go": "trapped_kin",
+      "until": 2,
+      "pace": 1.3
+     },
+     {
+      "free": "trapped_kin"
+     }
+    ],
+    "rest": 10
+   },
+   {
+    "name": "Stand guard",
+    "what": "Stays beside one of its kind that was hurt.",
+    "gene": "GCGCCG GCGCAG",
+    "when": {
+     "hurt_kin_within": 16
+    },
+    "steps": [
+     {
+      "go": "hurt_kin",
+      "until": 2,
+      "pace": 1.3
+     },
+     {
+      "wait": 6
+     }
+    ],
+    "rest": 20
+   },
+   {
+    "name": "Sit it out",
+    "what": "Keeps still after a blow, with its biofield held low.",
+    "gene": "GCGGTG GCGGTA GCGGGT GCGGTC",
+    "when": {
+     "hurt_within": 20
+    },
+    "steps": [
+     {
+      "wait": 10,
+      "quiet": 0.3
+     }
+    ],
+    "rest": 60
+   },
+   {
+    "name": "Raise the alarm",
+    "what": "Calls all of its mind when it has been hurt.",
+    "gene": "GCGCCA GCGCTC GCGCAA GCGCGT GCGCTT GCGCGA",
+    "when": {
+     "hurt_within": 5,
+     "group": 1
+    },
+    "steps": [
+     {
+      "call": "all",
+      "say": "Danger!"
+     }
+    ],
+    "rest": 30
+   },
+   {
+    "name": "Look around",
+    "what": "Goes a short way, stops and looks.",
+    "gene": "GCGAAG GCGAGA GCGATG GCGACT",
+    "when": {
+     "energy_above": 0.4
+    },
+    "steps": [
+     {
+      "roam": 6
+     },
+     {
+      "wait": 3
+     }
+    ],
+    "rest": 30
+   },
+   {
+    "name": "Go back for more",
+    "what": "Goes back to where it last ate.",
+    "gene": "GCGACC GCGCGG GCGGCC",
+    "when": {
+     "knows": "fed_place",
+     "energy_below": 0.6
+    },
+    "steps": [
+     {
+      "go": "fed_place",
+      "until": 1.5,
+      "for": 25
+     }
+    ],
+    "rest": 45,
+    "most": 30
+   },
+   {
+    "name": "Move as one",
+    "what": "Keeps close to the nearest of its kind.",
+    "gene": "GCGCAC GCGCGC",
+    "when": {
+     "kin": {
+      "count": 1,
+      "within": 24
+     }
+    },
+    "steps": [
+     {
+      "go": "kin",
+      "until": 2,
+      "for": 10
+     }
+    ],
+    "rest": 8
+   },
+   {
+    "name": "Get away",
+    "what": "Leaves the place where it was hurt.",
+    "gene": "GCGTNN",
+    "when": {
+     "knows": "hurt_place",
+     "hurt_within": 8
+    },
+    "steps": [
+     {
+      "away": "hurt_place",
+      "for": 6,
+      "pace": 1.3
+     }
+    ],
+    "rest": 10
+   },
+   {
+    "name": "Close ranks",
+    "what": "Goes to the nearest of its kind.",
+    "gene": "GCGTNN",
+    "when": {
+     "kin": {
+      "count": 1,
+      "within": 24
+     }
+    },
+    "steps": [
+     {
+      "go": "kin",
+      "until": 3
+     }
+    ],
+    "rest": 30
+   },
+   {
+    "name": "Come to help",
+    "what": "Goes to one of its kind that was hurt.",
+    "gene": "GCGTNN",
+    "when": {
+     "hurt_kin_within": 16
+    },
+    "steps": [
+     {
+      "go": "hurt_kin",
+      "until": 2,
+      "pace": 1.2
+     }
+    ],
+    "rest": 15
+   },
+   {
+    "name": "Range out",
+    "what": "Goes far in one direction.",
+    "gene": "GCGTNN",
+    "when": {
+     "energy_above": 0.4
+    },
+    "steps": [
+     {
+      "roam": 12
+     }
+    ],
+    "rest": 20
+   }
+  ],
+  "of_species": {
+   "good-evil": [
+    "Octopus",
+    "Tiger",
+    "Saltwater crocodile"
+   ],
+   "drama-triangle": [
+    "Crow",
+    "Elephant",
+    "Macaw"
+   ],
+   "pentagon": [
+    "Wolf",
+    "Orca",
+    "Spotted hyena",
+    "Bison",
+    "Comet hound"
+   ],
+   "bee": [
+    "Honeybee",
+    "Alpine bumblebee"
+   ]
+  },
+  "of_the_rest": "unitary"
  }
 }
