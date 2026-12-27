@@ -32,7 +32,7 @@ window.Lookup = ({ catalog, data, state, mind, guide, line }) => {
     const e = c.e, n = needs(e), v = { name: c.name, kind: c.group, what: c.what };
     if (from(e)) v.how_to_get_it = from(e);
     if (Object.keys(n).length) {
-      const p = plan(c.name), way = e.kind === 'instrument' ? 'make' : c.kind === 'material' ? 'refine' : 'build';
+      const p = plan(c.name), way = ['instrument', 'ship', 'suit'].includes(e.kind) ? 'build, with its name' : c.kind === 'material' ? 'refine' : 'build';
       Object.assign(v, { made_from: list(n), made_with_the_step: way, she_still_has_to_get: Object.entries(p.gather).map(([g, k]) => `${k} ${g}: ${from(find(g)?.e || {})}`) });
       const mid = p.make.filter(m => m[0] !== c.name); if (mid.length) v.make_first_in_this_order = mid.map(([m, k]) => `${k} ${m} = ${list(needs(find(m).e))}`);
       if (!Object.keys(p.gather).length) v.she_still_has_to_get = 'nothing, she carries all of it';

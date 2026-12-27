@@ -72,7 +72,7 @@ change('agents.js', [
 ]);
 change('index.html', [['<script src="icons.js">', '<script src="/shim.js"></script><script src="icons.js">'], ['<title>', '<base href="/game/"><title>']]);
 
-// The coast of the first land of every planet of world 0, so that made lands can be fitted to it, and the species that live there.
+// The coast of the first land of every planet, so that made lands can be fitted to it, and the species that live there.
 const box = {}; vm.createContext(box); vm.runInContext(['core.js', 'data.js'].map(n => readFileSync(path.join(out, n), 'utf8')).join('\n') + '\nthis.all = { CORE, SPECIES, WORLD, GUESSES, ENTITIES };', box);
 const core = (await WebAssembly.instantiate(Buffer.from(box.all.CORE, 'base64'), {})).instance.exports, enc = new TextEncoder();
 const send = (core, fn, o) => {
@@ -80,10 +80,12 @@ const send = (core, fn, o) => {
   const r = core[fn](p, b.length), a = new Uint8Array(core.memory.buffer, r, core.reply_len()).slice(), v = JSON.parse(new TextDecoder().decode(a.slice(1))); if (!a[0]) throw new Error(v); return v;
 };
 send(core, 'init', { species: box.all.SPECIES, world: box.all.WORLD, guesses: box.all.GUESSES, entities: box.all.ENTITIES });
-const homes = {}, lives = {}; send(core, 'call', { op: 'new_world', number: 0, seed: 1 });
-for (let star = 0; star < box.all.WORLD.space.stars; star++) for (let body = 0; body < box.all.WORLD.space.bodies_per_star; body++) {
-  const at = star || body ? send(core, 'call', { op: 'new_world', number: 0, star, body }) : 0, coast = send(core, 'call', { op: 'coast', world: at });
-  if (!/^[0-9a-f]{1024}$/.test(coast)) throw new Error(`The first coast of ${star}-${body} could not be read.`); homes[`0-${star}-${body}`] = coast;
-  lives[`0-${star}-${body}`] = send(core, 'call', { op: 'cast', world: at }).filter(c => c.realm !== 'space').map(c => c.species); // as globe.js reads them
+// World n has star n mod 8, so these are the planets and moons of worlds 0 to 7. Bodies 0 to 3 have air and lands to make, 4 to 7 are gas, 8 to 19 are moons.
+const homes = {}, lives = {}, styles = {}, { stars, landscapes, systems: { systems } } = box.all.WORLD.space; send(core, 'call', { op: 'new_world', number: 0, seed: 1 });
+const cast = at => send(core, 'call', { op: 'cast', world: at }).filter(c => c.realm !== 'space').map(c => c.species); // as globe.js reads them
+for (let n = 0; n < stars; n++) for (const { body, kind, style } of systems[n].bodies) if (kind !== 'gas') {
+  const key = `${n}-${n}-${body}`, at = n || body ? send(core, 'call', { op: 'new_world', number: n, star: n, body }) : 0; lives[key] = cast(at); if (kind !== 'rocky') continue;
+  const coast = send(core, 'call', { op: 'coast', world: at }); if (!/^[0-9a-f]{1024}$/.test(coast)) throw new Error(`The first coast of ${key} could not be read.`);
+  homes[key] = coast; styles[key] = { name: style, looks: landscapes.styles.find(s => s.name === style).looks };
 }
-writeFileSync(path.join(out, 'home.json'), JSON.stringify(homes)); writeFileSync(path.join(out, 'lives.json'), JSON.stringify(lives)); console.log('game/ is ready', has ? '(the page has the agents itself)' : '');
+writeFileSync(path.join(out, 'landscapes.json'), JSON.stringify(styles)); writeFileSync(path.join(out, 'home.json'), JSON.stringify(homes)); writeFileSync(path.join(out, 'lives.json'), JSON.stringify(lives)); console.log('game/ is ready', has ? '(the page has the agents itself)' : '');

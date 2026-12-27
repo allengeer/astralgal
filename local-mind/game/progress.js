@@ -18,7 +18,7 @@
    p.genes  p.counts              the names she has; {gene: how far she is}, as DAUGHTER.genes wants them
    p.firsts()                     { item: [n, all], action: [n, all], gene: [n, all], discovery: [n, all] } for DAUGHTER.view
    p.list(kind)                   every achievement of a kind, { name, title, line, got: null or { time, place, body } }
-   p.effect(rule)                 the effects of the genes she has with that rule or attribute, such as p.effect('inventory_places') → [{ rule, add: 4 }]
+   p.effect(rule)                 the effects of the genes she has with that rule or attribute, such as p.effect('take_all_within') → [{ rule, radius: 4 }]
    p.save()                       a plain object
 
    Events with fields a step cannot tell are fired by the game. Put body: 'herself' or the species on every one:
@@ -39,10 +39,10 @@ const PROGRESS = (() => {
     for (const k of ['item', 'action', 'gene', 'discovery']) s.got[k] ||= {}; s.copies ||= {}; s.played ||= {}; // a save from before the band
 
     const shelf = Array.isArray(books) ? books : books?.books || [], kinds = Object.fromEntries(progress.achievements.kinds.map(k => [k.kind, k])), all = { item: new Map(), action: new Map(), gene: new Map(), discovery: new Map() };
-    for (const [k, list] of [['fundamental', entities.fundamentals], ['object', entities.objects], ['material', entities.materials], ['instrument', entities.instruments], ['book', shelf]]) for (const e of list || []) all.item.set(e.name, { line: e.what, image: e.image, level: e.level, color: e.status_color || e.color || null, sort: k });
+    for (const [k, list] of [['fundamental', entities.fundamentals], ['object', entities.objects], ['material', entities.materials], ['instrument', entities.instruments], ['ship', entities.ships], ['suit', entities.gear], ['book', shelf]]) for (const e of list || []) all.item.set(e.name, { line: e.what, image: e.image, level: e.level, color: e.status_color || e.color || null, sort: k });
     for (const [a, line] of Object.entries(kinds.action.own_actions)) all.action.set(a, { line: `She ${line}.` });
     for (const n of Object.values(species.verbs)) { all.action.set(all.action.has(n) ? n + ' (verb)' : n, { line: `She uses the verb ${n} in a body.`, verb: n }) }
-    for (const e of [...entities.fundamentals, ...entities.objects, ...entities.instruments || []]) for (const a of e.actions || []) all.action.set(`${e.name}: ${a.name}`, { line: a.does, image: e.image, title: `${a.name} with ${e.name}` });
+    for (const e of [...entities.fundamentals, ...entities.objects, ...entities.instruments || [], ...entities.ships || [], ...entities.gear || []]) for (const a of e.actions || []) all.action.set(`${e.name}: ${a.name}`, { line: a.does, image: e.image, title: `${a.name} with ${e.name}` });
     for (const g of progress.genes) all.gene.set(g.name, { line: g.does, letters: g.code });
     for (const [n, line] of Object.entries(kinds.discovery?.items || {})) all.discovery.set(n, { line: line[0].toUpperCase() + line.slice(1) + '.' });
     const total = progress.achievements.counts, able = g => g.effect.copies > 1;
@@ -97,7 +97,7 @@ const PROGRESS = (() => {
       if (what === 'command') ev('sends_command', { channel: st.channel });
       if (what === 'act') { const v = [...all.action].find(([, a]) => a.verb === st.verb); if (v) out.push(...act(v[0], at)); ev('uses_verb', { verb: st.verb }) }
       if (what === 'use') {
-        const n = named(st.item), a = st.action || (entities.fundamentals.find(e => e.name === n) || entities.objects.find(e => e.name === n) || entities.instruments?.find(e => e.name === n))?.actions?.[0]?.name;
+        const n = named(st.item), a = st.action || (entities.fundamentals.find(e => e.name === n) || entities.objects.find(e => e.name === n) || [...entities.instruments || [], ...entities.ships || [], ...entities.gear || []].find(e => e.name === n))?.actions?.[0]?.name;
         if (a === 'Read' || a === 'Read aloud' || a === 'Write') out.push(...act(a, at)); else if (n) { out.push(...act(`${n}: ${a}`, at)); ev('uses_entity_action', { name: n }) }
       }
       return out;

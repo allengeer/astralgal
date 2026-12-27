@@ -1,7 +1,7 @@
 // The local world maker: a model writes the recipe of a land, planet.js (the game's own rules) checks it and draws it.
 import { createRequire } from 'node:module';
 import { chat, parse } from './llm.mjs';
-const P = createRequire(import.meta.url)('./game/planet.js');
+const P = createRequire(import.meta.url)('./game/planet.js'), Styles = createRequire(import.meta.url)('./game/styles.js');
 export { P };
 export const HOME = 6, SIDES = ['west', 'east', 'north', 'south'], at = k => ({ col: k % 6, row: Math.floor(k / 6) });
 const FOODS = ['Plankton', 'Grass and leaves', 'Nectar', 'Litter'], LIMITS = { sea: [0.2, 0.8], hills: [1, 3], warmth: [-1, 1], wetness: [-1, 1] };
@@ -37,12 +37,15 @@ export async function write(model, prompt, { species = SPECIES, signal, most } =
   return { recipe: null, by: 'rule', tries, why };
 }
 
+/** A planet has one landscape, and every land keeps to it, as in the game. */
+export const fit = (recipe, style) => Styles.fit(recipe, style?.name) || recipe;
+
 const like = r => `${r.shape}, ${Math.round(r.sea * 100)} in 100 water, ${r.landmark === 'none' ? 'no landmark' : r.landmark}. ${r.looks}`;
 /** The instructions for land k of a planet, given the lands made so far and a wish. */
-export function prompt(k, lands, wish, species = SPECIES) {
+export function prompt(k, lands, wish, species = SPECIES, style) {
   const sides = P.beside(at(k)), near = SIDES.flatMap(s => { const n = P.id(sides[s][0]); return n === HOME ? [`${s}: the land where she began: half sea, half land, two mountains`] : lands[n] ? [`${s}: ${like(lands[n].recipe)}`] : [] });
   const used = [...new Set(Object.entries(lands).filter(([n]) => +n !== k).map(([, l]) => l.recipe.landmark))].filter(l => l !== 'none');
-  return `${P.words(species)}\n\nBESIDE IT\n${near.join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}.${used.length ? `\nThis planet already has: ${used.join(', ')}. Choose another landmark if you can.` : ''}${wish ? `\n\nTHE WISH FOR THIS LAND\n${wish}\nFollow the wish as far as the keys above allow.` : ''}\n\nReply with the JSON object only.`;
+  return `${P.words(species)}\n\nBESIDE IT\n${near.join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}.${style ? ` The whole planet is ${style.name}: ${style.looks} Keep to that.` : ''}${used.length ? `\nThis planet already has: ${used.join(', ')}. Choose another landmark if you can.` : ''}${wish ? `\n\nTHE WISH FOR THIS LAND\n${wish}\nFollow the wish as far as the keys above allow.` : ''}\n\nReply with the JSON object only.`;
 }
 export const pack = sea => { let t = ''; for (let i = 0; i < sea.length; i += 4) t += (sea[i] * 8 + sea[i + 1] * 4 + sea[i + 2] * 2 + sea[i + 3] * 1).toString(16); return t };
 export const unpack = t => Array.from({ length: 4096 }, (_, i) => !!(parseInt(t[i >> 2], 16) >> (3 - i % 4) & 1));

@@ -16,7 +16,7 @@ const TOPICS = {
   'commanding creatures': [/^\{"do":"command"/, /\b(call|command\w*|tell|come|bring|fetch|follow\w*|herd|hunt\w*|attack\w*|stalk\w*|trap\w*|charge|seek|friends?|collect|obey\w*)\b/i],
   'being an animal': [/^\{"do":"(become|act|return)"/, /\b(become|becoming|turn into|body|inside|be an?|dive|fly|swim|return)\b/i, l => has(l.body)],
   'writing patterns': [/^\{"do":"write","pattern"/, /\b(patterns?|crystals?|methyl\w*|write)\b/i],
-  'space, portals and Liminal spaces': [/^(\{"do":"enter"|Portals:)/, /\b(space|orbit|stars?|planets?|body|portals?|liminal|sleep|dreams?|doors?|worlds?|universe|moon)\b/i, l => has(l.orbit) || has(l.liminal)],
+  'space, portals and Liminal spaces': [/^(\{"do":"enter"|Portals:|Space and ships:|Faster ships|Moons have no air)/, /\b(space\w*|ships?|starships?|suit|moons?|launch|rocket|orbit|stars?|planets?|body|portals?|liminal|sleep|dreams?|doors?|worlds?|universe)\b/i, l => has(l.orbit) || has(l.liminal)],
   'using, building and holding things': [/^\{"do":"(use|build|hold)"/, /\b(use|using|build\w*|make|making|craft\w*|join|hold\w*|wear|tools?|create)\b/i, l => has(l.carries) || has(l.in_her_hand)],
   'jumping': [/^\{"do":"jump"/, /\b(jump\w*|hop|leap)\b/i],
   'refining and placing materials': [/^Materials:/, /\b(refin\w*|materials?|place|blocks?|walls?|towers?|house|break|dig|build\w*)\b/i, l => has(l.materials?.can_refine_now)],
@@ -57,7 +57,7 @@ const AROUND = /\b(around|do you see|can you see|what is here|near you|nearby)\b
 /** LOOK without what is empty, and without the lists that no topic here needs. */
 function look(l, w) {
   const slim = v => Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, x]) => has(x) && k !== 'p').map(([k, x]) => [k, slim(x)])) : typeof v === 'number' ? Math.round(v * 10) / 10 : v;
-  const o = slim(l); if (!w.has('space, portals and Liminal spaces')) delete o.portals_heard; if (!w.has('companion genomes')) delete o.companion_genomes_on_this_map; if (!w.has('tuning her eyes')) delete o.her_eyes;
+  const o = slim(l); if (!w.has('space, portals and Liminal spaces')) { delete o.portals_heard; delete o.star_system } if (!w.has('companion genomes')) delete o.companion_genomes_on_this_map; if (!w.has('tuning her eyes')) delete o.her_eyes;
   if (!w.has('commanding creatures')) delete o.reach_in_cells; if (!w.has('sounds')) delete o.sounds_heard_lately; if (!w.has('crossing to other lands')) delete o.sky?.over_each_edge;
   if (o.agents && !w.has('agents')) o.agents = { can_be_asked: o.agents.can_be_asked?.map(a => a.name) }; return o;
 }

@@ -27,11 +27,11 @@ try {
   assert.equal(await new Promise(ok => http.get({ port: PORT, host: '127.0.0.1', path: '/api/status', headers: { host: 'evil.example' } }, r => ok(r.statusCode))), 403);
   assert.equal((await fetch(me + '/..%2fserver.mjs')).status, 404); assert.equal((await fetch(me + '/api/lands?planet=__proto__')).status, 500);
   const land = await (await post('lands/make', { planet: '0-0-0', land: 7, wish: 'a quiet lake' })).json();
-  assert.equal(land.tries, 2, 'the refused one is asked again'); assert.equal(land.recipe.sea, 0.8); assert.deepEqual(land.recipe.many, ['Wolf', 'Oak']); assert.deepEqual(land.recipe.few, ['Bat']); assert.equal(land.recipe.food.Litter, 1.5); assert.equal(land.sea.length, 1024);
+  assert.equal(land.tries, 2, 'the refused one is asked again'); assert.equal(land.recipe.sea, 0.7); assert.deepEqual(land.recipe.many, ['Wolf', 'Oak']); assert.deepEqual(land.recipe.few, ['Bat']); assert.equal(land.recipe.food.Litter, 1.5); assert.equal(land.sea.length, 1024);
   assert(asked.at(-1).messages[0].content.includes('a quiet lake')); assert(asked.every(a => a.options.num_ctx >= 8192));
   // Every planet has species of its own, and a land may name only those.
-  await post('lands/make', { planet: '0-3-2', land: 7 }); const there = asked.at(-1); assert(there.messages[0].content.includes('Great white shark')); assert(!there.messages[0].content.includes('Wolf'));
-  assert(!there.format.properties.many.items.enum.includes('Wolf')); assert((await (await fetch(me + '/api/lands?planet=0-3-2')).json()).lands[7].recipe.many.every(n => n !== 'Wolf'));
+  await post('lands/make', { planet: '3-3-2', land: 7 }); const there = asked.at(-1); assert(there.messages[0].content.includes('Green sea turtle')); assert(/The whole planet is Drowned forest/.test(there.messages[0].content)); assert(!there.messages[0].content.includes('Wolf'));
+  assert(!there.format.properties.many.items.enum.includes('Wolf')); assert((await (await fetch(me + '/api/lands?planet=3-3-2')).json()).lands[7].recipe.many.every(n => n !== 'Wolf'));
   // The coast meets the first land's coast.
   const L = await import('./lands.mjs'), home = (await (await fetch(me + '/api/lands?planet=0-0-0')).json()).home; assert.deepEqual(L.P.edge(L.unpack(land.sea), 'west'), L.P.edge(L.unpack(home), 'east'));
   const long = await post('ask', { input: 'x '.repeat(150000) }); assert.equal((await long.json()).error.code, 'prompt_too_large');
@@ -64,6 +64,7 @@ try {
     const goal = B.brief(page1('gather wood', '\n' + whole.goals), lives).text; assert(goal.includes(whole.goals.trim()), 'the rules for goals stay whole'); assert(goal.length < 24000, String(goal.length));
     const alone = B.brief(`${whole.rules}\n${whole.bond}\n\nTHE CONVERSATION SO FAR\n[]\n\nYour companion has said nothing for a while. Use no steps.\n\nLOOK\n${JSON.stringify(whole.look)}`, lives).text; assert(!/"do":"sense"/.test(alone)); assert(/said nothing for a while/.test(alone)); assert(alone.length < 8000, String(alone.length));
     const all = B.brief(page1('hello'), lives, ['all animals', ...B.brief(page1('hello'), lives).topics]).text; for (const l of whole.rules.split('\n')) assert(all.includes(l), l.slice(0, 60));
+    const moon = B.brief(page1('fly to the moon'), lives).text, plain = B.brief(page1('hello'), lives).text; for (const t of ['Space and ships:', 'Faster ships', 'Moons have no air', '"star_system"']) { assert(moon.includes(t), t); assert(!plain.includes(t), t) } console.log('characters when she speaks of space:', moon.length);
     // A full bag and a long result stay short.
     const card = 'x'.repeat(500), full = B.brief(page1('use the Boat').replace(/LOOK\n\{.*/, () => 'LOOK\n' + JSON.stringify({ ...whole.look, carries: Array.from({ length: 90 }, (_, i) => ({ name: i ? `Thing ${i}` : 'Boat', id: i, count: 3, ids: [1, 2, 3], what: card })) })).replace('\n\nLOOK\n', () => `\n\nWHAT HAS HAPPENED SINCE\n${JSON.stringify([{ results: [{ data: { genes: Array.from({ length: 60 }, (_, i) => `Gene ${i}: ${card.slice(0, 150)}`) } }] }])}\n\nLOOK\n`), lives).text;
     assert(full.length < 26000, String(full.length)); assert(full.includes(`"name":"Boat","id":0,"count":3,"ids":[1,2,3],"what":"${card}"`)); assert(/and 36 more; look one up/.test(full)); assert(/older kinds are not shown/.test(full));

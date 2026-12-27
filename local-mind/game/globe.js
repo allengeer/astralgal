@@ -3,7 +3,7 @@
 //   globe.tick(h, world, state)   a few times a second: lifts the fog, and asks for a new section when she comes near an edge
 //   globe.over(g, d, box, w, h)   draws night, mist and weather over the map; globe.isKnown(x, y, d, zone, shown) says if a cell is free of mist
 //   globe.docs(key) / globe.read(text)     what is kept of each planet, as text
-window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
+window.Globe = ({ skin, life, call, sample, plan, wrote, notice, may }) => {
   const N = 64, P = window.Planet, SIDES = ['west', 'east', 'north', 'south'], HOME = 6, NEAR = 12, MIST = [228, 222, 234], WAIT = 180000, HOURLY = 20;
   const at = k => ({ col: k % 6, row: Math.floor(k / 6) }), planets = new Map(), dirty = new Set(), asked = new Map(); let calls = [], epoch = 0;
   const bytes = b => btoa(String.fromCharCode(...b)), unbytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
@@ -14,10 +14,13 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   const fogOf = (key, k) => planet(key).fog[k] ||= P.newFog();
   let sky = null, skyAt = 0, key = '', section = HOME, last = null, mist = null, mistKey = '', maskAll = 0;
 
-  const sheetOf = (z, d) => d <= 16 ? 'Air' : z === 6 || z === 7 ? 'Sea' : 'Land';
+  // On a moon the three sheets of fog lie over its surface, its subsurface and its deep.
+  const LAYERS = { surface: 'Air', subsurface: 'Land', deep: 'Sea' }, bodyAt = p => p.split('-').slice(1).map(Number), dry = p => Ground.dry(...bodyAt(p)), gas = p => Ground.gas(...bodyAt(p));
+  const sheetOf = (z, d, p = key) => dry(p) ? LAYERS[Ground.layer(...bodyAt(p), d)] : d <= 16 ? 'Air' : z === 6 || z === 7 ? 'Sea' : 'Land';
   function lift(p, s, x, y, reach) { if (P.uncover(fogOf(p, s.k), s.sheet, x, y, reach)) { dirty.add(p); mistKey = ''; const l = planet(p).lifts ||= {}; l[s.k] = (l[s.k] || 0) + 1 } }
   function uncover(h, vision) {
     const [x, y, d] = h.p, reach = vision / 2, k = section, z = h.zone;
+    if (dry(key)) return lift(key, { k, sheet: sheetOf(4, Math.floor(d)) }, x, y, reach);
     if (d < 17) { lift(key, { k, sheet: 'Air' }, x, y, reach); for (const sheet of ['Land', 'Sea']) lift(key, { k, sheet }, x, y, reach / 2) }
     else if (z === 'Sea' || z === 'Deep dark') lift(key, { k, sheet: 'Sea' }, x, y, reach);
     else { lift(key, { k, sheet: 'Land' }, x, y, reach); if (z === 'Shore') lift(key, { k, sheet: 'Sea' }, x, y, reach) }
@@ -43,11 +46,12 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
       calls.push(Date.now()); if (!i) plan();
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), until - Date.now());
       try {
-        const r = await ask.json(`${P.words(live)}\n\nBESIDE IT\n${Object.entries(near).map(([s, t]) => `${s}: ${t}`).join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}.${why ? `\n\nYour last one was refused: ${why}` : ''}\n\nReply with the JSON object only.`, { signal: stop.signal, cache: false });
+        const r = await ask.json(`${P.words(live)}\n\nBESIDE IT\n${Object.entries(near).map(([s, t]) => `${s}: ${t}`).join('\n') || 'nothing known yet'}\n\nIt lies ${['near the north pole', 'round the equator', 'near the south pole'][at(k).row]}, so it is usually ${at(k).row === 1 ? 'warm' : 'cold'}. The whole planet is ${Ground.styleOf(world.star, world.body)?.name || 'mixed'}: ${Ground.styleOf(world.star, world.body)?.looks || ''} Keep to that.${why ? `\n\nYour last one was refused: ${why}` : ''}\n\nReply with the JSON object only.`, { signal: stop.signal, cache: false });
         const bad = P.check(r, live); if (bad.length) why = bad.join('; '); else recipe = r;
       } catch { break } finally { clearTimeout(timer) }
     }
-    return { recipe: recipe || P.byRule(seed, k, live), seed, by: recipe ? 'local model' : 'rule' };
+    // The planet has one landscape, and new land keeps to it.
+    const own = Ground.of(world.star, world.body).style, land = recipe || P.byRule(seed, k, live); return { recipe: Styles.fit(land, own) || land, seed, by: recipe ? 'local model' : 'rule' };
   }
   async function find(k, world) {
     const p = key, id = p + ':' + k; if (asked.has(id)) return; asked.set(id, true); const now = epoch;
@@ -62,13 +66,13 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
     const now = performance.now(); if (now - skyAt < 250) return; skyAt = now;
     sky = call({ op: 'sky', world: s.index }); const turned = key !== keyOf(world) || section !== s.section; const was = key === keyOf(world) ? section : null; key = keyOf(world); section = s.section;
     const here = planet(key); if (!sky.on_the_map) return;
-    if (section === HOME && !here.home) { here.home = call({ op: 'coast', world: s.index }); dirty.add(key) }
+    if (section === HOME && !here.home && !dry(key)) { here.home = call({ op: 'coast', world: s.index }); dirty.add(key) }
     begin(h); uncover(h, h.attributes.vision * (sky.outside ? sky.vision : 1));
     if (!here.met.includes(section)) { here.met.push(section); dirty.add(key); notice('new_section', { she_says: here.sections[section]?.recipe.she_says, key: key + section }) }
     if (turned && was !== null && at(was).row === at(section).row && at(was).row !== 1 && Math.abs(at(was).col - at(section).col) === 3 && !here.poles) { here.poles = true; dirty.add(key); notice('over_a_pole', { key }) }
     // The land behind an edge is asked for before she gets there.
     const [x, y] = h.p; [x, N - x, y, N - y].forEach((far, i) => {
-      const k = sky.beside[i]; if (sky.ways[i] || far > NEAR || !here.home) return;
+      const k = sky.beside[i]; if (sky.ways[i] || far > NEAR || !here.home || dry(key)) return;
       if (far <= 8) notice('edge_near', { key: key + k }); find(k, world);
     });
     if (last && last.key === key && last.part !== sky.part && (sky.part === 'dusk' || sky.part === 'dawn')) notice(sky.part, {});
@@ -79,7 +83,7 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
 
   // ---- what is drawn over the map ----
   const small = (n, m = n) => { const c = document.createElement('canvas'); c.width = n; c.height = m; return c }, night = small(8), veil = small(N), faint = small(N);
-  const isKnown = (x, y, d, z, p = key, k = section) => { const f = planet(p).fog[k]; return !!f && P.seen(f, sheetOf(z, d), x, y) };
+  const isKnown = (x, y, d, z, p = key, k = section) => { const f = planet(p).fog[k]; return !!f && P.seen(f, sheetOf(z, d, p), x, y) };
   function over(g, d, [left, top, k], w, h, Z, shown, still, bent = 0) {
     const p = keyOf(shown), n = shown.section, on = p === key && n === section;
     // Night is a light blue over the land (curve.js has the same), so that everything on it can still be seen. It comes softly from place to place: the sun stands differently at each side of a section.
@@ -111,7 +115,7 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   }
   // ---- the planet from Space: every known section is wrapped onto the sphere ----
   // The texture is 384 by 192, a dot for each cell: 60 degrees of the sphere for a section, as in Planet.place.
-  const TW = 384, TH = 192, RAD = Math.PI / 180, HUES = { w: [38, 116, 150], s: [243, 205, 136], l: [104, 154, 90], p: [201, 162, 255], b: [255, 159, 67] };
+  const TW = 384, TH = 192, RAD = Math.PI / 180;
   const ball = { p: '', lon: 0, lat: 0, follow: true, args: null, on: null }, FACE_AGE = 8000;
   function faceOf(p, k, fresh) {
     const here = planet(p), faces = here.faces ||= {}; if (faces[k] && !(fresh && performance.now() - faces[k].at > FACE_AGE)) return faces[k];
@@ -121,14 +125,15 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
     return faces[k] = { map, at: performance.now(), painted: '' };
   }
   function paint(p) {
-    const here = planet(p), tex = here.tex ||= (() => { const t = new Uint8Array(TW * TH * 3); for (let i = 0; i < TW * TH; i++) { const v = (i % 8 === 0 || Math.floor(i / TW) % 8 === 0) ? 14 : 0; t.set(MIST.map(c => c - v), i * 3) } return t })();
+    if (gas(p)) return planet(p).tex ||= skin(...bodyAt(p));
+    const here = planet(p), HUES = Ground.hues(...bodyAt(p)), bare = dry(p), tex = here.tex ||= (() => { const t = new Uint8Array(TW * TH * 3); for (let i = 0; i < TW * TH; i++) { const v = (i % 8 === 0 || Math.floor(i / TW) % 8 === 0) ? 14 : 0; t.set(MIST.map(c => c - v), i * 3) } return t })();
     for (let k = 0; k < 18; k++) {
-      if (k !== HOME && !here.sections[k]) continue; const f = faceOf(p, k, p === key && k === section); if (!f) continue;
+      if (k !== HOME && !here.sections[k] && !(bare && here.fog[k])) continue; const f = faceOf(p, k, p === key && k === section); if (!f) continue;
       const fog = here.fog[k], now = (here.lifts?.[k] || 0) + ':' + !!fog; if (f.painted === now) continue; f.painted = now;
       const { col, row } = at(k), high = i => { const c = f.map.charCodeAt(i); return c > 48 && c < 58 ? c - 48 : 0 };
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const i = y * N + x, up = high(i), c = up ? [104 + up * 13, 94 + up * 13, 112 + up * 13] : HUES[f.map[i]];
-        let shade = 1 + ((x * 7 + y * 13 + (x * y) % 11) % 5 - 2) * .018; if (x && y && !up && high(i - N - 1)) shade *= .7;
+        const i = y * N + x, up = high(i), c = HUES[up || f.map[i]];
+        let shade = 1 + ((x * 7 + y * 13 + (x * y) % 11) % 5 - 2) * .018; if (x && y) { if (bare) shade *= 1 + Math.max(-.3, Math.min(.3, (up - high(i - N - 1)) * .13)); else if (!up && high(i - N - 1)) shade *= .7 }
         const seen = fog && P.SHEETS.some(s => P.seen(fog, s, x, y)), a = seen ? 1 : .34, o = ((row * N + y) * TW + col * N + x) * 3;
         for (let j = 0; j < 3; j++) tex[o + j] = Math.min(255, c[j] * shade * a + MIST[j] * (1 - a));
       }
@@ -233,5 +238,5 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   const clear = () => { epoch++; planets.clear(); dirty.clear(); asked.clear(); mistKey = ''; last = null; key = '' };
   const changed = () => { const all = [...dirty]; dirty.clear(); return all };
   const words = k => { const { col, row } = at(k), e = (col + 3) % 6 - 3, s = row - 1, n = v => ['', 'one', 'two', 'three'][Math.abs(v)]; return [e && `${n(e)} ${e > 0 ? 'east' : 'west'}`, s && `one ${s > 0 ? 'south' : 'north'}`].filter(Boolean).join(', ') || 'the first land' };
-  return { tick, scouts, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, mini, above, texture: s => paint(keyOf(s)), sun: s => keyOf(s) === key && sky ? sunAt(s) : null, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || !!planet(keyOf(s)).sections[k] };
+  return { tick, scouts, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, mini, above, texture: s => paint(keyOf(s)), sun: s => keyOf(s) === key && sky ? sunAt(s) : null, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => dry(keyOf(s)) ? Object.keys(planet(keyOf(s)).fog).length : 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || dry(keyOf(s)) || !!planet(keyOf(s)).sections[k] };
 };

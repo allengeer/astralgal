@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>earthymartian workshop</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astral Gal workshop</title>
 <style>
 :root{color-scheme:light;--paper:#fffdf8;--ink:#231834;--soft:#66597a;--line:#e3dbe9;--well:#f3eef6;--violet:#8a4fd0;--bad:#a3161f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -21,9 +21,9 @@ dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px
 #notes{margin:0;padding:0;list-style:none}#notes li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#land{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header><h1>earthymartian workshop</h1><select id="model" aria-label="The local model"></select><a class="btn go" href="/game/" target="earthymartian">Open the game</a></header>
+<header><h1>Astral Gal workshop</h1><select id="model" aria-label="The local model"></select><a class="btn go" href="/game/" target="earthymartian">Open the game</a></header>
 <main><p id="say" role="status" hidden></p>
-<section><div id="top"><h2>World maker</h2><div class="row"><select id="star" aria-label="Star"></select><select id="body" aria-label="Planet"></select></div></div>
+<section><div id="top"><h2>World maker</h2><div class="row"><select id="star" aria-label="World"></select><select id="body" aria-label="Planet"></select></div></div>
 <canvas id="map" tabindex="0" role="application" aria-label="The 18 lands of this planet, six across and three down. Use the arrow keys to choose one."></canvas>
 <div class="row"><button id="every">Make every missing land</button><button id="stop" hidden>Stop</button><button id="clear">Clear this planet</button><span class="small" id="count"></span></div>
 <div id="land"><div><h2 id="name"></h2><textarea id="wish" rows="3" maxlength="400" aria-label="Your wish for this land" placeholder="Your wish, such as: a cold ring of islands where whales gather"></textarea><div class="row"><button class="go" id="make">Make this land</button><button id="remove">Remove it</button></div><p class="small" id="note"></p></div><div id="about"></div></div></section>
@@ -39,8 +39,8 @@ const WHY = { no_model: 'No local model is running. Start Ollama or LM Studio, t
 async function api(where, v, signal) { let r; try { r = await fetch('/api/' + where, v ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v), signal } : {}) } catch (e) { throw signal?.aborted ? { code: 'cancelled' } : { message: 'The local program does not answer. Start it again.' } } const d = await r.json(); if (!r.ok) throw { ...d.error, message: WHY[d.error.code] ? WHY[d.error.code] + (d.error.code === 'no_model' ? '' : ' ' + d.error.message) : d.error.message }; return d }
 const say = (t, bad) => { $('say').hidden = !t; $('say').textContent = t || ''; $('say').className = bad ? 'no' : '' }, sorry = e => { if (e.code !== 'cancelled') say(e.message || 'That did not work.', true) };
 let at = 7, world = { lands: {}, home: null }, at_work = null, ctl = null, ready = false, talk = [];
-const planet = () => `0-${$('star').value}-${$('body').value}`;
-for (let i = 0; i < 8; i++) { $('star').append(new Option('Star ' + i, i)); $('body').append(new Option(i ? 'Planet ' + i : 'Planet 0', i)) }
+const planet = () => `${$('star').value}-${$('star').value}-${$('body').value}`;
+for (let i = 0; i < 8; i++) { $('star').append(new Option('World ' + i, i)); if (i < 4) $('body').append(new Option('Planet ' + i, i)) }
 const words = k => { const e = (k % 6 + 3) % 6 - 3, s = Math.floor(k / 6) - 1, n = v => ['', 'one', 'two', 'three'][Math.abs(v)]; if (k === HOME) return 'The first land'; const t = [e && `${n(e)} ${e > 0 ? 'east' : 'west'}`, s && `one ${s > 0 ? 'south' : 'north'}`].filter(Boolean).join(', '); return t[0].toUpperCase() + t.slice(1) };
 const col = k => (k % 6 + 2) % 6; // drawn with the first land near the middle
 
@@ -69,7 +69,7 @@ function draw() {
 }
 function about() {
   const l = world.lands[at], n = Object.keys(world.lands).length, r = l?.recipe, box = $('about'), first = at === HOME; $('name').textContent = words(at);
-  $('make').textContent = l ? 'Make it again' : 'Make this land'; $('make').disabled = first || !!ctl || !ready; $('remove').disabled = !l || !!ctl; $('wish').disabled = first; $('every').disabled = !!ctl || !ready || n === 17; $('clear').disabled = !!ctl || !n; $('stop').hidden = !ctl; $('count').textContent = `${n} of 17 made`; for (const i of ['star', 'body']) $(i).disabled = !!ctl;
+  $('make').textContent = l ? 'Make it again' : 'Make this land'; $('make').disabled = first || !!ctl || !ready; $('remove').disabled = !l || !!ctl; $('wish').disabled = first; $('every').disabled = !!ctl || !ready || n === 17; $('clear').disabled = !!ctl || !n; $('stop').hidden = !ctl; $('count').textContent = `${n} of 17 made${world.style ? `. ${world.style.name}: ${world.style.looks}` : ''}`; for (const i of ['star', 'body']) $(i).disabled = !!ctl;
   $('note').textContent = first ? 'The game makes this land by itself.' : l ? 'The game uses this land when Daughter first reaches it. A land she already knows stays as it is.' : 'Without a land from here, the local model makes one when Daughter comes near.';
   if (!r) return box.replaceChildren(); const d = el('dl'), put = (a, b) => d.append(el('dt', a), el('dd', b)), feel = v => v < -.4 ? 'much less' : v < -.1 ? 'a little less' : v <= .1 ? 'as usual' : v <= .4 ? 'a little more' : 'much more';
   put('Shape', r.shape); put('Water', `${Math.round(r.sea * 100)}%`); put('Mountains', r.hills); put('Warmth', feel(r.warmth)); put('Wetness', feel(r.wetness)); put('Landmark', r.landmark); put('Common here', r.many.join(', ') || 'nothing special'); put('Rare here', r.few.join(', ') || 'nothing special'); if (l.wish) put('Your wish', l.wish);

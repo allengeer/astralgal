@@ -68,12 +68,12 @@ const CALM = (() => {
 
   $('play').onclick = () => setSpeed(speed ? 0 : lastSpeed);
   const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t };
-  const PLACE = { Shore: 'On the shore', Treetops: 'In the treetops', Land: 'On land', 'Deep dark': 'In the deep dark', Sea: 'In the sea' };
+  const PLACE = { Shore: 'On the shore', Treetops: 'In the treetops', Land: 'On land', 'Deep dark': 'In the deep dark', Sea: 'In the sea', Surface: 'On the surface', Subsurface: 'Under the surface', Deep: 'In the deep', Sky: 'Above the ground' };
   // called by the simulator ten times a second
   function tick(s) {
     setSpeed = s.setSpeed; if (s.speed) lastSpeed = s.speed; if ($('play').dataset.on !== String(!!s.speed)) { $('play').dataset.on = !!s.speed; $('play').innerHTML = s.speed ? PAUSE : PLAY; $('play').dataset.tip = $('play').ariaLabel = s.speed ? 'Pause' : 'Go on' } speed = s.speed;
     page = s.page; if (open()) DETAIL.tick(s);
-    const h = s.her, as = s.where.match(/^In the body of (\D+) \d+/), p = h.liminal ? `Inside ${h.liminal.name}` : h.orbit ? `In Space, above body ${h.orbit.body}` : PLACE[h.zone] || 'In ' + String(h.zone).toLowerCase();
+    const h = s.her, as = s.where.match(/^In the body of (\D+) \d+/), p = h.liminal ? `Inside ${h.liminal.name}` : h.orbit ? h.orbit.on_her_way ? `On her way, ${Math.ceil(h.orbit.seconds_left)} s left` : `In Space, above ${h.orbit.body < 8 ? 'planet' : 'moon'} ${h.orbit.body}` : PLACE[h.zone] || 'In ' + String(h.zone).toLowerCase();
     const n = Math.round(h.energy.now), full = h.energy.full, low = h.energy.level === 'weak' || h.energy.level === 'empty';
     const look = s.view === 'Space' && !h.orbit ? 'Space' : s.view === 'Liminal' && !h.liminal ? 'Liminal spaces' : s.view === 'Map' && (h.orbit || h.liminal) ? 'Sea, land and air' : '';
     put('title', look ? look : s.away ? 'Another place' : h.worn ? `As ${h.worn.name}` : as ? `${as[1]}, ${p[0].toLowerCase() + p.slice(1)}` : p);

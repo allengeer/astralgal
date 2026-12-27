@@ -10,7 +10,7 @@
                            PROGRESS.fire({ event: 'finishes_book', book: code }). null after the last page; b.again(code) starts over.
    b.write(text)           adds a page to B-100, before its last page: { ok, why }
    b.pages(code)           all pages, with hers     b.reached(code)  how many she has read     b.notes()  [{ book, note }] for her model
-   b.slots(codes)          how many inventory places these books take: a series shares one
+   b.slots(codes)          how many entries these books make in her inventory: a series is shown as one
    b.save()                a plain object
 
    const r = READER(element, b, { code, page: 0, turn: () => {}, speak: text => {}, seconds: 20, close: () => {} })
