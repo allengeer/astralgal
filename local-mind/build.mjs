@@ -73,7 +73,7 @@ change('agents.js', [
 change('index.html', [['<script src="icons.js">', '<script src="/shim.js"></script><script src="icons.js">'], ['<title>', '<base href="/game/"><title>']]);
 
 // The coast of the first land of every planet, so that made lands can be fitted to it, and the species that live there.
-const box = {}; vm.createContext(box); vm.runInContext(['core.js', 'data.js'].map(n => readFileSync(path.join(out, n), 'utf8')).join('\n') + '\nthis.all = { CORE, SPECIES, WORLD, GUESSES, ENTITIES };', box);
+const box = {}; box.window = box; vm.createContext(box); vm.runInContext(['core.js', 'data.js'].map(n => readFileSync(path.join(out, n), 'utf8')).join('\n') + '\nthis.all = { CORE, SPECIES, WORLD, GUESSES, ENTITIES };', box);
 const core = (await WebAssembly.instantiate(Buffer.from(box.all.CORE, 'base64'), {})).instance.exports, enc = new TextEncoder();
 const send = (core, fn, o) => {
   const b = enc.encode(JSON.stringify(o)), p = core.alloc(b.length); new Uint8Array(core.memory.buffer, p, b.length).set(b);

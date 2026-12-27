@@ -16,7 +16,7 @@ const TOPICS = {
   'commanding creatures': [/^\{"do":"command"/, /\b(call|command\w*|tell|come|bring|fetch|follow\w*|herd|hunt\w*|attack\w*|stalk\w*|trap\w*|charge|seek|friends?|collect|obey\w*)\b/i],
   'being an animal': [/^\{"do":"(become|act|return)"/, /\b(become|becoming|turn into|body|inside|be an?|dive|fly|swim|return)\b/i, l => has(l.body)],
   'writing patterns': [/^\{"do":"write","pattern"/, /\b(patterns?|crystals?|methyl\w*|write)\b/i],
-  'space, portals and Liminal spaces': [/^(\{"do":"enter"|Portals:|Space and ships:|Faster ships|Moons have no air)/, /\b(space\w*|ships?|starships?|suit|moons?|launch|rocket|orbit|stars?|planets?|body|portals?|liminal|sleep|dreams?|doors?|worlds?|universe)\b/i, l => has(l.orbit) || has(l.liminal)],
+  'space, portals and Liminal spaces': [/^(\{"do":"enter"|Portals:|Space and ships:|Faster ships|Moons have no air)/, /\b(space\w*|ships?|starships?|suit|moons?|launch|rocket|orbit|stars?|planets?|body|portals?|liminal|rooms?|gates?|sleep|dreams?|doors?|worlds?|universe)\b/i, l => has(l.orbit) || has(l.liminal)],
   'using, building and holding things': [/^\{"do":"(use|build|hold)"/, /\b(use|using|build\w*|make|making|craft\w*|join|hold\w*|wear|tools?|create)\b/i, l => has(l.carries) || has(l.in_her_hand)],
   'jumping': [/^\{"do":"jump"/, /\b(jump\w*|hop|leap)\b/i],
   'refining and placing materials': [/^Materials:/, /\b(refin\w*|materials?|place|blocks?|walls?|towers?|house|break|dig|build\w*)\b/i, l => has(l.materials?.can_refine_now)],
