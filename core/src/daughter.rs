@@ -33,6 +33,8 @@ pub struct Daughter {
     pub over: P,    // the last place on the map, for coming back down
     pub v: Vec<f32>, // her address in a Liminal space
     pub back: Option<(Realm, P, f32)>, // where she went in
+    #[serde(skip)]
+    pub hall: Option<crate::hall::Hall>, // the Liminal space as a building; p is where she stands in it
     pub doors: BTreeSet<(u8, u8)>, // doors she has found
     #[serde(skip)]
     pub travel: Option<Travel>, // set when she leaves this place for another
@@ -152,6 +154,7 @@ pub enum Doing {
     Eat { from: f32, ate: Vec<String>, wait: f64 },
     Orbit { height: Option<f32>, speed: Option<f32>, body: Option<u8>, arrive: Option<f64>, give_up: f64 },
     Steer { left: Vec<(usize, f32)> },
+    Walk { to: usize, gate: Option<usize>, what: String },
     Seek { door: usize, next: usize, before: f32, find: Vec<f32> },
     Sense { sets: Vec<Vec<u8>>, next: f64, found: BTreeMap<u32, Map<String, Value>>, channels: Vec<u8> },
     Listen { since: f64, until: f64, gap: f64, most: f64, to: Option<u32>, text: String, answers: Vec<Value>, jammed: usize },
@@ -161,7 +164,7 @@ pub enum Doing {
 impl Daughter {
     pub fn new(r: &Rules) -> Self {
         Daughter {
-            here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, doors: BTreeSet::new(), travel: None,
+            here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
             wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
@@ -200,7 +203,7 @@ impl Daughter {
         match &self.now {
             Some(Doing::Steer { left }) => left.iter().take(self.channels as usize).map(|x| x.0).collect(),
             Some(Doing::Seek { next, .. }) => vec![*next],
-            None if self.drive[1] != 0.0 => vec![self.drive[0] as usize],
+            None if self.drive[2] != 0.0 && matches!(self.realm, Realm::Liminal(_)) => vec![self.drive[2].abs() as usize - 1],
             _ => vec![],
         }
     }
@@ -234,6 +237,7 @@ impl Daughter {
             Some(Doing::Control { .. }) => "waiting for the companion",
             Some(Doing::Orbit { .. }) => "changing orbit",
             Some(Doing::Steer { .. }) => "steering",
+            Some(Doing::Walk { gate, .. }) => if gate.is_some() { "walking to a gate" } else { "walking" },
             Some(Doing::Seek { .. }) => "feeling for a door",
             Some(Doing::Sense { .. }) => "sensing",
             Some(Doing::Listen { .. }) => "listening for answers",
@@ -340,6 +344,7 @@ fn go_on(w: &mut World, r: &Rules) {
     fall(w, r);
     if w.came.is_none() && matches!(w.her.realm, Realm::Map) { w.came = Some(w.her.p); w.first = !std::mem::replace(&mut w.her.began, true) }
     crate::origin::haze(w, r);
+    crate::hall::keep(w);
     if let Some(id) = w.her.body {
         observe(w, r, id, t);
     } else if w.her.worn.is_none() {
@@ -448,6 +453,10 @@ fn go_on(w: &mut World, r: &Rules) {
                 over = Some((format!("Her address is now {}.", address(&w.her.v)), Value::Null));
             }
         }
+        Doing::Walk { to, gate, what } => match crate::hall::walking(w, r, *to, *gate, what, t) {
+            Ok(x) => over = x.map(|x| (x, Value::Null)),
+            Err(why) => return w.her.fail(&why),
+        },
         Doing::Seek { door, next, before, find } => {
             // She moves one number by 1, listens, and works out from the change
             // in loudness where the door sits along that number.
@@ -672,8 +681,8 @@ fn go_on(w: &mut World, r: &Rules) {
 }
 
 /// The keys move her directly, at her own pace and under the same rules as a
-/// plan. In Space they change her orbit speed, and in a Liminal space
-/// `drive` is a number's place and which way to turn it.
+/// plan. In Space they change her orbit speed. In a Liminal space she walks
+/// with the first two, and the third turns one of her numbers.
 fn glide(w: &mut World, r: &Rules, t: f64) {
     let (push, dt) = (w.her.drive, 1.0 / TICKS as f32);
     let me = w.her.body.and_then(|b| w.at(b));
@@ -683,10 +692,8 @@ fn glide(w: &mut World, r: &Rules, t: f64) {
     let pace = me.map_or_else(|| w.her.fuel.pace(r, &r.energy.her, t), |i| w.all[i].fuel.pace(r, &r.energy.diets[w.all[i].sp as usize], t));
     match w.her.realm {
         Realm::Liminal(_) => {
-            let go = push[1].clamp(-1.0, 1.0) * w.her.going(t) * dt;
-            if let Some(x) = w.her.v.get_mut(push[0] as usize) {
-                *x = (*x + go).clamp(0.0, 63.0);
-            }
+            crate::hall::walk(w, r, t);
+            return;
         }
         Realm::Space => {
             // With no key down she settles at the steady speed for her height.
@@ -863,7 +870,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             }
             let to = s["to"].as_u64().map(|v| v as u32);
             if let Realm::Liminal(_) = w.her.realm {
-                return Err("in a Liminal space she steers numbers instead of moving".into());
+                return Err("in a Liminal space she uses walk, or steers her numbers".into());
             }
             if w.her.realm == Realm::Space {
                 let goal = match to {
@@ -1021,6 +1028,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             }
             Ok(Some(Doing::Steer { left }))
         }
+        "walk" => crate::hall::set_out(w, s).map(Some),
         "seek" => {
             let l = in_liminal(w)?;
             let door = (0..r.liminal[l as usize].doors.len()).filter(|&d| !w.her.doors.contains(&(l, d as u8)))
