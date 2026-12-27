@@ -20,7 +20,7 @@ let worlds = [], shown = 0, hers = 0, st, hst, // st: the place shown; hst: the 
   view = 'Map', speed = 1, picked = null, spot = null, lastEvent = 0, guide = [], pack = [], packN = 0;
 let planning = null, wasRealm = 'Map', quietly = false;
 const taken = () => !!planning && !planning.own; // busy with something her companion asked for
-const VIEWS = { Map: 'Sea, land and air', Space: 'Space', Liminal: 'Liminal' };
+const VIEWS = { Map: 'Sea, land, air and space', Liminal: 'Liminal' };
 // Space, thin air, air, treetops, land, shore, sea, deep dark, rock
 const ZC = () => Ground.colors(st.star, st.body);
 const CLASS = { A: ['Seer', '#f2c230'], T: ['Wanderer', '#ffffff'], C: ['Weaver', '#e0609c'], G: ['Grower', '#6fae5a'] };
@@ -70,7 +70,7 @@ const cellAt = (x, y) => [x - box[0], y - box[1]].map(v => Math.max(0, Math.min(
 // At zoom 1 the world fills the longer side of its box. Her first-person view covers one corner, so the map can slide that much further.
 let wide = 1, tallest = 1;
 // Below zoom 1 the map is drawn on a sheet, and curve.js bends the sheet into the planet's sphere.
-const curve = window.Curve?.() || null, plate = document.createElement('canvas'), curved = () => cam.z < 1; let sheetAt = 0, sheetFor = '';
+let curve = window.Curve() || Curve.plain(); const plate = document.createElement('canvas'), curved = () => cam.z < 1; let sheetAt = 0, sheetFor = '';
 const corner = () => { const n = placeOf().section; return [n % 6 * 60, 90 - Math.floor(n / 6) * 60] }, DEG = 60 / N;
 // Further out still, orrery.js draws the whole star system, and the planet shrinks to its own place in it.
 const planetZ = () => curve && !curve.dead ? Math.min(.9, .3 * Math.min(wide, tallest) * DEG * Math.PI / 180 * N / Math.max(wide, tallest))  : 1, least = () => systemOn() ? sys.least(planetZ()) : planetZ(), cellAtZoom = z => Math.max(wide, tallest) / N * z;
@@ -85,7 +85,10 @@ const clampCam = c => {
 };
 const onMap = h => h.here && h.zone && !h.orbit && !h.liminal;
 const creature = id => { for (let i = 0; i < packN; i++) if (pack[i * STRIDE] === id) return pack.subarray(i * STRIDE, i * STRIDE + STRIDE); return null };
+// Out to the planet with all that orbits it: where she is when she is in Space.
+const showSpace = () => { if (view !== 'Map') setView('Map'); if (systemOn()) gaze(st.body); want.z = planetZ() };
 function moveCam() {
+  if (curve.dead) curve = Curve.plain();
   if (st.body !== stoodOn) { stoodOn = st.body; if (sys.ready) { tellSystem(true); if (sys.looking !== st.body) { if (cam.z < planetZ()) gaze(st.body); else sys.focus(st.body) } } } // she went on to another body
   const t = track && creature(track);
   if (track && (!t || t[11])) track = null;
@@ -283,10 +286,50 @@ function drawMap() {
   $('main').style.touchAction = 'none';
   drawSide(d);
 }
+// ---- what orbits the planet: creatures, things, the portal and Daughter ----
+// Only the height of each is a real position. Its path is a circle at that height, leaning its own way, so that together they surround the ball.
+let aloft = [], named2 = [], labels = [];
+const herOrbit = () => { const o = st.her.here && st.her.orbit; return !!o && !o.on_her_way && o.body === st.body };
+function path(q, id, height, a, lean = 1) { // a point of the path on the screen, and how near to the eye it is
+  const R = q.r * (1.13 + .5 * Math.sqrt(Math.max(0, height) / 64)), i = Math.asin(Math.abs(Math.sin(id * 12.9898) * 43758.5453) % 1 * 2 - 1) * lean, n = id * 2.399, c = Math.cos(a) * R, s = Math.sin(a) * R, up = s * Math.sin(i), e = s * Math.cos(i), across = c * Math.cos(n) - e * Math.sin(n), near = c * Math.sin(n) + e * Math.cos(n), tall = Math.sqrt(1 - q.flat * q.flat);
+  return [q.x + across, q.y + near * q.flat - up * tall, near * tall + up * q.flat];
+}
+function trackOf(g, q, id, height, lean, color, width, dash) { // the half of a path on this side, or the other
+  g.save(); g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); let on = false;
+  for (let i = 0; i <= 96; i++) { const p = path(q, id, height, i / 96 * 2 * Math.PI, lean); if (p[2] >= 0 !== q.front) { on = false; continue } if (on) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); on = true } g.stroke(); g.restore();
+}
+function around(g, q) {
+  if (!q.front) { aloft = []; named2 = []; labels = [] } const seen = Math.max(0, Math.min(1, (q.r - 75) / 30)); if (!seen) return;
+  const now = performance.now() / 1000, big = Math.max(16, Math.min(34, q.r * .12)), small = big * .36, mine = [], hidden = p => p[2] < 0 && Math.hypot(p[0] - q.x, p[1] - q.y) < q.r, add = (p, id, sp, size, name, draw) => { if (p[2] >= 0 !== q.front) return; mine.push([p, () => { draw(p[0], p[1]); if (!hidden(p)) aloft.push([p[0], p[1], id, sp, size, name]) }]) };
+  g.save(); g.globalAlpha = seen;
+  each(c => {
+    if (!c[11] || c[2] !== st.star || c[3] !== st.body) return; const v = c[4] ? 64 / Math.sqrt(Math.max(1, c[4])) : 0, name = SPECIES.species[c[1]].name, a = c[0] * 2.399 + st.time * v / 200, p = path(q, c[0], c[4], a);
+    if (c[0] === picked) trackOf(g, q, c[0], c[4], 1, '#ffffff80', 1.5, []);
+    add(p, c[0], c[1], big / 2, name, (x, y) => {
+      g.globalAlpha = seen * (q.front ? 1 : .55) * (kind !== null && kind !== c[1] ? .2 : 1); if (SPRITES.has(name)) sprites.draw(g, name, SPRITES.pick({ eating: c[13] & 2, calling: c[13] & 8, asleep: c[13] & 1, moving: !(c[13] & 1) }), now, x, y, big, { left: path(q, c[0], c[4], a + .02)[0] < x, seed: c[0] }); else { g.fillStyle = klass(c[1])[1]; g.strokeStyle = '#1b0d0a'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.stroke() } g.globalAlpha = seen;
+      if (c[0] === picked) ring(g, x, y, big / 2 + 4, '#fff', 2); if (c[0] === picked || (q.front && q.r > 150 && !named2.includes(c[1]) && labels.every(l => Math.abs(l[0] - x) > 130 || Math.abs(l[1] - y) > 26))) { named2.push(c[1]); labels.push([x, y]); tag(g, name, x + big / 2 + 5, y + 4, wide) }
+    });
+  });
+  for (const t of st.things) if (t[3]) {
+    const e = kindOf(t), a = t[0] * 2.399 + st.time * .01; if (thing === t[0]) trackOf(g, q, t[0] + .5, t[4][2], 1, '#ffffff80', 1.5, []);
+    add(path(q, t[0] + .5, t[4][2], a), 't' + t[0], -1, small, e.name, (x, y) => { badge(g, e, x, y, small, thing === t[0]); if (thing === t[0]) tag(g, e.name, x + small + 5, y + 4, wide) });
+  }
+  const hole = portalsHere().find(p => !p.cells.length); if (hole) add(path(q, .7, 1, st.time * .02, .3), 'gate', -1, small, `Portal, ${hole.size.join(' by ')}, open at height 1`, (x, y) => { for (let i = 0; i < 3; i++) ring(g, x, y, small * (.3 + i * .35), '#d9b3ff', 2) });
+  if (herOrbit()) {
+    const o = st.her.orbit, a = Math.PI / 2 + st.time * o.speed / 200, p = path(q, 0, o.height, a, 0), on = path(q, 0, o.height, a + .02, 0); trackOf(g, q, 0, o.height, 0, '#ff8d7e', 2, [8, 5]);
+    add(p, 'her', -1, big / 2, 'Daughter', (x, y) => { ring(g, x, y, big * .55 + 4, '#ffd23f', 2.5); girl(g, x, y, big / 26, Math.atan2(on[1] - y, on[0] - x)) });
+    if (q.front) mine.push([[0, 0, 1e9], () => tag(g, `height ${o.height.toFixed(1)}, speed ${o.speed.toFixed(0)}, steady ${o.steady_speed.toFixed(0)}`, p[0] + big * .55 + 9, p[1] + 4, wide)]); // over everything, also while she is behind the planet
+  }
+  mine.sort((a, b) => a[0][2] - b[0][2]).forEach(m => m[1]()); g.restore();
+}
+const aloftAt = (x, y) => { let best = null, far = 1e9; if (inSystem()) for (const h of aloft) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(14, h[4]) && d < far) { far = d; best = h } } return best };
+function pickAloft(h) {
+  if (h[2] === 'her') return openPage('Daughter'); sys.choose(null); choose(h[2] === 'gate' ? 'p' : h[2]);
+}
 // The sheet bent into the sphere, with Daughter and the labels over it.
 function planetView([g, w, tall], fresh) {
   if (inSystem()) {
-    sys.draw(g, { w, h: tall, z: cam.z, z0: planetZ(), time: st.time, still: calm.matches, mouse, ball(g, x, y, r, light, dusk) {
+    sys.draw(g, { w, h: tall, z: cam.z, z0: planetZ(), time: st.time, still: calm.matches, mouse, close: herOrbit(), around, ball(g, x, y, r, light, dusk) {
       const [left, top] = corner(), lon = left + cam.x * DEG, lat = top - cam.y * DEG, far = light(lon, lat), near = globe.sun(placeOf()) || far, sun = near.map((v, i) => v + (far[i] - v) * dusk), l = Math.hypot(...sun) || 1, whole = r > 60;
       curve.ball(g, { x, y, r, lon, lat, tex: globe.texture(placeOf()), sheet: fresh ? plate : null, keep: whole, box: corner(), sun: sun.map(v => v / l), dusk });
     } });
@@ -303,19 +346,20 @@ function hitAt(x, y, among = hits) { let best = null, far = 1e9; for (const h of
 const nearHer = (x, y) => view === 'Map' && shown === hers && onMap(st.her) && (p => p && Math.hypot(p[0] - x, p[1] - y) < Math.max(18, curved() ? 0 : box[2]))(onScreen(st.her.p));
 // What the mouse points at, said in a label.
 let told = [0, 0, ''];
+function hovered(g, h, w) { // what a creature or a thing under the pointer is
+  const [x, y] = mouse; if (h[3] < 0) return tag(g, h[5], x + 14, y - 10, w);
+  if (told[0] !== h[2] || performance.now() > told[1]) try { const q = call({ op: 'inspect', world: shown, id: h[2] }); told = [h[2], performance.now() + 250, `${q.species} ${q.id}: energy ${Math.round(q.energy.now)} of ${q.energy.full}, iron ${q.iron} of ${q.iron_full}`] } catch { return }
+  tag(g, told[2], x + 14, y - 10, w);
+}
 function point(g, w) {
   const c = $('main'); if (!mouse) return;
+  const up = view === 'Map' && !pan?.moved && aloftAt(...mouse); if (up) { c.style.cursor = 'pointer'; return up[2] === 'her' || up[2] === picked || up[2] === 't' + thing ? undefined : hovered(g, up, w) }
   if (inSystem()) { const n = sys.hit(...mouse); if (n !== null && (deep() || n !== st.body)) { c.style.cursor = 'pointer'; if (!deep()) tag(g, sys.name(n), mouse[0] + 14, mouse[1] - 10, w); return } if (deep()) { c.style.cursor = pan?.moved ? 'grabbing' : ''; return } }
   const [x, y] = mouse, on = view === 'Map' ? flat(x, y) : [x, y], h = on && hitAt(...on), her = nearHer(x, y) && !st.her.body;
   c.style.cursor = her ? 'grab' : h ? 'pointer' : pan?.moved ? 'grabbing' : '';
   if (her) return tag(g, planning ? 'Daughter, busy' : curved() ? 'Daughter' : 'Daughter: drag her somewhere', x + 14, y - 10, w);
   if (!on) { const n = landUnder(x, y); if (n !== null && !pan?.moved) { const known = globe.has(placeOf(), n); c.style.cursor = 'pointer'; tag(g, known ? `The land ${globe.words(n)}` : 'Unknown land', x + 14, y - 10, w) } return }
-  if (h && h[3] < 0) return tag(g, h[5], x + 14, y - 10, w);
-  if (h) {
-    if (told[0] !== h[2] || performance.now() > told[1]) try { const q = call({ op: 'inspect', world: shown, id: h[2] }); told = [h[2], performance.now() + 250, `${q.species} ${q.id}: energy ${Math.round(q.energy.now)} of ${q.energy.full}, iron ${q.iron} of ${q.iron_full}`] } catch { return }
-    if (h[2] !== picked && view === 'Map' && !curved()) ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2);
-    return tag(g, told[2], x + 14, y - 10, w);
-  }
+  if (h) { if (h[3] >= 0 && h[2] !== picked && view === 'Map' && !curved()) ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2); return hovered(g, h, w) }
   if (view !== 'Map' || pan?.moved || curved()) return;
   const q = cellAt(x, y), z = grid()[(+$('depth').value * N + q[1]) * N + q[0]];
   g.strokeStyle = '#ffffffa0'; g.lineWidth = 1.5; g.strokeRect(X(q[0]), Y(q[1]), box[2], box[2]);
@@ -394,35 +438,6 @@ function drawSide(d) {
 // What a planet or moon is called, and a journey's time in words.
 const bodyName = n => sys.data ? sys.name(n) : `body ${n}`, timeLeft = s => s < 90 ? `${Math.max(1, Math.round(s))} seconds` : `${Math.round(s / 60)} minutes`;
 function oval(g, x, y, a, b, c, width = 1, dash = []) { g.strokeStyle = c; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.stroke(); g.setLineDash([]) }
-function drawSpace() {
-  const [g, W1, tall] = canvas('main'), w = Math.min(W1, tall), { star, body } = st, o = st.her.here ? st.her.orbit : null, cx = W1 / 2, cy = tall / 2, sx = W1 / w, sy = tall / w; // orbits are stretched to fill the box
-  const R0 = w * .075, r = h => R0 + (w * .47 - R0) * Math.sqrt(h / 64);
-  g.fillStyle = 'rgb(28,20,46)'; g.fillRect(0, 0, W1, tall);
-  for (let i = 0; i < 200; i++) { const a = Math.sin(i * 91.7 + star * 7) * 1e4, b = Math.sin(i * 47.3 + star * 3) * 1e4; g.fillStyle = i % 9 ? '#ffffff55' : '#ffe14dcc'; g.fillRect((a - Math.floor(a)) * W1, (b - Math.floor(b)) * tall, 1.6, 1.6) }
-  for (const h of [1, 4, 16, 36, 64]) { oval(g, cx, cy, r(h) * sx, r(h) * sy, '#ffffff3a'); }
-  const col = Ground.of(star, body).color;
-  g.fillStyle = col; g.beginPath(); g.arc(cx, cy, R0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = '#0004'; g.beginPath(); g.arc(cx, cy, R0 * 1.5, 0, 7); g.arc(cx - R0 * .45, cy - R0 * .45, R0 * 1.05, 0, 7, true); g.fill(); g.restore();
-  const hole = portalsHere().find(p => !p.cells.length); if (hole) { for (let i = 0; i < 3; i++) ring(g, cx, cy, 3 + i * 4, '#d9b3ff', 2); tag(g, `Portal, ${hole.size.join(' by ')}, open at height 1`, cx + R0 + 8, cy + R0 + 6, W1) }
-  hits = []; const seen = {};
-  each(c => {
-    if (!c[11] || c[2] !== star || c[3] !== body) return;
-    const v = c[4] ? 64 / Math.sqrt(Math.max(1, c[4])) : 0, a = c[0] * 2.399 + st.time * v / 200, x = cx + Math.cos(a) * r(c[4]) * sx, y = cy + Math.sin(a) * r(c[4]) * sy;
-    g.fillStyle = klass(c[1])[1]; g.strokeStyle = '#1b0d0a'; g.globalAlpha = kind !== null && kind !== c[1] ? .2 : 1; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1;
-    if (c[0] === picked) ring(g, x, y, 9, '#fff', 2);
-    hits.push([x, y, c[0], c[1]]);
-    if (!seen[c[1]]) { seen[c[1]] = 1; tag(g, SPECIES.species[c[1]].name, x + 8, y + 4, W1) }
-  });
-  for (const t of st.things) if (t[3]) { const a = t[0] * 2.399 + st.time * .01, R = r(t[4][2]), x = cx + Math.cos(a) * R * sx, y = cy + Math.sin(a) * R * sy, e = kindOf(t); badge(g, e, x, y, 11, thing === t[0]); hits.push([x, y, 't' + t[0], -1, 11, e.name]); if (thing === t[0]) tag(g, e.name, x + 16, y + 4, W1) }
-  for (const h of [4, 16, 64]) { g.fillStyle = '#ffffffb0'; g.font = '13px "Hanken Grotesk",sans-serif'; g.fillText(h, cx + 4, cy - r(h) * sy + 14) }
-  if (o && o.on_her_way) tag(g, `On her way to ${bodyName(o.to)}, ${timeLeft(o.seconds_left)} left`, 20, 134, W1);
-  else if (o && o.body === body) {
-    const a = -Math.PI / 2 + st.time * o.speed / 200, x = cx + Math.cos(a) * r(o.height) * sx, y = cy + Math.sin(a) * r(o.height) * sy;
-    oval(g, cx, cy, r(o.height) * sx, r(o.height) * sy, '#ff6a5c', 2, [8, 5]); girl(g, x, y, 1.4);
-    tag(g, `height ${o.height.toFixed(1)}, speed ${o.speed.toFixed(0)}, steady ${o.steady_speed.toFixed(0)}`, x + 14, y, W1);
-  }
-  point(g, W1);
-}
-
 function drawLiminal() {
   if (st.her.here && hall.ready(st.her.liminal)) { const [g, w, h] = canvas('main'), p = new Float32Array(core.memory.buffer, core.her_ptr(hers), 3); hits = []; $('bars').hidden = true; return hall.map(g, w, h, { p: [...p], yaw, girl, tag, L: st.her.liminal }) }
   const [g, W1, tall] = canvas('main'), w = Math.min(W1, tall), L = st.her.here ? st.her.liminal : null, cx = W1 / 2, cy = tall / 2, sx = W1 / w, sy = tall / w;
@@ -664,16 +679,15 @@ function draw() {
   named = new Map();
   portalsHere(); packN = core.view(shown); pack = new Float32Array(core.memory.buffer, core.view_ptr(), packN * STRIDE).slice(); // a copy, because the core's memory can move
   drawEyes(); if (lastP) daughter.tick(performance.now(), yaw, new Float32Array(core.memory.buffer, core.her_ptr(hers), 2), hers + lastP[3]);
-  if (view === 'Map') drawMap(); else if (view === 'Space') drawSpace(); else drawLiminal();
+  if (view === 'Map') drawMap(); else drawLiminal();
 }
 
 // ---- text around the picture ----
 function setView(v) {
   $('zoom').hidden = v !== 'Map'; $('main').style.touchAction = $('main').style.cursor = ''; drop = pan = null; fingers.clear();
   view = v; for (const b of $('views').children) if (b.dataset.v) b.setAttribute('aria-pressed', b.dataset.v === v);
-  $('side').hidden = $('mapctl').hidden = $('fieldl').hidden = v !== 'Map'; $('bars').hidden = v !== 'Liminal'; $('bodies').hidden = v !== 'Space';
-  $('caption').textContent = v === 'Map' ? 'The pale glow around creatures is how far their biofields reach. The thin red ring is how far Daughter can project on this channel. Faded creatures are up to three levels away. Seers are yellow, Wanderers white, Weavers pink and Growers green. Dark circles are things she can take. A command spreads as a red band and an answer as a white one. Below, the same world from the side: drag along it to change depth. To zoom, use the buttons, pinch, or click the grid and scroll. Drag to move around, and drag Daughter to send her somewhere or to a creature. With the keyboard, arrows choose a cell, Enter picks the creature there, + and - zoom, and Page Up and Page Down change depth.'
-    : v === 'Space' ? 'One planet or moon and the orbits above it. Choose one here, then open “Sea, land and air” to see its map. She needs a ship to fly, and a Space suit to land on a moon. Nobody can land on a giant planet. Rings mark heights 1, 4, 16, 36 and 64. Only height is a real position; the angle is for show. With the keys, W or E speeds her up so that she rises, and S or Q slows her so that she sinks.'
+  $('side').hidden = $('mapctl').hidden = $('fieldl').hidden = v !== 'Map'; $('bars').hidden = v !== 'Liminal';
+  $('caption').textContent = v === 'Map' ? 'The pale glow around creatures is how far their biofields reach. The thin red ring is how far Daughter can project on this channel. Faded creatures are up to three levels away. Seers are yellow, Wanderers white, Weavers pink and Growers green. Dark circles are things she can take. A command spreads as a red band and an answer as a white one. Below, the same world from the side: drag along it to change depth. To zoom, use the buttons, pinch, or click the grid and scroll. Zoom out to see the whole planet with what orbits it, and further out its star, planets and moons. Zoom out to see the whole planet with what orbits it, and further out its star and the other planets. In orbit, W and E speed Daughter up so that she rises, and S and Q slow her down so that she sinks. Drag to move around, and drag Daughter to send her somewhere or to a creature. With the keyboard, arrows choose a cell, Enter picks the creature there, + and - zoom, and Page Up and Page Down change depth.'
     : 'A Liminal space is a building made of words. Each number of its address picks one word, and eight numbers make a room. Walk with W A S D, or click a spot or a gate to send her there. Choose a word and hold Q or E to turn its number: the room changes with it. A gate draws her numbers to its own while she stands at it, and then it opens.';
 }
 const clock = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = x => String(x).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}` };
@@ -703,8 +717,10 @@ function refresh() {
   if ($('world').dataset.list !== list) { $('world').dataset.list = list; $('world').replaceChildren(...worlds.map((w, i) => new Option(placeName(w), i)), new Option('Open another world', 'new')) }
   if (document.activeElement !== $('world')) $('world').value = shown;
   if (h.here) {
-    const realm = h.liminal ? 'Liminal' : h.orbit ? 'Space' : 'Map';
-    if (realm !== wasRealm && $('follow').checked) setView(realm);
+    const realm = h.liminal ? 'Liminal' : h.orbit ? h.orbit.on_her_way ? 'Way' : 'Space' : 'Map';
+    if (realm !== wasRealm && $('follow').checked) {
+      if (realm === 'Way') { showSpace(); if (systemOn()) want.z = least() } else if (realm === 'Space') showSpace(); else { if (view !== realm) setView(realm); if (wasRealm !== 'Liminal' && realm === 'Map' && curved()) { if (systemOn()) gaze(st.body); want.z = 1.35 } } // up to her orbit, out to the system for a journey, and down again as she lands
+    }
     wasRealm = realm;
     if ($('follow').checked && onMap(h) && h.doing !== 'jumping') $('depth').value = Math.floor(h.p[2]);
     const b = h.body && guideOf(h.body);
@@ -713,7 +729,6 @@ function refresh() {
     $('fuel').replaceChildren(...(inner ? [meter(inner, `Energy of the ${b.toLowerCase()}`)] : []), meter(h.energy, inner ? 'Her own energy, waiting' : 'Energy'));
   } else $('where').textContent = `She is at ${placeName(worlds[hers])}. The grid shows another place.`;
   $('depthv').textContent = $('depth').value; $('chanv').textContent = $('chan').value + ' Hz'; $('eyev').textContent = $('eyechan').value + ' Hz';
-  [...$('bodies').children].forEach((b, i) => b.setAttribute('aria-pressed', i === st.body));
   const casts = shownCast(); st.population.forEach((n, i) => { const d = $('pops').children[i]; d.hidden = !n && !casts.has(i); d.children[1].textContent = n; d.children[2].style.width = n / 64 * 100 + '%' });
   const L = st.iron_lost;
   $('totals').textContent = `${st.alive} alive, ${st.deaths} have died, ${st.offspring_made.toLocaleString()} offspring made. Patterns joined a genome ${st.patterns_joined} times. Iron lost: ${L[0]} to blows, ${L[1]} to being eaten, ${L[2]} to traps, ${L[3]} to hunger, ${L[4]} to prey that struck back.`;
@@ -724,7 +739,7 @@ function refresh() {
   if (trailOf !== picked) { trailOf = picked; trail = [] }
   if (c && !c[11]) { const e = trail[trail.length - 1]; if (!e || Math.hypot(e[0] - c[2], e[1] - c[3]) > .3) trail.push([c[2], c[3]]); if (trail.length > 90) trail.shift() }
   hall.ready(hst.her.liminal); hall.card(hst.her.liminal);
-  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ round: view === 'Map' && curved() && (deep() || !curve.under(130, 70)), mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
+  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ far: inSystem(), round: view === 'Map' && curved() && (deep() || !curve.under(130, 70)), mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
 }
 const where = z => ({ Shore: 'on the shore', Treetops: 'in the treetops', Land: 'on land', 'Deep dark': 'in the deep dark', Sea: 'in the sea', Sky: 'above the ground, without air', Surface: 'on the bare surface', Subsurface: 'in the caves', Deep: 'in the deep', Ice: 'on the ice' })[z] || 'in ' + z.toLowerCase();
 const guideOf = id => { try { return call({ op: 'inspect', world: hers, id }).species } catch { return null } };
@@ -1031,7 +1046,7 @@ const find = code => seek(BASE.find(b => b.code === code).name);
 function seek(name) {
   if (shown !== hers) lookAt(hers);
   let q; try { q = call({ op: 'source', world: hers, name }) } catch (e) { return line(`${name}: ${e.message || e}.`, 'no') }
-  if (q.space) setView('Space'); else { setView('Map'); loose(); $('depth').value = Math.floor(q.p[2]); [want.x, want.y] = q.p; want.z = Math.max(want.z, 3) }
+  if (q.space) showSpace(); else { setView('Map'); loose(); $('depth').value = Math.floor(q.p[2]); [want.x, want.y] = q.p; want.z = Math.max(want.z, 3) }
   refresh();
   if (q.thing) return choose('t' + q.thing);
   line(`${name} comes from ${q.source}. ${q.space ? `She has to orbit at height ${+q.p[2].toFixed(1)}.` : 'The nearest place is shown on the grid.'}`, 'step');
@@ -1966,6 +1981,7 @@ let grip = null, dragged = false, pan = null;
 const fingers = new Map(); // pointers now down on the map
 const spotOf = (e, c = $('main')) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
 function pick(x, y) {
+  const up = view === 'Map' && aloftAt(x, y); if (up) return pickAloft(up);
   if (inSystem()) { const n = sys.hit(x, y); if (deep() || (n !== null && n !== st.body)) { clear(); sys.choose(n); return } }
   if (nearHer(x, y)) return openPage('Daughter');
   const on = view === 'Map' ? flat(x, y) : [x, y]; if (!on) { const n = landUnder(x, y); return n === null ? undefined : toLand(n) }
@@ -2013,6 +2029,7 @@ function mapKey(e) {
     if (Math.abs(q[0] + .5 - want.x) > half || Math.abs(q[1] + .5 - want.y) > half) { loose(); want.x = Math.max(q[0] + .5 - half, Math.min(q[0] + .5 + half, want.x)); want.y = Math.max(q[1] + .5 - half, Math.min(q[1] + .5 + half, want.y)) }
   } else if (e.key === 'Enter' && spot) { const h = hitAt(X(spot[0] + .5), Y(spot[1] + .5)); if (h) choose(h[2]) }
   else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') toZoom(1); else if (e.key === '9') toZoom(planetZ()); else if (e.key === '8') toZoom(least());
+  else if ((e.key === '.' || e.key === ',') && inSystem()) { const all = sys.data.bodies.map(b => b.n), i = all.indexOf(sys.chosen ?? st.body); clear(); sys.choose(all[(i + (e.key === '.' ? 1 : all.length - 1)) % all.length]) }
   else if (e.key === 'PageUp' || e.key === 'PageDown') { loose(); d.value = +d.value + (e.key === 'PageUp' ? -1 : 1); if (spot) chooseCell(spot[0], spot[1]) }
   else if (e.key === 'Escape') clear(); else return;
   e.preventDefault();
@@ -2035,11 +2052,7 @@ async function start(saved) {
   call({ op: 'new_world', number: 0, seed: 1 });
   guide = call({ op: 'guide' });
   // Built once, then only updated.
-  $('views').append(...Object.entries(VIEWS).map(([k, t]) => { const b = el('button', t); b.prepend(GLYPH.named(k)); b.dataset.v = k; b.onclick = () => { $('follow').checked = shown === hers && k === (hst.her.liminal ? 'Liminal' : hst.her.orbit ? 'Space' : 'Map'); setView(k) }; return b }));
-  const bar = el('div', null, 'row'); bar.id = 'bodies';
-  const wrap = el('div', null, 'row'); wrap.id = 'spacectl'; wrap.append(bar);
-  for (let i = 0; i < WORLD.space.bodies_per_star; i++) { const b = el('button', i); b.setAttribute('aria-label', 'Body ' + i); b.onclick = () => openPlace(st.number, st.star, i); bar.append(b) }
-  $('views').after(wrap); wrap.className = 'row'; const sv = setView; setView = v => { sv(v); wrap.hidden = v !== 'Space'; };
+  $('views').append(...Object.entries(VIEWS).map(([k, t]) => { const b = el('button', t); b.prepend(GLYPH.named(k)); b.dataset.v = k; b.onclick = () => { $('follow').checked = shown === hers && k === (hst.her.liminal ? 'Liminal' : 'Map'); setView(k) }; return b }));
   $('speeds').append(...SPEEDS.map(([s, t]) => { const b = el('button', t); b.onclick = () => setSpeed(s); return b }));
   $('attrs').append(...ATTRS.map(([k, t, lo, hi]) => {
     const l = el('label', t), i = el('input'), o = el('output'); l.htmlFor = i.id = 'a-' + k; Object.assign(i, { type: 'range', min: lo, max: hi, value: saved?.attrs?.[k] ?? WORLD.daughter[k].start });
@@ -2052,7 +2065,6 @@ async function start(saved) {
   $('main').addEventListener('touchstart', e => { const t = e.touches[0]; if (view === 'Map' && (e.touches.length > 1 || nearHer(...spotOf(t)))) e.preventDefault() }, { passive: false });
   $('main').addEventListener('wheel', e => {
     const by = e.deltaY * (e.deltaMode ? 16 : 1);
-    if (view === 'Space' && by > 0 && systemOn()) { setView('Map'); cam.z = want.z = planetZ() * .9 } // from her orbit out to the system
     if (view !== 'Map') return;
     e.preventDefault(); zoomAt(Math.exp(-by * (e.ctrlKey ? .01 : .0018)), ...spotOf(e));
   }, { passive: false });

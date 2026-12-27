@@ -5,6 +5,7 @@
 //   s.tell(answer, time, body)                       the answer, the world's clock, and the body the map shows
 //   s.size(w, h)      s.least(z0)                    the smallest zoom, when at zoom z0 the ball is .3 of the box
 //   s.draw(g, { w, h, z, z0, time, still, ball })    ball(g, x, y, r, sun, dusk) draws the body in the middle
+//                                                    around(g, { x, y, r, flat, front }) draws what orbits it: first the far side, then the near; close: Daughter is among it
 //   s.hit(x, y)       s.focus(n) -> how much larger that body is than the one before       s.turn(dx, dy)
 window.Orrery = ({ texture, turns, girl, tag }) => {
   const RAD = Math.PI / 180, SUNS = ['#ffd27a', '#ff9d5c', '#fff1cf', '#ff7a5c', '#cfe0ff', '#ffe08a', '#ffb3a0', '#a9c8ff'], HUES = ['#6f9f86', '#8aa7c4', '#c9b089', '#7a9e7e', '#b65a4a', '#a08cc0', '#d6c36a', '#7f8a93'], GRAY = ['#b9b3ab', '#a7a3ad', '#c2b59d', '#9d9a94'];
@@ -85,16 +86,18 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
     for (let i = 0; i < 7; i++) { if (i === 4) continue; const [R, G, B] = all[i % all.length].map(k => Math.round(k * .6 + 95)); g.strokeStyle = `rgba(${R},${G},${B},${[.35, .6, .75, .55, 0, .6, .3][i]})`; g.lineWidth = r * .088; g.beginPath(); g.arc(0, 0, r * (1.32 + i * .09), from, from + Math.PI); g.stroke() }
     g.restore();
   }
-  function star(g, x, y, r) {
+  let flame; // made the first time the star is in sight
+  function star(g, x, y, r, time) {
     const c = data.color || SUNS[data.star % SUNS.length], [R, G, B] = rgb(c), far = r + Math.min(r * 3.2, 190), s = g.createRadialGradient(x, y, r * .8, x, y, far); if (x < -far || y < -far || x > box[0] + far || y > box[1] + far) return;
     s.addColorStop(0, `rgba(${R},${G},${B},.6)`); s.addColorStop(.25, `rgba(${R},${G},${B},.2)`); s.addColorStop(1, `rgba(${R},${G},${B},0)`); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = s; g.beginPath(); g.arc(x, y, far, 0, 7); g.fill(); g.restore();
+    if (flame === undefined) flame = window.Flame?.() || null; if (flame?.draw(g, { x, y, r, w: box[0], h: box[1], color: [R, G, B], time })) return;
     const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, '#fffdf2'); d.addColorStop(.6, '#fff6d8'); d.addColorStop(1, c); g.fillStyle = d; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
   function night(g, w, h) { // the sky behind, the same stars as round the planet
-    const k = [w, h, devicePixelRatio].join(); if (k !== backFor) { small ||= window.Curve?.(); if (!small) return; backFor = k; const d = Math.min(2, devicePixelRatio || 1); back = document.createElement('canvas'); back.width = Math.round(w * d); back.height = Math.round(h * d); const b = back.getContext('2d'); b.scale(d, d); small.sky(b, w, h) }
-    g.drawImage(back, 0, 0, w, h);
+    const k = [w, h, devicePixelRatio].join(); if (k !== backFor) { small ||= window.Curve?.(); if (!small) { g.fillStyle = '#120a1e'; g.fillRect(0, 0, w, h); return } backFor = k; const d = Math.min(2, devicePixelRatio || 1); back = document.createElement('canvas'); back.width = Math.round(w * d); back.height = Math.round(h * d); const b = back.getContext('2d'); b.scale(d, d); small.sky(b, w, h) }
+    if (back) g.drawImage(back, 0, 0, w, h);
   }
-  function draw(g, { w, h, z, z0, time, still, ball, mouse }) {
+  function draw(g, { w, h, z, z0, time, still, ball, mouse, around = () => { }, close = false }) {
     fit(w, h); night(g, w, h); const f = body(focus), M = closest(), m = M * z / z0, now = performance.now();
     // The middle of the picture goes from the body, close by, to the star. A new body takes over in half a second.
     let a = where(f, time); if (moved) { const t = still ? 1 : soft((now - moved.at) / 500); if (t >= 1) moved = null; else a = a.map((v, i) => mix(moved.from[i], v, t)) } anchor = a;
@@ -105,13 +108,13 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
     // Far things first. A moon that is looked at closely is never behind its own planet.
     const order = [{ star: true, p: [0, 0, 0] }, ...list].sort((p, q) => (isMoon(f) && away < .6 ? (p.b === f) - (q.b === f) : 0) || p.p[2] - q.p[2]);
     for (const o of order) {
-      if (o.star) { g.save(); g.globalAlpha = much; star(g, sun[0], sun[1], spread.sun * m); g.restore(); continue }
+      if (o.star) { g.save(); g.globalAlpha = much; star(g, sun[0], sun[1], spread.sun * m, still ? 20 : now / 1000); g.restore(); continue }
       const { b, s: [x, y], r } = o, mine = b === f, big = r * (b.rings ? 2 : 1.3); if (isMoon(b) && r > 1.2 && list.some(q => q.b.n === b.orbits)) { g.save(); g.globalAlpha = much; orbit(list.find(q => q.b.n === b.orbits).s, spread.at[b.n] * m, '#cbb8ff2c'); g.restore() }
-      if (x < -big || y < -big || x > w + big || y > h + big) continue; seen.push({ n: b.n, x, y, r }); const rings = front => { if (b.rings) { g.save(); g.globalAlpha = mine ? 1 : much; ring(g, b, x, y, r, front); g.restore() } }; rings(false);
+      if (x < -big || y < -big || x > w + big || y > h + big) continue; seen.push({ n: b.n, x, y, r }); const rings = front => { if (b.rings) { g.save(); g.globalAlpha = mine ? 1 : much; ring(g, b, x, y, r, front); g.restore() } }; rings(false); if (mine && b.n === home) around(g, { x, y, r, flat: flat(), front: false });
       if (mine && b.n === home) ball(g, x, y, r, (lon, lat) => light(b, time, lon, lat), dusk);
       else { const c = face(b, r, time); g.save(); g.globalAlpha = mine ? 1 : much; if (c) g.drawImage(c, x - r, y - r, r * 2, r * 2); else { g.fillStyle = hue(b); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } g.restore() }
       halo(g, x, y, r, mine && b.n === home ? [133, 102, 242] : rgb(hue(b)), .75 * (mine && b.n === home ? 1 : .4 * much));
-      rings(true);
+      rings(true); if (mine && b.n === home) around(g, { x, y, r, flat: flat(), front: true });
       if (b.n === chosen) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 6, 0, 7); g.stroke() }
     }
     // The star may pass behind the words in the corner: a soft shade keeps them readable.
@@ -120,13 +123,13 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
     if (away > .25) {
       const over = mouse && hit(...mouse), t = soft((away - .25) * 3); g.save(); g.textAlign = 'center'; g.font = '500 12px "Hanken Grotesk",sans-serif'; g.globalAlpha = t;
       for (const { n, x, y, r } of seen) { const b = body(n), plain = !isMoon(b) && (w > 600 || b.here || b.visited); if (n !== over && n !== chosen && !plain) continue; g.fillStyle = n === over || n === chosen || b.here ? '#fff' : '#ffffffb0'; g.shadowColor = '#120a1e'; g.shadowBlur = 4; g.fillText(name(b), x, y + r + 16) } g.restore();
-      const here = !data.ship && seen.find(q => body(q.n).here); if (here) { g.save(); g.globalAlpha = t; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.arc(here.x, here.y, here.r + 4, 0, 7); g.stroke(); girl(g, here.x, here.y - here.r - 15, .8); g.restore() }
+      const here = !data.ship && seen.find(q => body(q.n).here); if (here && !(close && here.r > 90)) { g.save(); g.globalAlpha = t; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.arc(here.x, here.y, here.r + 4, 0, 7); g.stroke(); girl(g, here.x, here.y - here.r - 15, .8); g.restore() }
     }
     const ship = data.ship, from = ship && list.find(q => q.b.n === ship.from), to = ship && list.find(q => q.b.n === ship.to);
     if (from && to && much > .1) {
       const [x0, y0] = from.s, [x1, y1] = to.s, t = clamp(ship.part), cx = (x0 + x1) / 2 + (y1 - y0) * .18, cy = (y0 + y1) / 2 - (x1 - x0) * .18, on = q => [(1 - q) ** 2 * x0 + 2 * q * (1 - q) * cx + q * q * x1, (1 - q) ** 2 * y0 + 2 * q * (1 - q) * cy + q * q * y1], [x, y] = on(t), [ax, ay] = on(Math.min(1, t + .02)), [bx, by] = on(Math.max(0, t - .02));
       g.save(); g.globalAlpha = much; g.strokeStyle = '#ffd23f99'; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); g.setLineDash([]);
-      g.translate(x, y); g.save(); g.rotate(Math.atan2(ay - by, ax - bx)); g.fillStyle = '#fffdf8'; g.strokeStyle = '#120a1e'; g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, -7); g.lineTo(-4, 0); g.lineTo(-8, 7); g.closePath(); g.fill(); g.stroke(); g.restore(); g.restore();
+      girl(g, x, y, 1, Math.atan2(ay - by, ax - bx)); g.restore();
       tag(g, `${ship.name || 'Her ship'}, ${Math.round(t * 100)}% of the way to ${name(to.b)}`, x + 16, y + 4, w);
     }
   }
