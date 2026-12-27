@@ -1,17 +1,17 @@
 // Daughter, drawn solid from joints and seen from any side, so that she turns when she turns.
 //   const her = Girl({ still })             still() is true where motion is to be kept low
 //   her.tick(now, yaw, p, realm)            once a frame: now in ms, the way she faces, where she is, and which map p is on
-//   her.draw(ctx, x, y, size)               she stands in a field 26 high, with (x, y) 14 below its top
-//   Girl.paint(ctx, facing, walk)           one pose at 0, 0. facing is an angle on the map: 0 right, a quarter turn towards the viewer
+//   her.draw(ctx, x, y, size, suit)         she stands in a field 26 high, with (x, y) 14 below its top. suit: in her space suit
+//   Girl.paint(ctx, facing, walk, suit)     one pose at 0, 0. facing is an angle on the map: 0 right, a quarter turn towards the viewer
 //                                           walk is { phase, amount, along, across }: the step, 0 to 1, and the way she goes, seen from her
 const Girl = (() => {
   const TAU = Math.PI * 2, { sin, cos, hypot, min, max, abs, atan2 } = Math, FEET = 12, TILT = .2; // TILT: how far the viewer looks down on her
-  const C = { skin: '#f0b48c', shade: '#dd9b72', dress: '#e3262e', fold: '#b8161f', hair: '#3a1c12', shine: '#5e3222', ink: '#1b0d0a', lips: '#a8432f', cheek: '#e98f73' };
+  const C = { skin: '#f0b48c', shade: '#dd9b72', dress: '#e3262e', fold: '#b8161f', hair: '#3a1c12', shine: '#5e3222', ink: '#1b0d0a', lips: '#a8432f', cheek: '#e98f73', suit: '#f7f4ff', dim: '#cdc4e2', pack: '#a99fc9', glass: '#bfe3ff' };
   const HEAD = 19.6, R = 6.1; // the middle of her head above her feet, and its radius
 
   const turnTo = (a, b) => atan2(sin(b - a), cos(b - a)); // the short way round
 
-  function paint(g, facing, { phase = 0, amount = 0, along = 1, across = 0, breath = 0 } = {}) {
+  function paint(g, facing, { phase = 0, amount = 0, along = 1, across = 0, breath = 0 } = {}, suit = false) {
     const c = cos(facing), s = sin(facing), step = sin(TAU * phase) * amount, bob = abs(cos(TAU * phase)) * .7 * amount + breath * .15;
     // A point ahead of her, to her right and up, as [x, y, how near the viewer].
     const at = (f, r, u) => { const near = f * s + r * c; return [f * c - r * s, FEET - u + near * TILT, near] };
@@ -36,24 +36,45 @@ const Girl = (() => {
 
     const legs = [-1, 1].map(k => { const t = step * k, lift = max(0, cos(TAU * phase) * k) * 1.7 * amount, f = t * 3.6 * along, r = k * 1.9 + t * 2.6 * across; return { near: at(0, k, 0)[2], hip: at(0, k * 1.7, 6 + bob), knee: at(f * .5 + .5 * amount, k * 1.8 + (r - k * 1.8) * .5, 3.4 + lift * .6), foot: at(f, r, .9 + lift), toe: at(f + 1.5, r, .7 + lift) } }).sort((a, b) => a.near - b.near);
     const arms = [-1, 1].map(k => { const t = -step * k; return { near: at(0, k * 3, 0)[2], a: at(0, k * 2.6, 13.4 + bob), b: at(t * 1.6 * along, k * 4.6, 10.6 + bob), c: at(t * 3.4 * along + .5, k * 5.4 + t * across, 7.8 + bob + abs(t) * .8) } }).sort((a, b) => a.near - b.near);
-    const arm = a => limb(a.near < 0 ? C.shade : C.skin, 1.9, a.a, a.b, a.c);
+    const arm = a => suit ? (limb(a.near < 0 ? C.dim : C.suit, 2.9, a.a, a.b, a.c), limb(C.dress, 3, a.c, [a.c[0], a.c[1] + .3])) : limb(a.near < 0 ? C.shade : C.skin, 1.9, a.a, a.b, a.c);
     const sway = -step * .5, hair = () => solid(C.hair, [[9.6 + bob, 1.5, 4.7, -3.1 - .5 * amount * along], [11.5 + bob, 2, 5.6, -2.9], [15 + bob, 2.9, 6, -2.2], [HEAD + bob, 3.6, 6, -1.6]]);
 
-    if (s >= 0) hair();
-    for (const l of legs) { limb(l === legs[0] ? C.shade : C.skin, 1.9, l.hip, l.knee, l.foot); limb(C.ink, 2.1, l.foot, l.toe) }
-    if (arms[0].near < -.4) arm(arms[0]);
-    solid(C.dress, [[4 + bob * .6, 4.9, 6, sway * .3], [6 + bob, 4.4, 5.3], [10 + bob, 2.6, 3.5], [14.2 + bob, 1.8, 2.7]]);
-    { const [x, y] = at(0, 0, 4 + bob * .6), w = hypot(4.9 * c, 6 * s), v = hypot(1.8 * c, 2.7 * s), [, top] = at(0, 0, 14 + bob); shape(C.fold, () => { g.moveTo(x + v * .35, top); g.lineTo(x + v, top); g.lineTo(x + w, y); g.quadraticCurveTo(x + w * .8, y + 1, x + w * .42, y + 1); g.closePath() }, false) }
-    if (arms[0].near >= -.4) arm(arms[0]);
-    arm(arms[1]);
-    limb(C.shade, 2.4, at(0, 0, 13.6 + bob), at(0, 0, 15.6 + bob));
-    if (s < 0) hair();
+    // The space suit: a pack on her back, thick legs and boots, a belt and a collar. Her hair is tucked in under the glass.
+    const pack = () => { solid(C.pack, [[7.4 + bob, 1.3, 3.1, -3.3], [8.4 + bob, 1.6, 3.5, -3.4], [13.4 + bob, 1.6, 3.5, -3.2], [14.6 + bob, 1.2, 3, -3]]); if (s < -.2) limb(C.dress, .9, at(-5, -1.6, 11.6 + bob), at(-5, 1.6, 11.6 + bob)) };
+    const suited = () => {
+      if (s >= 0) pack();
+      for (const l of legs) { limb(l === legs[0] ? C.dim : C.suit, 3.5, l.hip, l.knee, l.foot); limb(l === legs[0] ? C.fold : C.dress, 3, l.foot, l.toe) }
+      if (arms[0].near < -.4) arm(arms[0]);
+      solid(C.suit, [[5.2 + bob, 2.6, 3.5], [7 + bob, 2.9, 3.9], [11 + bob, 2.7, 3.7], [14.4 + bob, 2, 3]]);
+      solid(C.dress, [[6.6 + bob, 2.95, 3.95], [7.8 + bob, 2.95, 3.95]]);
+      if (s > .15) { limb(C.dress, 1.2, at(2.9, 1.1, 11.4 + bob), at(2.9, 1.1, 11.3 + bob)); limb('#ffd23f', 1.2, at(2.9, -1.1, 11.4 + bob), at(2.9, -1.1, 11.3 + bob)) }
+      if (arms[0].near >= -.4) arm(arms[0]);
+      arm(arms[1]); if (s < 0) pack();
+    };
+    const dressed = () => {
+      if (s >= 0) hair();
+      for (const l of legs) { limb(l === legs[0] ? C.shade : C.skin, 1.9, l.hip, l.knee, l.foot); limb(C.ink, 2.1, l.foot, l.toe) }
+      if (arms[0].near < -.4) arm(arms[0]);
+      solid(C.dress, [[4 + bob * .6, 4.9, 6, sway * .3], [6 + bob, 4.4, 5.3], [10 + bob, 2.6, 3.5], [14.2 + bob, 1.8, 2.7]]);
+      { const [x, y] = at(0, 0, 4 + bob * .6), w = hypot(4.9 * c, 6 * s), v = hypot(1.8 * c, 2.7 * s), [, top] = at(0, 0, 14 + bob); shape(C.fold, () => { g.moveTo(x + v * .35, top); g.lineTo(x + v, top); g.lineTo(x + w, y); g.quadraticCurveTo(x + w * .8, y + 1, x + w * .42, y + 1); g.closePath() }, false) }
+      if (arms[0].near >= -.4) arm(arms[0]);
+      arm(arms[1]);
+      limb(C.shade, 2.4, at(0, 0, 13.6 + bob), at(0, 0, 15.6 + bob));
+      if (s < 0) hair();
+    };
+    const ball = R + 2.3; // the glass round her head
+    if (suit) { suited(); const [x, y] = at(0, 0, HEAD + .4 + bob); shape(C.glass, () => { g.moveTo(x + ball, y); g.arc(x, y, ball, 0, TAU) }) } else dressed();
     if (s > -.3) limb(C.skin, 1.3, at(R - 1, 0, HEAD - 1.5 + bob), at(R - .1, 0, HEAD - 1.7 + bob)); // her nose, beyond the rim only from the side
     { const [x, y] = at(0, 0, HEAD + bob); shape(C.hair, () => { g.moveTo(x + R, y); g.arc(x, y, R, 0, TAU) }) }
     if (s < .75) patch(C.shine, [[150, 48], [180, 56], [210, 48], [212, 40], [180, 47], [148, 40]]); // light on the back of her hair
     patch(C.skin, [[-58, 18], [-40, 30], [-14, 22], [10, 36], [36, 28], [58, 16], [64, -14], [46, -50], [18, -66], [-18, -66], [-46, -50], [-64, -14]]);
     for (const k of [-1, 1]) { oval(C.cheek, k * 44, -27, 12, 8); oval(C.ink, k * 27, -4, 10, 14); oval('#fff', k * 27 + 3, 1, 4, 5) }
     oval(C.lips, 0, -35, 13, 5);
+    if (suit) {
+      const [x, y] = at(0, 0, HEAD + .4 + bob);
+      solid(C.dress, [[12.6 + bob, 3.2, 3.7], [13.6 + bob, 3.2, 3.7]]);
+      parts.push({ color: '#fffffff0', w: 1.1, trace: () => g.arc(x, y, ball - 1.6, TAU * .56, TAU * .68) });
+    }
 
     g.save(); g.lineCap = g.lineJoin = 'round';
     for (const q of parts) if (q.ink) { g.beginPath(); q.trace(); g.strokeStyle = C.ink; g.lineWidth = (q.w || 0) + 1.7; g.stroke() }
@@ -76,7 +97,7 @@ const Girl = (() => {
         const on = !still() && now - moved < 200; walk.amount += ((on ? 1 : 0) - walk.amount) * min(1, dt * 9); if (!on && walk.amount < .02) walk.amount = 0;
         walk.phase = (walk.phase + dt * 1.5) % 1; walk.breath = still() ? 0 : sin(now / 1000 * 2.4);
       },
-      draw(g, x, y, size) { g.save(); g.translate(x, y); g.scale(size, size); paint(g, facing ?? TAU / 4, walk); g.restore() },
+      draw(g, x, y, size, suit) { g.save(); g.translate(x, y); g.scale(size, size); paint(g, facing ?? TAU / 4, walk, suit); g.restore() },
     };
   }
   return Object.assign(make, { paint });

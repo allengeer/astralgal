@@ -2,6 +2,7 @@
 //! the functions at the bottom expose it to a browser as WebAssembly.
 #![recursion_limit = "256"]
 pub mod daughter;
+pub mod hall;
 pub mod books;
 pub mod waves;
 pub mod custom;
@@ -307,6 +308,7 @@ impl Sim {
                 save::rebuild(w, r, &q["blocks"]);
                 Ok(Value::Null)
             }
+            "hall" => Ok(hall::draw(w)),
             "around" => Ok(sound::around(w, r, q)),
             "hear" => Ok(sound::hear(w, r, q)),
             "whereabouts" => {
@@ -396,7 +398,7 @@ fn liminal(w: &World, r: &Rules) -> Value {
     let Realm::Liminal(s) = w.her.realm else { return Value::Null };
     let l = &r.liminal[s as usize];
     let far = |k: usize| apart(&w.her.v, &l.doors[k].address);
-    json!({"name": l.name, "star": l.star, "numbers": l.dims, "address": w.her.v, "steering": w.her.steering(), "door_distances": (0..l.doors.len()).map(far).collect::<Vec<_>>(), "opens_within": r.door.2,
+    json!({"name": l.name, "star": l.star, "numbers": l.dims, "address": w.her.v, "steering": w.her.steering(), "door_distances": (0..l.doors.len()).map(far).collect::<Vec<_>>(), "opens_within": r.door.2, "inside": hall::show(w, r),
         "haze": w.her.haze.iter().map(|h| json!({"address": h.0, "distance": apart(&w.her.v, &h.0)})).collect::<Vec<_>>(), "doors_found": w.her.doors.iter().filter(|d| d.0 == s).map(|d| json!({"door": d.1, "address": l.doors[d.1 as usize].address, "distance": far(d.1 as usize)})).collect::<Vec<_>>()})
 }
 

@@ -10,6 +10,7 @@
  "creature_speed_per_T": 0.35,
  "jump_seconds": 0.8, "jump_cells": 2, "jump_again_seconds": 1,
   "her_cells_per_speed": 0.3,
+ "hall_cells_per_speed": 0.6,
  "obey_for_seconds": 30,
  "sense_seconds": 1,
  "climb_per_speed": 0.0625,
