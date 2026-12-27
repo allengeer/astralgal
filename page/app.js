@@ -38,11 +38,16 @@ const strip = document.createElement('canvas'); strip.width = N; strip.height = 
 const grid = () => new Uint8Array(core.memory.buffer, core.grid_ptr(shown), N * N * 32);
 
 const daughter = Girl({ still: () => calm.matches });
-function girl(g, x, y, s) {
+// The ship that takes her through Space: the fastest she carries, as in the core.
+const shipSpeed = Object.fromEntries(ENTITIES.ships.map(e => [e.name, e.ship.speed]));
+const shipOf = h => h.bag.filter(t => SHIPS.has(t.name)).reduce((a, t) => !a || (shipSpeed[t.name] || 1) >= (shipSpeed[a] || 1) ? t.name : a, '');
+// Daughter as she looks where she is: in orbit her ship, on ground without air her space suit. heading, for the ship, is the way it flies: 0 right, a quarter turn down.
+function girl(g, x, y, s, heading) {
+  if (hst?.her.orbit) return Ship.draw(g, x, y, s * 1.1, shipOf(hst.her), { heading, time: speed ? performance.now() / 1000 : 0, still: calm.matches || !speed });
   s *= .72;
   const as = hst?.her.worn && pic(COILART[hst.her.worn.type]); // she looks like what she wears
   if (as) { const r = Math.max(10, 15 * s); g.save(); g.fillStyle = '#fff7c9'; g.strokeStyle = '#ffd23f'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.drawImage(as, x - r * .8, y - r * .8, r * 1.6, r * 1.6); return g.restore() }
-  daughter.draw(g, x, y, s);
+  daughter.draw(g, x, y, s, !!hst && onMap(hst.her) && Ground.dry(worlds[hers].star, worlds[hers].body));
 }
 function tag(g, text, x, y, w) {
   if (g.canvas === plate || g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
