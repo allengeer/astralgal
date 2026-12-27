@@ -1,5 +1,5 @@
 // node test.mjs [picture folder]   Checks the whole program with a stand-in for Ollama. It says nothing about how good a real model is.
-import http from 'node:http'; import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { mkdtempSync } from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module';
+import http from 'node:http'; import assert from 'node:assert/strict'; import { spawn } from 'node:child_process'; import { mkdtempSync, readFileSync } from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createRequire } from 'node:module';
 const shots = process.argv[2], asked = []; let landNo = 0;
 const body = q => new Promise(ok => { let t = ''; q.on('data', d => t += d).on('end', () => ok(t && JSON.parse(t))) });
 const good = () => ({ looks: 'Low green hills round a still lake, with mist on the water every morning.', shape: ['ring', 'islands', 'lakes', 'coast'][landNo++ % 4], sea: 0.93, hills: 2, warmth: 0.4, wetness: -0.7, landmark: 'hot spring', many: ['Wolf', 'Wolf', 'Oak'], few: ['Oak', 'Bat'], food: { Plankton: 1, 'Grass and leaves': 1.2, Nectar: 0.8, Litter: 9 }, she_says: 'It smells of rain here.' });
@@ -13,6 +13,7 @@ const ollama = http.createServer(async (q, s) => {
   if (t.role === 'tool') return out('I looked, and this is what I know: ' + t.content.slice(0, 80));
   if (b.tools && /wolf/i.test(t.content)) return out('', { tool_calls: [{ function: { name: 'look_in_library', arguments: { words: 'wolf' } } }] });
   if (b.tools && /remember/i.test(t.content)) return out('', { tool_calls: [{ function: { name: 'remember', arguments: { fact: 'The lake is lovely.' } } }] });
+  if (b.format === 'json' && /teach me a waltz/.test(t.content)) return out(JSON.stringify(/Upright bass/.test(t.content) ? { say: 'I know the bass now.', steps: [], done: true } : { need: ['music', 'nonsense'] }));
   if (b.format === 'json') return out(JSON.stringify(/LOOK/.test(t.content) && /how do wolves eat/i.test(t.content) && !/answered:/.test(t.content) ? { say: 'I will ask.', steps: [{ do: 'ask an agent', agent: 'Hearth', action: 'answer', wish: 'what does a wolf eat' }] } : { say: 'Now I know.', steps: [], done: true }));
   out('Hello from the stand-in.');
 }).listen(0, '127.0.0.1');
@@ -46,10 +47,22 @@ try {
     const p = await page('/'); await p.waitForFunction(() => /1 of 17/.test(document.querySelector('#count').textContent)); await p.click('#every'); await p.waitForFunction(() => /17 of 17/.test(document.querySelector('#count').textContent) && document.querySelector('#stop').hidden, null, { timeout: 60000 });
     await p.fill('#ask', 'What does the wolf eat?'); await p.press('#ask', 'Enter'); await p.waitForFunction(() => /I looked/.test(document.querySelector('#chat').textContent)); if (shots) await p.screenshot({ path: shots + '/workshop.png', fullPage: true });
     await p.setViewportSize({ width: 390, height: 844 }); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wider than a phone'); if (shots) await p.screenshot({ path: shots + '/workshop-phone.png', fullPage: true });
-    const q = await page('/game/'); await q.waitForFunction(() => document.querySelector('#menu button'), null, { timeout: 60000 }); await q.waitForTimeout(3000);
+    const sent = [], q = await page('/game/'); q.on('request', x => { if (/api\/ask$/.test(x.url())) sent.push(JSON.parse(x.postData()).input) }); await q.waitForFunction(() => document.querySelector('#menu button'), null, { timeout: 60000 }); await q.waitForTimeout(3000);
     await q.evaluate(() => openPage('Agents')); await q.getByRole('button', { name: 'Put an antenna beside her' }).click(); await q.waitForTimeout(1500); assert(/She is near DNA antenna/.test(await q.locator('#agentbox').innerText()));
     await q.fill('#prompt', 'How do wolves eat?'); await q.click('#ask'); await q.waitForFunction(() => /Hearth answered/.test(document.querySelector('#log').textContent), null, { timeout: 30000 }); await q.waitForFunction(() => /Now I know/.test(document.querySelector('#log').textContent), null, { timeout: 30000 });
     const plan = asked.filter(x => x.format === 'json').map(x => x.messages.at(-1).content.length); console.log('characters in her planning questions:', Math.max(...plan), 'window:', Math.max(...asked.map(x => x.options.num_ctx)));
+    assert(Math.max(...plan) < 16000, 'her questions are short'); assert(!asked.some(x => /Level 6:/.test(x.messages.at(-1).content)));
+    // The page's own text, as it leaves the page: every rule has a topic or is kept, and all of it can be shortened.
+    const raw = sent.find(t => t.startsWith('You are the mind')), at = m => raw.indexOf(m), B = await import('./brief.mjs'), goals = readFileSync(new URL('./game/app.js', import.meta.url), 'utf8').match(/const GOALS = `([\s\S]*?)`;/)[1]; assert(raw, 'her question was seen');
+    const whole = { rules: raw.slice(0, at('\nYOUR COMPANION:')).trimEnd(), bond: raw.slice(at('\nYOUR COMPANION:'), at('\n\nWHERE FUND')), recipes: raw.slice(at('\n\nWHERE FUND') + 2, at('\n\nGUIDE\n')), goals, guide: JSON.parse(raw.slice(at('\n\nGUIDE\n') + 8, at('\n\nTHE CONVERSATION'))), look: JSON.parse(raw.slice(raw.lastIndexOf('\n\nLOOK\n') + 7, raw.lastIndexOf('\n\nThis is round'))) }, lives = createRequire(import.meta.url)('./game/lives.json');
+    const page1 = (say, more = '') => `${whole.rules}\n${whole.bond}\n\n${whole.recipes}\n\nGUIDE\n${JSON.stringify(whole.guide)}${more}\n\nTHE CONVERSATION BEFORE THIS\n[]\n\nYOUR COMPANION SAYS\n${say}\n\nLOOK\n${JSON.stringify(whole.look)}\n\nThis is round 1 of at most 6.`;
+    const lantern = B.brief(page1('make a Lantern'), lives).text; assert(/Lantern = Light \+ Thread; /.test(lantern)); assert(/\{"name":"Wolf"/.test(lantern)); assert(!/"Octopus"/.test(lantern)); assert(/This is round 1 of at most 6\.$/.test(lantern)); assert(/"do":"build","parts"/.test(lantern)); assert(!/Music:/.test(lantern));
+    assert(/\{"name":"Octopus"/.test(B.brief(page1('where do octopuses live, or an Octopus?'), lives).text)); assert.equal(B.brief('Write a poem'), null); assert.equal(B.brief('You are the mind of Daughter, in some new form'), null);
+    const goal = B.brief(page1('gather wood', '\n' + whole.goals), lives).text; assert(goal.includes(whole.goals.trim()), 'the rules for goals stay whole'); assert(goal.length < 24000, String(goal.length));
+    const alone = B.brief(`${whole.rules}\n${whole.bond}\n\nTHE CONVERSATION SO FAR\n[]\n\nYour companion has said nothing for a while. Use no steps.\n\nLOOK\n${JSON.stringify(whole.look)}`, lives).text; assert(!/"do":"sense"/.test(alone)); assert(/said nothing for a while/.test(alone)); assert(alone.length < 8000, String(alone.length));
+    const all = B.brief(page1('hello'), lives, ['all recipes', 'all animals', ...B.brief(page1('hello'), lives).topics]).text; for (const l of whole.rules.split('\n')) assert(all.includes(l), l.slice(0, 60)); assert(/Level 6:/.test(all));
+    // She may ask once for a rule that was left out.
+    const n = asked.length, waltz = await (await post('ask', { json: true, input: page1('teach me a waltz') })).json(); assert.equal(waltz.value.say, 'I know the bass now.'); assert.equal(asked.length, n + 2);
     if (shots) await q.screenshot({ path: shots + '/game.png' });
     // Near an edge the game takes the land made in the workshop, without asking the model. The page's own globe is given a stand-in core.
     const before = asked.length, got = await q.evaluate(async home => {

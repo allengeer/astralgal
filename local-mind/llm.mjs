@@ -54,9 +54,9 @@ export async function models(places = PLACES) {
 }
 
 // Ollama cuts a long prompt without a word if the window is too small, so the window is always made big enough here.
-// It only grows, since every change makes Ollama load the model again. It starts at the size Daughter's planning needs, so that
+// It only grows, since every change makes Ollama load the model again. It starts at the size Daughter's longest plans need, so that
 // playing causes no second load; LEAST_WINDOW=8192 saves memory when only lands are made.
-const windows = new Map(), SPARE = 2048, STEP = 8192, LEAST = +process.env.LEAST_WINDOW || 32768;
+const windows = new Map(), SPARE = 2048, STEP = 8192, LEAST = +process.env.LEAST_WINDOW || 16384;
 function windowFor(m, messages, most) {
   const need = Math.ceil(messages.reduce((n, x) => n + (x.content || '').length + JSON.stringify(x.tool_calls || '').length, 0) / 3) + SPARE, top = Math.min(most, m.context || Infinity);
   if (need > top) throw fail('prompt_too_large', `This needs a window of about ${need} tokens, and the limit is ${top}.`);

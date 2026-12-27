@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { models, chat, parse, PLACES } from './llm.mjs';
 import * as L from './lands.mjs';
 import { makeAgent, library } from './agent.mjs';
+import { brief, needs } from './brief.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), PORT = +process.env.PORT || 4664, DATA = process.env.LOCAL_MIND_DATA || path.join(here, 'data');
 const places = process.env.MODEL_URL ? [{ kind: process.env.MODEL_KIND || 'openai', name: 'Your address', url: process.env.MODEL_URL.replace(/\/$/, '') }] : PLACES;
@@ -43,6 +44,12 @@ const API = {
     if (!Array.isArray(messages) || !messages.length || !messages.every(x => ['user', 'assistant'].includes(x?.role) && typeof x.content === 'string')) throw oops('invalid_request', 'There was no question.');
     return turn(signal, async () => {
       if (b.json && typeof input === 'string' && input.startsWith(L.P.words().slice(0, 50))) { const r = await L.write(m, input, { species: L.speciesIn(input), signal, most: settings.most }); if (!r.recipe) throw oops('invalid_json', r.why); return { value: r.recipe } }
+      // Daughter's plans go out in short form. If she lacks a rule she may ask for it, once.
+      const short = b.json && !b.images && typeof input === 'string' ? brief(input, lives) : null;
+      if (short) {
+        const one = async text => parse((await chat(m, [{ role: 'user', content: text }], { json: true, signal, most: settings.most })).text), first = await one(short.text), need = needs(first, short.topics);
+        return { value: need.length ? await one(brief(input, lives, need).text) : first };
+      }
       const r = await chat(m, messages, { json: b.json, images: b.images, signal, most: settings.most }); return b.json ? { value: parse(r.text) } : { text: r.text, truncated: r.truncated };
     });
   },
