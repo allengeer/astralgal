@@ -20,4 +20,4 @@ Daughter's voice is Everly, made inside the page. Fetch her once, about 77 MB: `
 
 ## What Daughter's model is told
 
-The game writes her questions for a very large model: every rule, every recipe and every animal, about 75,000 characters. `brief.mjs` shortens them to about 9,000 to 13,000 before they reach the local model. It keeps the rules, recipes and animals that the request and the place call for, and names the rest, so that she can ask for a missing rule once. A new rule of the game that no topic in `brief.mjs` owns is always kept.
+The game writes her questions for a very large model: every rule, every recipe and every animal, about 75,000 characters. `brief.mjs` shortens them to about 9,000 to 13,000 before they reach the local model. It keeps the rules and animals that the request and the place call for; recipes she looks up, and names the rest, so that she can ask for a missing rule once. A new rule of the game that no topic in `brief.mjs` owns is always kept.

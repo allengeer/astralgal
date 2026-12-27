@@ -32,7 +32,7 @@ const TOPICS = {
   'minds that split': [/^Minds:/, /\b(minds?|split\w*|psyche)\b/i],
   'agents': [/^Agents:/, /\b(agents?|antenna\w*|web|internet|search\w*|text|e-?mail\w*|message\w*|real world|news)\b/i],
 };
-const ALL_RECIPES = 'all recipes', ALL_GUIDE = 'all animals';
+const ALL_GUIDE = 'all animals';
 const TALK = /^(You are the mind|Reply with only|"say" is|SPEAKING OF PLACES|If they only want to talk|YOUR COMPANION)/; // enough when she may only speak
 
 /** The rules every question has, the added ones for the topics wanted, and the topics left out. */
@@ -44,13 +44,12 @@ function rules(text, wanted, quiet) {
   }
   return { text: kept.join('\n').replace(/\n{3,}/g, '\n\n'), added, left: [...left] };
 }
-/** Only the recipes of things that are spoken of or carried, with the recipes of their parts. */
-function recipes(text, near) {
-  const parts = text.split('\n').map(l => { const m = l.match(/^(Level \d: )?(.*)$/); return / = |: (gather|lies)/.test(l) ? { head: m[1] || '', items: m[2].split('; ') } : { title: l } });
-  const byName = new Map(); for (const p of parts) for (const i of p.items || []) byName.set(i.split(/ = | \(legendary\)|: /)[0].trim(), [...(byName.get(i.split(/ = | \(legendary\)|: /)[0].trim()) || []), i]);
-  const take = new Set(), add = (n, deep) => { if (take.has(n) || !byName.has(n) || deep > 5) return; take.add(n); for (const i of byName.get(n)) if (i.includes(' = ')) for (const q of byName.keys()) if (names(i.slice(i.indexOf(' = ')), q)) add(q, deep + 1) };
-  for (const n of byName.keys()) if (names(near, n)) add(n, 0);
-  const out = [...take].flatMap(n => byName.get(n)); return out.length ? `HOW TO GET OR MAKE WHAT WAS SPOKEN OF\n${out.join('; ')}` : '';
+/** A long result of an earlier step in fewer words. What was cut can be looked up by its own name. */
+const shorter = v => typeof v === 'string' ? v.length > 700 ? v.slice(0, 700) + '…' : v : Array.isArray(v) ? [...v.slice(0, 24).map(shorter), ...(v.length > 24 ? [`and ${v.length - 24} more; look one up by its name`] : [])] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shorter(x)])) : v;
+/** What she carries: whole cards only for what was spoken of and what is newest, and for the rest its name, number and ids. */
+function bag(list, near) {
+  let cards = 0; const v = [...list].reverse().map(c => { const n = c?.name || c?.item; if (!n || names(near, n) || cards++ < 4) return c; return { name: n, id: c.id, ...(c.count > 1 ? { count: c.count, ids: (c.ids || []).slice(0, 4) } : {}) } }).reverse();
+  return v.length > 40 ? [`${v.length - 40} older kinds are not shown`, ...v.filter(c => names(near, c?.name || ' ')).slice(0, 10), ...v.slice(-40)] : v;
 }
 const species = s => ({ name: s.name, zone: s.zone, verbs: s.verbs, eats: s.eats, moves: s.can_move, hears_up_to_hz: s.hears_up_to_hz, iron: s.iron, ...(s.mind && !/^Unitary/.test(s.mind) ? { mind: s.mind } : {}) });
 const extras = (s, w) => ({ ...(w.has('writing patterns') ? { native_pattern: s.native_pattern } : {}), ...(w.has('programs for animals') ? { can_be_programmed: s.can_be_programmed } : {}), ...(w.has('minds that split') ? { senses: s.senses } : {}) });
@@ -70,8 +69,8 @@ export function brief(prompt, lives = {}, need = []) {
   try {
     let [front, rest] = cut(prompt, '\n\nLOOK\n', true); if (rest === null) return null;
     let end = rest.indexOf('\n'); if (end < 0) end = rest.length; const seen = JSON.parse(rest.slice(0, end)), after = rest.slice(end);
-    let [head, middle] = cut(front, '\n\nGUIDE\n'), guide = null, made = '';
-    if (middle !== null) { const n = middle.indexOf('\n'); guide = JSON.parse(middle.slice(0, n)); middle = middle.slice(n + 1).replace(/^\n+/, ''); [head, made] = cut(head, '\n\nWHERE FUNDAMENTALS COME FROM\n') } else { [head, middle] = cut(head, '\n\nTHE CONVERSATION SO FAR\n'); if (middle === null) return null; middle = 'THE CONVERSATION SO FAR\n' + middle }
+    let [head, middle] = cut(front, '\n\nGUIDE\n'), guide = null;
+    if (middle !== null) { const n = middle.indexOf('\n'); guide = JSON.parse(middle.slice(0, n)); middle = middle.slice(n + 1).replace(/^\n+/, ''); [head] = cut(head, '\n\nWHERE FUNDAMENTALS COME FROM\n') /* the recipes: the page lays out those spoken of, and she can look up the rest */ } else { [head, middle] = cut(head, '\n\nTHE CONVERSATION SO FAR\n'); if (middle === null) return null; middle = 'THE CONVERSATION SO FAR\n' + middle }
     const quiet = !guide, goals = middle.indexOf('\nTHE CONVERSATION'), spoken = goals > 0 ? middle.slice(goals) : middle; // the rules for goals name everything, so they are not read for topics
     const asks = middle.split(/\n\n(?:YOUR COMPANION SAYS|YOUR COMPANION HAS JUST SAID|REQUEST)\n/)[1]?.split('\n\nWHAT HAS HAPPENED')[0] || '', wanted = new Set(need), asked = seen.agents?.can_be_asked || [];
     for (const [k, [, words, state]] of Object.entries(TOPICS)) if (words.test(spoken) || state?.(seen)) wanted.add(k);
@@ -80,18 +79,19 @@ export function brief(prompt, lives = {}, need = []) {
     if (guide) {
       const all = wanted.has(ALL_GUIDE), cast = lives[`${seen.world}-${seen.star}-${seen.planet}`] || [], near = `${spoken}\n${JSON.stringify(seen.creatures_sensed || [])}\n${JSON.stringify(seen.body || '')}`;
       const local = guide.filter(s => cast.includes(s.name)), some = guide.filter(s => !local.includes(s) && (all || names(near, s.name))), rows = l => l.map(s => JSON.stringify(s)).join('\n');
-      const full = wanted.has(ALL_RECIPES), carried = `${spoken}\n${JSON.stringify([seen.carries, seen.things_in_reach, seen.in_her_hand, seen.materials?.can_refine_now])}`, how = full ? 'WHERE FUNDAMENTALS COME FROM\n' + made : recipes('WHERE FUNDAMENTALS COME FROM\n' + made, carried);
       if (local.length) out.push(`GUIDE (the animals and plants of this planet)\n${rows(local.map(species))}`);
       // From here on it depends on the request.
       if (r.added.length) out.push(`MORE STEPS AND RULES, FOR THIS REQUEST\n${r.added.join('\n')}`);
-      if (how) out.push(how);
       const more1 = [...local, ...some].map(s => ({ name: s.name, ...extras(s, wanted) })).filter(s => Object.keys(s).length > 1);
       if (some.length) out.push(`GUIDE, OTHER SPECIES${cast.length ? ' (they live on other planets)' : ''}\n${rows(some.map(species))}`); if (more1.length) out.push(`GUIDE, MORE ON THEM\n${rows(more1)}`);
       if (AROUND.test(asks)) out.push('They ask what is around you: use {"do":"sense"} first, unless RESULTS already have it. Then name the creatures you found, what you hear and what can be gathered here.');
-      const more = [...r.left, ...(full ? [] : [ALL_RECIPES]), ...(all ? [] : [ALL_GUIDE])];
+      const more = [...r.left, ...(all ? [] : [ALL_GUIDE])];
       if (more.length && !need.length) out.push(`RULES NOT SHOWN HERE: ${more.join('; ')}.\nIf you cannot plan this without one of them, reply only {"need":["${more[0]}"]} with up to 3 of these names, and you will be given them. Do not guess such steps.`);
       r.left = need.length ? [] : more;
     }
+    // The long results of her earlier steps, such as all genes at once, are cut.
+    middle = middle.replace(/(\nWHAT HAS HAPPENED SINCE\n|\nTHE LAST PLANS AND THEIR RESULTS\n|^FROM THE DOCUMENTATION, ON WHAT WAS SAID\n)([[{].*)/g, (all, title, json) => json.length < 5000 ? all : title + JSON.stringify(shorter(JSON.parse(json))));
+    if (Array.isArray(seen.carries)) seen.carries = bag(seen.carries, spoken);
     out.push(middle.trim(), `LOOK (what it leaves out is empty, or not needed now)\n${JSON.stringify(look(seen, wanted))}${after}`);
     return { text: out.join('\n\n'), topics: r.left };
   } catch (e) { console.warn('Her question could not be shortened, so it goes as it is:', e.message); return null }

@@ -78,27 +78,29 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   }
 
   // ---- what is drawn over the map ----
-  const small = (n, m = n) => { const c = document.createElement('canvas'); c.width = n; c.height = m; return c }, night = small(8), veil = small(N);
+  const small = (n, m = n) => { const c = document.createElement('canvas'); c.width = n; c.height = m; return c }, night = small(8), veil = small(N), faint = small(N);
   const isKnown = (x, y, d, z, p = key, k = section) => { const f = planet(p).fog[k]; return !!f && P.seen(f, sheetOf(z, d), x, y) };
-  function over(g, d, [left, top, k], w, h, Z, shown, still) {
+  function over(g, d, [left, top, k], w, h, Z, shown, still, bent = 0) {
     const p = keyOf(shown), n = shown.section, on = p === key && n === section;
-    // Night, softly from place to place: the sun stands differently at each side of a section.
-    if (on && sky && d <= 18) {
+    // Night is a light blue over the land (curve.js has the same), so that everything on it can still be seen. It comes softly from place to place: the sun stands differently at each side of a section.
+    if (!bent && on && sky && d <= 18) {
       const t = night.getContext('2d'), im = t.createImageData(8, 8), spin = P.spin(shown.number, shown.star, shown.body);
-      for (let i = 0; i < 64; i++) { const l = P.daylight(spin, sky.planet_time, P.place(at(n), i % 8 * 8 + 4, Math.floor(i / 8) * 8 + 4)); im.data.set([14, 8, 52, (1 - l) * 165], i * 4) }
+      for (let i = 0; i < 64; i++) { const l = P.daylight(spin, sky.planet_time, P.place(at(n), i % 8 * 8 + 4, Math.floor(i / 8) * 8 + 4)); im.data.set([62, 56, 150, (1 - l) * 88], i * 4) }
       t.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(night, left, top, N * k, N * k);
     }
     const id = [p, n, d, shown.index].join(); if (id !== mistKey) {
       const t = veil.getContext('2d'), im = t.createImageData(N, N); mistKey = id; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) im.data.set([...MIST, isKnown(x, y, d, Z[(d * N + y) * N + x], p, n) ? 0 : 255], (y * N + x) * 4); t.putImageData(im, 0, 0);
     }
     g.imageSmoothingEnabled = true; g.drawImage(veil, left, top, N * k, N * k);
+    // Bent into the sphere, the mist thins to the faint land the globe shows; what lies there stays hidden.
+    if (bent) { const f = faint.getContext('2d'); f.globalCompositeOperation = 'copy'; f.drawImage(above(shown), 0, 0); f.globalCompositeOperation = 'destination-in'; f.drawImage(veil, 0, 0); g.globalAlpha = bent; g.drawImage(faint, left, top, N * k, N * k); g.globalAlpha = 1 }
     if (on && sky?.on_the_map && d <= 18) {
-      sheet(g, w, h, still);
-      for (const [age, q] of sky.bolts) WEATHER.lightning(g, left + q[0] * k, top + q[1] * k, age + (performance.now() - skyAt) / 1000, { height: 260 });
+      if (bent < 1) sheet(g, w, h, still, (1 - bent) * .5); // at half strength, so that the uncovered land stays bright
+      if (bent < .5) for (const [age, q] of sky.bolts) WEATHER.lightning(g, left + q[0] * k, top + q[1] * k, age + (performance.now() - skyAt) / 1000, { height: 260 });
     }
   }
-  function sheet(g, width, height, still) {
-    const time = performance.now() / 1000, c = sky.changed; if (c < 1 && sky.was !== sky.weather) WEATHER.draw(g, sky.was, { width, height, time, amount: 1 - c, still }); WEATHER.draw(g, sky.weather, { width, height, time, amount: sky.was === sky.weather ? 1 : c, still });
+  function sheet(g, width, height, still, all = 1) {
+    const time = performance.now() / 1000, c = sky.changed; if (c < 1 && sky.was !== sky.weather) WEATHER.draw(g, sky.was, { width, height, time, amount: (1 - c) * all, still }); WEATHER.draw(g, sky.weather, { width, height, time, amount: (sky.was === sky.weather ? 1 : c) * all, still });
   }
   // The same weather in her own view, in the one color she sees.
   const seen = small(160);
@@ -132,6 +134,13 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
       }
     }
     return tex;
+  }
+  // One land as it looks from above, for the map when it bends into the sphere.
+  const top = small(N);
+  function above(shown) {
+    const tex = paint(keyOf(shown)), { col, row } = at(shown.section), t = top.getContext('2d'), im = t.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = ((row * N + y) * TW + col * N + x) * 3; im.data.set([tex[o], tex[o + 1], tex[o + 2], 255], (y * N + x) * 4) }
+    t.putImageData(im, 0, 0); return top;
   }
   // Which way each dot of the disc faces.
   const discs = new Map();
@@ -224,5 +233,5 @@ window.Globe = ({ life, call, sample, plan, wrote, notice, may }) => {
   const clear = () => { epoch++; planets.clear(); dirty.clear(); asked.clear(); mistKey = ''; last = null; key = '' };
   const changed = () => { const all = [...dirty]; dirty.clear(); return all };
   const words = k => { const { col, row } = at(k), e = (col + 3) % 6 - 3, s = row - 1, n = v => ['', 'one', 'two', 'three'][Math.abs(v)]; return [e && `${n(e)} ${e > 0 ? 'east' : 'west'}`, s && `one ${s > 0 ? 'south' : 'north'}`].filter(Boolean).join(', ') || 'the first land' };
-  return { tick, scouts, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, mini, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || !!planet(keyOf(s)).sections[k] };
+  return { tick, scouts, over, isKnown: (x, y, d, z, shown) => isKnown(Math.floor(x), Math.floor(y), d, z, keyOf(shown), shown.section), inEyes, small: small_globe, mini, above, texture: s => paint(keyOf(s)), sun: s => keyOf(s) === key && sky ? sunAt(s) : null, pick, turned: () => [ball.lon, ball.lat], text, read, clear, changed, again: p => dirty.add(p), whole, words, get sky() { return sky }, recipe: s => planet(keyOf(s)).sections[s.section]?.recipe, count: s => 1 + Object.keys(planet(keyOf(s)).sections).length, has: (s, k) => k === HOME || !!planet(keyOf(s)).sections[k] };
 };

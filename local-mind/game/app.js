@@ -37,20 +37,15 @@ const tile = document.createElement('canvas'); tile.width = N; tile.height = N;
 const strip = document.createElement('canvas'); strip.width = N; strip.height = 24;
 const grid = () => new Uint8Array(core.memory.buffer, core.grid_ptr(shown), N * N * 32);
 
+const daughter = Girl({ still: () => calm.matches });
 function girl(g, x, y, s) {
   s *= .72;
   const as = hst?.her.worn && pic(COILART[hst.her.worn.type]); // she looks like what she wears
   if (as) { const r = Math.max(10, 15 * s); g.save(); g.fillStyle = '#fff7c9'; g.strokeStyle = '#ffd23f'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.drawImage(as, x - r * .8, y - r * .8, r * 1.6, r * 1.6); return g.restore() }
-  g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 1.6; g.lineCap = 'round'; g.lineJoin = 'round';
-  g.strokeStyle = '#1b0d0a';
-  g.beginPath(); g.moveTo(-2, 7); g.lineTo(-2, 12); g.moveTo(2, 7); g.lineTo(2, 12); g.moveTo(-3, -1); g.lineTo(-7, 3); g.moveTo(3, -1); g.lineTo(7, 3); g.stroke();
-  g.fillStyle = '#e3262e'; g.beginPath(); g.moveTo(-2.5, -3); g.lineTo(2.5, -3); g.lineTo(6, 8); g.lineTo(-6, 8); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#3a1c12'; g.beginPath(); g.arc(0, -8, 6, 0, 7); g.fill(); g.fillRect(-6, -8, 3, 8); g.fillRect(3, -8, 3, 8);
-  g.fillStyle = '#f0b48c'; g.beginPath(); g.arc(0, -7, 4.3, 0, 7); g.fill();
-  g.restore();
+  daughter.draw(g, x, y, s);
 }
 function tag(g, text, x, y, w) {
-  if (g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
+  if (g.canvas === plate || g.canvas.id === 'main' && document.body.classList.contains('eyes')) return;
   g.font = '600 14px "Hanken Grotesk",sans-serif'; const m = g.measureText(text).width;
   y = Math.max(15, y); x = Math.max(4, Math.min(w - m - 4 - (view === 'Map' && y < 165 ? 56 : 0), x)); // clear of the zoom buttons
   g.fillStyle = '#fffdf8f2'; g.beginPath(); g.roundRect(x - 8, y - 15, m + 16, 22, 11); g.fill(); g.fillStyle = '#231834'; g.fillText(text, x, y);
@@ -69,11 +64,17 @@ const X = v => box[0] + v * box[2], Y = v => box[1] + v * box[2];
 const cellAt = (x, y) => [x - box[0], y - box[1]].map(v => Math.max(0, Math.min(N - 1, Math.floor(v / box[2]))));
 // At zoom 1 the world fills the longer side of its box. Her first-person view covers one corner, so the map can slide that much further.
 let wide = 1, tallest = 1;
-const least = () => 1, cellAtZoom = z => Math.max(wide, tallest) / N * z;
+// Below zoom 1 the map is drawn on a sheet, and curve.js bends the sheet into the planet's sphere.
+const curve = window.Curve?.() || null, plate = document.createElement('canvas'), curved = () => cam.z < 1; let sheetAt = 0, sheetFor = '';
+const corner = () => { const n = placeOf().section; return [n % 6 * 60, 90 - Math.floor(n / 6) * 60] }, DEG = 60 / N;
+const least = () => curve && !curve.dead ? Math.min(.9, .3 * Math.min(wide, tallest) * DEG * Math.PI / 180 * N / Math.max(wide, tallest)) : 1, cellAtZoom = z => Math.max(wide, tallest) / N * z;
 const EDGE = 7; // cells of mist shown past the edge of a land, so that she never stands against the frame
 const clampCam = c => {
-  c.z = Math.max(least(), Math.min(MOST, c.z)); const k = cellAtZoom(c.z), hx = wide / 2 / k, hy = tallest / 2 / k, eye = 0;
-  c.x = hx * 2 >= N ? hx : Math.max(hx - EDGE, Math.min(N - hx + eye + EDGE, c.x)); c.y = hy * 2 >= N ? hy : Math.max(hy - EDGE, Math.min(N - hy + eye + EDGE, c.y));
+  c.z = Math.max(least(), Math.min(MOST, c.z)); const k = cellAtZoom(Math.max(1, c.z)), hx = wide / 2 / k, hy = tallest / 2 / k;
+  const ends = h => h * 2 >= N ? [h, h] : [Math.min(32, h - EDGE), Math.max(32, N - h + EDGE)]; let [x0, x1] = ends(hx), [y0, y1] = ends(hy);
+  // Once it is bent all the way it can be turned to any side. On the way back in it slides home to this land.
+  if (c.z < 1) { const u = curve.bend(c.z) ** 2, north = (corner()[1] - 85) / DEG; if (c.x > 32 + 3 * N) c.x -= 6 * N; if (c.x < 32 - 3 * N) c.x += 6 * N; const mix = (a, b) => a + (b - a) * u; x0 = mix(x0, 32 - 3 * N); x1 = mix(x1, 32 + 3 * N); y0 = mix(y0, north); y1 = mix(y1, north + 170 / DEG) }
+  c.x = Math.max(x0, Math.min(x1, c.x)); c.y = Math.max(y0, Math.min(y1, c.y));
 };
 const onMap = h => h.here && h.zone && !h.orbit && !h.liminal;
 const creature = id => { for (let i = 0; i < packN; i++) if (pack[i * STRIDE] === id) return pack.subarray(i * STRIDE, i * STRIDE + STRIDE); return null };
@@ -82,16 +83,25 @@ function moveCam() {
   if (track && (!t || t[11])) track = null;
   if (track) { [want.x, want.y] = [t[2], t[3]]; $('depth').value = Math.floor(t[4]) }
   else if ($('follow').checked && onMap(st.her)) [want.x, want.y] = st.her.p;
-  clampCam(want);
+  clampCam(want); if (cam.z < 1 && Math.abs(want.x - cam.x) > 3 * N) cam.x += Math.sign(want.x - cam.x) * 6 * N;
   for (const k of ['x', 'y', 'z']) { cam[k] += (want[k] - cam[k]) * (calm.matches ? 1 : .22); if (Math.abs(want[k] - cam[k]) < .002) cam[k] = want[k] }
   clampCam(cam); frameBox();
 }
-const frameBox = () => { const k = cellAtZoom(cam.z); box = [wide / 2 - cam.x * k, tallest / 2 - cam.y * k, k] };
+const frameBox = () => {
+  const k = cellAtZoom(cam.z); if (!curved()) return box = [wide / 2 - cam.x * k, tallest / 2 - cam.y * k, k];
+  const [lon, lat] = corner(); box = [0, 0, cellAtZoom(1)]; curve.set({ w: wide, h: tallest, z: cam.z, k, lon: lon + cam.x * DEG, lat: lat - cam.y * DEG });
+};
+// A point of the screen on the map as it is drawn: the same point while it is flat, the point of the sheet when it is bent, or null off this land.
+const cellUnder = (x, y) => { if (!curved()) return [(x - box[0]) / box[2], (y - box[1]) / box[2]]; const at = curve.under(x, y), [lon, lat] = corner(); return at && [((at[0] - lon + 150) % 360 + 360) % 360 / DEG - 150 / DEG, (lat - at[1]) / DEG] };
+const flat = (x, y) => { if (!curved()) return [x, y]; const c = cellUnder(x, y); return c && c.every(v => v >= 0 && v < N) ? c.map(v => v * box[2]) : null };
+const onScreen = p => { if (!curved()) return [X(p[0]), Y(p[1]), 1]; const [lon, lat] = corner(); return curve.place(lon + p[0] * DEG, lat - p[1] * DEG) };
+const landUnder = (x, y) => { const at = curved() && curve.under(x, y); return at ? Math.max(0, Math.min(2, Math.floor((90 - at[1]) / 60))) * 6 + Math.floor(at[0] / 60) % 6 : null };
 // Zoom, keeping the cell under (x, y) where it is. What is followed stays followed if it is near.
 function zoomAt(f, x, y) {
-  const at = [(x - box[0]) / box[2], (y - box[1]) / box[2]], t = track ? creature(track)?.subarray(2, 4) : $('follow').checked && onMap(st.her) ? st.her.p : null;
-  want.z = Math.max(least(), Math.min(MOST, cam.z * f)); const k = cellAtZoom(want.z);
-  if (!t || Math.hypot(t[0] - at[0], t[1] - at[1]) > 4) { loose(); want.x = at[0] + (wide / 2 - x) / k; want.y = at[1] + (tallest / 2 - y) / k }
+  const from = [cam.x, cam.y], at = cellUnder(x, y), t = track ? creature(track)?.subarray(2, 4) : $('follow').checked && onMap(st.her) ? st.her.p : null;
+  want.z = Math.max(least(), Math.min(MOST, cam.z * f)); const by = want.z / cam.z;
+  // Going out to the sphere it keeps its middle, and coming back it keeps to whom it follows; otherwise the point under the pointer stays.
+  if (at && !(want.z < 1 && by <= 1) && !(t && cam.z < 1) && (!t || Math.hypot(t[0] - at[0], t[1] - at[1]) > 4)) { loose(); want.x = at[0] + (from[0] - at[0]) / by; want.y = at[1] + (from[1] - at[1]) / by }
   clampCam(want); Object.assign(cam, want); frameBox();
 }
 const zoomBy = f => { want.z = Math.max(least(), Math.min(MOST, want.z * f)) };
@@ -146,11 +156,13 @@ function miniGlobe(s, h, w) {
 new ResizeObserver(() => { const n = $('look').offsetHeight; if (n) document.body.style.setProperty('--look', n + 'px') }).observe($('look')); // it stands on top of the buttons that turn her head
 $('orbgo').onclick = () => { if ($('mapopts').hidden) $('mapgo').click(); $('globe').scrollIntoView({ block: 'center' }) };
 $('globe').onclick = e => {
-  const r = $('globe').getBoundingClientRect(), k = globe.pick(e.clientX - r.left, e.clientY - r.top, r.width, r.height), w = herPlace(), s = globe.sky; if (k === null) return; if (shown !== hers) return line('Look at the map she is on first.', 'no');
+  const r = $('globe').getBoundingClientRect(), k = globe.pick(e.clientX - r.left, e.clientY - r.top, r.width, r.height); if (k !== null) toLand(k) };
+function toLand(k) {
+  const w = herPlace(), s = globe.sky; if (shown !== hers) return line('Look at the map she is on first.', 'no');
   if (k === w.section) return; if (!globe.has(w, k)) return line('Nobody knows that land yet. It is found when she comes near its edge.', 'no'); if (taken()) return line('She is busy with a plan.', 'no');
   if (hst.her.orbit) return direct([{ do: 'come down', section: k }]);
   const i = s?.beside.indexOf(k) ?? -1; if (i < 0) return line('That land is not next to hers. She can walk there one land at a time, or come down on it from a low orbit.', 'no'); direct([{ do: 'cross', toward: ['west', 'east', 'north', 'south'][i] }]);
-};
+}
 function landmark(g, k, d) { // the landmark of this land
   const s = globe.sky, m = shown === hers && s?.landmark; if (!m || Math.abs(m.p[2] - .5 - d) > 3) return; const name = cap(m.name), i = pic(name), q = Math.max(26, k * 3), x = X(m.p[0]), y = Y(m.p[1]);
   if (i) g.drawImage(i, x - q / 2, y - q * .7, q, q); hits.push([x, y - q * .2, 'm', -2, q / 3, name]);
@@ -173,14 +185,20 @@ function ground(Z, d) {
   g.putImageData(im, 0, 0); if (grounds.size > 40) grounds.delete(grounds.keys().next().value); grounds.set(sum, c); return c;
 }
 function drawMap() {
-  const [g, w, tall] = canvas('main'); wide = w; tallest = tall; moveCam(); g.fillStyle = '#e4deea'; g.fillRect(0, 0, w, tall);
+  const main = canvas('main'); let [g, w, tall] = main; wide = w; tallest = tall; moveCam();
+  const round = curved(), bent = round ? curve.bend(cam.z) : 0;
+  if (round) { // the whole land goes on the sheet, some fifteen times a second
+    const now = performance.now(), key = [shown, st.section, $('depth').value, picked, kind].join(); if (now - sheetAt < 66 && key === sheetFor) return planetView(main, false); sheetAt = now; sheetFor = key;
+    w = tall = N * box[2]; const S = Math.min(2048, Math.round(w * Math.min(2, devicePixelRatio || 1))); if (plate.width !== S) plate.width = plate.height = S; g = plate.getContext('2d'); g.setTransform(S / w, 0, 0, S / w, 0, 0);
+  }
+  g.fillStyle = '#e4deea'; g.fillRect(0, 0, w, tall);
   const k = box[2], d = +$('depth').value, Z = grid(), hz = +$('chan').value, close = k >= 13;
   const t = tile.getContext('2d'), im = t.createImageData(N, N), f = $('field').checked || CALM.signals() ? new Float32Array(core.memory.buffer, core.field(shown, hz, d), N * N) : null;
   const G = f ? grid() : Z;
   for (let i = 0; i < N * N; i++) {
     if (f) im.data.set([122, 60, 205, Math.min(1, Math.log1p(f[i]) / 3.2) * 190], i * 4);
   }
-  t.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(ground(Z, d), X(0), Y(0), N * k, N * k); if (f) g.drawImage(tile, X(0), Y(0), N * k, N * k);
+  t.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(ground(Z, d), X(0), Y(0), N * k, N * k); if (round) { g.globalAlpha = bent; g.drawImage(globe.above(placeOf()), 0, 0, w, tall); g.globalAlpha = 1 } if (f) g.drawImage(tile, X(0), Y(0), N * k, N * k);
   hits = []; g.imageSmoothingEnabled = true;
   const clockNow = performance.now(), tick2 = calm.matches ? 0 : clockNow / 1000; if (beasts.size > packN * 2 + 60) for (const [id, b] of beasts) if (clockNow - b.seen > 5000) beasts.delete(id);
   if (trailOf === picked && trail.length > 1) for (let i = 1; i < trail.length; i++) { g.globalAlpha = i / trail.length * .8; g.strokeStyle = '#1b0d0a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(trail[i - 1][0]), Y(trail[i - 1][1])); g.lineTo(X(trail[i][0]), Y(trail[i][1])); g.stroke() }
@@ -211,7 +229,7 @@ function drawMap() {
     g.globalAlpha = Math.max(.35, 1 / st.signals.length); ring(g, x, y, first * k, c, 2); if (last) ring(g, x, y, last * k, c, 1);
     g.globalAlpha = 1;
   }
-  globe.over(g, d, box, w, tall, grid(), placeOf(), calm.matches);
+  globe.over(g, d, box, w, tall, grid(), placeOf(), calm.matches, bent);
   g.strokeStyle = '#8f6bb0'; g.lineWidth = 1; g.setLineDash([3, 5]); g.strokeRect(X(0), Y(0), N * k, N * k); g.setLineDash([]);
   hits = hits.filter(q => { const x = (q[0] - box[0]) / k, y = (q[1] - box[1]) / k; return x < 0 || y < 0 || x >= N || y >= N || !misty(x, y, d) }); coilsOnMap(g, w, d, k);
   const h = st.her;
@@ -223,8 +241,8 @@ function drawMap() {
     const up = hopping(); // off the ground, with her shadow left on it
     if (up) { g.fillStyle = '#23183438'; g.beginPath(); g.ellipse(x, y + 9 * size * .72, 6 * size * .72, 2.5 * size * .72, 0, 0, 7); g.fill() }
     // Which way she faces: an arrowhead just outside her.
-    { const r = 13 * size * .72 + 3; g.save(); g.translate(x, y); g.rotate(yaw); g.fillStyle = '#e3262e'; g.strokeStyle = '#fffdf8'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r + 8, 0); g.lineTo(r, -5.5); g.lineTo(r + 2.5, 0); g.lineTo(r, 5.5); g.closePath(); g.stroke(); g.fill(); g.restore() }
-    girl(g, x, y - up * Math.max(10, k * .7), size); g.globalAlpha = 1;
+    if (!round) { const r = 13 * size * .72 + 3; g.save(); g.translate(x, y); g.rotate(yaw); g.fillStyle = '#e3262e'; g.strokeStyle = '#fffdf8'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(r + 8, 0); g.lineTo(r, -5.5); g.lineTo(r + 2.5, 0); g.lineTo(r, 5.5); g.closePath(); g.stroke(); g.fill(); g.restore() }
+    if (!round) girl(g, x, y - up * Math.max(10, k * .7), size); g.globalAlpha = 1;
     if (drop) {
       const onto = hitAt(...drop), c = cellAt(...drop); g.strokeStyle = '#e3262e'; g.lineWidth = 3; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(x, y); g.lineTo(...drop); g.stroke(); g.setLineDash([]);
       if (onto) ring(g, onto[0], onto[1], (onto[4] || 5) + 8, '#e3262e', 3); else { g.lineWidth = 2; g.strokeRect(X(c[0]), Y(c[1]), k, k) }
@@ -234,29 +252,38 @@ function drawMap() {
     }
   }
   if (spot && spot[2] === d) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(X(spot[0]), Y(spot[1]), k, k); g.strokeStyle = '#1b0d0a'; g.lineWidth = 2; g.strokeRect(X(spot[0]), Y(spot[1]), k, k) }
-  if (!drop) point(g, w);
-  $('zin').disabled = want.z >= MOST; $('zout').disabled = $('zall').disabled = want.z <= least() + .001;
+  if (round) planetView(main, true); else if (!drop) point(g, w);
+  $('zin').disabled = want.z >= MOST; $('zout').disabled = $('zplanet').disabled = want.z <= least() + .001; $('zplanet').hidden = !curve; $('zall').disabled = want.z === 1;
   $('main').style.touchAction = 'none';
   drawSide(d);
 }
+// The sheet bent into the sphere, with Daughter and the labels over it.
+function planetView([g, w, tall], fresh) {
+  curve.draw(g, { sheet: plate, fresh, box: corner(), tex: globe.texture(placeOf()), sun: +$('depth').value <= 18 || curve.bend(cam.z) > .5 ? globe.sun(placeOf()) : null });
+  const h = st.her, p = onMap(h) && onScreen(h.p), c = picked && creature(picked), q = c && !c[11] && onScreen([c[2], c[3]]);
+  if (q) { ring(g, q[0], q[1], 9, '#ffffff', 2); tag(g, SPECIES.species[c[1]].name, q[0] + 14, q[1] + 4, w) }
+  if (p) { ring(g, p[0], p[1], 15, '#ffd23f', 2.5); girl(g, p[0], p[1], 1) }
+  if (!drop) point(g, w);
+}
 const ZONES = ['Space', 'Thin air', 'Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark', 'Rock', 'Portal', 'Block'];
 // The creature nearest to a place on the picture, if one is within reach of a finger.
-function hitAt(x, y, among = hits) { let best = null, far = 1e9; for (const h of among) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(14, h[4] || 0) && d < far) { far = d; best = h } } return best }
-const nearHer = (x, y) => view === 'Map' && shown === hers && onMap(st.her) && Math.hypot(X(st.her.p[0]) - x, Y(st.her.p[1]) - y) < Math.max(18, box[2]);
+function hitAt(x, y, among = hits) { let best = null, far = 1e9; for (const h of among) { const d = Math.hypot(h[0] - x, h[1] - y); if (d < Math.max(curved() ? 14 / cam.z : 14, h[4] || 0) && d < far) { far = d; best = h } } return best }
+const nearHer = (x, y) => view === 'Map' && shown === hers && onMap(st.her) && (p => p && Math.hypot(p[0] - x, p[1] - y) < Math.max(18, curved() ? 0 : box[2]))(onScreen(st.her.p));
 // What the mouse points at, said in a label.
 let told = [0, 0, ''];
 function point(g, w) {
   const c = $('main'); if (!mouse) return;
-  const [x, y] = mouse, h = hitAt(x, y), her = nearHer(x, y) && !st.her.body;
+  const [x, y] = mouse, on = view === 'Map' ? flat(x, y) : [x, y], h = on && hitAt(...on), her = nearHer(x, y) && !st.her.body;
   c.style.cursor = her ? 'grab' : h ? 'pointer' : pan?.moved ? 'grabbing' : '';
-  if (her) return tag(g, planning ? 'Daughter, busy' : 'Daughter: drag her somewhere', x + 14, y - 10, w);
+  if (her) return tag(g, planning ? 'Daughter, busy' : curved() ? 'Daughter' : 'Daughter: drag her somewhere', x + 14, y - 10, w);
+  if (!on) { const n = landUnder(x, y); if (n !== null && !pan?.moved) { const known = globe.has(placeOf(), n); c.style.cursor = 'pointer'; tag(g, known ? `The land ${globe.words(n)}` : 'Unknown land', x + 14, y - 10, w) } return }
   if (h && h[3] < 0) return tag(g, h[5], x + 14, y - 10, w);
   if (h) {
     if (told[0] !== h[2] || performance.now() > told[1]) try { const q = call({ op: 'inspect', world: shown, id: h[2] }); told = [h[2], performance.now() + 250, `${q.species} ${q.id}: energy ${Math.round(q.energy.now)} of ${q.energy.full}, iron ${q.iron} of ${q.iron_full}`] } catch { return }
-    if (h[2] !== picked && view === 'Map') ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2);
+    if (h[2] !== picked && view === 'Map' && !curved()) ring(g, h[0], h[1], (h[4] || 5) + 5, '#fff', 2);
     return tag(g, told[2], x + 14, y - 10, w);
   }
-  if (view !== 'Map' || pan?.moved) return;
+  if (view !== 'Map' || pan?.moved || curved()) return;
   const q = cellAt(x, y), z = grid()[(+$('depth').value * N + q[1]) * N + q[0]];
   g.strokeStyle = '#ffffffa0'; g.lineWidth = 1.5; g.strokeRect(X(q[0]), Y(q[1]), box[2], box[2]);
 }
@@ -325,7 +352,7 @@ function drawSide(d) {
   t.putImageData(im, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(strip, 0, 0, w, h);
   const k = h / 24;
   each(c => { if (c[11] || (c[0] !== picked && Math.abs(c[3] - y) > 4) || misty(c[2], c[3], c[4])) return; if (c[0] === picked) ring(g, c[2] * w / N, (c[4] - 8) * k, 5, '#fff', 2); g.fillStyle = klass(c[1])[1]; g.beginPath(); g.arc(c[2] * w / N, (c[4] - 8) * k, 2.4, 0, 7); g.fill() });
-  const half = N / 2 / cam.z; g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(Math.max(1, (cam.x - half) * w / N), (d - 8) * k, Math.min(w - 2, half * 2 * w / N), k);
+  const half = N / 2 / Math.max(1, cam.z); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(Math.max(1, (cam.x - half) * w / N), (d - 8) * k, Math.min(w - 2, half * 2 * w / N), k);
   if (st.her.here && !st.her.orbit && st.her.zone) girl(g, st.her.p[0] * w / N, (st.her.p[2] - 8) * k, .8);
 }
 
@@ -595,7 +622,7 @@ function forward() {
 function draw() {
   named = new Map();
   portalsHere(); packN = core.view(shown); pack = new Float32Array(core.memory.buffer, core.view_ptr(), packN * STRIDE).slice(); // a copy, because the core's memory can move
-  drawEyes();
+  drawEyes(); if (lastP) daughter.tick(performance.now(), yaw, new Float32Array(core.memory.buffer, core.her_ptr(hers), 2), hers + lastP[3]);
   if (view === 'Map') drawMap(); else if (view === 'Space') drawSpace(); else drawLiminal();
 }
 
@@ -655,7 +682,7 @@ function refresh() {
   const c = picked && creature(picked);
   if (trailOf !== picked) { trailOf = picked; trail = [] }
   if (c && !c[11]) { const e = trail[trail.length - 1]; if (!e || Math.hypot(e[0] - c[2], e[1] - c[3]) > .3) trail.push([c[2], c[3]]); if (trail.length > 90) trail.shift() }
-  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
+  globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ round: view === 'Map' && curved() && !curve.under(130, 70), mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
 }
 const where = z => ({ Shore: 'on the shore', Treetops: 'in the treetops', Land: 'on land', 'Deep dark': 'in the deep dark', Sea: 'in the sea' })[z] || 'in ' + z.toLowerCase();
 const guideOf = id => { try { return call({ op: 'inspect', world: hers, id }).species } catch { return null } };
@@ -688,6 +715,7 @@ function actions() {
       for (const v of q.verbs) out.push(button(`Ask it: ${v}`, () => direct([{ do: 'command', verb: v, channel: Math.min(+$('chan').value, q.hears_up_to_hz), to: q.id }]), busyNow));
     }
     if (near && !c[11] && h.body !== picked && programs.can(q.species)) out.push(button('Program it', () => { openPage('Programs'); programs.begin(q.id) }));
+    out.push(button('Its mind', () => { openPage('Minds'); psyches.begin(q.id) }));
     if (!c[11]) { const b = button('Keep it in view', () => { const on = track !== q.id; loose(); if (on) { track = q.id; want.z = Math.max(want.z, 3) } }); b.setAttribute('aria-pressed', track === q.id); out.push(b) }
     out.push(button(`Look up the ${it}`, () => lookUp(it)));
   } else if (spot) {
@@ -711,7 +739,9 @@ const clear = () => { picked = spot = track = thing = null; clearText() };
 
 // ---- what she can do now, as buttons: her body's own verbs first ----
 const FAMILY = Object.fromEntries(Object.entries(SPECIES.verbs).map(([code, v]) => [v, code[0]]));
+const COMMANDS = { Collect: 'gather what is within reach', Seek: 'look for who is near', Take: 'pick up what lies here', Put: 'put down the last thing she took', Stalk: 'creep up on the nearest creature', Track: 'follow the nearest creature', Trap: 'hold what is within reach for 10 s', Charge: 'run at the nearest creature and stun it', Attack: 'strike what is within reach, for one iron' };
 function effect(v, space) {
+  if (COMMANDS[v]) return COMMANDS[v];
   const up = ['Rise', 'Climb'].includes(v);
   return { A: 'sense what is near', C: 'call its own kind', G: 'hold fast for 10 s' }[FAMILY[v]] || (space ? (up || v === 'Sail' || v === 'Fly' ? 'climb 8 higher' : 'hold this orbit') : v === 'Dive' ? 'dash down' : up ? 'dash up' : 'dash the way she faces');
 }
@@ -809,7 +839,7 @@ function chooseCell(x, y) {
 // An animal's mind: which part of it leads, what it is doing, and what was said in it.
 const mindOf = name => { const id = Object.keys(WORLD.psyche.of_species).find(k => WORLD.psyche.of_species[k].includes(name)); return id && WORLD.psyche.psyches.find(m => m.id === id) };
 function mindView(s) {
-  const m = WORLD.psyche.psyches.find(m => m.id === s.id), out = [el('h3', s.mind)];
+  const m = psyches.find(s.id), out = [el('h3', s.mind)];
   if (s.segments < 2) return out.concat(el('p', 'One awareness that never splits.'));
   out.push(el('p', s.whole ? `Still whole. It can split into ${m ? m.segments.length : s.segments}: ${m ? m.segments.map(x => x.name).join(', ') : ''}.` : `Split. ${s.lead} leads now.${s.times_killed ? ` It has been killed ${s.times_killed === 1 ? 'once' : s.times_killed + ' times'} and got up again.` : ''}`));
   if (!s.whole) { const r = el('div', null, 'segs'); r.append(...s.awake.map(n => { const x = el('span', n, 'chip' + (n === s.lead ? ' leads' : '')), g = m?.segments.find(q => q.name === n); if (g?.what) x.title = g.what; return x })); out.push(r) }
@@ -885,12 +915,12 @@ function ask4(c, a) { // the choices an action needs, and the step they make
 }
 const sameParts = (a, b) => [...a].sort().join() === [...b].sort().join();
 function bag() {
-  making.draw(); agents.draw(); const h = hst.her, mats = h.materials, key = JSON.stringify([mats, h.can_gather_here, !!h.mother, h.energy.now >= 50, bonded, micState === 'checking', spot, h.places_used, h.bag, h.hand, !!h.worn, h.in_reach, held, joining, sight.nose(), taken(), h.boosts.map(b => b.what), h.task]);
+  making.draw(); agents.draw(); const h = hst.her, mats = h.materials, key = JSON.stringify([mats, h.can_gather_here, !!h.mother, h.energy.now >= 50, bonded, micState === 'checking', spot, h.bag, h.hand, !!h.worn, h.in_reach, held, joining, sight.nose(), taken(), h.boosts.map(b => b.what), h.task]);
   if (key === shownBag) return;
   if (document.activeElement?.closest?.('#bagcard') && /SELECT|INPUT/.test(document.activeElement.tagName) && $('bagcard').dataset.held === String(held)) return; // not while someone is choosing
   shownBag = key; if (held !== null && !h.bag.some(t => t.id === held) && !mats.carried.some(m => m[0] === held)) held = null;
   if (joining) joining = joining.filter(id => h.bag.some(t => t.id === id));
-  $('bagn').textContent = `${h.places_used} of her ${h.places} places are full.${h.bag.length ? '' : ' Click a dark circle on the grid to send her to take a thing. 36 of the 64 fundamentals lie about on every map. She gathers the others from animals, trees, rock and water.'}${h.task ? ` Her task is to find the ${h.task.toLowerCase()}.` : ''}`;
+  $('bagn').textContent = `${h.bag.length ? `She carries ${h.bag.length} thing${h.bag.length > 1 ? 's' : ''}. There is no limit.` : 'She can carry as much as she likes.'}${h.bag.length ? '' : ' Click a dark circle on the grid to send her to take a thing. 36 of the 64 fundamentals lie about on every map. She gathers the others from animals, trees, rock and water.'}${h.task ? ` Her task is to find the ${h.task.toLowerCase()}.` : ''}`;
   $('bag').replaceChildren(...h.bag.map(t => {
     const b = el('button', null, 'slot'), on = joining ? joining.includes(t.id) : held === t.id; b.append(...shown_as(t).slice(0, 1), el('span', t.name)); const eat = sight.edible(t.name); if (eat) { b.firstChild.classList.add('edible'); b.firstChild.style.setProperty('--e', eat) } b.append( el('small', t.book ? 'Book' : t.uses_left === null ? '∞' : `${t.uses_left}`)); if (t.status) b.dataset.rank = t.status;
     const inHand = h.hand?.id === t.id; if (inHand) b.append(el('i', 'In hand')); b.title = t.name; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${t.name}, ${t.uses_left === null ? 'never wears out' : t.uses_left + ' uses left'}${inHand ? ', in her hand' : ''}`);
@@ -993,7 +1023,7 @@ function keep() {
   if (now !== keep.was) { const first = !keep.was; keep.was = now; if (!first && !soon) { soon = true; setTimeout(() => { soon = false; save(true) }, 500) } }
 }
 async function back(docs, one) {
-  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
+  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, psychesWas = docs.some(x => x.id === 'psyches') ? await KEEP.text(docs, 'psyches') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
   for (const x of docs) if (/^map-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) maps.push([x.id, t]) }
   for (const x of docs) if (/^planet-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) lands.push([x.id.slice(7), t]) }
   for (const x of docs) if (x.id.startsWith('blocks-')) oldBlocks.set(x.id.replace('blocks', 'map'), x.data().json);
@@ -1006,7 +1036,7 @@ async function back(docs, one) {
     if (text) { exampleId = hst.coils.find(c => c.name === EXAMPLE.name)?.id ?? -1; exampleAt = hers } else { oldBlocks.delete(mapId(hst)); exampleAgain() }
     wasRealm = ''; lookAt(hers); refresh(); line(text ? 'Everything is as you left it. No time has passed.' : 'Daughter is as you left her.', 'step'); holdSave = false; if (!$('resume').hidden) goalsBack(); $('resume').hidden = true;
   };
-  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas);
+  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas); if (psychesWas) psyches.read(psychesWas); mapWas.set('psyches', psyches.text()); // before the maps, whose animals may have one of these minds
   if (text || older) G.awake = true; // someone who has been here before
   if (her && !text) { line('Your last visit could not be read. It is still kept, and nothing is saved over it.', 'no'); return }
   if (!text && !older) holdSave = false;
@@ -1018,7 +1048,7 @@ async function save(all) {
   const every = all || document.hidden || Date.now() - mapsAt > 30000, places = call({ op: 'worlds' });
   const her = call({ op: 'keep_her', world: hers }), attrs = attrsNow(), key = her + JSON.stringify(attrs), jobs = [];
   if (every) places.forEach((w, i) => { const id = mapId(w); if (mapWas.get(id) !== w.time || all && i === hers) jobs.push([id, w.time, call({ op: 'keep_map', world: i })]) });
-  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()]].filter(([k, t]) => mapWas.get(k) !== t);
+  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()], ['psyches', psyches.text()]].filter(([k, t]) => mapWas.get(k) !== t);
   if (key === herWas && !jobs.length && !found.length && !minds.length) { savedAt = Date.now(); return telling() }
   saving = true;
   try {
@@ -1049,13 +1079,13 @@ setInterval(() => { save(); telling() }, 5000); document.addEventListener('visib
 function blocksBack() { const id = mapId(hst), b = oldBlocks.get(id); if (!b || holdSave) return; oldBlocks.delete(id); try { call({ op: 'rebuild', world: hers, blocks: JSON.parse(b) }) } catch { } }
 $('startover').onclick = async e => {
   const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to lose what she carries, and every world as it is now'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Start her over' }, 5000); return }
-  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|people)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
+  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|people|psyches)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes, the minds you made and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
 };
 // The core has to know whether her companion is joined to her: refining needs it.
 const link = () => call({ op: 'link', world: hers, bonded, voice: micState !== 'checking' });
 
 // ---- Daughter's model: prompt, look, plan, check, act, report ----
-const RULES = `You are the mind of Daughter, a girl in a simulator called Astral Gal. Someone speaks to you or gives you a request. You plan steps, the simulator checks and runs them, and you then see the results and may plan again. You never decide outcomes and never claim something that the results do not show. You know only what is in LOOK, RESULTS and the field GUIDE.
+const RULES = `You are the mind of Daughter, a girl in a simulator called Astral Gal. Someone speaks to you or gives you a request. You plan steps, the simulator checks and runs them, and you then see the results and may plan again. You never decide outcomes and never claim something that the results do not show. You know only what is in LOOK, RESULTS and the field GUIDE, and what you look up.
 
 Reply with only one JSON object: {"say": string, "steps": [step, ...], "done": boolean}
 "say" is one or two short plain sentences from Daughter, in the first person, about what you found or will do next. "steps" has at most 8 steps. Set "done" to true with no steps when the request is finished or cannot be done, and say so.
@@ -1070,16 +1100,17 @@ Day, night and weather: LOOK gives "sky". Night is dark for your eyes; some crea
 {"do":"say","text":"..."} speaks to the person out loud in the middle of a plan. It works anywhere, asleep and in Liminal spaces too. Use it only when something is worth saying before the plan ends.
 {"do":"eat"} eats what is within touch until the body is full or nothing is left. As yourself you eat nectar (treetops, or air at depth 15), plankton (sea, deep dark, shore) and grass (land). In a body you eat what that body eats; LOOK lists it under "energy". Prey must be within touch, so move to it first.
 Energy: resting, moving, commands and writing cost energy. Below a quarter a body moves at half speed. An empty body cannot move and loses iron each minute. If your own energy runs out you fall asleep and wake in the Sleep space. Food can have effects, such as making its eater slower for a while.
-{"do":"command","verb":"Call","channel":8} asks every creature that hears it; add "to":ID or "species":"Wolf" to ask only some. A creature hears only channels up to its hears_up_to_hz, follows only verbs in its strand, and says yes with chance skill/(skill+iron). Signals take time: a command is 6 letters and an answer 3, sent at one letter per cycle, so 1 Hz takes at least 9 seconds and 64 Hz a fraction of one; travel adds a little more. Low channels carry further but are slow. Rock halves a signal, the sea's surface quarters it, and the shore and treetops let it through. When several creatures answer together on one channel, she understands only one that is at least twice as loud as the rest, so after a call to many each creature waits a random time before it answers, up to 96 letters long, and most answers are still lost. Expect a few from a crowd, and about 30 to 45 seconds of listening. A command with "to" is answered at once. Travel verbs bring it to you, Grow verbs keep it still, Attune verbs make it tell you what it senses, Connect verbs make it count its kind.
+{"do":"command","verb":"Call","channel":8} asks every creature that hears it; add "to":ID or "species":"Wolf" to ask only some. A creature hears only channels up to its hears_up_to_hz, follows only verbs in its strand, and says yes with chance skill/(skill+iron). Signals take time: a command is 6 letters and an answer 3, sent at one letter per cycle, so 1 Hz takes at least 9 seconds and 64 Hz a fraction of one; travel adds a little more. Low channels carry further but are slow. Rock halves a signal, the sea's surface quarters it, and the shore and treetops let it through. When several creatures answer together on one channel, she understands only one that is at least twice as loud as the rest, so after a call to many each creature waits a random time before it answers, up to 96 letters long, and most answers are still lost. Expect a few from a crowd, and about 30 to 45 seconds of listening. A command with "to" is answered at once. Travel verbs bring it to you, Grow verbs keep it still, Attune verbs make it tell you what it senses, Connect verbs make it count its kind. Nine verbs are commands and do what they say instead: Collect, Seek (search), Take, Put, Stalk, Track (follow), Trap, Charge and Attack. Add "aim" to say whom or what: a species, an item, a material, a zone, a named place or "daughter", as in {"do":"command","verb":"Collect","channel":8,"to":ID,"aim":"Wood"}. Without an aim it takes what is usual, follows you, and brings you what it carries. Seek without an aim makes it tell you what it senses. Its answer says whether it found something to do.
 {"do":"become","id":ID} enters a creature you are touching, with the same chance as a command. A refusal can be tried again; move to it again first. A body stays in its own zone, except that a hungry one may go where its food lives, and only a body with a Travel verb can move.
-{"do":"act","verb":"Dive"} uses a verb of the body she is in. Attune verbs tell her what is near, Connect verbs call its own kind to come, Grow verbs hold fast for 10 seconds so that blows and traps cannot hurt it, and Travel verbs dash 6 cells at double speed: Dive goes down, Rise and Climb go up, and the others go "toward":[dx,dy,ddepth]. In Space, Sail and Rise climb 8.
+{"do":"act","verb":"Dive"} uses a verb of the body she is in. Attune verbs tell her what is near, Connect verbs call its own kind to come, Grow verbs hold fast for 10 seconds so that blows and traps cannot hurt it, and Travel verbs dash 6 cells at double speed: Dive goes down, Rise and Climb go up, and the others go "toward":[dx,dy,ddepth]. The nine commands do what they say in a body too: Collect gathers what is within reach, Take picks up, Put puts down ("item" says what), Seek senses who is near, Stalk creeps up on a creature, Track follows it, Charge runs at it and stuns it for 3 seconds, Trap holds it for 10 seconds and Attack costs it one iron. Trap and Attack need it within 2.5 cells. Add "to":ID for one creature, or it is the nearest. In Space, Sail and Rise climb 8.
 {"do":"write","pattern":"Branch","block":"Call"} uses the body's time crystal to methylate it. It can write the body's native pattern, or one in patterns_learned. "block" is a verb, a sense, "rate 1" or "species"; leave it out for the native place. Add "on":ID to write the native pattern on a creature you touch.
 {"do":"return"} leaves the body.
 {"do":"enter","place":"Space"} works from thin air on the map (depth 8 or 9), and arrives above the same body. Every body of every star has its own sea, land and air with its own creatures; LOOK gives where she is as world, star and planet (the body number). In Space: {"do":"move","height":16} finds and holds an orbit, {"do":"move","body":3,"height":4} crosses to another body of the same star, height 0 lands in the thin air of that body, {"do":"speed","speed":20} sets your orbit speed directly.
 {"do":"enter","place":"Shore"} (or Treetops, Thin air, Deep dark) goes into that Liminal space from the same crossing on the map. Each star has its own set of these spaces, with doors of its own. "Sleep" can be entered anywhere on the map or in Space, and "Dreams" only from Sleep. In a Liminal space: {"do":"sense"} hears its doors, {"do":"seek"} works out the address of the loudest unknown door, {"do":"steer","address":[...]} or {"do":"steer","set":{"0":12}} changes your numbers, {"do":"open"} opens a door within 2 of you, {"do":"leave"} goes back where you came in. Doors lead to other stars, or to body 0 of the same star in another world.
 Portals: patches of humming stone in Air (on a mountain wall), Land (in the stone under the ground) and Space (on a body, at height 1). LOOK lists those you can hear in "portals_heard", with where to stand. Move there and use {"do":"enter","place":"Portal"} as yourself, not in a body. Each always leads to one fixed address in one Liminal space of the star, and "leave" brings you back in front of it.
-Things: LOOK lists what you carry in "carries" (at most 16, or 20 with Octopus Hands), what lies within reach in "things_in_reach", and what you know of on this map in "things_known". 36 of the 64 fundamentals lie about on every map, in the places given under WHERE FUNDAMENTALS COME FROM. They hum quietly, so "sense" finds them only from close by. When you take one, another turns up about ten minutes later. The other 28 are gathered from a source. Things stay with you in every body and place.
+Things: LOOK lists what you carry in "carries" (as much as you like: there is no limit; things that are alike stand together with "count" and "ids"), what lies within reach in "things_in_reach", and what you know of on this map in "things_known". 36 of the 64 fundamentals lie about on every map, in the places given under WHERE FUNDAMENTALS COME FROM. They hum quietly, so "sense" finds them only from close by. When you take one, another turns up about ten minutes later. The other 28 are gathered from a source. Things stay with you in every body and place.
 {"do":"take","item":ID} picks up a thing within 1.5 cells; move to it first. {"do":"put","item":ID} puts it down.  {"do":"look","item":"Boat"} reads the card of any fundamental or listed object, by name.
+{"do":"look up","about":"Lantern"} looks in the documentation of this world, at once and for no energy. "about" is one name or a few words: a thing, a material, a gene, a species, a food, a place, a pattern or a book. For a recipe it gives every part, what you still have to get for it and from where, and what to make first. For a gene it gives what it does, how to get it and how far you are. {"do":"look up","about":"genes"} lists all the genes, and "recipes" what you can make with what you carry now. Never guess a recipe or a gene: look it up, read RESULTS, and plan with it in your next reply. It does not know where things lie on this map; for that there is "look for".
 {"do":"use","item":ID,"action":"Divide"} uses one of its actions, as its card describes. Each use wears it, and a thing with no uses left breaks and is gone. "needs" on the card says what else to give: "on":creature ID, "species":"Wolf", "want":"Seed", "with":ID of another thing you carry, "x","y","depth", "toward":[dx,dy,ddepth], "pattern", "body", "world". What you leave out is chosen for you. "works":false means the simulator cannot do it yet. An action that is refused costs no use.
 {"do":"build","parts":[ID,ID]} joins 2 to 4 things you carry into one, and uses them up. If the parts match a recipe below you get that object. A great object (levels 3 to 6) needs exactly the things its recipe names, whole; it has uses of its own, and when they are gone it comes apart into those things. A legendary one never wears out, and a world can hold only one of each. Any other join is something new: add "name", "what" (one line) and "attributes" (a small object) of your own. What it does always comes from its parts.
 {"do":"jump","toward":[dx,dy]} is a jump of your own, on the map, as yourself or in a body that moves: one level up and two cells on, over one placed block or up one step of rock. Without "toward" you jump on the spot; in water or air it is a stroke upward. It costs 1 energy.
@@ -1111,9 +1142,9 @@ let doneN = 0, waiter = null, roomUntil = 0; // until when her eyes show the com
 let planSteps = [], planBag = [], strikeAt = 0, pagesRead = {};
 // A wish for something new is worked out first, when its turn comes.
 async function runPlan(steps) {
-  const i = steps.findIndex(s => making.wish(s) || agents.wants(s)); if (i < 0) return runSteps(steps);
+  const i = steps.findIndex(s => making.wish(s) || agents.wants(s) || lookup.wants(s)); if (i < 0) return runSteps(steps);
   const own = planning?.own, before = i ? await runSteps(steps.slice(0, i)) : []; if (before.length < i || before.some(r => !r.ok)) return before;
-  if (agents.wants(steps[i])) { const r = await agents.run(steps[i], own), rest = steps.slice(i + 1); return r.ok && rest.length && !heard.length && !planning?.signal?.aborted ? [...before, r, ...await runPlan(rest)] : [...before, r] }
+  if (agents.wants(steps[i]) || lookup.wants(steps[i])) { const r = lookup.wants(steps[i]) ? lookup.run(steps[i]) : await agents.run(steps[i], own), rest = steps.slice(i + 1); return r.ok && rest.length && !heard.length && !planning?.signal?.aborted ? [...before, r, ...await runPlan(rest)] : [...before, r] }
   const got = await making.settle(steps[i], own); refresh(); if (!got.name) { line(got.why, 'step no'); return [...before, { ok: false, text: got.why }] }
   if (heard.length || planning?.signal?.aborted) return [...before, { ok: false, text: `She has worked out ${got.name}, and has not done it yet.` }];
   const { wish, ...s } = steps[i]; return [...before, ...await runPlan([{ ...s, name: got.name }, ...steps.slice(i + 1)])];
@@ -1159,7 +1190,7 @@ async function act(text, had = []) {
       const wait = line('Thinking…', 'small'), look = seen();
       thinking = new AbortController(); ctl.signal.onabort = () => thinking?.abort();
       let p; try {
-        p = await sample.json(`${RULES}${bonded ? '\n' + BOND : ''}\n\n${RECIPES}\n\nGUIDE\n${JSON.stringify(guide)}\n\nTHE CONVERSATION BEFORE THIS\n${JSON.stringify(talk.slice(-13, -1))}\n\n${bonded ? 'YOUR COMPANION SAYS' : 'REQUEST'}\n${text}\n\nWHAT HAS HAPPENED SINCE\n${past.length ? JSON.stringify(past) : 'nothing yet'}\n\nLOOK\n${JSON.stringify(look)}\n\nThis is round ${round + 1} of at most 6.`, { signal: thinking.signal, cache: false });
+        p = await sample.json(`${RULES}${bonded ? '\n' + BOND : ''}\n\n${RECIPES}\n\nGUIDE\n${JSON.stringify(guide)}${lookup.laid(text)}\n\nTHE CONVERSATION BEFORE THIS\n${JSON.stringify(talk.slice(-13, -1))}\n\n${bonded ? 'YOUR COMPANION SAYS' : 'REQUEST'}\n${text}\n\nWHAT HAS HAPPENED SINCE\n${past.length ? JSON.stringify(past) : 'nothing yet'}\n\nLOOK\n${JSON.stringify(look)}\n\nThis is round ${round + 1} of at most 6.`, { signal: thinking.signal, cache: false });
       } catch (e) { if (!heard.length || ctl.signal.aborted) throw e } finally { wait.remove(); thinking = null }
       if (!heard.length) {
         mind.asked(p); if (typeof p?.say === 'string' && p.say) { talk.push({ from: 'Daughter', text: p.say }); speak(p.say) }
@@ -1239,7 +1270,7 @@ async function work(m) {
       const thought = line('Thinking…', 'small'); thinking = new AbortController(); ctl.signal.onabort = () => thinking?.abort(); let p = null;
       m.plans++; if (m.own) G.times.push(Date.now()); goals();
       try {
-        p = await sample.json(`${RULES}${bonded ? '\n' + BOND : ''}\n\n${RECIPES}\n\nGUIDE\n${JSON.stringify(guide)}\n${GOALS}${m.own ? '\nThis is a goal of your own. You decide when a judged one is done, and you may let go of it with {"drop": reason}. Ask your companion before you go to another world or give a world or star its first name; the simulator refuses those steps here. Keep "intents" to at most 5.' : ''}\n\nTHE CONVERSATION BEFORE THIS\n${JSON.stringify(talk.slice(-8))}\n\nYOUR GOAL\n${JSON.stringify(mine)}\n\nYOUR INTENTS\n${JSON.stringify(G.intents)}\n\nTHE LAST PLANS AND THEIR RESULTS\n${m.last.length ? JSON.stringify(m.last) : 'none yet'}\n\nNOTE\n${m.note || 'none'}${words ? `\n\nYOUR COMPANION HAS JUST SAID\n${words}\nAnswer in "say", then go on with the goal. They can correct it (give "goal" again) or end it (add "drop": reason).` : ''}\n\nLOOK\n${JSON.stringify(look)}`, { signal: thinking.signal, cache: false });
+        p = await sample.json(`${RULES}${bonded ? '\n' + BOND : ''}\n\n${RECIPES}\n\nGUIDE\n${JSON.stringify(guide)}${lookup.laid(`${m.text} ${words}`)}\n${GOALS}${m.own ? '\nThis is a goal of your own. You decide when a judged one is done, and you may let go of it with {"drop": reason}. Ask your companion before you go to another world or give a world or star its first name; the simulator refuses those steps here. Keep "intents" to at most 5.' : ''}\n\nTHE CONVERSATION BEFORE THIS\n${JSON.stringify(talk.slice(-8))}\n\nYOUR GOAL\n${JSON.stringify(mine)}\n\nYOUR INTENTS\n${JSON.stringify(G.intents)}\n\nTHE LAST PLANS AND THEIR RESULTS\n${m.last.length ? JSON.stringify(m.last) : 'none yet'}\n\nNOTE\n${m.note || 'none'}${words ? `\n\nYOUR COMPANION HAS JUST SAID\n${words}\nAnswer in "say", then go on with the goal. They can correct it (give "goal" again) or end it (add "drop": reason).` : ''}\n\nLOOK\n${JSON.stringify(look)}`, { signal: thinking.signal, cache: false });
       } catch (e) {
         if (heard.length || ctl.signal.aborted || m.state !== 'working') continue;
         if (e.code === 'invalid_json') { if (++m.stale < 10) { m.note = 'Your last reply could not be read. Reply with one JSON object only.'; continue } }
@@ -1381,7 +1412,7 @@ function speak(text) { text = inWords(text); lastTalk = performance.now(); line(
 async function next() {
   if (speaking || listening || !queue.length || !aloud) return;
   speaking = true; hearing(); const q = queue.shift(), text = q.text ?? q;
-  try { await aloud.speak(text, { voice: q.voice || 'everly' }) }
+  try { await aloud.speak(text, { voice: q.voice || (aloud.everly ? 'everly' : 'airy') }) }
   catch (e) { if (e?.code === 'not_granted') { aloud = null; $('aloudl').hidden = true } else if (e?.code === 'busy' && listening) queue.unshift(q) }
   speaking = false; hearing(); next();
 }
@@ -1483,7 +1514,7 @@ function banner(id, text, picture4) {
 }
 setInterval(() => {
   if (!hst || !speed || document.hidden) return; const now = performance.now() / 1000, h = hst.her, how = G.notices || 'All'; let f; try { f = call({ op: 'notice', world: hers }) } catch { return }
-  f.met = Object.keys(h.log).filter(k => k.startsWith('species:')).map(k => k.slice(8)); f.full = h.places_used >= h.places; f.things = h.bag.map(t => [t.id, t.name, t.uses_left]); f.unsaved = !!db && !holdSave && !!savedAt && Date.now() - savedAt > 60000;
+  f.met = Object.keys(h.log).filter(k => k.startsWith('species:')).map(k => k.slice(8)); f.things = h.bag.map(t => [t.id, t.name, t.uses_left]); f.unsaved = !!db && !holdSave && !!savedAt && Date.now() - savedAt > 60000;
   notices.see(f, now); if (how === 'Off') return notices.quiet();
   if (listening || speaking || queue.length || performance.now() - lastTalk < 4000 || planning && !planning.own && thinking) return;
   const x = notices.next(now, how === 'Only urgent'); if (!x) return;
@@ -1540,7 +1571,7 @@ function steer(dt) {
 $('runsteps').onclick = () => { try { const s = JSON.parse($('steps').value); if (!Array.isArray(s)) throw 0; direct(s) } catch { line('Those steps are not a JSON list.', 'no') } };
 
 // ---- the panel beside the map ----
-const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
+const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Minds', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
 function openPage(name, focus, first) {
   page = name; for (const p of document.querySelectorAll('[data-page]')) p.hidden = p.dataset.page !== name;
   for (const b of $('tabs').children) { const on = b.dataset.p === name; b.setAttribute('aria-selected', on); b.tabIndex = on || (!TABS.includes(name) && b.dataset.p === TABS[0]) ? 0 : -1 }
@@ -1568,6 +1599,7 @@ const mind = Mind({
   think: text => { const was = lastTalk; talk.push({ from: 'Daughter', text }); if (G.awake) speak(text); else line('“' + text + '”'); lastTalk = was },
 });
 const sight = Sight({ call, entities: ENTITIES, waves: { ...WORLD.wavelengths, food_gene: WORLD.daughter.food_highlighter.gene }, art: ART, face: { coil: 'spirit', door: 'spirit', found: 'spirit', post: 'rock_earth' }, state: () => hst, world: () => hers, genes: () => mind.genes, act: n => mind.act(n), line, redraw: () => { turned = true; refresh() } });
+const lookup = Lookup({ catalog: () => CAT, data: PROGRESS_DATA, state: () => hst, mind: () => mind, guide: () => guide, line });
 const making = Making({ call, state: () => hst, world: () => hers, look: () => call({ op: 'look', world: hers }), sample: async () => await window.claude?.use('sample'), line, say: speak, el, button, direct, busy: () => taken(), allowed: () => plansThisHour() < G.hourly, spent: () => G.times.push(Date.now()),
   picture: x => picture(customThing(x)), plate: $('plate'), words: () => [...Object.keys(BY_NAME), ...STUFF.map(m => m.name)] });
 making.box = $('ownmaking');
@@ -1586,6 +1618,11 @@ const programs = Programs({ call, state: () => hst, world: () => hers, guide: ()
   items: () => [...STUFF.filter(m => !m.needs && !['Haze', 'Regolith'].includes(m.name)), ...BASE].map(e => e.name), materials: () => STUFF.map(m => m.name), objects: () => TWO.map(o => o.name), zones: ['Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark'],
   show: id => { CALM.sheet(false); clear(); picked = id; loose(); track = id; refresh() } });
 programs.box = $('jobbox'); setInterval(() => { if (hst) programs.draw() }, 500);
+// The minds of animals, and the minds the player makes.
+const psyches = Psyches({ call, state: () => hst, world: () => shown, data: WORLD.psyche, letters: SPECIES, picked: () => picked, el, button, items: () => programs.items(), materials: () => STUFF.map(m => m.name), zones: ['Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark'], spots: () => programs.spots(), save: () => { refresh(); save(true) },
+  animals: () => { const p = hst.her.p, out = []; each(c => out.push({ id: c[0], species: SPECIES.species[c[1]].name, far: Math.hypot(c[2] - p[0], c[3] - p[1], c[4] - p[2]) + (c[11] ? 1000 : 0), high: !!c[11] })); return out },
+  show: id => { CALM.sheet(false); clear(); picked = id; loose(); if (!creature(id)?.[11]) track = id; refresh() } });
+psyches.box = $('psychebox'); setInterval(() => { if (hst) psyches.draw() }, 500);
 jamming.box = $('jambox'); setInterval(() => { if (hst) { jamming.tick(); jamming.draw() } }, 125);
 // With the speakers off she still hears what calls near her; the page only does not play it.
 setInterval(() => { if (!hst || document.hidden || !speed || (ears.on && !listening && ears.ctx?.state === 'running')) return; const a = call({ op: 'around', world: hers, after: 1e9 }), c = a.creatures[Math.floor(Math.random() * a.creatures.length)], n = c && SPECIES.species[c[1]].name, s = c && window.SOUND_DATA?.sounds[n]?.find(s => s.when === 'call'); if (s && call({ op: 'hear', world: hers, sounds: [[s.db, ...c[2]]] })[0].length) mind.fire({ event: 'hears_call', species: n }) }, 4000);
@@ -1845,7 +1882,7 @@ $('coilname').oninput = $('coilstrand').oninput = () => coilLetters(); $('coilti
 // A picture can be dropped anywhere on the page. On the map, the cell it lands on is chosen.
 const carries = e => [...(e.dataTransfer?.types || [])].includes('Files');
 let dragsAt = 0; addEventListener('dragover', e => { if (!carries(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; $('dropveil').hidden = false; clearTimeout(dragsAt); dragsAt = setTimeout(() => { $('dropveil').hidden = true }, 300) });
-addEventListener('drop', e => { if (!carries(e)) return; e.preventDefault(); $('dropveil').hidden = true; const f = e.dataTransfer.files[0], [x, y] = spotOf(e), r = $('main').getBoundingClientRect(); if (view === 'Map' && shown === hers && x > 0 && y > 0 && x < r.width && y < r.height) { const c = cellAt(x, y); if (grid0(c[0], c[1], +$('depth').value) < 8) chooseCell(...c) } openPage('Companion genomes'); if (f) takePicture(f) });
+addEventListener('drop', e => { if (!carries(e)) return; e.preventDefault(); $('dropveil').hidden = true; const f = e.dataTransfer.files[0], [x, y] = spotOf(e), r = $('main').getBoundingClientRect(); if (view === 'Map' && shown === hers && x > 0 && y > 0 && x < r.width && y < r.height && flat(x, y)) { const c = cellAt(...flat(x, y)); if (grid0(c[0], c[1], +$('depth').value) < 8) chooseCell(...c) } openPage('Companion genomes'); if (f) takePicture(f) });
 addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); openPage('Companion genomes'); takePicture(f) } });
 coilMaker();
 
@@ -1865,15 +1902,16 @@ const fingers = new Map(); // pointers now down on the map
 const spotOf = (e, c = $('main')) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
 function pick(x, y) {
   if (nearHer(x, y)) return openPage('Daughter');
-  const h = hitAt(x, y);
-  if (h) choose(h[2]); else if (view === 'Map') chooseCell(...cellAt(x, y));
+  const on = view === 'Map' ? flat(x, y) : [x, y]; if (!on) { const n = landUnder(x, y); return n === null ? undefined : toLand(n) }
+  const h = hitAt(...on);
+  if (h) choose(h[2]); else if (view === 'Map') chooseCell(...cellAt(...on));
 }
 // On the map one finger or button drags the picture, or Daughter; two fingers zoom.
 const MAP = {
   down(e, x, y) {
     if (e.button) return;
     fingers.set(e.pointerId, [x, y]); $('main').setPointerCapture(e.pointerId);
-    if (fingers.size === 2) { drop = null; pan = { moved: true } } else if (fingers.size === 1) pan = { x, y, her: nearHer(x, y) && !taken(), moved: false };
+    if (fingers.size === 2) { drop = null; pan = { moved: true } } else if (fingers.size === 1) pan = { x, y, her: !curved() && nearHer(x, y) && !taken(), moved: false };
   },
   move(e, x, y) {
     const was = fingers.get(e.pointerId); if (!was || !pan) return;
@@ -1884,9 +1922,9 @@ const MAP = {
     fingers.set(e.pointerId, [x, y]);
     if (!pan.moved && Math.hypot(x - pan.x, y - pan.y) < 6) return;
     pan.moved = true;
-    if (pan.her) { drop = [x, y]; return }
-    if (want.z <= least() + .001) return;
-    loose(); want.x = cam.x - (x - was[0]) / box[2]; want.y = cam.y - (y - was[1]) / box[2]; clampCam(want); Object.assign(cam, want); frameBox();
+    if (pan.her) { drop = flat(x, y); return }
+    const k = cellAtZoom(cam.z), slow = curved() ? Math.max(.25, Math.cos((corner()[1] - cam.y * DEG) * Math.PI / 180 * curve.bend(cam.z))) : 1;
+    loose(); want.x = cam.x - (x - was[0]) / k / slow; want.y = cam.y - (y - was[1]) / k; clampCam(want); Object.assign(cam, want); frameBox();
   },
   up(e, x, y) {
     if (!fingers.delete(e.pointerId) || !pan) return;
@@ -1906,7 +1944,7 @@ function mapKey(e) {
     chooseCell(...q); const half = Math.min(wide, tallest) / 2 / cellAtZoom(want.z) - 1;
     if (Math.abs(q[0] + .5 - want.x) > half || Math.abs(q[1] + .5 - want.y) > half) { loose(); want.x = Math.max(q[0] + .5 - half, Math.min(q[0] + .5 + half, want.x)); want.y = Math.max(q[1] + .5 - half, Math.min(q[1] + .5 + half, want.y)) }
   } else if (e.key === 'Enter' && spot) { const h = hitAt(X(spot[0] + .5), Y(spot[1] + .5)); if (h) choose(h[2]) }
-  else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') want.z = least();
+  else if (e.key === '+' || e.key === '=') zoomBy(1.6); else if (e.key === '-') zoomBy(1 / 1.6); else if (e.key === '0') want.z = 1; else if (e.key === '9') want.z = least();
   else if (e.key === 'PageUp' || e.key === 'PageDown') { loose(); d.value = +d.value + (e.key === 'PageUp' ? -1 : 1); if (spot) chooseCell(spot[0], spot[1]) }
   else if (e.key === 'Escape') clear(); else return;
   e.preventDefault();
@@ -1952,7 +1990,7 @@ async function start(saved) {
     e.preventDefault(); zoomAt(Math.exp(-by * (e.ctrlKey ? .01 : .0018)), ...spotOf(e));
   }, { passive: false });
   $('main').onpointerleave = () => { mouse = null };
-  $('zin').onclick = () => zoomBy(1.8); $('zout').onclick = () => zoomBy(1 / 1.8); $('zall').onclick = () => { want.z = least() };
+  $('zin').onclick = () => zoomBy(1.8); $('zout').onclick = () => zoomBy(1 / 1.8); $('zall').onclick = () => { want.z = 1 }; $('zplanet').onclick = () => { want.z = least() };
   $('main').onpointerdown = e => { if (view === 'Map') MAP.down(e, ...spotOf(e)) };
   $('main').onpointermove = e => { mouse = e.pointerType === 'mouse' ? spotOf(e) : null; if (view === 'Map') MAP.move(e, ...spotOf(e)) };
   $('main').onpointerup = e => { if (view === 'Map') MAP.up(e, ...spotOf(e)) };

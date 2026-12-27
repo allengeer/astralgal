@@ -37,7 +37,6 @@ window.NOTICE = (() => {
       if (!f.liminal && now - s.since > 60 && !f.names.some(n => n[2].slice(0, 3).join() === planet && n[2].length > 2 && land(n) === (f.section ?? 6))) add('not_named', { key: map }, now, () => s.map === map);
       s.doors ||= new Set(f.used || []); for (const [k, where] of f.portals) if (!s.doors.has(k)) { if (add('portal_near', { where }, now)) s.doors.add(k) }
       s.met ||= new Set(f.met); for (const n of f.met) if (!s.met.has(n)) { s.met.add(n); add('new_creature', { species: n.toLowerCase(), key: n }, now) }
-      if (f.full && !was.full) add('bag_full', {}, now, () => s.now.full);
       for (const [id, name, left] of f.things) { const old = was.things.find(t => t[0] === id); if (left === 1 && old && old[2] > 1) add('nearly_worn_out', { item: name.toLowerCase(), key: id }, now) }
       if (f.unsaved) add('not_saved', {}, now, () => s.now.unsaved);
     }

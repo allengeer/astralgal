@@ -79,7 +79,7 @@ const CALM = (() => {
     put('title', look ? look : s.away ? 'Another place' : h.worn ? `As ${h.worn.name}` : as ? `${as[1]}, ${p[0].toLowerCase() + p.slice(1)}` : p);
     put('sub', look ? `Daughter is ${p[0].toLowerCase() + p.slice(1)}` : s.away ? 'Daughter is not on this map' : !s.speed ? 'Paused' : h.jam ? 'The band is playing' : h.doing ? `She is ${h.doing}` : `${$('clock').textContent}, energy ${n}`);
     $('fpv').style.setProperty('--e', Math.max(0, Math.min(1, n / full))); $('fpv').classList.toggle('low', low); $('fpv').title = `Energy ${n} of ${full}`;
-    $('stage').classList.toggle('dark', s.view !== 'Map' || body.classList.contains('eyes'));
+    $('stage').classList.toggle('dark', s.view !== 'Map' || s.round || body.classList.contains('eyes'));
   }
   return { sheet, acts, signals: () => open() && page === 'Signals', deeds: tiles, tick };
 })();
