@@ -23,6 +23,12 @@ fn here(s: &Sim) -> usize {
     s.worlds.iter().position(|w| w.her.here).unwrap()
 }
 
+fn ship(s: &mut Sim) {
+    let t = s.rules.kinds.new_thing("Star ship").unwrap();
+    let w = here(s);
+    s.worlds[w].her.bag.push(t);
+}
+
 #[test]
 fn every_strand_reads_and_writes_back_the_same() {
     let (s, d) = (sim(), data("species"));
@@ -231,6 +237,7 @@ fn commands_need_hearing_a_verb_and_a_yes() {
 fn space_orbits_and_the_way_home() {
     let mut s = sim();
     s.call(&json!({"op": "new_world", "seed": 1})).unwrap();
+    ship(&mut s);
     let r = run(&mut s, json!([{"do": "enter", "place": "Space"}]));
     assert!(r[0]["text"].as_str().unwrap().contains("thin air"));
     s.worlds[0].her.p[2] = 8.5;
@@ -271,6 +278,7 @@ fn a_body_goes_with_her_to_another_planet() {
     let sp = kind(&s, "Sail-ray");
     let id = s.worlds[0].all.iter().find(|c| c.sp == sp).unwrap().id;
     s.step(0, 64 * 30);
+    ship(&mut s);
     let w = &mut s.worlds[0];
     let i = w.at(id).unwrap();
     let (n, energy) = (w.count[sp as usize], w.all[i].fuel.energy);
@@ -341,7 +349,7 @@ fn liminal_doors_lead_to_other_worlds() {
             let r = run(&mut s, json!([{"do": "steer", "address": a}, {"do": "open"}]));
             assert!(r[1]["text"].as_str().unwrap().contains("The door opened"), "{r:?}");
             let w = here(&s);
-            if r[1]["text"].as_str().unwrap().contains("world") { worlds += 1 }
+            if s.worlds[w].number > 0 { worlds += 1 }
             assert_eq!(s.worlds[w].body, 0);
             // Put her back on the first shore for the next one.
             let mut her = std::mem::replace(&mut s.worlds[w].her, astralgal::daughter::Daughter::new(&s.rules));
@@ -349,7 +357,7 @@ fn liminal_doors_lead_to_other_worlds() {
             her.p = s.worlds[0].shore;
             s.worlds[0].her = her;
         }
-        assert_eq!(worlds, 4);
+        assert_eq!(worlds, 8, "one star for each world, so every door leads to another world");
     }
     assert!(s.worlds.len() > 1);
     assert_eq!(s.worlds.iter().filter(|w| w.her.here).count(), 1);
@@ -670,6 +678,7 @@ fn portals_replace_bare_stone_and_lead_to_a_liminal_space() {
         assert_eq!(s.worlds[0].her.p, at);
     }
     let p = s.worlds[0].her.p;
+    ship(&mut s);
     let r = run(&mut s, json!([{"do": "move", "x": p[0], "y": p[1], "depth": 8}, {"do": "enter", "place": "Space"}, {"do": "enter", "place": "Portal"}]));
     assert_eq!(r[2]["ok"], false, "too high");
     let r = run(&mut s, json!([{"do": "move", "height": 1}, {"do": "enter", "place": "Portal"}, {"do": "leave"}, {"do": "move", "height": 5}]));
@@ -695,6 +704,7 @@ fn keys_move_her_under_the_same_rules() {
     // In orbit, up makes her faster, so she rises; let go and she holds.
     s.worlds[0].her.drive = [0.0; 3];
     let p = s.worlds[0].her.p;
+    ship(&mut s);
     run(&mut s, json!([{"do": "move", "x": p[0], "y": p[1], "depth": 8}, {"do": "enter", "place": "Space"}, {"do": "move", "height": 9}]));
     s.worlds[0].her.drive = [0.0, 0.0, 1.0];
     s.step(0, 64 * 5);

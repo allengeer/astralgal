@@ -155,8 +155,8 @@ pub fn plays(w: &World, id: u32) -> bool { w.her.jam.as_ref().is_some_and(|j| j.
 /// Somebody who played with her not long ago, or plays now.
 pub fn pal(w: &World, id: u32, t: f64) -> bool { plays(w, id) || w.her.pals.get(&id).is_some_and(|x| t < *x) }
 
-/// Whether a thing is one of the instruments, which are made, but never wear out.
-pub fn is(x: &Thing) -> bool { x.custom.as_ref().is_some_and(|c| c.code.starts_with("I-")) }
+/// Whether a thing is one of the instruments, ships or gear, which are made, but never wear out.
+pub fn is(x: &Thing) -> bool { x.custom.as_ref().is_some_and(|c| ["I-", "S-", "G-"].iter().any(|k| c.code.starts_with(k))) }
 /// Which instrument a "build" asks for, by its name or by the materials it is made of.
 pub fn plan(w: &World, r: &Rules, s: &Value) -> Option<usize> {
     let list: Vec<&str> = s["parts"].as_array().into_iter().flatten().filter_map(|x| x.as_str().or_else(|| w.her.bag.iter().find(|b| Some(b.id as u64) == x.as_u64()).map(|b| b.title(&r.kinds)))).collect();

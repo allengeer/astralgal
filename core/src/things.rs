@@ -29,6 +29,7 @@ pub struct Kind {
     pub zone: u8,
     pub hz: u8,
     pub uses: u16,
+    pub ship: f32, // how fast it flies between bodies, or 0
     pub parts: Vec<u8>, // its fundamentals, in order; none for a fundamental
     pub action: Action,
 }
@@ -109,6 +110,7 @@ impl Kinds {
             zone: ZONES.iter().position(|z| e["zone"] == *z).unwrap_or(0) as u8, hz: e["hum_hz"].as_u64().unwrap_or(1).clamp(1, 64) as u8,
             uses: e["durability"].as_u64().unwrap_or(1) as u16, parts, action: action(&e["actions"][0]),
             level: e["level"].as_u64().unwrap_or(1) as u8, status: e["status"].as_str().unwrap_or("").into(), lasts: e["durability"].is_number(), carried: e["while_carried"].clone(),
+            ship: e["ship"]["speed"].as_f64().unwrap_or(0.0) as f32,
             made_of: if e["level"].as_u64() > Some(2) { e["made_of"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect() } else { vec![] }, hand: vec![],
         };
         let codes: Vec<&str> = v["fundamentals"].as_array().ok_or("no fundamentals")?.iter().map(|e| e["code"].as_str().unwrap_or("")).collect();
@@ -177,6 +179,8 @@ impl Thing {
     fn renew(&mut self, k: &Kinds) {
         for p in self.parts.iter_mut().filter(|p| !p.copy) { p.left = k.base[p.f as usize].uses }
     }
+    /// How fast it flies between bodies, if it is a ship.
+    pub fn ship(&self, r: &Rules) -> f32 { if self.custom.is_some() { r.crafts.speed(self) } else { self.kind(&r.kinds).map_or(0.0, |k| k.ship) } }
     pub fn title<'a>(&'a self, k: &'a Kinds) -> &'a str {
         match self.made {
             Some(m) => &k.made[m as usize].name,
@@ -196,6 +200,8 @@ impl Thing {
         }
         if let Some(m) = self.made {
             let a = &k.made[m as usize].action;
+            // A ship never wears out, and its parts do nothing by themselves.
+            if !k.made[m as usize].lasts { return vec![(a.name.as_str(), a.does.clone(), a.effects.iter().collect(), vec![])] }
             if self.parts.iter().all(|p| p.left > 0) {
                 out.push((a.name.as_str(), a.does.clone(), a.effects.iter().collect(), all.clone()));
             }
@@ -216,10 +222,10 @@ impl Thing {
         let k = &r.kinds;
         let one = self.kind(k);
         let great = !self.inner.is_empty();
-        let uses = if self.book > 0 { None } else if crate::jam::is(self) { None } else if self.custom.is_some() { Some(self.left) } else if great { one.filter(|o| o.lasts).map(|_| self.left) } else if self.made.is_some() { self.parts.iter().map(|p| p.left).min() } else { Some(self.parts.iter().map(|p| p.left).sum()) };
+        let uses = if self.book > 0 { None } else if crate::jam::is(self) { None } else if self.custom.is_some() { Some(self.left) } else if great { one.filter(|o| o.lasts).map(|_| self.left) } else if one.is_some_and(|o| !o.lasts) { None } else if self.made.is_some() { self.parts.iter().map(|p| p.left).min() } else { Some(self.parts.iter().map(|p| p.left).sum()) };
         json!({"id": self.id, "name": self.title(k), "what": one.map_or(self.what.as_str(), |o| &o.what), "attributes": self.attributes, "uses_left": uses,
             "book": self.book, "custom": self.custom.as_ref().map(|c| json!({"image": c.image, "made_of": c.made_of, "code": c.code})), "level": self.level(k), "status": one.map_or("", |o| &o.status), "listed": one.is_some(), "copy": self.copy || self.parts.iter().any(|p| p.copy),
-            "on_her_in_hand": crate::high::in_hand(r, self).iter().map(|h| &h.does).collect::<Vec<_>>(), "while_carried": one.map_or(&Value::Null, |o| &o.carried["does"]),
+            "on_her_in_hand": crate::high::in_hand(r, self).iter().map(|h| &h.does).filter(|x| !x.is_empty()).collect::<Vec<_>>(), "while_carried": one.map_or(&Value::Null, |o| &o.carried["does"]),
             "parts": if great { json!(self.inner.iter().map(|x| json!({"name": x.title(k), "level": x.level(k)})).collect::<Vec<_>>()) } else { json!(self.parts.iter().map(|p| json!({"f": p.f, "name": k.base[p.f as usize].name, "left": p.left})).collect::<Vec<_>>()) },
             "actions": self.actions(k).iter().map(|a| json!({"name": a.0, "does": a.1, "works": a.2.iter().any(|e| works(e)), "needs": needs(&a.2)})).collect::<Vec<_>>()})
     }
@@ -349,6 +355,7 @@ fn go(w: &mut World, s: Stand) {
         w.her.travel = Some(Travel { to: s.place, section: Some(s.section), p: Some(s.p) });
     }
     let h = &mut w.her;
+    h.trip = None;
     (h.realm, h.p, h.orbit, h.v, h.back) = (s.realm, s.p, s.orbit, s.v, s.back);
 }
 
@@ -436,6 +443,8 @@ pub fn task_done(w: &mut World, t: &Thing) -> String {
 }
 pub fn put(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
     let k = match carried(w, r, &s["item"]) { Ok(k) => k, Err(why) => return crate::jobs::put(w, r, s).unwrap_or(Err(why)) };
+    crate::system::keeps(w, r, k)?;
+    if w.her.trip.is_some() { return Err("between two bodies it would drift away for good".into()) }
     let t = w.her.bag.remove(k);
     let text = format!("She put the {} down.", t.title(&r.kinds));
     match (w.her.realm, w.her.at()) {
@@ -479,6 +488,7 @@ pub fn build(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
     let title = |k: usize| w.her.bag[k].title(&r.kinds);
     if let Some(&k) = at.iter().find(|&&k| w.her.bag[k].book > 0) { return Err(format!("{} is a book, and books cannot be joined", title(k))) }
     if let Some(&k) = at.iter().find(|&&k| w.her.bag[k].custom.is_some()) { return Err(format!("{} is of her own making, and is part of no recipe", title(k))) }
+    if at.iter().any(|&k| !w.her.bag[k].inner.is_empty() || w.her.bag[k].kind(&r.kinds).is_some_and(|x| x.level > 1 && !x.lasts)) && r.kinds.great(&at.iter().map(|&k| title(k)).collect::<Vec<_>>()).is_none_or(|m| r.kinds.made[m as usize].ship == 0.0) { for &k in &at { crate::system::keeps(w, r, k)? } }
     if let Some(m) = r.kinds.great(&at.iter().filter(|&&k| w.her.bag[k].listed()).map(|&k| title(k)).collect::<Vec<_>>()).filter(|_| at.iter().all(|&k| w.her.bag[k].listed())) {
         return great(w, r, m, at);
     }
@@ -489,6 +499,7 @@ pub fn build(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
     if at.len() < 2 || parts.len() > 4 {
         return Err("she can join 2 to 4 things, with no more than 4 fundamentals in all".into());
     }
+    for &k in &at { crate::system::keeps(w, r, k)? }
     let made = r.kinds.recipe(&parts.iter().map(|p| p.f).collect::<Vec<_>>());
     let words = |k: &str, most: usize| s[k].as_str().unwrap_or("").chars().take(most).collect::<String>();
     let mut name = words("name", 40);
@@ -593,7 +604,7 @@ pub fn employ(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doin
             let left = &mut w.her.bag[k].parts[p].left;
             *left = left.saturating_sub(1);
         }
-        if w.her.bag[k].parts.iter().all(|p| p.left == 0) {
+        if w.her.bag[k].parts.iter().all(|p| p.left == 0) && !w.her.bag[k].kind(&r.kinds).is_some_and(|x| x.level == 2 && !x.lasts) {
             text += " It broke, and it is gone.";
             w.her.bag.remove(k);
         }
@@ -918,7 +929,7 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
         }
         "mark_then_return" => match w.her.mark.take() {
             None => { w.her.mark = Some(stand(w)); ok("She marked this spot. Using it again brings her back.".into()) }
-            Some(m) if my.is_none() => { go(w, m); ok("She is back at the spot she marked.".into()) }
+            Some(m) if my.is_none() => { crate::system::may_be(w, r, &m)?; go(w, m); ok("She is back at the spot she marked.".into()) }
             m => { w.her.mark = m; Err("she must be herself to go back".into()) }
         },
         "give_task" => {
@@ -956,26 +967,42 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
                 w.her.gate = Some(stand(w));
                 w.her.realm = Realm::Liminal(k);
                 w.her.v = (0..r.liminal[k as usize].dims).map(|_| w.rng.below(64) as f32).collect();
-                return ok(format!("She is inside {}, a Liminal space of star {}.", r.liminal[k as usize].name, w.star));
+                return ok(format!("She is inside {}, a Liminal space.", r.liminal[k as usize].name));
             }
             if to.contains("visited") {
                 let here = (w.number, w.star, w.body);
-                let p = h.visited.iter().rev().find(|p| **p != here && s["world"].as_u64().map_or(true, |n| n == p.0 as u64)).copied().ok_or("she has been to no other such place")?;
+                let p = h.visited.iter().rev().find(|p| **p != here && s["world"].as_u64().map_or(true, |n| n == p.0 as u64) && crate::system::can_land(w, r, p.1, p.2).is_ok()).copied().ok_or("she has been to no other such place with ground she can stand on")?;
+                w.her.trip = None;
                 (w.her.realm, w.her.back) = (Realm::Map, None);
                 w.her.travel = Some(Travel { to: p, section: None, p: None });
-                return ok(format!("She is on the shore of body {} of star {} in world {}.", p.2, p.1, p.0));
+                return ok(format!("She is on the shore of body {} in world {}.", p.2, p.0));
             }
             if to.contains("last crossing") {
                 let g = w.her.gate.clone().ok_or("she has used no crossing, portal or door yet")?;
+                crate::system::may_be(w, r, &g)?;
                 go(w, g);
                 return ok("She is back where she last crossed.".into());
             }
             if to.contains("surface") {
-                if !space { return Err("she is not above a body".into()) }
+                if !space || h.trip.is_some() { return Err("she is not above a body".into()) }
+                crate::system::can_land(w, r, w.star, w.body)?;
                 w.her.p[2] = w.her.p[2].min(0.5);
                 return ok(format!("She fell to body {}, unharmed.", w.body));
             }
+            if to.contains("around this body") {
+                if !matches!(h.realm, Realm::Map) { return Err("she can launch only from the ground".into()) }
+                crate::system::can_fly(w, r)?;
+                let up = r.guess("enter_height");
+                w.her.gate = Some(stand(w));
+                w.her.over = w.her.p;
+                w.her.realm = Realm::Space;
+                w.her.p = [w.star as f32, w.body as f32, up];
+                w.her.orbit = steady(up);
+                return ok(format!("She rose into orbit around body {}, height {up:.0}.", w.body));
+            }
+            if h.trip.is_some() { return Err("she is between two bodies".into()) }
             if to.contains("nearest portal") {
+                if space && !w.firm { return Err("a gas giant has no portal".into()) }
                 if space { w.her.p[2] = 1.0; w.her.orbit = steady(1.0); return ok("She is at the portal on this body.".into()) }
                 if !matches!(h.realm, Realm::Map) { return Err("there is no portal in a Liminal space".into()) }
                 let p = w.portals.iter().filter_map(|p| p.middle()).min_by(|a, b| line(*a, w.her.p).total_cmp(&line(*b, w.her.p))).ok_or("there is no portal here")?;
@@ -983,6 +1010,7 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
                 return ok(format!("She stands in front of the portal at {}.", place(At { space: false, p })));
             }
             if !space { return Err("it works only in Space".into()) }
+            crate::system::can_fly(w, r)?;
             let b = s["body"].as_u64().filter(|b| *b < r.bodies as u64).unwrap_or((w.body as u64 + 1) % r.bodies as u64) as u8;
             w.her.travel = Some(Travel { to: (w.number, w.star, b), section: None, p: Some([w.star as f32, b as f32, w.her.p[2]]) });
             ok(format!("She is in orbit around body {b}."))
@@ -994,7 +1022,8 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
             let n = (100..).find(|n| *n != w.number && !w.her.visited.iter().any(|v| v.0 == *n) && !w.her.names.iter().any(|x| x.place[0] == *n as i64)).unwrap();
             w.her.gate = Some(stand(w));
             (w.her.realm, w.her.back) = (Realm::Map, None);
-            w.her.travel = Some(Travel { to: (n, 0, 0), section: None, p: None });
+            w.her.trip = None;
+            w.her.travel = Some(Travel { to: (n, (n % r.stars as u32) as u8, 0), section: None, p: None });
             let name: String = s["name"].as_str().unwrap_or("").trim().chars().take(40).collect();
             if !name.is_empty() {
                 w.her.names.push(crate::matter::Name { name: name.clone(), what: "world".into(), place: vec![n as i64], by: "Daughter".into(), time: 0.0, body: Value::Null });

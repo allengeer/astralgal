@@ -1,5 +1,5 @@
 {
- "version": "2026-12-26, 75 species, nine commands",
+ "version": "2026-12-27, 99 species: 75 animals, plants and microbes, 16 aliens and 8 robots",
  "letters": "A=0 C=1 G=2 T=3",
  "verbs": {
   "AAA": "Match",
@@ -8377,6 +8377,2919 @@
     "Put"
    ],
    "commands_why": "Collects pollen from high places, and stings."
+  },
+  {
+   "name": "Shard stalker",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCTAAA",
+   "klass": "Seer",
+   "skill": "Stone still: be one more rock until it is too late",
+   "blind_letter": "G",
+   "blind_spot": "cannot smell or taste anything",
+   "verbs": [
+    "Scout",
+    "Leap",
+    "Run",
+    "Seek",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Dim light",
+     "focus": "far",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Edge",
+    "pair": "CA",
+    "acts_on": "Run",
+    "kind": "verb",
+    "methylated_block": "GCGT(CA)",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCTAAA",
+    "GCGAGA",
+    "GCGTCT",
+    "GCGTCA",
+    "GCGATC",
+    "GCGACG",
+    "GCGGTT",
+    "GCGTTG",
+    "AGAGCG",
+    "AGAATG",
+    "AAACTT",
+    "AAAATT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTAAAAACAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    24,
+    1
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    3.5,
+    12
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Tunnel lash",
+     "Dust strider",
+     "Lamp borer",
+     "Arc sentinel",
+     "Brimstone ram",
+     "Rivet mite",
+     "Crack spider",
+     "Frost hopper",
+     "Ice auger",
+     "Frost lurker",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   },
+   "role": "alpha",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A long four-legged hunter made of black stone plates, with no face, only a seam that glows when it listens. It stands still for minutes, then crosses a crater in three bounds.",
+   "body": "four-legged",
+   "colors": [
+    "#2b2a30",
+    "#5a5560",
+    "#ff9d5c"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Waits like a rock, then rushes."
+  },
+  {
+   "name": "Tunnel lash",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCGTTT",
+   "klass": "Wanderer",
+   "skill": "Sudden floor: come up under anything that stands too long",
+   "blind_letter": "A",
+   "blind_spot": "blind above the ground",
+   "verbs": [
+    "Dig",
+    "Run",
+    "Dodge",
+    "Seek",
+    "Trap",
+    "Attack"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 32
+    },
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 6,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Dig",
+    "kind": "verb",
+    "methylated_block": "GCGG(CG)",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCGTTT",
+    "GCGGCG",
+    "GCGTCA",
+    "GCGAGG",
+    "GCGATC",
+    "GCGATT",
+    "GCGGTT",
+    "AGAGCC",
+    "AGAGGC",
+    "AAACTT",
+    "AAAATT",
+    "AAAACC",
+    "AAAAAA"
+   ],
+   "strand": "CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTAAAACCAAAAAA",
+   "with_iron": "FeFeFeFe-CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTAAAACCAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    23,
+    64
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    3.3,
+    2.0
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Dust strider",
+     "Lamp borer",
+     "Brimstone ram",
+     "Rivet mite",
+     "Frost hopper",
+     "Ice auger",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "beta",
+   "realm": "under",
+   "kind": "alien",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A flat eyeless ribbon as long as a wolf, with a whip at each end. It pours through cracks and flicks out like a tongue.",
+   "body": "serpent",
+   "colors": [
+    "#8c5a4a",
+    "#c98a6b",
+    "#f2d2b0"
+   ],
+   "commands": [
+    "Search",
+    "Trap",
+    "Attack"
+   ],
+   "commands_why": "Feels steps through the rock and snatches."
+  },
+  {
+   "name": "Scrap rover",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AATGGG",
+   "klass": "Grower",
+   "skill": "Good as new: find a use for whatever is left",
+   "blind_letter": "C",
+   "blind_spot": "still waiting for a message from home",
+   "verbs": [
+    "Gauge",
+    "Run",
+    "Store",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Magnetic",
+     "focus": "far",
+     "hz": 8
+    },
+    {
+     "sense": "Color",
+     "focus": "wide",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Store",
+    "kind": "verb",
+    "methylated_block": "GCGG(CC)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AATGGG",
+    "GCGATG",
+    "GCGTCA",
+    "GCGGCC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATGG",
+    "AGAAAA",
+    "AAAACT",
+    "AAAATT",
+    "AAAAAA",
+    "AAAAAA"
+   ],
+   "strand": "CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTAAAAAAAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    4,
+    43
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    8.5,
+    2.6
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Scrap",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 16.0,
+    "dormant_when_empty": false
+   },
+   "role": "scavenger",
+   "realm": "surface",
+   "kind": "robot",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A six-wheeled box with a bent mast and one round eye. It rolls, stops, tilts its head and picks something up.",
+   "body": "wheeled rover",
+   "colors": [
+    "#d8d3c8",
+    "#e08a3c",
+    "#4a5566"
+   ],
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Was built to pick things up."
+  },
+  {
+   "name": "Dust strider",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AAGTTT",
+   "klass": "Wanderer",
+   "skill": "Light feet: cross dust without leaving a mark",
+   "blind_letter": "C",
+   "blind_spot": "breaks if it falls",
+   "verbs": [
+    "Run",
+    "Drift",
+    "Weather",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "wide",
+     "hz": 16
+    },
+    {
+     "sense": "Warmth",
+     "focus": "wide",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 12,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Weather",
+    "kind": "verb",
+    "methylated_block": "GCGG(TG)",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AAGTTT",
+    "GCGTCA",
+    "GCGTAG",
+    "GCGGTG",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGCA",
+    "AGATAA",
+    "AAAATT",
+    "AAAACT",
+    "AAAAGT",
+    "AAAAAA"
+   ],
+   "strand": "CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTAAAAGTAAAAAA",
+   "with_iron": "FeFeFe-CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTAAAAGTAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    3,
+    64
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    8.1,
+    1.8
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Rime"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 26.7,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A small pale body on six very long, very thin legs. It walks as if the ground were hot, and whole herds move in step.",
+   "body": "many-legged walker",
+   "colors": [
+    "#cfc8bd",
+    "#9a93a6",
+    "#f4efe6"
+   ],
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Carries dust in the hollow of its back."
+  },
+  {
+   "name": "Lamp borer",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AAGCCC",
+   "klass": "Weaver",
+   "skill": "Lit road: leave a light at every turn",
+   "blind_letter": "T",
+   "blind_spot": "only goes forward",
+   "verbs": [
+    "Carry",
+    "Signal",
+    "Dig",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 3,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Carry",
+    "kind": "verb",
+    "methylated_block": "GCGT(CG)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AAGCCC",
+    "GCGTCG",
+    "GCGCTC",
+    "GCGGCG",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGACTC",
+    "AGAGCC",
+    "AAAACT",
+    "AAAACT",
+    "AAAAAG",
+    "AAAAAA"
+   ],
+   "strand": "CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTAAAAAGAAAAAA",
+   "with_iron": "FeFeFeFe-CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTAAAAAGAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    3,
+    22
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    9.1,
+    3.3
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Ore crumbs"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "under",
+   "kind": "robot",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A stubby drill on short tracks, with a lamp on its back. It turns slowly into the wall, stops, and leaves a small light behind it.",
+   "body": "drill",
+   "colors": [
+    "#e2b23c",
+    "#5b5f66",
+    "#fff3b0"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Brings up ore."
+  },
+  {
+   "name": "Hollow snail",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AACGGG",
+   "klass": "Grower",
+   "skill": "Long note: hum in a cave until the cave hums back",
+   "blind_letter": "T",
+   "blind_spot": "very slow",
+   "verbs": [
+    "Endure",
+    "Climb",
+    "Echo",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 4
+    },
+    {
+     "sense": "Gravity",
+     "focus": "change",
+     "hz": 2
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 20,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Endure",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)A",
+    "seconds_between_writes": 16.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AACGGG",
+    "GCGGTA",
+    "GCGTCC",
+    "GCGCTT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGGC",
+    "AGATTT",
+    "AAAAAT",
+    "AAAAAC",
+    "AAACAT",
+    "AAAAAA"
+   ],
+   "strand": "CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACAAACATAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACAAACATAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    2,
+    43
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    12.0,
+    2.6
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Warm ooze"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 8.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "deep",
+   "kind": "alien",
+   "styles": [
+    "Grey craters",
+    "Rust canyons"
+   ],
+   "looks": "A spiral shell of clear stone with a soft blue foot. It hangs from cave roofs, and light moves round inside the shell when it hums.",
+   "body": "snail",
+   "colors": [
+    "#7fa7c9",
+    "#d9ecf5",
+    "#3d5a80"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Glues small things to its shell."
+  },
+  {
+   "name": "Cinder wyrm",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCTGGG",
+   "klass": "Grower",
+   "skill": "Swim in fire: go through melted rock as if it were water",
+   "blind_letter": "A",
+   "blind_spot": "freezes in the open",
+   "verbs": [
+    "Dig",
+    "Endure",
+    "Run",
+    "Seek",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "far",
+     "hz": 16
+    },
+    {
+     "sense": "Vibration",
+     "focus": "far",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Endure",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)A",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCTGGG",
+    "GCGGCG",
+    "GCGGTA",
+    "GCGTCA",
+    "GCGATC",
+    "GCGACG",
+    "GCGGTT",
+    "GCGTTG",
+    "AGATAG",
+    "AGAGCG",
+    "AAAATT",
+    "AAAATT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTAAAAACAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    24,
+    43
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    3.5,
+    2.6
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Tunnel lash",
+     "Dust strider",
+     "Lamp borer",
+     "Arc sentinel",
+     "Brimstone ram",
+     "Rivet mite",
+     "Crack spider",
+     "Frost hopper",
+     "Ice auger",
+     "Frost lurker",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   },
+   "role": "alpha",
+   "realm": "under",
+   "kind": "alien",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A thick chain of black slabs with fire in the joints. It flows like something heavy poured downhill, and the ground smokes where it was.",
+   "body": "long chain",
+   "colors": [
+    "#1f1b1e",
+    "#ff6a2b",
+    "#ffc24a"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Follows warmth and rushes up."
+  },
+  {
+   "name": "Arc sentinel",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AATCCC",
+   "klass": "Weaver",
+   "skill": "Last order: guard a gate that fell down long ago",
+   "blind_letter": "G",
+   "blind_spot": "never asks why",
+   "verbs": [
+    "Guard",
+    "Signal",
+    "Run",
+    "Seek",
+    "Track",
+    "Trap",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Electric",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Color",
+     "focus": "far",
+     "hz": 32
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Guard",
+    "kind": "verb",
+    "methylated_block": "GCGC(CG)",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AATCCC",
+    "GCGCCG",
+    "GCGCTC",
+    "GCGTCA",
+    "GCGATC",
+    "GCGACA",
+    "GCGATT",
+    "GCGGTT",
+    "GCGTTG",
+    "AGATCG",
+    "AGAAAG",
+    "AAACTT",
+    "AAACTT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTAAAAACAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    4,
+    22
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    8.5,
+    3.6
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Dust strider",
+     "Lamp borer",
+     "Brimstone ram",
+     "Rivet mite",
+     "Frost hopper",
+     "Ice auger",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 16.0,
+    "dormant_when_empty": false
+   },
+   "role": "beta",
+   "realm": "surface",
+   "kind": "robot",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A tall two-legged walker with a narrow head and a blue spark between its two horns. It paces the same line, turns sharply, and strikes with the spark.",
+   "body": "two-legged walker",
+   "colors": [
+    "#59616e",
+    "#aeb8c6",
+    "#6fd0ff"
+   ],
+   "commands": [
+    "Search",
+    "Follow",
+    "Trap",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Patrols, holds and strikes."
+  },
+  {
+   "name": "Slag crab",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTAGGG",
+   "klass": "Grower",
+   "skill": "Pocket forge: melt what it finds and wear it",
+   "blind_letter": "C",
+   "blind_spot": "too heavy to hurry",
+   "verbs": [
+    "Shed",
+    "Climb",
+    "Filter",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 30,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Filter",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "TTAGGG",
+    "GCGGCT",
+    "GCGTCC",
+    "GCGGAC",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGACTC",
+    "AGATAC",
+    "AAAACT",
+    "AAAACT",
+    "AAACTC",
+    "AAAAAA"
+   ],
+   "strand": "CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTAAACTCAAAAAA",
+   "with_iron": "FeFeFeFe-CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTAAACTCAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    61,
+    43
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.0,
+    2.4
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Scrap",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "scavenger",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A low crab with a crust of cooled metal, one claw much larger and glowing at the tip. It goes sideways, in short clanking runs.",
+   "body": "crab",
+   "colors": [
+    "#6b4a3a",
+    "#b98b5e",
+    "#ff8a3d"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Picks up metal for its shell."
+  },
+  {
+   "name": "Brimstone ram",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AACTTT",
+   "klass": "Wanderer",
+   "skill": "Jagged path: stand where there is nowhere to stand",
+   "blind_letter": "G",
+   "blind_spot": "will not turn back",
+   "verbs": [
+    "Leap",
+    "Climb",
+    "Flock",
+    "Track",
+    "Collect",
+    "Take",
+    "Charge",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Vibration",
+     "focus": "wide",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 4,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Flock",
+    "kind": "verb",
+    "methylated_block": "GCG(CG)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AACTTT",
+    "GCGTCT",
+    "GCGTCC",
+    "GCGCGC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTG",
+    "GCGTTT",
+    "AGACAC",
+    "AGAGCA",
+    "AAAACT",
+    "AAAACT",
+    "AAAAAT",
+    "AAAAAA"
+   ],
+   "strand": "CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTAAAAATAAAAAA",
+   "with_iron": "FeFeFeFe-CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTAAAAATAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    2,
+    64
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    11.1,
+    2.0
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Rime"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A sturdy yellow-crusted climber on four hooked feet, with horns of pure sulfur crystal. It hops from spike to spike and butts heads.",
+   "body": "four-legged",
+   "colors": [
+    "#e6c84a",
+    "#8a6a2a",
+    "#fff2a8"
+   ],
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Charge",
+    "Put"
+   ],
+   "commands_why": "Climbs, carries and butts."
+  },
+  {
+   "name": "Rivet mite",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGTCCC",
+   "klass": "Weaver",
+   "skill": "Many hands: a thousand of them make one tool",
+   "blind_letter": "A",
+   "blind_spot": "useless alone",
+   "verbs": [
+    "Merge",
+    "Climb",
+    "Share",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Magnetic",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 200,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Share",
+    "kind": "verb",
+    "methylated_block": "GCG(CC)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGTCCC",
+    "GCGCTG",
+    "GCGTCC",
+    "GCGCCC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATGC",
+    "AGAGGC",
+    "AAAACT",
+    "AAAATT",
+    "AATACT",
+    "AAAAAA"
+   ],
+   "strand": "CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTAATACTAAAAAA",
+   "with_iron": "FeFeFe-CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTAATACTAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    44,
+    22
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    2.1,
+    3.0
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Ore crumbs"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 6.7,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "under",
+   "kind": "robot",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A bright steel button on eight pin legs. They run in lines, click together into larger shapes, and fall apart again.",
+   "body": "bug",
+   "colors": [
+    "#c5ccd6",
+    "#e0564a",
+    "#3a3f48"
+   ],
+   "commands": [
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "A line of them moves anything."
+  },
+  {
+   "name": "Magnet worm",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGTAAA",
+   "klass": "Seer",
+   "skill": "True north: always knows which way is down",
+   "blind_letter": "C",
+   "blind_spot": "lost near machines",
+   "verbs": [
+    "Align",
+    "Climb",
+    "Probe",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Magnetic",
+     "focus": "far",
+     "hz": 4
+    },
+    {
+     "sense": "Electric",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 15,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Align",
+    "kind": "verb",
+    "methylated_block": "GCG(AT)A",
+    "seconds_between_writes": 16.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGTAAA",
+    "GCGATA",
+    "GCGTCC",
+    "GCGAAG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATGG",
+    "AGATCC",
+    "AAAAAT",
+    "AAAACT",
+    "AAAATG",
+    "AAAAAA"
+   ],
+   "strand": "CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTAAAATGAAAAAA",
+   "with_iron": "FeFeFeFe-CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTAAAATGAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    44,
+    1
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.4,
+    12
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Warm ooze"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "deep",
+   "kind": "alien",
+   "styles": [
+    "Sulfur fires",
+    "Iron shards"
+   ],
+   "looks": "A smooth grey worm covered in standing iron filings that ripple as it turns. It moves in straight lines and right angles.",
+   "body": "crawler",
+   "colors": [
+    "#7b7f8c",
+    "#2f3340",
+    "#b05cff"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Iron sticks to it."
+  },
+  {
+   "name": "Pale leviathan",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGACCC",
+   "klass": "Weaver",
+   "skill": "Voice under ice: be heard on the far side of a moon",
+   "blind_letter": "T",
+   "blind_spot": "has never seen a light it did not make",
+   "verbs": [
+    "Call",
+    "Swim",
+    "Echo",
+    "Seek",
+    "Track",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Sound",
+     "focus": "far",
+     "hz": 16
+    },
+    {
+     "sense": "Gravity",
+     "focus": "wide",
+     "hz": 2
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Call",
+    "kind": "verb",
+    "methylated_block": "GCG(CC)A",
+    "seconds_between_writes": 4.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGACCC",
+    "GCGCCA",
+    "GCGTAA",
+    "GCGCTT",
+    "GCGATC",
+    "GCGACA",
+    "GCGGTT",
+    "GCGTTG",
+    "AGAGAG",
+    "AGATTA",
+    "AAAATT",
+    "AAAAAC",
+    "AAAAAA",
+    "AAAAAA"
+   ],
+   "strand": "CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACAAAAAAAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    41,
+    22
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    2.6,
+    3.6
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Tunnel lash",
+     "Lamp borer",
+     "Hollow snail",
+     "Magnet worm",
+     "Ice auger",
+     "Vent lantern",
+     "Frost lurker",
+     "Deep keeper"
+    ],
+    "bite_energy_if_eaten": 64.0,
+    "dormant_when_empty": false
+   },
+   "role": "alpha",
+   "realm": "deep",
+   "kind": "alien",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "A white swimmer as long as six wolves, with no eyes and two rows of slow paddles. Pale lights run down its sides when it calls.",
+   "body": "fish",
+   "colors": [
+    "#e8f1f5",
+    "#9fc4d6",
+    "#c9b8ff"
+   ],
+   "commands": [
+    "Search",
+    "Follow",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Calls, listens, and comes."
+  },
+  {
+   "name": "Crack spider",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCATTT",
+   "klass": "Wanderer",
+   "skill": "Tide clock: knows when the ice will open",
+   "blind_letter": "G",
+   "blind_spot": "afraid of flat ground",
+   "verbs": [
+    "Climb",
+    "Dodge",
+    "Time",
+    "Seek",
+    "Stalk",
+    "Trap",
+    "Take",
+    "Attack"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 40,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Time",
+    "kind": "verb",
+    "methylated_block": "GCG(AA)T",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCATTT",
+    "GCGTCC",
+    "GCGAGG",
+    "GCGAAT",
+    "GCGATC",
+    "GCGACG",
+    "GCGATT",
+    "GCGCCT",
+    "GCGGTT",
+    "AGAGCG",
+    "AGATAC",
+    "AAACTT",
+    "AAAATT",
+    "AAAGCT",
+    "AAAAAA"
+   ],
+   "strand": "CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTAAAGCTAAAAAA",
+   "with_iron": "FeFeFe-CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTAAAGCTAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    21,
+    64
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    3.1,
+    1.8
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Lamp borer",
+     "Rivet mite",
+     "Frost hopper",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   },
+   "role": "beta",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "A glassy blue spider with legs like icicles, wider than a wolf but light as a glove. It waits in a crack with only the feet showing.",
+   "body": "many-legged walker",
+   "colors": [
+    "#a8dcf0",
+    "#4d86b3",
+    "#ffffff"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Trap",
+    "Take",
+    "Attack"
+   ],
+   "commands_why": "Waits in a crack and pulls things in."
+  },
+  {
+   "name": "Sounding probe",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTCAAA",
+   "klass": "Seer",
+   "skill": "Full report: remembers everything it was ever sent to find",
+   "blind_letter": "G",
+   "blind_spot": "talks to nobody who answers",
+   "verbs": [
+    "Scout",
+    "Swim",
+    "Recall",
+    "Seek",
+    "Track",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Sound",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Ring",
+    "pair": "AC",
+    "acts_on": "Recall",
+    "kind": "verb",
+    "methylated_block": "GCG(AC)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "TTCAAA",
+    "GCGAGA",
+    "GCGTAA",
+    "GCGACC",
+    "GCGATC",
+    "GCGACA",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGAG",
+    "AGACTC",
+    "AAACTT",
+    "AAAATT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFe-CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTAAAAACAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    62,
+    1
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.0,
+    12
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Scrap",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "scavenger",
+   "realm": "deep",
+   "kind": "robot",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "A short orange torpedo with a ring of lamps and one folding arm. It drifts, pings, and turns to look at whatever pinged back.",
+   "body": "hovering drone",
+   "colors": [
+    "#f08a3c",
+    "#2f4858",
+    "#fff1c9"
+   ],
+   "commands": [
+    "Search",
+    "Follow",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Collects samples."
+  },
+  {
+   "name": "Frost hopper",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGCTTT",
+   "klass": "Wanderer",
+   "skill": "Geyser ride: jump when the ground does",
+   "blind_letter": "A",
+   "blind_spot": "cannot steer in the air",
+   "verbs": [
+    "Leap",
+    "Flock",
+    "Shelter",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "wide",
+     "hz": 32
+    },
+    {
+     "sense": "Dim light",
+     "focus": "wide",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 25,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Flock",
+    "kind": "verb",
+    "methylated_block": "GCG(CG)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGCTTT",
+    "GCGTCT",
+    "GCGCGC",
+    "GCGCAG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGCA",
+    "AGAATA",
+    "AAACTT",
+    "AAAACT",
+    "AAACGA",
+    "AAAAAA"
+   ],
+   "strand": "CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTAAACGAAAAAAA",
+   "with_iron": "FeFe-CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTAAACGAAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    42,
+    64
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    1.8,
+    1.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Rime"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "A round, see-through body on two folded legs, with frost for fur. It jumps very high, comes down slowly, and hundreds land together.",
+   "body": "frog",
+   "colors": [
+    "#d6f3ff",
+    "#7fc8e8",
+    "#f6a6c8"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Licks up frost and small stones."
+  },
+  {
+   "name": "Ice auger",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTCGGG",
+   "klass": "Grower",
+   "skill": "Straight down: open a way through a mile of ice",
+   "blind_letter": "A",
+   "blind_spot": "leaves holes everywhere",
+   "verbs": [
+    "Dig",
+    "Gauge",
+    "Climb",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Gravity",
+     "focus": "close",
+     "hz": 2
+    },
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Gauge",
+    "kind": "verb",
+    "methylated_block": "GCG(AT)G",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "TTCGGG",
+    "GCGGCG",
+    "GCGATG",
+    "GCGTCC",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATTC",
+    "AGAGCC",
+    "AAAAAC",
+    "AAAACT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTAAAAACAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    62,
+    43
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    2.2,
+    2.6
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Ore crumbs"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 16.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "under",
+   "kind": "robot",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "An upright drill in a cage of three legs, frosted all over. It plants its feet, spins, sinks out of sight, and climbs back out steaming.",
+   "body": "drill",
+   "colors": [
+    "#e9edf2",
+    "#c0483c",
+    "#6b7a8c"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Brings cores up from below."
+  },
+  {
+   "name": "Vent lantern",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTGCCC",
+   "klass": "Weaver",
+   "skill": "Warm crowd: turn a cold place into a garden of lights",
+   "blind_letter": "A",
+   "blind_spot": "goes out when it is alone",
+   "verbs": [
+    "Merge",
+    "Drift",
+    "Signal",
+    "Trap",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Dim light",
+     "focus": "wide",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 80,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Merge",
+    "kind": "verb",
+    "methylated_block": "GCGC(TG)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Ring",
+    "Branch",
+    "Edge",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "TTGCCC",
+    "GCGCTG",
+    "GCGTAG",
+    "GCGCTC",
+    "GCGATT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATAC",
+    "AGAATA",
+    "AAAACT",
+    "AAAACT",
+    "AACATT",
+    "AAAAAA"
+   ],
+   "strand": "CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTAACATTAAAAAA",
+   "with_iron": "FeFe-CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTAACATTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    63,
+    22
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    1.5,
+    2.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Warm ooze"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "deep",
+   "kind": "alien",
+   "styles": [
+    "Cracked ice",
+    "Ice geysers"
+   ],
+   "looks": "A soft bell with a coal-red heart and a skirt of threads. Crowds of them hang over warm vents and pulse in turn.",
+   "body": "jelly",
+   "colors": [
+    "#ff7f6b",
+    "#ffd0b8",
+    "#7a3bb5"
+   ],
+   "commands": [
+    "Trap",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Catches what rises from the vent."
+  },
+  {
+   "name": "Haze ray",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGATTT",
+   "klass": "Wanderer",
+   "skill": "Falling leaf: come down out of the haze without a shadow",
+   "blind_letter": "C",
+   "blind_spot": "cannot stand on the ground",
+   "verbs": [
+    "Glide",
+    "Rise",
+    "Scout",
+    "Seek",
+    "Stalk",
+    "Track",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Dim light",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Flow",
+     "focus": "far",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 2,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Glide",
+    "kind": "verb",
+    "methylated_block": "GCG(TG)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Ring",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GGATTT",
+    "GCGTGC",
+    "GCGTGT",
+    "GCGAGA",
+    "GCGATC",
+    "GCGACG",
+    "GCGACA",
+    "GCGGTT",
+    "GCGTTG",
+    "AGAATG",
+    "AGAGTG",
+    "AAACTT",
+    "AAAATT",
+    "AAAAAC",
+    "AAAAAA"
+   ],
+   "strand": "CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTAAAAACAAAAAA",
+   "with_iron": "FeFeFeFe-CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTAAAAACAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    41,
+    64
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.4,
+    2.0
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Tunnel lash",
+     "Dust strider",
+     "Lamp borer",
+     "Arc sentinel",
+     "Brimstone ram",
+     "Rivet mite",
+     "Crack spider",
+     "Frost hopper",
+     "Ice auger",
+     "Frost lurker",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 40.0,
+    "dormant_when_empty": false
+   },
+   "role": "alpha",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A wide orange sheet with a dark spine and a long split tail. It rows once, then glides low over the ground for a whole minute.",
+   "body": "ray",
+   "colors": [
+    "#e29a4a",
+    "#6b3a2e",
+    "#ffd79a"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Follow",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Glides low and drops."
+  },
+  {
+   "name": "Frost lurker",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCGAAA",
+   "klass": "Seer",
+   "skill": "Open hand: be the bottom of a hole",
+   "blind_letter": "T",
+   "blind_spot": "cannot chase",
+   "verbs": [
+    "Probe",
+    "Climb",
+    "Blend",
+    "Stalk",
+    "Trap",
+    "Attack"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "close",
+     "hz": 32
+    },
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 9,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Probe",
+    "kind": "verb",
+    "methylated_block": "GCG(AA)G",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCGAAA",
+    "GCGAAG",
+    "GCGTCC",
+    "GCGAGT",
+    "GCGACG",
+    "GCGATT",
+    "GCGGTT",
+    "AGAGGC",
+    "AGATAC",
+    "AAACTT",
+    "AAAATT",
+    "AAAAGA",
+    "AAAAAA"
+   ],
+   "strand": "CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTAAAAGAAAAAAA",
+   "with_iron": "FeFeFeFe-CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTAAAAGAAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    23,
+    1
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    3.3,
+    12
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Dust strider",
+     "Lamp borer",
+     "Brimstone ram",
+     "Rivet mite",
+     "Frost hopper",
+     "Ice auger",
+     "Pool skater",
+     "Tholin grub"
+    ],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "beta",
+   "realm": "under",
+   "kind": "alien",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A mauve star of eight thick arms round a beak, frosted like a window. It lies in a pit with its arms spread and closes them all at once.",
+   "body": "squid",
+   "colors": [
+    "#8d6fa8",
+    "#d9c6ea",
+    "#3b2a4d"
+   ],
+   "commands": [
+    "Stalk",
+    "Trap",
+    "Attack"
+   ],
+   "commands_why": "A living trap."
+  },
+  {
+   "name": "Tar digger",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GTTCCC",
+   "klass": "Weaver",
+   "skill": "Clean yard: put every fallen thing in a row",
+   "blind_letter": "A",
+   "blind_spot": "cannot leave a pile alone",
+   "verbs": [
+    "Carry",
+    "Dig",
+    "Guard",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Scent",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Magnetic",
+     "focus": "far",
+     "hz": 4
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Scent",
+    "kind": "sense",
+    "methylated_block": "AGA(CC)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GTTCCC",
+    "GCGTCG",
+    "GCGGCG",
+    "GCGCCG",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGACCC",
+    "AGATGG",
+    "AAAACT",
+    "AAAAAT",
+    "AAAAAA",
+    "AAAAAA"
+   ],
+   "strand": "CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATAAAAAAAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    48,
+    22
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    2.4,
+    3.6
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Scrap",
+     "Remains"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 16.0,
+    "dormant_when_empty": false
+   },
+   "role": "scavenger",
+   "realm": "surface",
+   "kind": "robot",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A squat machine on two tracks with a scoop, black to the windows with tar. It pushes, tips, sorts and hums the same four notes.",
+   "body": "tracked digger",
+   "colors": [
+    "#3a3a3a",
+    "#d6a02e",
+    "#8fd0c0"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Sorts and stacks."
+  },
+  {
+   "name": "Pool skater",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CGGTTT",
+   "klass": "Wanderer",
+   "skill": "Thin line: skate on what would swallow anyone else",
+   "blind_letter": "A",
+   "blind_spot": "helpless on rough ground",
+   "verbs": [
+    "Glide",
+    "Dance",
+    "Drift",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 32
+    },
+    {
+     "sense": "Polarized light",
+     "focus": "wide",
+     "hz": 16
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 60,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Glide",
+    "kind": "verb",
+    "methylated_block": "GCG(TG)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CGGTTT",
+    "GCGTGC",
+    "GCGCGA",
+    "GCGTAG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGCC",
+    "AGAAGA",
+    "AAACTT",
+    "AAAATT",
+    "AAATGT",
+    "AAAAAA"
+   ],
+   "strand": "CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTAAATGTAAAAAA",
+   "with_iron": "FeFe-CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTAAATGTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    27,
+    64
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.3,
+    1.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Rime"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "surface",
+   "kind": "alien",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A flat violet body on four long blades. It draws curves on a frozen pool, alone or in mirrored pairs.",
+   "body": "bug",
+   "colors": [
+    "#b7a4f0",
+    "#5c4a9e",
+    "#f7e9ff"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Tucks small things under its body."
+  },
+  {
+   "name": "Tholin grub",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CCAGGG",
+   "klass": "Grower",
+   "skill": "Sweet tooth: turn tar into sugar",
+   "blind_letter": "T",
+   "blind_spot": "good to eat, and knows it",
+   "verbs": [
+    "Filter",
+    "Climb",
+    "Cocoon",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 4
+    },
+    {
+     "sense": "Moisture",
+     "focus": "close",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 300,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Filter",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)C",
+    "seconds_between_writes": 16.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CCAGGG",
+    "GCGGAC",
+    "GCGTCC",
+    "GCGGGT",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGACAC",
+    "AGACGC",
+    "AAAAAT",
+    "AAAACT",
+    "ACAGGT",
+    "AAAAAA"
+   ],
+   "strand": "CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTACAGGTAAAAAA",
+   "with_iron": "FeFeFe-CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTACAGGTAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    21,
+    43
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    3.1,
+    2.1
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Ore crumbs"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 6.7,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "under",
+   "kind": "alien",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A fat russet grub with a ring of feelers. It chews a round tunnel, sleeps in it, and chews on.",
+   "body": "crawler",
+   "colors": [
+    "#b5532e",
+    "#e8a077",
+    "#5e2616"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Rolls balls of tar."
+  },
+  {
+   "name": "Deep keeper",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "AGGCCC",
+   "klass": "Weaver",
+   "skill": "Keep it warm: look after a fire for whoever comes",
+   "blind_letter": "T",
+   "blind_spot": "will not leave its fire",
+   "verbs": [
+    "Build",
+    "Climb",
+    "Guard",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "wide",
+     "hz": 8
+    },
+    {
+     "sense": "Vibration",
+     "focus": "far",
+     "hz": 8
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 1,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Guard",
+    "kind": "verb",
+    "methylated_block": "GCGC(CG)",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "AGGCCC",
+    "GCGGAA",
+    "GCGTCC",
+    "GCGCCG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGATAA",
+    "AGAGCG",
+    "AAAACT",
+    "AAAACT",
+    "AAAAAA",
+    "AAAAAA"
+   ],
+   "strand": "CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTAAAAAAAAAAAA-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    11,
+    22
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    5.1,
+    3.6
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Warm ooze"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "deep",
+   "kind": "robot",
+   "styles": [
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "looks": "A great slow walker on ten jointed legs, with a round furnace in its middle and moss on its roof. It banks the warm ooze round itself like a gardener.",
+   "body": "many-legged walker",
+   "colors": [
+    "#50606b",
+    "#ff9f5a",
+    "#86b38a"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Fetches and stacks what keeps the warmth in."
   }
  ],
  "companion_types": [
@@ -8460,7 +11373,20 @@
     "Ghost crab",
     "Andean condor",
     "Flying squirrel",
-    "Alpine bumblebee"
+    "Alpine bumblebee",
+    "Shard stalker",
+    "Tunnel lash",
+    "Scrap rover",
+    "Lamp borer",
+    "Cinder wyrm",
+    "Arc sentinel",
+    "Slag crab",
+    "Pale leviathan",
+    "Crack spider",
+    "Sounding probe",
+    "Ice auger",
+    "Haze ray",
+    "Tar digger"
    ]
   },
   {
@@ -8486,7 +11412,12 @@
     "Ring eel",
     "Saltwater crocodile",
     "Giant squid",
-    "Clouded leopard"
+    "Clouded leopard",
+    "Shard stalker",
+    "Cinder wyrm",
+    "Crack spider",
+    "Haze ray",
+    "Frost lurker"
    ]
   },
   {
@@ -8519,7 +11450,15 @@
     "Macaw",
     "Comet hound",
     "Ring eel",
-    "Andean condor"
+    "Andean condor",
+    "Scrap rover",
+    "Dust strider",
+    "Arc sentinel",
+    "Brimstone ram",
+    "Rivet mite",
+    "Pale leviathan",
+    "Sounding probe",
+    "Haze ray"
    ]
   },
   {
@@ -8538,7 +11477,12 @@
     "Shade leviathan",
     "Spark spider",
     "Halo jelly",
-    "Anglerfish"
+    "Anglerfish",
+    "Tunnel lash",
+    "Arc sentinel",
+    "Crack spider",
+    "Vent lantern",
+    "Frost lurker"
    ]
   },
   {
@@ -8584,7 +11528,23 @@
     "Marine iguana",
     "Sloth",
     "Flying squirrel",
-    "Alpine bumblebee"
+    "Alpine bumblebee",
+    "Scrap rover",
+    "Dust strider",
+    "Lamp borer",
+    "Hollow snail",
+    "Slag crab",
+    "Brimstone ram",
+    "Rivet mite",
+    "Magnet worm",
+    "Sounding probe",
+    "Frost hopper",
+    "Ice auger",
+    "Vent lantern",
+    "Tar digger",
+    "Pool skater",
+    "Tholin grub",
+    "Deep keeper"
    ]
   },
   {
@@ -8644,7 +11604,24 @@
     "Marine iguana",
     "Sloth",
     "Flying squirrel",
-    "Alpine bumblebee"
+    "Alpine bumblebee",
+    "Scrap rover",
+    "Dust strider",
+    "Lamp borer",
+    "Hollow snail",
+    "Slag crab",
+    "Brimstone ram",
+    "Rivet mite",
+    "Magnet worm",
+    "Crack spider",
+    "Sounding probe",
+    "Frost hopper",
+    "Ice auger",
+    "Vent lantern",
+    "Tar digger",
+    "Pool skater",
+    "Tholin grub",
+    "Deep keeper"
    ]
   },
   {
@@ -8688,7 +11665,15 @@
     "Giant squid",
     "Clouded leopard",
     "Anglerfish",
-    "Alpine bumblebee"
+    "Alpine bumblebee",
+    "Shard stalker",
+    "Tunnel lash",
+    "Cinder wyrm",
+    "Arc sentinel",
+    "Pale leviathan",
+    "Crack spider",
+    "Haze ray",
+    "Frost lurker"
    ]
   },
   {
@@ -8714,7 +11699,13 @@
     "Hummingbird",
     "Comet hound",
     "Shade leviathan",
-    "Saltwater crocodile"
+    "Saltwater crocodile",
+    "Shard stalker",
+    "Cinder wyrm",
+    "Arc sentinel",
+    "Brimstone ram",
+    "Pale leviathan",
+    "Haze ray"
    ]
   },
   {
@@ -8767,7 +11758,23 @@
     "Marine iguana",
     "Sloth",
     "Flying squirrel",
-    "Alpine bumblebee"
+    "Alpine bumblebee",
+    "Scrap rover",
+    "Dust strider",
+    "Lamp borer",
+    "Hollow snail",
+    "Slag crab",
+    "Brimstone ram",
+    "Rivet mite",
+    "Magnet worm",
+    "Sounding probe",
+    "Frost hopper",
+    "Ice auger",
+    "Vent lantern",
+    "Tar digger",
+    "Pool skater",
+    "Tholin grub",
+    "Deep keeper"
    ]
   }
  ],
@@ -8783,7 +11790,11 @@
    "Comet hound",
    "Shade leviathan",
    "Saltwater crocodile",
-   "Giant squid"
+   "Giant squid",
+   "Shard stalker",
+   "Cinder wyrm",
+   "Pale leviathan",
+   "Haze ray"
   ],
   "beta": [
    "Octopus",
@@ -8798,7 +11809,11 @@
    "Ring eel",
    "Spark spider",
    "Clouded leopard",
-   "Anglerfish"
+   "Anglerfish",
+   "Tunnel lash",
+   "Arc sentinel",
+   "Crack spider",
+   "Frost lurker"
   ],
   "scavenger": [
    "Mantis shrimp",
@@ -8812,7 +11827,11 @@
    "Dust crab",
    "Wreck worm",
    "Ghost crab",
-   "Andean condor"
+   "Andean condor",
+   "Scrap rover",
+   "Slag crab",
+   "Sounding probe",
+   "Tar digger"
   ],
   "herbivore": [
    "Humpback whale",
@@ -8845,7 +11864,19 @@
    "Marine iguana",
    "Sloth",
    "Flying squirrel",
-   "Alpine bumblebee"
+   "Alpine bumblebee",
+   "Dust strider",
+   "Lamp borer",
+   "Hollow snail",
+   "Brimstone ram",
+   "Rivet mite",
+   "Magnet worm",
+   "Frost hopper",
+   "Ice auger",
+   "Vent lantern",
+   "Pool skater",
+   "Tholin grub",
+   "Deep keeper"
   ],
   "foundation": [
    "Coral",

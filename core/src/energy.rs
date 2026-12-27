@@ -22,6 +22,7 @@ pub struct Food {
     pub kind: Kind,
     pub zones: [bool; ZONES.len()],
     pub levels: Vec<(u8, usize)>, // single levels of a zone
+    pub layers: [bool; 3], // on a moon: the surface, the caves under it, the deep
 }
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
@@ -84,7 +85,7 @@ impl Energy {
     pub fn load(species: &Value, world: &Value, sp: &[Species], senses: &[String]) -> Result<Energy, String> {
         let e = &world["energy"];
         let need = |v: &Value, what: &str| lead(v).map(|x| x as f32).ok_or(format!("no {what} in the energy rules"));
-        let foods = e["foods"].as_object().ok_or("no foods")?.iter().map(|(name, v)| {
+        let mut foods = e["foods"].as_object().ok_or("no foods")?.iter().map(|(name, v)| {
             let (mut zones, mut levels) = ([false; ZONES.len()], vec![]);
             for w in texts(&v["where"]) {
                 let (zone, level) = match w.split_once(" level ") { Some((z, l)) => (z.to_string(), l.parse().ok()), None => (w, None) };
@@ -93,8 +94,10 @@ impl Energy {
                 }
             }
             let kind = if name == "Remains" { Kind::Remains } else if zones[0] { Kind::Dust } else { Kind::Grows };
-            Ok(Food { portion: need(&v["portion"], name)?, regrow: lead(&v["regrow_seconds"]).unwrap_or(0.0) as f32, kind, zones, levels, name: name.clone() })
+            Ok(Food { portion: need(&v["portion"], name)?, regrow: lead(&v["regrow_seconds"]).unwrap_or(0.0) as f32, kind, zones, levels, layers: ["Surface", "Subsurface", "Deep"].map(|l| texts(&v["where"]).iter().any(|x| x == l)), name: name.clone() })
         }).collect::<Result<Vec<_>, String>>()?;
+        // Kept maps name a food by its number, so those of the moons, which came later, stay behind the others.
+        foods.sort_by_key(|f| f.layers.contains(&true));
         let eats = |v: &Value| texts(v).iter().filter_map(|n| foods.iter().position(|f| f.name == *n).map(|i| i as u8)).collect::<Vec<u8>>();
         let diets = sp.iter().map(|s| {
             let v = &species["species"].as_array().unwrap().iter().find(|v| v["name"] == s.name.as_str()).unwrap()["energy"];
@@ -220,7 +223,7 @@ pub struct Larder {
     pub remains: Vec<Remains>,
 }
 impl Larder {
-    pub fn new(r: &Rules, grid: &[u8]) -> Larder {
+    pub fn new(r: &Rules, grid: &[u8], airless: bool) -> Larder {
         let mut l = Larder { extra: vec![], ripe: vec![], near: vec![], remains: vec![] };
         for f in &r.energy.foods {
             if f.kind != Kind::Grows {
@@ -228,7 +231,8 @@ impl Larder {
                 l.near.push(vec![]);
                 continue;
             }
-            let ripe: Vec<f32> = (0..grid.len()).map(|c| if f.zones[grid[c] as usize] || f.levels.contains(&(grid[c], c / N / N)) { 0.0 } else { f32::INFINITY }).collect();
+            let here = |c: usize| if airless { match grid[c] { 4 => f.layers[(c / N / N > 18) as usize] && grid.get(c + N * N).is_some_and(|&z| z == ROCK), 7 => f.layers[2], _ => false } } else { f.zones[grid[c] as usize] || f.levels.contains(&(grid[c], c / N / N)) };
+            let ripe: Vec<f32> = (0..grid.len()).map(|c| if here(c) { 0.0 } else { f32::INFINITY }).collect();
             let mut near = vec![u32::MAX; grid.len()];
             let mut q: VecDeque<usize> = (0..grid.len()).filter(|&c| ripe[c] == 0.0).collect();
             for &c in &q {
@@ -262,7 +266,7 @@ impl Larder {
     }
     pub fn restore(&mut self, s: Stock, t: f32, later: f32) {
         for x in self.ripe.iter_mut().flatten().filter(|x| x.is_finite()) { *x = x.min(t) }
-        for (f, c, x) in s.bare { self.ripe[f as usize][c as usize] = x + later }
+        for (f, c, x) in s.bare { if let Some(y) = self.ripe.get_mut(f as usize).and_then(|v| v.get_mut(c as usize)) { *y = x + later } }
         (self.extra, self.remains) = (s.extra, s.remains);
         for x in &mut self.remains { x.gone += later as f64 }
     }

@@ -72,6 +72,7 @@ fn every_action_of_a_great_object_does_something() {
                 let w = &mut s.worlds[w0];
                 let c = (0..w.grid.len()).find(|&c| c / 4096 == 8 && w.grid[c] < ROCK).unwrap();
                 w.her.p = center(c);
+                give(&mut s, "Star ship");
                 fine(&run(&mut s, json!([{"do": "enter", "place": "Space"}])));
             }
             let h = here(&s);
@@ -87,8 +88,8 @@ fn every_action_of_a_great_object_does_something() {
             w.her.visited.push((7, 0, 0));
             if act.contains("rewind") { let ho = here(&s); s.step(ho, 64 * 640) }
             give(&mut s, o["name"].as_str().unwrap());
-            if act.contains("copy_entity") || act.contains("mend_entity") { give(&mut s, "Blade"); let h = here(&s); s.worlds[h].her.bag[1].parts[0].left = 1; }
-            let out = run(&mut s, json!([{"do": "use", "item": o["name"], "body": 3, "star": if act.contains("any star") { 2 } else { 0 }}, {"do": "wait", "seconds": 1}]));
+            if act.contains("copy_entity") || act.contains("mend_entity") { give(&mut s, "Blade"); let h = here(&s); s.worlds[h].her.bag.last_mut().unwrap().parts[0].left = 1; }
+            let out = run(&mut s, json!([{"do": "use", "item": o["name"], "body": 3, "star": if act.contains("any star") { 2 } else { 1 }}, {"do": "wait", "seconds": 1}]));
             let all = out[0]["ok"] == true && !out[0]["text"].as_str().unwrap().contains("did nothing");
             if !all { why.push(out[0]["text"].to_string()) }
             all
@@ -218,7 +219,7 @@ fn the_rules_of_what_she_carries() {
     let k = here(&s);
     s.step(k, 1);
     let k = here(&s);
-    assert_eq!((s.worlds[k].number, s.worlds[k].star, s.worlds[k].body), (9, 2, 3));
+    assert_eq!((s.worlds[k].number, s.worlds[k].star, s.worlds[k].body), (9, 1, 3), "a world has one star, so asking for another changes nothing");
     assert!(run(&mut s, json!([{"do": "travel", "world": 1}]))[0]["ok"] == false);
 }
 #[test]
@@ -232,7 +233,7 @@ fn creatures_come_along_with_the_generation_ship() {
     s.step(w, 1);
     let crew = s.worlds[w].her.crew.len();
     assert!(crew >= 3);
-    fine(&run(&mut s, json!([{"do": "use", "item": "Generation ship", "body": 4}])));
+    fine(&run(&mut s, json!([{"do": "use", "item": "Generation ship", "body": 2}])));
     let k = here(&s);
     assert!(k != w && s.worlds[w].all.len() + crew <= before + 2 && matches!(s.worlds[k].her.realm, Realm::Space));
     assert!(s.worlds[k].all.len() > 40);

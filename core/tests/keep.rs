@@ -85,6 +85,8 @@ fn wherever_she_is_she_wakes_there() {
         if steps.is_null() {
             let c = (0..s.worlds[0].grid.len()).find(|&c| c / 4096 == 8 && s.worlds[0].grid[c] < ROCK).unwrap();
             s.worlds[0].her.p = center(c);
+            let t = s.rules.kinds.new_thing("Star ship").unwrap();
+            s.worlds[0].her.bag.push(t);
             assert!(run(&mut s, json!([{"do": "enter", "place": "Space"}]))[0]["ok"] == true);
         } else { let out = run(&mut s, steps); assert!(out.iter().all(|x| x["ok"] == true), "{out:?}"); }
         let (map, her) = (text(&mut s, "keep_map", 0), text(&mut s, "keep_her", 0));

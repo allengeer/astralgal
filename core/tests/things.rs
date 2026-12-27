@@ -37,6 +37,8 @@ fn put_in(s: &mut Sim, zone: u8) {
     w.her.over = w.her.p;
 }
 fn space(s: &mut Sim) {
+    let h = here(s);
+    if !s.worlds[h].her.bag.iter().any(|t| t.title(&s.rules.kinds) == "Star ship") { give(s, "Star ship") }
     put_in(s, 0);
     let out = run(s, json!([{"do": "enter", "place": "Space"}]));
     assert!(out[0]["ok"] == true, "{out:?}");
@@ -81,7 +83,8 @@ fn every_map_has_one_of_each_random_fundamental_in_its_places() {
             assert!(t.wild && if at.space { let h = o.heights.unwrap(); (h[0]..=h[1]).contains(&at.p[2]) } else { astralgal::origin::fits(w, o, cell(at.p)) }, "{}", t.title(&s.rules.kinds));
         }
         for (m, o) in s.rules.origins.stuff.iter().enumerate().filter(|(_, o)| !o.collected && !o.cells.is_empty()) {
-            assert_eq!(w.patches.iter().filter(|p| p.m as usize == m && astralgal::origin::fits(w, o, p.cell)).count(), 6, "{}", o.text);
+            let here = o.style.is_none() || o.style.as_deref() == s.rules.systems.style(w.star, w.body).filter(|_| w.styled).map(|x| x.name.as_str());
+            assert_eq!(w.patches.iter().filter(|p| p.m as usize == m && astralgal::origin::fits(w, o, p.cell)).count(), if here { 6 } else { 0 }, "{}", o.text);
         }
     }
 }
@@ -153,6 +156,7 @@ fn every_action_of_every_kind_does_something() {
             give(&mut s, n);
             give(&mut s, "Neuron");
             let w = h;
+            if how == 2 { s.worlds[w].her.bag.rotate_left(1) } // the ship goes last
             s.worlds[w].her.bag[1].parts[0].left = 1;
             let id = s.worlds[w].her.bag[0].id;
             let sp = if how == 2 { "Tardigrade" } else { "Wolf" };
@@ -166,7 +170,7 @@ fn every_action_of_every_kind_does_something() {
             let bag = &s.worlds[here(&s)].her.bag;
             let now = bag.iter().find(|t| t.id == id).map_or(0, |t| t.parts[0].left);
             match ok {
-                Some(x) => { assert!(now < left, "{n} did not wear"); good = true; full |= !x["text"].as_str().unwrap().contains("did nothing"); if !full { why.push(x.to_string()) } }
+                Some(x) => { assert!(if n == "Star ship" { now == left } else { now < left }, "{n}: {left} uses, then {now}"); good = true; full |= !x["text"].as_str().unwrap().contains("did nothing"); if !full { why.push(x.to_string()) } }
                 None => { assert_eq!(now, left, "{n} wore out for nothing: {out:?}"); why.push(format!("{how}: {}", out[0])) }
             }
             if full { break }
@@ -210,7 +214,7 @@ fn every_recipe_makes_its_object_in_any_order() {
         for p in &parts { give(&mut s, p) }
         let out = run(&mut s, json!([{"do": "build", "parts": parts}]));
         assert_eq!(out[0]["data"]["name"], json!(name), "{out:?}");
-        assert_eq!(out[0]["data"]["uses_left"], json!(uses), "{name}");
+        assert_eq!(out[0]["data"]["uses_left"], if name == "Star ship" { Value::Null } else { json!(uses) }, "{name}");
         assert_eq!(s.worlds[h].her.bag.len(), 1);
     }
 }
@@ -261,7 +265,7 @@ fn things_go_with_her_between_places() {
     s.step(h, 1);
     let h2 = here(&s);
     assert_ne!(h, h2);
-    assert_eq!(s.worlds[h2].her.bag.len(), 1);
+    assert_eq!(s.worlds[h2].her.bag.len(), 2, "the neuron and the ship");
     assert!(matches!(s.worlds[h2].her.realm, Realm::Space | Realm::Map));
 }
 
@@ -272,6 +276,13 @@ fn every_species_gives_something_as_herself_and_in_a_body() {
     assert_eq!(n, sim(4).rules.origins.gives.len());
     for k in 0..n {
         let mut s = sim(4);
+        // Aliens and robots live only on moons of their landscape.
+        if s.rules.species[k].role > 0 && s.rules.home[k] != 0 {
+            if let Some((n, b)) = (0..160u8).map(|i| (i / 20, i % 20)).find(|&(n, b)| b >= 8 && s.rules.systems.style(n, b).unwrap().cast.contains(&(k as u8))) {
+                s = Sim::new(&data("species"), &data("world"), &data("guesses"), &data("entities")).unwrap();
+                s.call(&json!({"op": "new_world", "seed": 4, "number": n, "body": b})).unwrap();
+            }
+        }
         let h = here(&s);
         let gifts: Vec<String> = s.rules.origins.gives[k].iter().map(|g| match g.0 { Gift::Base(f) => s.rules.kinds.base[f as usize].name.clone(), Gift::Stuff(m) => s.rules.matter.all[m as usize].name.clone() }).collect();
         assert!(!gifts.is_empty());

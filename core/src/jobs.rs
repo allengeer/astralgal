@@ -188,7 +188,7 @@ fn step_of(w: &World, r: &Rules, can: &Can, s: &Value) -> Result<Step, String> {
         "look_for" => {
             let v = &s["what"];
             let name = v.as_str().ok_or("it needs to know what to look for")?;
-            let zone = ZONES.iter().position(|z| z.eq_ignore_ascii_case(name)).filter(|z| (1..ROCK as usize).contains(z));
+            let zone = crate::system::zone_named(name).filter(|z| (1..ROCK as usize).contains(z));
             Step::Look { what: match (zone, species_of(r, name)) { (Some(z), _) => What::Zone(z as u8), (_, Some(k)) => What::Species(k), _ => What::Item(item_of(r, v)?) } }
         }
         "return" => Step::Return { to: aim_of(w, r, &s["to"])? },
@@ -529,7 +529,7 @@ fn first(w: &World, r: &Rules, i: usize, j: &Job, what: Errand, aim: &str) -> Op
     let some = |n: u16| if n == 0 { room } else { n.min(room) };
     let v = Value::from(aim);
     Some(match what {
-        Errand::Search(_) => Step::Look { what: match (ZONES.iter().position(|z| z.eq_ignore_ascii_case(aim)).filter(|z| (1..ROCK as usize).contains(z)), species_of(r, aim)) { (Some(z), _) => What::Zone(z as u8), (_, Some(k)) => What::Species(k), _ => What::Item(item_of(r, &v).ok()?) } },
+        Errand::Search(_) => Step::Look { what: match (crate::system::zone_named(aim).filter(|z| (1..ROCK as usize).contains(z)), species_of(r, aim)) { (Some(z), _) => What::Zone(z as u8), (_, Some(k)) => What::Species(k), _ => What::Item(item_of(r, &v).ok()?) } },
         Errand::Collect(n) if room > 0 => Step::Collect { item: if aim.is_empty() { nearest(w, r, i)? } else { item_of(r, &v).ok().filter(|x| if let Item::Stuff(m) = x { r.matter.all[*m as usize].needs.is_empty() } else { true })? }, n: some(n) },
         Errand::Take(n) if room > 0 => Step::Transfer { item: if aim.is_empty() { None } else { Some(item_of(r, &v).ok()?) }, n: some(n), from: None, to: Aim::Start },
         Errand::Put if j.weight() > 0 => Step::Transfer { item: None, n: 0, from: None, to: if aim.is_empty() { Aim::Start } else { aim_of(w, r, &v).ok()? } },

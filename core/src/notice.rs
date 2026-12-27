@@ -1,6 +1,6 @@
 //! What she might point out: told once a second to the page, which picks the words and the moment.
 use crate::daughter::Realm;
-use crate::{energy::Kind, speech::from_her, world::*};
+use crate::{energy::Kind, speech::from_her, system, world::*};
 use serde_json::{json, Value};
 
 const NEAR: f32 = 12.0; // cells
@@ -19,6 +19,12 @@ pub fn facts(w: &World, r: &Rules) -> Value {
     });
     let hunter = h.hunter.filter(|x| t - x.1 < 1.5).and_then(|x| w.at(x.0)).map(|i| &w.all[i]).map(|c| json!({"species": r.species[c.sp as usize].name, "where": from_her(w, c.at())}));
     let portals: Vec<Value> = crate::daughter::portals(w, r).into_iter().filter(|x| x.2 <= NEAR).map(|x| json!([format!("{}-{}-{}-{}", w.number, w.star, w.body, x.0), from_her(w, x.1)])).collect();
-    json!({"time": t, "energy": part, "food": food, "hunter": hunter, "iron": me.map(|c| c.iron), "body": h.body, "portals": portals, "map": [w.number, w.star, w.body], "section": w.section,
+    // The way she is trying to go that is closed to her: up without a ship, or down where she cannot stand.
+    let up = -h.drive[2];
+    let stopped = if h.realm == Realm::Map && up > 0.0 && h.p[2] < TOP as f32 + 0.7 && system::can_fly(w, r).is_err() { Some("needs_ship") }
+        else if h.realm == Realm::Space && up < 0.0 && h.trip.is_none() && h.p[2] < 4.3 && !w.firm { Some("no_ground") }
+        else if h.realm == Realm::Space && up < 0.0 && h.trip.is_none() && h.p[2] < 2.3 && system::can_land(w, r, w.star, w.body).is_err() { Some("needs_suit") }
+        else { None };
+    json!({"stopped": stopped, "time": t, "energy": part, "food": food, "hunter": hunter, "iron": me.map(|c| c.iron), "body": h.body, "portals": portals, "map": [w.number, w.star, w.body], "section": w.section,
         "liminal": matches!(h.realm, Realm::Liminal(_)), "names": h.names.iter().map(|n| json!([n.name, n.what, n.place])).collect::<Vec<_>>(), "p": h.at().map(|a| json!([a.space, a.p]))})
 }

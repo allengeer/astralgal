@@ -188,6 +188,8 @@ fn map_ray(w: &World, r: &Rules, g: &Ground, eye: P, look: [f32; 3], loud: f32, 
                     let mid = gate.map_or(p, |q| [0, 1, 2].map(|j| q.cells.iter().map(|c| center(*c)[j]).sum::<f32>() / q.cells.len() as f32));
                     let ring = 0.5 + 0.5 * (line(p, mid) * 5.0 - w.time() as f32 * std::f32::consts::TAU * r.hum.0 as f32).sin();
                     lit.max(own) * (0.6 + 0.6 * ring)
+                } else if zone == ICE {
+                    lit * shape * 1.3 + wave
                 } else if zone == BUILT {
                     // What she built is brighter than bare rock, and plain.
                     lit * shape * 1.05 + wave

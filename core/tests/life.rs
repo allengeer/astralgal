@@ -11,9 +11,10 @@ fn the_same_cast_as_the_design() {
     for (n, all) in want.as_object().unwrap() {
         for (k, names) in all.as_array().unwrap().iter().enumerate() {
             let c = life::cast(&s.rules, (n.parse().unwrap(), (k / s.rules.bodies as usize) as u8, (k % s.rules.bodies as usize) as u8));
-            let got: Vec<&str> = c[..12].iter().map(|&x| s.rules.species[x as usize].name.as_str()).collect();
+            let n = names.as_array().unwrap().len();
+            let got: Vec<&str> = c[..n].iter().map(|&x| s.rules.species[x as usize].name.as_str()).collect();
             assert_eq!(json!(got), *names, "world {n}, planet {k}");
-            assert_eq!(c.len(), 20);
+            assert_eq!(c.len(), n + if k % 20 < 4 { 8 } else { 3 }, "the kinds the rest live on");
         }
     }
 }

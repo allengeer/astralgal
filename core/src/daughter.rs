@@ -68,6 +68,7 @@ pub struct Daughter {
     pub gate: Option<Stand>, // where she last crossed
     pub mark: Option<Stand>,
     pub visited: Vec<(u32, u8, u8)>,
+    pub trip: Option<crate::system::Trip>, // on her way between two bodies
     pub names: Vec<Name>, // in the order they were given
     pub mother: Option<(f64, String)>, // when and where the Astral Spirit Mother gene woke
     pub bonded: bool, // her companion is joined to her
@@ -149,8 +150,9 @@ pub enum Doing {
     Trick { step: Value, at: f64 },
     Forge { name: String, at: f64 },
     Luthier { tool: usize, at: f64 },
+    Craft { k: usize, at: f64 },
     Eat { from: f32, ate: Vec<String>, wait: f64 },
-    Orbit { height: Option<f32>, speed: Option<f32>, body: Option<u8>, arrive: Option<f64>, give_up: f64 },
+    Orbit { height: Option<f32>, speed: Option<f32>, body: Option<u8>, give_up: f64 },
     Steer { left: Vec<(usize, f32)> },
     Seek { door: usize, next: usize, before: f32, find: Vec<f32> },
     Sense { sets: Vec<Vec<u8>>, next: f64, found: BTreeMap<u32, Map<String, Value>>, channels: Vec<u8> },
@@ -164,7 +166,7 @@ impl Daughter {
             here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
-            wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
+            wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
         }
     }
     /// Move every time she keeps along, for a clock that is `d` seconds ahead.
@@ -177,6 +179,7 @@ impl Daughter {
         for x in self.pals.values_mut() { *x += d }
         for x in self.fell.iter_mut() { x.1 += d }
         for x in self.struck_at.iter_mut() { *x += d }
+        for x in self.trip.iter_mut() { x.left += d; x.there += d }
     }
     pub fn set(&mut self, v: &Value) {
         let f = |k: &str, lo: f64, hi: f64| v[k].as_f64().map(|x| x.clamp(lo, hi) as f32);
@@ -187,10 +190,11 @@ impl Daughter {
         if let Some(x) = f("vision", 1.0, 64.0) { self.vision = x }
         if let Some(x) = f("skill", 1.0, 10.0) { self.skill = x }
     }
-    /// Where creatures could meet her. In a Liminal space there is nowhere.
+    /// Where creatures could meet her. In a Liminal space, and on the way between two bodies, there is nowhere.
     pub fn at(&self) -> Option<At> {
         match self.realm {
             Realm::Map => Some(At { space: false, p: self.p }),
+            Realm::Space if self.trip.is_some() => None, // between two bodies
             Realm::Space => Some(At { space: true, p: self.p }),
             Realm::Liminal(_) => None,
         }
@@ -222,6 +226,8 @@ impl Daughter {
             Some(Doing::Trick { .. }) => "trying something new",
             Some(Doing::Forge { .. }) => "making something new",
             Some(Doing::Luthier { .. }) => "making an instrument",
+            Some(Doing::Craft { .. }) => "building",
+            Some(Doing::Orbit { .. }) if self.trip.is_some() => "on her way to another body",
             Some(Doing::Until(_, ref said)) => if said == "Waited." { "waiting" } else { "holding fast" },
             Some(Doing::Eat { .. }) => "eating",
             Some(Doing::Grind { .. }) => "gathering",
@@ -337,6 +343,7 @@ fn go_on(w: &mut World, r: &Rules) {
     w.her.boosts.retain(|b| t < b.until);
     crate::high::refresh(w, r);
     crate::high::work(w, r, t);
+    crate::system::arrive(w, r, t);
     fall(w, r);
     if w.came.is_none() && matches!(w.her.realm, Realm::Map) { w.came = Some(w.her.p); w.first = !std::mem::replace(&mut w.her.began, true) }
     crate::origin::haze(w, r);
@@ -346,6 +353,7 @@ fn go_on(w: &mut World, r: &Rules) {
         w.burn_her(r, t); // while she wears a companion genome her own place and energy are held
     }
     if w.her.now.is_none() {
+        if w.her.travel.is_some() { return } // she goes there first, then on with her plan
         let Some(step) = w.her.plan.pop_front() else { return glide(w, r, t) };
         w.her.deed = crate::goal::deed(w, r, &step);
         match crate::goal::asks(w, r, &step).and_then(|_| begin(w, r, &step, t)) {
@@ -388,7 +396,8 @@ fn go_on(w: &mut World, r: &Rules) {
         Doing::TakeOff { at } => if t >= *at { over = Some((crate::coil::taken_off(w), Value::Null)) },
         Doing::Control { step, at } => if t >= *at { over = Some(crate::coil::controlled(w, r, step, t)) },
         Doing::Break { c, at } => over = matter::striking(w, r, *c, at, t).map(|x| (x, Value::Null)),
-        Doing::Orbit { height, speed, body, arrive, give_up } => {
+        Doing::Orbit { .. } if w.her.trip.is_some() => {} // `system::arrive` ends it
+        Doing::Orbit { height, speed, body, give_up } => {
             let (h, v) = (w.her.p[2], w.her.orbit);
             let push = w.her.going(t) * w.her.bred.thrust / TICKS as f32;
             let mut want = v;
@@ -396,20 +405,11 @@ fn go_on(w: &mut World, r: &Rules) {
                 return w.her.fail("She could not reach that orbit in ten minutes.");
             }
             if w.her.realm != Realm::Space {
-                over = Some((format!("She landed on body {} of star {} and is in its thin air.", w.body, w.star), Value::Null));
-            } else if let Some(at) = arrive {
-                if t >= *at {
-                    let b = body.unwrap();
-                    let up = r.guess("arrive_height");
-                    w.her.travel = Some(Travel { to: (w.number, w.star, b), section: None, p: Some([w.star as f32, b as f32, up]) });
-                    w.her.orbit = steady(up);
-                    over = Some((format!("Arrived at body {b}, height {up:.0}, at its steady speed of {:.0}.", steady(up)), Value::Null));
-                }
+                over = Some((if w.airless { format!("She landed on body {}, in the black sky over its surface.", w.body) } else { format!("She landed on body {} and is in its thin air.", w.body) }, Value::Null));
             } else if let Some(b) = *body {
                 want = 64.0;
                 if v >= 1.4 * steady(h) {
-                    let gap = 64.0 * (w.her.p[1] - b as f32).abs();
-                    *arrive = Some(t + (gap / v) as f64);
+                    crate::system::set_out(w, r, b, t);
                 }
             } else if let Some(goal) = *height {
                 // Aim to climb gently, then hold the steady speed for that height.
@@ -432,7 +432,7 @@ fn go_on(w: &mut World, r: &Rules) {
                     over = Some((format!("Her speed is {s:.0}. The steady speed at height {h:.1} is {:.0}.", steady(h)), Value::Null));
                 }
             }
-            if w.her.realm == Realm::Space && over.is_none() && arrive.is_none() {
+            if w.her.realm == Realm::Space && over.is_none() && w.her.trip.is_none() {
                 w.her.orbit = (v + (want - v).clamp(-push, push)).clamp(0.0, 64.0);
             }
         }
@@ -510,6 +510,9 @@ fn go_on(w: &mut World, r: &Rules) {
         Doing::Forge { name, at } => {
             if t >= *at { match crate::custom::made(w, r, name) { Ok(x) => over = Some(x), Err(why) => return w.her.fail(&why) } }
         }
+        Doing::Craft { k, at } => {
+            if t >= *at { match crate::craft::made(w, r, *k) { Ok(x) => over = Some(x), Err(why) => return w.her.fail(&why) } }
+        }
         Doing::Luthier { tool, at } => {
             if t >= *at { match crate::jam::made(w, r, *tool) { Ok(x) => over = Some(x), Err(why) => return w.her.fail(&why) } }
         }
@@ -564,7 +567,7 @@ fn go_on(w: &mut World, r: &Rules) {
                     }
                     if path.is_empty() && to.is_none() {
                         let p = w.her.p;
-                        over = Some((format!("Arrived at {:.0}, {:.0}, depth {:.0}, in {}.", p[0].floor(), p[1].floor(), p[2].floor(), ZONES[w.grid[cell(p)] as usize]), Value::Null));
+                        over = Some((format!("Arrived at {:.0}, {:.0}, depth {:.0}, in {}.", p[0].floor(), p[1].floor(), p[2].floor(), w.called(r, At { space: false, p })), Value::Null));
                     }
                 } else {
                     for k in 0..3 {
@@ -688,6 +691,7 @@ fn glide(w: &mut World, r: &Rules, t: f64) {
                 *x = (*x + go).clamp(0.0, 63.0);
             }
         }
+        Realm::Space if w.her.trip.is_some() => {}
         Realm::Space => {
             // With no key down she settles at the steady speed for her height.
             if push[2] > 0.0 && w.her.p[2] <= 1.0 {
@@ -754,11 +758,22 @@ fn over_edge(w: &mut World, side: usize) -> bool {
 
 /// In orbit, faster than steady rises and slower sinks. At height 0 she lands.
 fn fall(w: &mut World, r: &Rules) {
-    if w.her.realm != Realm::Space || w.her.p[2] == 0.0 {
+    if w.her.realm != Realm::Space || w.her.trip.is_some() || w.her.p[2] == 0.0 {
         return;
     }
     let h = w.her.p[2];
-    let up = h + (w.her.orbit - steady(h)) * r.guess("climb_per_speed") / TICKS as f32;
+    let mut up = h + (w.her.orbit - steady(h)) * r.guess("climb_per_speed") / TICKS as f32;
+    // Over a gas giant there is nothing to stand on, and without a suit she does not go down to a moon.
+    let least = if !w.firm { 4.0 } else if w.airless && !crate::system::suited(w, r) { 2.0 } else { 0.0 };
+    if up < least {
+        let why = crate::system::can_land(w, r, w.star, w.body).err().unwrap_or_default();
+        w.her.p[2] = least;
+        w.her.orbit = steady(least);
+        let down = matches!(w.her.now, Some(Doing::Orbit { height: Some(h), body: None, .. }) if h < least);
+        if down { w.her.fail(&format!("She came up again: {why}.")) } else if w.her.busy() || w.her.drive[2] != 0.0 { w.her.results.push(json!({"ok": false, "text": format!("She came up again: {why}.")})); w.her.drive = [0.0; 3] }
+        return;
+    }
+    if h < 1.0 && least > 0.0 { up = least }
     w.her.p[2] = up.clamp(0.0, 64.0);
     if h < 1.0 || up <= 0.0 {
         w.her.p[2] = 0.0;
@@ -773,7 +788,7 @@ fn fall(w: &mut World, r: &Rules) {
 /// A place in words the plan can use again.
 pub fn place(a: At) -> String {
     let [x, y, z] = a.p;
-    if a.space { format!("star {x:.0}, body {y:.0}, height {z:.0}") } else { format!("x {}, y {}, depth {}", x as i32, y as i32, z as i32) }
+    if a.space { format!("body {y:.0}, height {z:.0}") } else { format!("x {}, y {}, depth {}", x as i32, y as i32, z as i32) }
 }
 fn in_space(w: &World) -> Result<(), String> {
     if w.her.realm == Realm::Space { Ok(()) } else { Err("she is not in Space".into()) }
@@ -823,6 +838,10 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
         if !["control", "return", "say", "wait", "move", "sense", "look", "look for", "look_for"].contains(&what) { return Err(format!("she wears {} now. In it she can move about, look, sense, look for things and do what its strand holds. \"return\" takes her back to where her own lies and puts her own genome on again", x.coil.name)) }
         if what == "return" { return Ok(Some(crate::coil::take_off(t))) }
     }
+    // On the way between two bodies there is nothing to reach, and no way out.
+    if w.her.trip.is_some() && !["say", "wait", "look", "look for", "look_for", "build", "name", "refine", "read", "write in a book", "hold", "take in hand", "take_in_hand", "eat", "use", "play", "move", "speed", "make a new thing", "make_a_new_thing", "tune her eyes", "tune eyes", "tune_her_eyes"].contains(&what) {
+        return Err(format!("she is on her way between two bodies, in the orbit of neither. She is there in {:.0} seconds", (w.her.trip.unwrap().there - t).max(0.0).ceil()));
+    }
     match what {
         "put on" | "put_on" => crate::coil::put_on(w, s, t),
         "control" => crate::coil::control(w, s, t).map(Some),
@@ -836,6 +855,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
         "travel" => crate::high::travel(w, r, s, t).map(|_| None),
         "put" => things::put(w, r, s).map(|_| None),
         "look" => things::look(w, r, s).map(|_| None),
+        "build" if r.crafts.plan(w, r, s).is_some() => crate::craft::make(w, r, r.crafts.plan(w, r, s).unwrap(), t).map(Some),
         "build" => match crate::jam::plan(w, r, s) { Some(k) => crate::jam::make(w, r, k, t).map(Some), None => things::build(w, r, s).map(|_| None) },
         "start a jam" | "start_a_jam" => crate::jam::start(w, r, s, t).map(|(said, data)| { w.say("daughter", said.clone(), 0); w.her.done(said, data); None }),
         "change the jam" | "change_the_jam" => crate::jam::change(w, s).map(|_| None),
@@ -870,6 +890,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                     Some(id) => w.all[known(w, id)?].p,
                     None => [w.her.p[0], s["body"].as_f64().unwrap_or(w.her.p[1] as f64) as f32, s["height"].as_f64().unwrap_or(w.her.p[2] as f64) as f32],
                 };
+                if w.her.trip.is_some() { return Err("she is on her way to another body and cannot turn round".into()) }
                 if goal[0] != w.her.p[0] {
                     return Err("another star is too far to fly to; she needs a door in a Liminal space".into());
                 }
@@ -883,11 +904,14 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                     w.her.orbit = steady(h);
                 }
                 let body = (goal[1] != w.her.p[1]).then_some(goal[1] as u8);
+                let from_here = (goal[1] == w.her.p[1]).then_some(w.body);
+                if let Some(b) = from_here.filter(|_| goal[2] < 1.0 && to.is_none()) { crate::system::can_land(w, r, w.star, b)? }
+                if body.is_some() { crate::system::can_fly(w, r)? }
                 if body.is_some() && (s["height"].is_number() || to.is_some()) {
                     // Cross first, then settle at the height she asked for.
                     w.her.plan.push_front(json!({"do": "move", "height": goal[2]}));
                 }
-                return Ok(Some(Doing::Orbit { height: Some(goal[2].clamp(0.0, 64.0)), speed: None, body, arrive: None, give_up: t + 600.0 }));
+                return Ok(Some(Doing::Orbit { height: Some(goal[2].clamp(0.0, 64.0)), speed: None, body, give_up: t + 600.0 }));
             }
             let end = match to {
                 Some(id) if w.all[known(w, id)?].space => return Err("that creature is in Space".into()),
@@ -895,7 +919,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                 None => [num("x")?.floor() as f32 + 0.5, num("y")?.floor() as f32 + 0.5, num("depth")?.floor() as f32 + 0.5],
             };
             if !inside(end) {
-                return Err("that is outside this section of the planet; to go on over an edge, use cross with toward west, east, north or south".into());
+                return Err("that is outside this section of the ground; to go on over an edge, use cross with toward west, east, north or south".into());
             }
             let path = route(w, r, end).ok_or(if w.grid[cell(end)] >= ROCK { "that is solid rock" } else if w.her.body.is_some() { "this body cannot leave its own zone, except to eat when it is hungry and its food lives elsewhere" } else { "there is no way through" })?;
             Ok(Some(Doing::Move { path, to, end, give_up: t + 600.0, dash: 1.0 }))
@@ -920,6 +944,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             in_space(w)?;
             if w.her.body.is_some() { return Err("she must be herself to come down".into()) }
             if w.her.p[2] > 4.0 { return Err("she must be in a low orbit first, at height 4 or less".into()) }
+            crate::system::can_land(w, r, w.star, w.body)?;
             let k = s["section"].as_u64().filter(|k| *k < 18 && w.ways >> k & 1 == 1).ok_or("nobody knows that land yet")? as u8;
             (w.her.realm, w.her.orbit) = (Realm::Map, 0.0);
             if k == w.section { w.her.p = w.shore } else { w.her.travel = Some(Travel { to: (w.number, w.star, w.body), section: Some(k), p: None }) }
@@ -940,7 +965,8 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
         }
         "speed" => {
             in_space(w)?;
-            Ok(Some(Doing::Orbit { height: None, speed: Some(num("speed")?.clamp(0.0, 64.0) as f32), body: None, arrive: None, give_up: t + 600.0 }))
+            if w.her.trip.is_some() { return Err("she is on her way to another body and cannot turn round".into()) }
+            Ok(Some(Doing::Orbit { height: None, speed: Some(num("speed")?.clamp(0.0, 64.0) as f32), body: None, give_up: t + 600.0 }))
         }
         "enter" => {
             if w.her.body.is_some() {
@@ -949,8 +975,9 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             let place = s["place"].as_str().unwrap_or("");
             let zone = w.her.at().map(|a| w.zone(a));
             if place.eq_ignore_ascii_case("space") {
+                crate::system::can_fly(w, r)?;
                 if zone != Some(1) {
-                    return Err("the way into Space is up through thin air".into());
+                    return Err(if w.airless { "the way into Space is up through the sky, two cells or more above the ground" } else { "the way into Space is up through thin air" }.into());
                 }
                 let h = r.guess("enter_height");
                 w.her.gate = Some(things::stand(w));
@@ -958,7 +985,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                 w.her.realm = Realm::Space;
                 w.her.p = [w.star as f32, w.body as f32, h];
                 w.her.orbit = steady(h);
-                w.her.done(format!("She rose into Space over body {} of star {}, height {h:.0}, at the steady speed of {:.0}.", w.body, w.star, steady(h)), Value::Null);
+                w.her.done(format!("She rose into Space over body {}, height {h:.0}, at the steady speed of {:.0}.", w.body, steady(h)), Value::Null);
                 return Ok(None);
             }
             if place.eq_ignore_ascii_case("portal") {
@@ -1044,24 +1071,34 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             w.her.back = None;
             match door.to {
                 Beyond::Star(s) => {
-                    let h = r.guess("arrive_height");
-                    w.her.realm = Realm::Space;
-                    w.her.travel = Some(Travel { to: (w.number, s, 0), section: None, p: Some([s as f32, 0.0, h]) });
-                    w.her.orbit = steady(h);
-                    w.her.done(format!("The door opened on star {s}. She is at body 0, height {h:.0}."), Value::Null);
+                    // Another star is another world. Without a ship she comes out on the ground.
+                    let n = crate::system::world_of(w, r, s);
+                    let s = crate::system::star_of(w, r, n);
+                    if crate::system::ship(w, r).is_some() {
+                        let h = r.guess("arrive_height");
+                        w.her.realm = Realm::Space;
+                        w.her.travel = Some(Travel { to: (n, s, 0), section: None, p: Some([s as f32, 0.0, h]) });
+                        w.her.orbit = steady(h);
+                        w.her.done(format!("The door opened on another star. She is in world {n}, over body 0, at height {h:.0}."), Value::Null);
+                    } else {
+                        w.her.realm = Realm::Map;
+                        w.her.travel = Some(Travel { to: (n, s, 0), section: None, p: None });
+                        w.her.done(format!("The door opened under another star. She is in world {n}, on the shore of body 0, since she has no ship to be in orbit with."), Value::Null);
+                    }
                 }
                 Beyond::World(n) => {
                     let n = if n == w.number { n + 1 } else { n };
                     w.her.realm = Realm::Map;
-                    w.her.travel = Some(Travel { to: (n, w.star, 0), section: None, p: None });
-                    w.her.done(format!("The door opened on world {n}. She is on the shore of body 0 of star {}.", w.star), Value::Null);
+                    let s = crate::system::star_of(w, r, n);
+                    w.her.travel = Some(Travel { to: (n, s, 0), section: None, p: None });
+                    w.her.done(format!("The door opened on world {n}. She is on the shore of body 0."), Value::Null);
                 }
             }
             Ok(None)
         }
         "eat" => {
             if w.her.at().is_none() {
-                return Err("there is no food in a Liminal space".into());
+                return Err(if w.her.trip.is_some() { "nothing grows between two bodies" } else { "there is no food in a Liminal space" }.into());
             }
             let from = fuel(w, r).0.energy;
             Ok(Some(Doing::Eat { from, ate: vec![], wait: t + 2.0 * r.guess("mouthful_every_seconds") as f64 }))

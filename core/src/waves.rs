@@ -10,6 +10,7 @@ const STUFF: [&str; 16] = ["leaf", "wood", "flesh_warm", "flesh_cold", "bone_she
 const LEAF: usize = 0;
 const WOOD: usize = 1;
 const WATER: usize = 6;
+const FROZEN: usize = 7;
 const HAZE: usize = 8;
 const ROCKS: usize = 9;
 const METAL: usize = 10;
@@ -236,8 +237,8 @@ fn ray(w: &World, r: &Rules, g: &Ground, bands: &[&Band], eye: P, look: [f32; 3]
                 let front = on((t - 0.05).max(0.0));
                 let rough = g.grain(p, t);
                 // Grass grows where dry land is level.
-                let grass = if zone == ROCK && !wet && !inside { (((-n[2] - 0.72) * 6.0).min((g.lawn(p) - 0.45) * 7.0) + (rough - 0.4) * 3.0).clamp(0.0, 1.0) } else { 0.0 };
-                let stuff = if zone == BUILT { block(w, r, c) } else if zone == PORTAL { SPIRIT } else { ROCKS };
+                let grass = if zone == ROCK && !wet && !inside && !w.airless { (((-n[2] - 0.72) * 6.0).min((g.lawn(p) - 0.45) * 7.0) + (rough - 0.4) * 3.0).clamp(0.0, 1.0) } else { 0.0 };
+                let stuff = if zone == ICE { FROZEN } else if zone == BUILT { block(w, r, c) } else if zone == PORTAL { SPIRIT } else { ROCKS };
                 let facing = -(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]).min(0.0);
                 let shape = if inside { 0.7 } else { 0.58 + 0.27 * (0.5 - 0.5 * n[2]) + 0.15 * facing };
                 let mut open = false;
@@ -256,6 +257,7 @@ fn ray(w: &World, r: &Rules, g: &Ground, bands: &[&Band], eye: P, look: [f32; 3]
         true
     });
     if !stopped {
+        let day = if w.airless { 0.0 } else { day }; // without air the sky is black, and the stars stand in it by day
         // Open sky above, and nothing to see past the sides of the map.
         for (i, b) in bands.iter().enumerate() {
             let up = (look[2] * 4.0 + 0.6).clamp(0.0, 1.0);

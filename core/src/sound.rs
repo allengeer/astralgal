@@ -5,8 +5,8 @@ use serde_json::{json, Value};
 
 #[derive(Default)]
 pub struct Air {
-    speed: [f32; 11],
-    fade: [f32; 11],
+    speed: [f32; 12],
+    fade: [f32; 12],
     water_loss: f32,
     echo_loss: f32,
     echo_far: f32,
@@ -17,10 +17,11 @@ impl Air {
     pub fn load(world: &Value) -> Air {
         let (s, e) = (&world["sound"], &world["sound"]["echo"]);
         let table = |k: &str, d: f32| {
-            let mut out = [d; 11];
+            let mut out = [d; 12];
             for (i, z) in ZONES.iter().enumerate() { if let Some(x) = s[k][z].as_f64() { out[i] = x as f32 } }
             out[PORTAL as usize] = out[ROCK as usize];
             out[BUILT as usize] = out[ROCK as usize];
+            out[ICE as usize] = out[ROCK as usize];
             out
         };
         Air { speed: table("speed_cells_per_second", 34.0), fade: table("fade_db_per_cell", 0.5), water_loss: 30.0, echo_loss: e["loss_db"].as_f64().unwrap_or(3.0) as f32, echo_far: 32.0, most: e["at_most"].as_u64().unwrap_or(6) as usize, hard_blows: 4 }
@@ -33,9 +34,12 @@ fn cross(w: &World, r: &Rules, a: P, b: P) -> (f32, f32, bool) {
     let part = d / n as f32;
     let wet = |z: u8| z == 6 || z == 7;
     let (mut loss, mut time, mut rock, mut was) = (0.0, 0.0, false, None);
+    // Where there is no air a sound goes only through rock, ice and water. In the caves there is a little gas.
+    let dumb = w.airless && !r.systems.style(w.star, w.body).is_some_and(|s| s.sound);
     for i in 0..n {
         let k = (i as f32 + 0.5) / n as f32;
         let z = w.grid[cell([0, 1, 2].map(|j| a[j] + (b[j] - a[j]) * k))];
+        if dumb && z < 6 && w.outside([0, 1, 2].map(|j| a[j] + (b[j] - a[j]) * k)) { loss += 200.0 * part.max(0.5) }
         loss += s.fade[z as usize] * part;
         time += part / s.speed[z as usize];
         rock |= z >= ROCK;

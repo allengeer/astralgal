@@ -28,6 +28,8 @@ pub mod notice;
 pub mod planet;
 pub mod save;
 pub mod sound;
+pub mod system;
+pub mod craft;
 pub mod speech;
 pub mod things;
 use genetics::*;
@@ -125,13 +127,15 @@ impl Sim {
         let p = her.p;
         let above = matches!(her.realm, Realm::Space);
         self.worlds[to].her = her;
+        system::settle(&mut self.worlds[to], &self.rules);
         self.settle(to);
         // Those that come along, each to the nearest place it can live in.
         for id in crew {
             let r = &self.rules;
             let Some(sp) = self.worlds[w].at(id).map(|i| self.worlds[w].all[i].sp as usize) else { continue };
             let x = &self.worlds[to];
-            if to == w || x.count[sp] >= r.max_per { continue }
+            // Nobody without a suit goes to a moon, and those of a moon stay there.
+            if to == w || x.count[sp] >= r.max_per || (r.home[sp] != 0 && (x.airless != self.worlds[w].airless || !x.firm)) { continue }
             let at = if r.home[sp] == 0 { [x.star as f32, x.body as f32, if above { p[2] } else { 8.0 }] } else {
                 let near = if above { x.shore } else { p };
                 center((0..x.grid.len()).filter(|&c| x.grid[c] == r.home[sp]).min_by(|a, b| line(center(*a), near).total_cmp(&line(center(*b), near))).unwrap())
@@ -149,7 +153,8 @@ impl Sim {
     pub fn settle(&mut self, w: usize) {
         let (n, s, b, k) = self.worlds[w].at_place();
         self.last.insert((n, s, b), k);
-        self.worlds[w].ways = 1 << planet::HOME | self.lands.keys().filter(|x| (x.0, x.1, x.2) == (n, s, b)).fold(0, |a, x| a | 1 << x.3);
+        let all = if self.rules.systems.airless(s, b) { (1 << 18) - 1 } else { 0 };
+        self.worlds[w].ways = all | 1 << planet::HOME | self.lands.keys().filter(|x| (x.0, x.1, x.2) == (n, s, b)).fold(0, |a, x| a | 1 << x.3);
         planet::turn(&mut self.worlds[w], &self.rules);
     }
     /// The index of a planet's section where she was last, or its first, made if it does not exist yet.
@@ -167,7 +172,9 @@ impl Sim {
         self.worlds.iter().position(|w| w.at_place() == at).unwrap_or_else(|| {
             let mut w = self.shelf.remove(&at).and_then(|t| keep::open(&t, &self.rules)).filter(|w| w.at_place() == at).unwrap_or_else(|| {
                 let land = self.lands.get(&at).cloned();
-                World::of((at.0, at.1, at.2), at.3, land.as_ref().map_or(seed, |l| (l.seed as u64) << 8 | at.3 as u64), land, &self.rules)
+                // Every section of a moon is made by rule, without a recipe.
+                let seed = if land.is_none() && at.3 != planet::HOME { seed << 8 | at.3 as u64 } else { seed };
+                World::of((at.0, at.1, at.2), at.3, land.as_ref().map_or(seed, |l| (l.seed as u64) << 8 | at.3 as u64), land, true, &self.rules)
             });
             w.her.here = self.worlds.is_empty(); // she begins in the first one
             self.worlds.push(w);
@@ -204,7 +211,8 @@ impl Sim {
         if op == "new_world" {
             let n = q["number"].as_u64().unwrap_or(self.worlds.len() as u64) as u32;
             let part = |k: &str, most: u8| q[k].as_u64().unwrap_or(0).min(most as u64 - 1) as u8;
-            let at = (n, part("star", r.stars), part("body", r.bodies));
+            let star = if q["star"].is_u64() { part("star", r.stars) } else { (n % r.stars as u32) as u8 };
+            let at = (n, star, part("body", r.bodies));
             return Ok(json!(match q["seed"].as_u64() { Some(s) => self.open_as((at.0, at.1, at.2, planet::HOME), s), None => self.open(at) }));
         }
         if op == "shelve" {
@@ -224,11 +232,13 @@ impl Sim {
             // How a section looks from high above: as it is now if it is open, or as it would be.
             let k = |n: &str| q[n].as_u64().unwrap_or(0);
             let at = (k("number") as u32, k("star") as u8, k("body") as u8, k("section") as u8);
-            if let Some(w) = self.worlds.iter().find(|w| w.at_place() == at) { return Ok(json!(planet::face(&w.grid))) }
+            if let Some(w) = self.worlds.iter().find(|w| w.at_place() == at) { return Ok(json!(planet::face(&w.grid, w.airless))) }
             let land = self.lands.get(&at);
-            if land.is_none() && at.3 != planet::HOME { return Err("nobody has been there".into()) }
-            let seed = land.map_or_else(|| self.seed((at.0, at.1, at.2)), |l| (l.seed as u64) << 8 | at.3 as u64);
-            return Ok(json!(planet::face(&world::ground(at.1, seed, land, r).1)));
+            let moon = r.systems.airless(at.1, at.2);
+            if !r.systems.ground(at.1, at.2) { return Err("a gas giant has no ground".into()) }
+            if land.is_none() && at.3 != planet::HOME && !moon { return Err("nobody has been there".into()) }
+            let seed = land.map_or_else(|| { let s = self.seed((at.0, at.1, at.2)); if at.3 != planet::HOME { s << 8 | at.3 as u64 } else { s } }, |l| (l.seed as u64) << 8 | at.3 as u64);
+            return Ok(json!(planet::face(&world::ground(at.1, at.2, seed, land, true, r).1, moon)));
         }
         if op == "psyches" { return Ok(json!(r.minds.all)) }
         // One that somebody made. Send these before the maps that were kept, so that animals with it still have it.
@@ -276,6 +286,7 @@ impl Sim {
             "save" => Ok(save::save(w)),
             "notice" => Ok(notice::facts(w, r)),
             "sky" => Ok(planet::show(w, r)),
+            "system" => Ok(system::show(w, r)),
             "coast" => Ok(json!(planet::coast(w))),
             "cast" => Ok(json!(w.cast.iter().map(|&s| json!({"species": r.species[s as usize].name, "role": life::ROLES[r.species[s as usize].role as usize], "realm": life::REALMS[r.species[s as usize].realm as usize], "alive": w.count[s as usize]})).collect::<Vec<_>>())),
             "keep_map" => Ok(json!(keep::map(w))),
@@ -368,16 +379,18 @@ impl Sim {
 
 fn her_place(w: &World, r: &Rules) -> String {
     match (w.her.realm, w.her.at()) {
-        (Realm::Liminal(s), _) => format!("inside {}, a Liminal space of star {}", r.liminal[s as usize].name, r.liminal[s as usize].star),
-        (_, a) => daughter::place(a.unwrap()),
+        (Realm::Liminal(s), _) => format!("inside {}, a Liminal space", r.liminal[s as usize].name),
+        (_, None) => w.her.trip.map_or(String::new(), |x| format!("on her way from body {} to body {}", x.from, x.to)),
+        (_, Some(a)) => daughter::place(a),
     }
 }
 fn orbit(w: &World, r: &Rules) -> Value {
     if w.her.realm != Realm::Space {
         return Value::Null;
     }
-    let [star, body, h] = w.her.p;
-    json!({"star": star, "body": body, "height": h, "speed": w.her.orbit, "steady_speed": if h > 0.0 { steady(h) } else { 0.0 }, "stars": r.stars, "bodies": r.bodies})
+    let [_, body, h] = w.her.p;
+    if let Some(x) = w.her.trip { return json!({"on_her_way": true, "from": x.from, "to": x.to, "part": x.part(w.time()), "seconds_left": (x.there - w.time()).max(0.0).ceil(), "ship": system::ship(w, r).map(|s| s.1), "bodies": r.bodies}) }
+    json!({"body": body, "height": h, "speed": w.her.orbit, "steady_speed": if h > 0.0 { steady(h) } else { 0.0 }, "bodies": r.bodies, "giant": !w.firm})
 }
 fn liminal(w: &World, r: &Rules) -> Value {
     let Realm::Liminal(s) = w.her.realm else { return Value::Null };
@@ -438,7 +451,7 @@ fn state(w: &World, r: &Rules, after: u64) -> Value {
     json!({
         "time": w.time(), "number": w.number, "star": w.star, "body": w.body, "section": w.section, "seed": w.seed, "population": pop, "with_joined_pattern": with, "alive": w.all.len(),
         "offspring_made": w.made, "patterns_joined": w.joined, "deaths": w.deaths, "iron_lost": w.lost,
-        "jobs": jobs::show(w, r), "piles": jobs::piles(w, r), "coils": coil::show(w, r), "her": {"here": h.here, "worn": coil::worn(w), "p": h.p, "place": her_place(w, r), "zone": h.at().map(|a| ZONES[w.zone(a) as usize]), "orbit": orbit(w, r), "liminal": liminal(w, r),
+        "jobs": jobs::show(w, r), "piles": jobs::piles(w, r), "coils": coil::show(w, r), "her": {"here": h.here, "worn": coil::worn(w), "p": h.p, "place": her_place(w, r), "zone": h.at().map(|a| w.called(r, a)), "orbit": orbit(w, r), "liminal": liminal(w, r),
              "attributes": attributes(w), "own_skill": h.skill, "eyes": waves::show(h, r), "custom": custom::show(w, r, w.time()), "jam": jam::show(w, r, w.time()), "plays": jam::ready(w, r), "log": log::show(&h.log), "names": h.names.iter().map(matter::Name::show).collect::<Vec<_>>(), "names_here": matter::names_here(w, r), "mother": h.mother.as_ref().map(|m| json!({"time": m.0, "place": m.1})), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "amplitude": h.amplitude(w.time()), "hand": high::show(w, r), "bag": h.bag.iter().map(|x| x.card(r)).collect::<Vec<_>>(), "in_reach": reach_list(w, r), "boosts": boosts(w), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
              "body": h.body, "energy": her_energy(w, r), "portals": heard(w, r),
             "busy": h.busy(), "doing": h.doing(), "results": h.results, "path": h.path(), "left": h.plan.len()},
@@ -468,13 +481,15 @@ fn look(w: &World, r: &Rules) -> Value {
     let z = h.at().map(|a| w.zone(a));
     let reach: serde_json::Map<String, Value> = z.map(|z| [1u8, 4, 8, 16, 32, 64].iter().map(|&f| (format!("{f} Hz"), json!(r.reach(h.amplitude(t), z, f).round()))).collect()).unwrap_or_default();
     let mut near = serde_json::Map::new();
-    for (k, name) in ZONES.iter().enumerate().take(8).skip(1).filter(|_| h.realm == Realm::Map) {
-        let c = (0..w.grid.len()).filter(|&c| w.grid[c] == k as u8)
-            .map(|c| At { space: false, p: center(c) })
-            .min_by(|a, b| dist(*a, h.at().unwrap()).total_cmp(&dist(*b, h.at().unwrap())));
-        if let Some(p) = c {
-            near.insert(name.to_string(), json!({"at": daughter::place(p), "say_where": speech::from_start(w, p)}));
+    if let Some(here) = h.at().filter(|_| h.realm == Realm::Map) {
+        let mut best: std::collections::BTreeMap<&str, (f32, At)> = Default::default();
+        for c in (0..w.grid.len()).filter(|&c| (1..ROCK).contains(&w.grid[c]) || w.grid[c] == ICE) {
+            let p = At { space: false, p: center(c) };
+            let d = dist(p, here);
+            let e = best.entry(w.called(r, p)).or_insert((f32::MAX, p));
+            if d < e.0 { *e = (d, p) }
         }
+        for (name, (_, p)) in best { near.insert(name.to_string(), json!({"at": daughter::place(p), "say_where": speech::from_start(w, p)})); }
     }
     let body = h.body.and_then(|b| w.at(b)).map(|i| {
         let mut v = inspect(w, r, i);
@@ -487,7 +502,7 @@ fn look(w: &World, r: &Rules) -> Value {
         v
     });
     json!({
-        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": z.map(|z| ZONES[z as usize]), "orbit": orbit(w, r), "liminal": liminal(w, r),
+        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": h.at().map(|a| w.called(r, a)), "orbit": orbit(w, r), "liminal": liminal(w, r),
         "animals_at_work": jobs::show(w, r), "materials_lying_about": jobs::piles(w, r),
         "names_of_this_place": matter::names_here(w, r), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "astral_spirit_mother_gene": h.mother.is_some(), "linked_with_companion": h.bonded && h.linked,
         "attributes": attributes(w), "working_for_her": boosts(w), "in_her_hand": high::show(w, r), "carries": things::told(w, r), "things_in_reach": reach_list(w, r), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
@@ -497,7 +512,7 @@ fn look(w: &World, r: &Rules) -> Value {
         "body": body,
         "patterns_learned": (0..16u8).filter(|p| h.learned & (1 << p) != 0).map(|p| r.pattern_name(p)).collect::<Vec<_>>(),
         "nearest_cell_of_each_zone": near, "portals_heard": heard(w, r),
-        "sky": planet::told(w, r),
+        "sky": planet::told(w, r), "star_system": system::sketch(w, r),
         "creatures_sensed": h.known.iter().rev().filter(|(id, k)| t - k.1 < 300.0 && w.at(**id).is_some()).take(30).map(|(id, (p, k))|
             json!({"id": id, "species": r.species[w.all[w.at(*id).unwrap()].sp as usize].name, "at": daughter::place(*p), "say_where": speech::from_start(w, *p), "seconds_ago": (t - k).round()})).collect::<Vec<_>>(),
     })
@@ -509,7 +524,7 @@ fn inspect(w: &World, r: &Rules, i: usize) -> Value {
     let g = c.reads();
     json!({
         "id": c.id, "species": s.name, "sex": if s.repro != Repro::Sexual { "" } else if c.male { "male" } else { "female" },
-        "at": daughter::place(c.at()), "zone": ZONES[w.zone(c.at()) as usize],
+        "at": daughter::place(c.at()), "zone": w.called(r, c.at()),
         "energy": energy(&c.fuel, &r.energy.diets[c.sp as usize], &r.eats[c.sp as usize], r, w.time()),
         "iron": c.iron, "iron_full": s.iron, "age": w.time() - c.born, "generation": c.generation, "parents": c.parents,
         "verbs": g.verb[..g.nv as usize].iter().map(|&v| &r.verbs[v as usize]).collect::<Vec<_>>(),

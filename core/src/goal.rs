@@ -35,7 +35,7 @@ fn same(a: &str, b: &str) -> bool { a.trim().eq_ignore_ascii_case(b.trim()) }
 fn species(r: &Rules, n: &str) -> Option<usize> { r.species.iter().position(|s| same(&s.name, n)) }
 fn thing(r: &Rules, n: &str) -> bool { r.kinds.base.iter().chain(&r.kinds.made).any(|k| same(&k.name, n)) }
 fn item(r: &Rules, n: &str) -> bool { thing(r, n) || r.matter.all.iter().any(|m| same(&m.name, n)) }
-fn zone(n: &str) -> Option<usize> { ZONES.iter().position(|z| same(z, n)) }
+fn zone(n: &str) -> Option<usize> { crate::system::zone_named(n) }
 
 impl Test {
     fn read(r: &Rules, v: &Value) -> Result<Test, String> {
@@ -104,7 +104,7 @@ impl Test {
         if let Some(n) = text(v, "liminal") { if !lim.is_some_and(|l| same(l, n)) { return false } }
         if let Some(n) = text(v, "zone") {
             let z = h.at().map(|a| w.zone(a) as usize);
-            if if same(n, "Liminal") { lim.is_none() } else { z.is_none() || z != zone(n) } { return false }
+            if if same(n, "Liminal") { lim.is_none() } else { z.is_none() || z != zone(n) || (z == Some(4) && w.airless && !same(n, "Land") && h.at().is_some_and(|a| !same(w.called(r, a), n))) } { return false }
         }
         if v["portal"] == true && !portals(w, r).iter().any(|p| p.2 <= 2.0) { return false }
         if let Some(n) = text(v, "place") {
@@ -182,7 +182,7 @@ pub fn deed(w: &World, r: &Rules, s: &Value) -> Value {
     if let Some(id) = s["item"].as_u64() {
         if let Some(t) = w.her.bag.iter().chain(w.things.iter().map(|x| &x.0)).find(|t| t.id as u64 == id) { d["thing_is"] = json!(t.title(&r.kinds)) }
     }
-    if d["zone"].is_null() { d["zone"] = w.her.at().map_or(json!("Liminal"), |a| json!(ZONES[w.zone(a) as usize])) }
+    if d["zone"].is_null() { d["zone"] = w.her.at().map_or(json!("Liminal"), |a| json!(w.called(r, a))) }
     d
 }
 /// Steps that her own goals may not take without asking her companion.
@@ -200,7 +200,7 @@ pub fn asks(w: &World, r: &Rules, s: &Value) -> Result<(), String> {
         },
         "use" | "travel" if !s["world"].is_null() => ask("going to another world"),
         "use" if crate::things::makes_a_world(w, r, s) => ask("making a new world"),
-        "build" if s["parts"].as_array().is_some_and(|l| l.iter().any(|v| w.her.bag.iter().any(|x| x.kind(&r.kinds).is_some_and(|k| !k.lasts) && (Some(x.id as u64) == v.as_u64() || v.as_str().is_some_and(|n| same(n, x.title(&r.kinds))))))) => ask("using up a legendary thing"),
+        "build" if s["parts"].as_array().is_some_and(|l| l.iter().any(|v| w.her.bag.iter().any(|x| x.kind(&r.kinds).is_some_and(|k| !k.lasts && k.level > 2) && (Some(x.id as u64) == v.as_u64() || v.as_str().is_some_and(|n| same(n, x.title(&r.kinds))))))) => ask("using up a legendary thing"),
         _ => Ok(()),
     }
 }

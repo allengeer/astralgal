@@ -612,7 +612,7 @@
     "asked_for": "a way to collect items from the animals and trees; she had no native action for it",
     "hers": "she always has it, as herself and in any body; it is not a verb in a strand and needs no letters",
     "works_on": [
-     "any of the 75 species: entities.json, origins.from_species",
+     "any of the 99 species: entities.json, origins.from_species",
      "trees and other plants on the map: Treetops cells, grass, nectar, plankton",
      "every other source in entities.json: 'origin' with way 'collected', and the patches of random materials"
     ],
@@ -1049,7 +1049,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 34,
+ "version": 37,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -1106,18 +1106,3701 @@
   ],
   "steady_speed": "64/sqrt(height)",
   "rule": "faster than steady rises, slower sinks",
-  "leave_body": "speed >= 1.4 * steady speed, then she can move to another body of the same star, still in orbit",
-  "change_star": "only through a Liminal space",
+  "leave_body": "speed >= 1.4 * steady speed, then she can set out for another planet or moon of the star; see 'journey'",
+  "change_star": "another star is another world: only through a door in a Liminal space, or by an item that says so",
   "home": {
    "star": 0,
    "body": 0
   },
-  "distance": "same body: difference in height; other bodies and stars: out of reach",
-  "enter": "rising out of Thin air (level 8) arrives above the body that the map belongs to, height 2; sinking to height 0 on a body arrives at level 8 of that body's map",
+  "distance": "same body: difference in height; other bodies: out of reach of signals",
+  "enter": "with a ship, rising out of Thin air (level 8) arrives above the body that the map belongs to, height 2; sinking to height 0 on a body arrives at level 8 of that body's map",
   "daughter_speed_attribute": "how much she can change her speed per second",
-  "arrive_at_new_star": "height 16",
+  "arrive_at_new_star": "with a ship, height 16 above its first planet; without one, the shore of that planet",
   "height_change_per_second": "(speed - steady_speed) / 16",
-  "each_body_has_its_own_map": true
+  "each_body_has_its_own_map": true,
+  "asked_for": [
+   "she cannot go into space until she builds a space ship; its ingredients must be on the first planet she is on",
+   "moons that orbit planets",
+   "a view of the star system",
+   "time to travel depends on upgrades of the starship",
+   "only 1 star in a generated world",
+   "planets rocky inside, large and gaseous outside with only moons to land on",
+   "12 styles of landscape; only 4 have air to breathe, on the rest she needs a space suit",
+   "the other 8 have no sea: jagged, with aliens and robots; surface, subsurface and deep, and a pool of a frozen chemical or a frozen ocean"
+  ],
+  "stars_note": "'stars' counts the kinds of system. A world has exactly one star: world n has star n mod 8",
+  "bodies_note": "'bodies_per_star' counts the planets, bodies 0 to 7. The 12 moons are bodies 8 to 19. Ground to stand on: 0 to 3 and 8 to 19",
+  "system": {
+   "code": "/mnt/project-files/game/planet/system.js; node planet/system.test.js checks it",
+   "data": "/mnt/project-files/game/planet/systems.json: the eight systems as numbers",
+   "stars_per_world": 1,
+   "planets": 8,
+   "moons": 12,
+   "bodies_in_all": 20,
+   "star_of_world": "n mod 8",
+   "home_moon": "the first planet of every world has exactly one moon, body 8, Grey craters. The other 11 go round the giants, two or three each",
+   "distance": "from the star for a planet, from its planet for a moon; one unit takes the first ship 20 seconds",
+   "moves": "planets go round the star and moons round their planets, all the same way, by the world's clock",
+   "year": "on every planet but the first of world 0, year_days of Planet.spin becomes period / day_seconds, rounded, at least 1; on a moon, use its planet's period",
+   "names": "planets, moons and the star have no names until she or her companion gives them one",
+   "view": "zooming out goes from the land to the globe, then to the star system: the star, 8 planets on their orbits and 12 moons. Bodies she has not visited show only where they are, their size and color",
+   "rocky": "bodies 0 to 3, on the four inner orbits: air, a sea, and one each of the four styles with air. Body 0 is always Green shores",
+   "gas_giants": {
+    "bodies": "4 to 7, on the four outer orbits",
+    "ground": "none: no map, no portal, no landing",
+    "lowest_height": 4,
+    "sinking": "at height 4 the ship floats back up and she says there is nothing to stand on",
+    "orbit": "as round any body, with six animals of Space"
+   },
+   "moons_are": "places to land with a map of 18 sections, a portal in the bare stone, day and night, and one of the 8 styles without air; every one of those is on at least one moon of each star",
+   "old_worlds": "a world saved with more stars keeps the star of its number; places she has been to round another star move to a world that has that star, with their names, animals and land. Planets keep their animals; land already seen on bodies 1 to 3 stays, and new land there follows the style. Land seen on bodies 4 to 7 is kept in the save but has no ground to go back to"
+  },
+  "needs_ship": {
+   "rule": "no way from the ground into Space works unless she carries a ship: entities.json, ships_rules",
+   "ways": [
+    "rising out of Thin air",
+    "Launch",
+    "a door or an item that leads to an orbit"
+   ],
+   "without": "she stays at level 8 of Thin air and says so; a door or item that leads to an orbit leaves her on the shore of that body",
+   "in_any_body": "also in a body that can fly; the creatures of Space come and go as before",
+   "coming_down": "needs no ship",
+   "already_there": "a save that is in Space without a ship stays there and can come down",
+   "first_ship": "Star ship: Fallen star, on Land, and Goal, in Thin air. Both are on every planet with air"
+  },
+  "journey": {
+   "seconds": "distance between the two bodies when she leaves, times 20, divided by the ship's speed; at least 5",
+   "ship_speeds": {
+    "Star ship": 1,
+    "Sun sailer": 2,
+    "Iron comet": 4,
+    "Moonrunner": 8,
+    "Dream clipper": 16
+   },
+   "first_ship": {
+    "to the home moon": 20,
+    "to another planet with air": [
+     38,
+     384
+    ],
+    "to the farthest body": [
+     494,
+     863
+    ]
+   },
+   "last_ship": {
+    "to the home moon": 5,
+    "to another planet with air": [
+     5,
+     24
+    ],
+    "to the farthest body": [
+     31,
+     54
+    ]
+   },
+   "from_place": "home, over the years",
+   "start": "as before: at 1.4 times the steady speed she leaves her orbit, and arrives in orbit at the other body",
+   "on_the_way": "she is in neither orbit. She can talk, think, make things and look things up, and spends only resting energy. She cannot turn round",
+   "by_magic": "items that take her to another body at once still do; they wear out, except the legendary ones"
+  },
+  "styles": {
+   "code": "/mnt/project-files/game/planet/styles.js; node planet/styles.test.js checks it",
+   "data": "/mnt/project-files/game/planet/styles.json",
+   "with_air": [
+    "Green shores",
+    "Amber dunes",
+    "Drowned forest",
+    "White taiga"
+   ],
+   "without_air": [
+    "Grey craters",
+    "Rust canyons",
+    "Sulfur fires",
+    "Iron shards",
+    "Cracked ice",
+    "Ice geysers",
+    "Methane haze",
+    "Nitrogen plains"
+   ],
+   "land_with_air": "made as today from a recipe; Styles.fit keeps a recipe inside the style. The land where she began stays as it is",
+   "land_without_air": {
+    "layers": "levels in styles.json: Sky, Surface, Subsurface and Deep, instead of Air, Land and Sea",
+    "treat_as": {
+     "Sky": "Space, with weight: only fliers stay up",
+     "Surface": "Land",
+     "Subsurface": "Land",
+     "Deep": "Deep dark"
+    },
+    "ground": "styles.json 'ground': relief, craters, spires, canyons, vents and the share of caves",
+    "jagged": "next to one another, two columns may differ by up to 3 levels; walkers climb 1, and climbers any",
+    "new_sections": "made by rule from the seed, without Claude, in the first version",
+    "pool": "a flat sheet of the frozen chemical at the surface: smooth, twice as fast to cross, and nothing grows on it",
+    "frozen_ocean": "a shell of ice with caves and cracks, and dark water under it, where the Deep animals swim",
+    "plants": "none. Rime grows on the surface, Ore crumbs in the subsurface, Warm ooze round vents in the deep, and Scrap lies on the surface and in caves"
+   },
+   "sound": "no sound travels on the surface where there is no air, but it does through rock, ice and water; messages work as radio everywhere. Methane haze has air enough for sound",
+   "weather": "none without air, but there is day and night. Methane haze has fog and wind",
+   "things_there": "Stone everywhere; patches of Iron ore and Copper ore, twice as many as on a planet; Regolith from the ground. Fundamentals of Space that appear at random also appear on the surface of moons. Those of Sea, Land and Air do not",
+   "food_for_her": "she cannot eat what grows there as herself, so she brings food; in the body of an alien or robot she eats what it eats",
+   "followers": "animals of a planet do not go along to a moon, and aliens and robots do not leave theirs"
+  },
+  "needs_suit": {
+   "rule": "to land on a body without air she must carry a Space suit: entities.json, gear_rules",
+   "without": "she stays in orbit and says so",
+   "ways": [
+    "sinking to height 0",
+    "come down",
+    "an item or door that leads to the ground there"
+   ],
+   "portal": "a portal back from a Liminal space onto such ground works only with the suit; without it she comes out in orbit if she has a ship",
+   "parts": {
+    "Living rubber": "Green shores",
+    "Sun glass": "Amber dunes",
+    "Air moss": "Drowned forest",
+    "Frost wool": "White taiga"
+   },
+   "order": "ship first, then the four planets with air, then the moons: nothing the ship or the suit needs lies where a suit is needed",
+   "already_there": "a save that stands on ground that is now without air, or on a giant, moves her to orbit round it with a ship lent to her: a Star ship in her inventory"
+  },
+  "systems": {
+   "version": 2,
+   "made_by": "node system.js",
+   "planets": 8,
+   "rocky": 4,
+   "moons": 12,
+   "seconds_per_unit": 20,
+   "shortest_seconds": 5,
+   "systems": [
+    {
+     "star": {
+      "star": 0,
+      "kind": "Yellow star",
+      "size": 3,
+      "color": "#ffd76a"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 99,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 5.9,
+       "period": 18240,
+       "angle": 36,
+       "size": 0.86,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 3.98,
+       "period": 10106,
+       "angle": 100,
+       "size": 0.91,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 10.96,
+       "period": 46182,
+       "angle": 26,
+       "size": 0.82,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 33.14,
+       "period": 242821,
+       "angle": 128,
+       "size": 2.43,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#e6d3a3",
+       "colors": [
+        "#e6d3a3",
+        "#cdb27a",
+        "#f6ecd0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 15.13,
+       "period": 74906,
+       "angle": 5,
+       "size": 2.08,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 25.99,
+       "period": 168642,
+       "angle": 133,
+       "size": 2.66,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": true
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 20.18,
+       "period": 115382,
+       "angle": 240,
+       "size": 2.2,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#d9b38c",
+       "colors": [
+        "#d9b38c",
+        "#b98762",
+        "#f0dcc0",
+        "#a35f45"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 166,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 174,
+       "size": 0.35,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 202,
+       "size": 0.35,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 258,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 56,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 299,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 20,
+       "size": 0.39,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 139,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 97,
+       "size": 0.36,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 127,
+       "size": 0.38,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 278,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 43,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 1,
+      "kind": "Red dwarf",
+      "size": 1.6,
+      "color": "#ff7a5c"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 245,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 4.07,
+       "period": 10451,
+       "angle": 138,
+       "size": 0.72,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 6.09,
+       "period": 19129,
+       "angle": 54,
+       "size": 0.61,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 11.06,
+       "period": 46816,
+       "angle": 176,
+       "size": 1.03,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 14.85,
+       "period": 72836,
+       "angle": 269,
+       "size": 2.47,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#c99bb0",
+       "colors": [
+        "#c99bb0",
+        "#e2c3cf",
+        "#9a6f8a"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 33.58,
+       "period": 247673,
+       "angle": 52,
+       "size": 2.65,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 25.6,
+       "period": 164861,
+       "angle": 49,
+       "size": 2.17,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#4f74c4",
+       "colors": [
+        "#4f74c4",
+        "#7d9fe0",
+        "#3a56a0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 19.93,
+       "period": 113245,
+       "angle": 62,
+       "size": 2.29,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#e6d3a3",
+       "colors": [
+        "#e6d3a3",
+        "#cdb27a",
+        "#f6ecd0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 106,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 89,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 201,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 326,
+       "size": 0.44,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 18,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 234,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 334,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 143,
+       "size": 0.44,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 233,
+       "size": 0.34,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 82,
+       "size": 0.38,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 299,
+       "size": 0.36,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 103,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 2,
+      "kind": "White star",
+      "size": 3.4,
+      "color": "#f4f6ff"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 300,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 6.09,
+       "period": 19129,
+       "angle": 229,
+       "size": 1.12,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 10.81,
+       "period": 45237,
+       "angle": 41,
+       "size": 0.85,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 4.06,
+       "period": 10412,
+       "angle": 139,
+       "size": 0.93,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 14.92,
+       "period": 73352,
+       "angle": 186,
+       "size": 2.63,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 26.24,
+       "period": 171082,
+       "angle": 318,
+       "size": 2.54,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#d9b38c",
+       "colors": [
+        "#d9b38c",
+        "#b98762",
+        "#f0dcc0",
+        "#a35f45"
+       ],
+       "rings": true
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 32.69,
+       "period": 237892,
+       "angle": 171,
+       "size": 2.33,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#e6d3a3",
+       "colors": [
+        "#e6d3a3",
+        "#cdb27a",
+        "#f6ecd0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 19.94,
+       "period": 113330,
+       "angle": 321,
+       "size": 2.08,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 330,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 173,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 323,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 227,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 152,
+       "size": 0.36,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 104,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 330,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 242,
+       "size": 0.34,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 140,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 55,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 3,
+       "size": 0.31,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 35,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 3,
+      "kind": "Orange star",
+      "size": 2.6,
+      "color": "#ffab5e"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 150,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 5.88,
+       "period": 18148,
+       "angle": 40,
+       "size": 0.94,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 11.18,
+       "period": 47580,
+       "angle": 48,
+       "size": 1.1,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 3.94,
+       "period": 9954,
+       "angle": 211,
+       "size": 0.65,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 20.22,
+       "period": 115726,
+       "angle": 343,
+       "size": 2.24,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 25.69,
+       "period": 165731,
+       "angle": 313,
+       "size": 2.35,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#c99bb0",
+       "colors": [
+        "#c99bb0",
+        "#e2c3cf",
+        "#9a6f8a"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 15.28,
+       "period": 76023,
+       "angle": 143,
+       "size": 2.3,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": true
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 32.77,
+       "period": 238766,
+       "angle": 291,
+       "size": 2.55,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#4f74c4",
+       "colors": [
+        "#4f74c4",
+        "#7d9fe0",
+        "#3a56a0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 60,
+       "size": 0.39,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 130,
+       "size": 0.35,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 254,
+       "size": 0.37,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 200,
+       "size": 0.34,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 43,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 234,
+       "size": 0.41,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 191,
+       "size": 0.41,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 32,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 42,
+       "size": 0.37,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 103,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 130,
+       "size": 0.41,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 75,
+       "size": 0.39,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 4,
+      "kind": "Blue star",
+      "size": 4.2,
+      "color": "#8fb8ff"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 179,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 5.97,
+       "period": 18566,
+       "angle": 126,
+       "size": 0.8,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 10.8,
+       "period": 45174,
+       "angle": 235,
+       "size": 0.69,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 3.99,
+       "period": 10144,
+       "angle": 91,
+       "size": 1.08,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 15.19,
+       "period": 75352,
+       "angle": 51,
+       "size": 2.26,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#d9b38c",
+       "colors": [
+        "#d9b38c",
+        "#b98762",
+        "#f0dcc0",
+        "#a35f45"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 26.22,
+       "period": 170886,
+       "angle": 232,
+       "size": 2.66,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 33.39,
+       "period": 245574,
+       "angle": 275,
+       "size": 2.01,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#e6d3a3",
+       "colors": [
+        "#e6d3a3",
+        "#cdb27a",
+        "#f6ecd0"
+       ],
+       "rings": true
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 20.21,
+       "period": 115640,
+       "angle": 316,
+       "size": 2.6,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#c99bb0",
+       "colors": [
+        "#c99bb0",
+        "#e2c3cf",
+        "#9a6f8a"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 322,
+       "size": 0.33,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 19,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 188,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 95,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 274,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 17,
+       "size": 0.44,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 354,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 30,
+       "size": 0.35,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 117,
+       "size": 0.39,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 14,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 350,
+       "size": 0.31,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 83,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 5,
+      "kind": "Red giant",
+      "size": 5,
+      "color": "#f0563f"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 305,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 3.97,
+       "period": 10068,
+       "angle": 136,
+       "size": 1.05,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 5.96,
+       "period": 18519,
+       "angle": 140,
+       "size": 1.09,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 10.98,
+       "period": 46309,
+       "angle": 27,
+       "size": 1.17,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 25.49,
+       "period": 163799,
+       "angle": 240,
+       "size": 2.08,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#4f74c4",
+       "colors": [
+        "#4f74c4",
+        "#7d9fe0",
+        "#3a56a0"
+       ],
+       "rings": true
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 15.22,
+       "period": 75575,
+       "angle": 265,
+       "size": 2.22,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#d9b38c",
+       "colors": [
+        "#d9b38c",
+        "#b98762",
+        "#f0dcc0",
+        "#a35f45"
+       ],
+       "rings": true
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 20.37,
+       "period": 117016,
+       "angle": 278,
+       "size": 2.45,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#c99bb0",
+       "colors": [
+        "#c99bb0",
+        "#e2c3cf",
+        "#9a6f8a"
+       ],
+       "rings": true
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 33.07,
+       "period": 242052,
+       "angle": 331,
+       "size": 2.35,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 125,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 313,
+       "size": 0.46,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 323,
+       "size": 0.41,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 111,
+       "size": 0.44,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 152,
+       "size": 0.5,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 304,
+       "size": 0.45,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 57,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 355,
+       "size": 0.39,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 249,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 60,
+       "size": 0.35,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 8,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 155,
+       "size": 0.45,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 6,
+      "kind": "White dwarf",
+      "size": 1.2,
+      "color": "#dfe9ff"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 355,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 11.09,
+       "period": 47006,
+       "angle": 118,
+       "size": 0.78,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 3.94,
+       "period": 9954,
+       "angle": 264,
+       "size": 0.9,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 5.91,
+       "period": 18287,
+       "angle": 294,
+       "size": 0.83,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 20.23,
+       "period": 115811,
+       "angle": 95,
+       "size": 2.62,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": true
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 25.78,
+       "period": 166603,
+       "angle": 44,
+       "size": 2.17,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#4f74c4",
+       "colors": [
+        "#4f74c4",
+        "#7d9fe0",
+        "#3a56a0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 15.07,
+       "period": 74461,
+       "angle": 326,
+       "size": 2.19,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": false
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 33.43,
+       "period": 246015,
+       "angle": 173,
+       "size": 2.58,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#c99bb0",
+       "colors": [
+        "#c99bb0",
+        "#e2c3cf",
+        "#9a6f8a"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 324,
+       "size": 0.31,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 170,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 134,
+       "size": 0.33,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 60,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 126,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 86,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 186,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 197,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 305,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 330,
+       "size": 0.31,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 120,
+       "size": 0.3,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 226,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      }
+     ]
+    },
+    {
+     "star": {
+      "star": 7,
+      "kind": "Pale gold star",
+      "size": 3.8,
+      "color": "#ffeeb0"
+     },
+     "bodies": [
+      {
+       "body": 0,
+       "orbits": null,
+       "distance": 8,
+       "period": 28800,
+       "angle": 79,
+       "size": 1,
+       "kind": "rocky",
+       "style": "Green shores",
+       "air": true,
+       "color": "#7fae6a",
+       "colors": [
+        "#7fae6a",
+        "#4f8fa8",
+        "#d9c88f",
+        "#e9efe6"
+       ]
+      },
+      {
+       "body": 1,
+       "orbits": null,
+       "distance": 6.02,
+       "period": 18800,
+       "angle": 203,
+       "size": 0.9,
+       "kind": "rocky",
+       "style": "Drowned forest",
+       "air": true,
+       "color": "#3f6b4a",
+       "colors": [
+        "#3f6b4a",
+        "#6b5a3a",
+        "#4d7a78",
+        "#a9c47a"
+       ]
+      },
+      {
+       "body": 2,
+       "orbits": null,
+       "distance": 3.98,
+       "period": 10106,
+       "angle": 188,
+       "size": 0.88,
+       "kind": "rocky",
+       "style": "White taiga",
+       "air": true,
+       "color": "#eef3f7",
+       "colors": [
+        "#eef3f7",
+        "#54705f",
+        "#7ea3bf",
+        "#b9c4cc"
+       ]
+      },
+      {
+       "body": 3,
+       "orbits": null,
+       "distance": 10.87,
+       "period": 45614,
+       "angle": 345,
+       "size": 1.03,
+       "kind": "rocky",
+       "style": "Amber dunes",
+       "air": true,
+       "color": "#e0b565",
+       "colors": [
+        "#e0b565",
+        "#c98a45",
+        "#5fb0b0",
+        "#f3e2b3"
+       ]
+      },
+      {
+       "body": 4,
+       "orbits": null,
+       "distance": 33.48,
+       "period": 246567,
+       "angle": 322,
+       "size": 2.38,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#d9b38c",
+       "colors": [
+        "#d9b38c",
+        "#b98762",
+        "#f0dcc0",
+        "#a35f45"
+       ],
+       "rings": false
+      },
+      {
+       "body": 5,
+       "orbits": null,
+       "distance": 26.49,
+       "period": 173532,
+       "angle": 259,
+       "size": 2.1,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#8fc3d1",
+       "colors": [
+        "#8fc3d1",
+        "#b7dde3",
+        "#6fa6bb"
+       ],
+       "rings": false
+      },
+      {
+       "body": 6,
+       "orbits": null,
+       "distance": 20.33,
+       "period": 116671,
+       "angle": 255,
+       "size": 2.63,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#4f74c4",
+       "colors": [
+        "#4f74c4",
+        "#7d9fe0",
+        "#3a56a0"
+       ],
+       "rings": false
+      },
+      {
+       "body": 7,
+       "orbits": null,
+       "distance": 14.83,
+       "period": 72689,
+       "angle": 306,
+       "size": 2.65,
+       "kind": "gas",
+       "style": null,
+       "air": false,
+       "color": "#9fb58a",
+       "colors": [
+        "#9fb58a",
+        "#c6d3a8",
+        "#76906b"
+       ],
+       "rings": true
+      },
+      {
+       "body": 8,
+       "orbits": 0,
+       "distance": 1,
+       "period": 7200,
+       "angle": 343,
+       "size": 0.47,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 9,
+       "orbits": 4,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 248,
+       "size": 0.3,
+       "kind": "moon",
+       "style": "Grey craters",
+       "air": false,
+       "color": "#a6a29c",
+       "colors": [
+        "#a6a29c",
+        "#6f6b69",
+        "#d6d2ca"
+       ]
+      },
+      {
+       "body": 10,
+       "orbits": 4,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 91,
+       "size": 0.32,
+       "kind": "moon",
+       "style": "Ice geysers",
+       "air": false,
+       "color": "#f4fafc",
+       "colors": [
+        "#f4fafc",
+        "#8fc7de",
+        "#c8dbe6"
+       ]
+      },
+      {
+       "body": 11,
+       "orbits": 4,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 213,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Rust canyons",
+       "air": false,
+       "color": "#b5563a",
+       "colors": [
+        "#b5563a",
+        "#7d3626",
+        "#e0a27a"
+       ]
+      },
+      {
+       "body": 12,
+       "orbits": 5,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 300,
+       "size": 0.43,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 13,
+       "orbits": 5,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 11,
+       "size": 0.44,
+       "kind": "moon",
+       "style": "Sulfur fires",
+       "air": false,
+       "color": "#e3c23f",
+       "colors": [
+        "#e3c23f",
+        "#c7702a",
+        "#3a2c28",
+        "#f4e7a1"
+       ]
+      },
+      {
+       "body": 14,
+       "orbits": 6,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 59,
+       "size": 0.5,
+       "kind": "moon",
+       "style": "Iron shards",
+       "air": false,
+       "color": "#8b8f99",
+       "colors": [
+        "#8b8f99",
+        "#5a5148",
+        "#c4a27a"
+       ]
+      },
+      {
+       "body": 15,
+       "orbits": 6,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 223,
+       "size": 0.49,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 16,
+       "orbits": 6,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 34,
+       "size": 0.42,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      },
+      {
+       "body": 17,
+       "orbits": 7,
+       "distance": 0.8,
+       "period": 5152,
+       "angle": 139,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Nitrogen plains",
+       "air": false,
+       "color": "#e9d6d0",
+       "colors": [
+        "#e9d6d0",
+        "#c7b1b8",
+        "#8fa0ad"
+       ]
+      },
+      {
+       "body": 18,
+       "orbits": 7,
+       "distance": 1.2,
+       "period": 9465,
+       "angle": 9,
+       "size": 0.48,
+       "kind": "moon",
+       "style": "Methane haze",
+       "air": false,
+       "color": "#d08a3a",
+       "colors": [
+        "#d08a3a",
+        "#6e4522",
+        "#f0c27a"
+       ]
+      },
+      {
+       "body": 19,
+       "orbits": 7,
+       "distance": 1.6,
+       "period": 14572,
+       "angle": 259,
+       "size": 0.4,
+       "kind": "moon",
+       "style": "Cracked ice",
+       "air": false,
+       "color": "#e6eef2",
+       "colors": [
+        "#e6eef2",
+        "#b98a72",
+        "#a9c9db"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "landscapes": {
+   "version": 1,
+   "made_by": "node styles.js",
+   "styles": [
+    {
+     "name": "Green shores",
+     "air": true,
+     "sea": true,
+     "sound": true,
+     "colors": [
+      "#7fae6a",
+      "#4f8fa8",
+      "#d9c88f",
+      "#e9efe6"
+     ],
+     "looks": "Meadows, oak woods and long beaches. The land she knows.",
+     "land": {
+      "sea": [
+       0.3,
+       0.7
+      ],
+      "warmth": [
+       -1,
+       1
+      ],
+      "wetness": [
+       -1,
+       1
+      ],
+      "hills": [
+       1,
+       3
+      ],
+      "shapes": null,
+      "food": {}
+     },
+     "like": "Earth, in a kind mood",
+     "style": 0
+    },
+    {
+     "name": "Amber dunes",
+     "air": true,
+     "sea": true,
+     "sound": true,
+     "colors": [
+      "#e0b565",
+      "#c98a45",
+      "#5fb0b0",
+      "#f3e2b3"
+     ],
+     "looks": "Sand to the edge of the sky, a small bright sea, and green only where water is.",
+     "land": {
+      "sea": [
+       0.2,
+       0.35
+      ],
+      "warmth": [
+       0.5,
+       1
+      ],
+      "wetness": [
+       -1,
+       -0.5
+      ],
+      "hills": [
+       1,
+       3
+      ],
+      "shapes": [
+       "continent",
+       "lakes",
+       "coast"
+      ],
+      "food": {
+       "Grass and leaves": 0.75,
+       "Litter": 0.75
+      }
+     },
+     "like": "the Sahara and the Namib",
+     "style": 1
+    },
+    {
+     "name": "Drowned forest",
+     "air": true,
+     "sea": true,
+     "sound": true,
+     "colors": [
+      "#3f6b4a",
+      "#6b5a3a",
+      "#4d7a78",
+      "#a9c47a"
+     ],
+     "looks": "Trees standing in brown water, roots like doorways, and rain most of the day.",
+     "land": {
+      "sea": [
+       0.5,
+       0.7
+      ],
+      "warmth": [
+       0.3,
+       1
+      ],
+      "wetness": [
+       0.5,
+       1
+      ],
+      "hills": [
+       1,
+       1
+      ],
+      "shapes": [
+       "channels",
+       "islands",
+       "lakes"
+      ],
+      "food": {
+       "Nectar": 1.5,
+       "Litter": 1.5
+      }
+     },
+     "like": "the Amazon in flood",
+     "style": 2
+    },
+    {
+     "name": "White taiga",
+     "air": true,
+     "sea": true,
+     "sound": true,
+     "colors": [
+      "#eef3f7",
+      "#54705f",
+      "#7ea3bf",
+      "#b9c4cc"
+     ],
+     "looks": "Snow, dark firs, and a cold sea that smokes in the morning.",
+     "land": {
+      "sea": [
+       0.3,
+       0.55
+      ],
+      "warmth": [
+       -1,
+       -0.5
+      ],
+      "wetness": [
+       0,
+       0.7
+      ],
+      "hills": [
+       2,
+       3
+      ],
+      "shapes": [
+       "continent",
+       "coast",
+       "lakes"
+      ],
+      "food": {
+       "Plankton": 1.5,
+       "Nectar": 0.75
+      }
+     },
+     "like": "Siberia and Svalbard",
+     "style": 3
+    },
+    {
+     "name": "Grey craters",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#a6a29c",
+      "#6f6b69",
+      "#d6d2ca"
+     ],
+     "looks": "Rings of broken stone, one inside another, under a black sky.",
+     "group": "Dust",
+     "like": "Earth's Moon",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": {
+      "of": "water ice",
+      "share": 0.05,
+      "color": "#dcecf5",
+      "frozen": true,
+      "levels": [
+       17,
+       18
+      ],
+      "note": "in the floors of craters that never see the sun"
+     },
+     "frozen_ocean": null,
+     "style": 4,
+     "ground": {
+      "relief": 4,
+      "craters": 9,
+      "spires": 4,
+      "canyons": 0,
+      "vents": 3,
+      "caves": 0.25
+     }
+    },
+    {
+     "name": "Rust canyons",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#b5563a",
+      "#7d3626",
+      "#e0a27a"
+     ],
+     "looks": "Red cliffs, dry riverbeds, and caves where lava once ran.",
+     "group": "Dust",
+     "like": "Mars",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": {
+      "of": "dry ice (frozen carbon dioxide)",
+      "share": 0.08,
+      "color": "#f3f0ee",
+      "frozen": true,
+      "levels": [
+       17,
+       18
+      ],
+      "note": "in the coldest hollows"
+     },
+     "frozen_ocean": null,
+     "style": 5,
+     "ground": {
+      "relief": 5,
+      "craters": 3,
+      "spires": 5,
+      "canyons": 4,
+      "vents": 3,
+      "caves": 0.4
+     }
+    },
+    {
+     "name": "Sulfur fires",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#e3c23f",
+      "#c7702a",
+      "#3a2c28",
+      "#f4e7a1"
+     ],
+     "looks": "Yellow and orange crust, black spires, and lakes of lava that glow at night.",
+     "group": "Fire",
+     "like": "Jupiter's moon Io",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": {
+      "of": "sulfur dioxide frost",
+      "share": 0.08,
+      "color": "#f7f3dc",
+      "frozen": true,
+      "levels": [
+       17,
+       18
+      ],
+      "note": "white, and slippery, between the fires"
+     },
+     "frozen_ocean": null,
+     "lava": {
+      "share": 0.06,
+      "color": "#ff5a1f",
+      "does": "costs one iron for each second in it, but not to the Cinder wyrm"
+     },
+     "style": 6,
+     "ground": {
+      "relief": 4,
+      "craters": 3,
+      "spires": 10,
+      "canyons": 1,
+      "vents": 9,
+      "caves": 0.35
+     }
+    },
+    {
+     "name": "Iron shards",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#8b8f99",
+      "#5a5148",
+      "#c4a27a"
+     ],
+     "looks": "A world of bare metal, bent and split into blades.",
+     "group": "Fire",
+     "like": "the metal asteroid Psyche",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": null,
+     "frozen_ocean": null,
+     "style": 7,
+     "ground": {
+      "relief": 5,
+      "craters": 4,
+      "spires": 16,
+      "canyons": 2,
+      "vents": 3,
+      "caves": 0.3
+     }
+    },
+    {
+     "name": "Cracked ice",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#e6eef2",
+      "#b98a72",
+      "#a9c9db"
+     ],
+     "looks": "A smooth white shell, crossed by rust-red cracks as long as a country.",
+     "group": "Ice",
+     "like": "Jupiter's moon Europa",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       16
+      ],
+      "Subsurface": [
+       17,
+       21
+      ],
+      "Deep": [
+       22,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": null,
+     "frozen_ocean": {
+      "of": "salt water",
+      "ice_levels": [
+       17,
+       21
+      ],
+      "water_levels": [
+       22,
+       31
+      ],
+      "way_down": "through cracks and holes"
+     },
+     "style": 8,
+     "ground": {
+      "relief": 2,
+      "craters": 1,
+      "spires": 8,
+      "canyons": 8,
+      "vents": 6,
+      "caves": 0.3
+     }
+    },
+    {
+     "name": "Ice geysers",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#f4fafc",
+      "#8fc7de",
+      "#c8dbe6"
+     ],
+     "looks": "Blue stripes in white ice, with fountains that throw snow into Space.",
+     "group": "Ice",
+     "like": "Saturn's moon Enceladus",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       16
+      ],
+      "Subsurface": [
+       17,
+       21
+      ],
+      "Deep": [
+       22,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": null,
+     "frozen_ocean": {
+      "of": "warm salt water",
+      "ice_levels": [
+       17,
+       21
+      ],
+      "water_levels": [
+       22,
+       31
+      ],
+      "way_down": "through geysers, between two bursts"
+     },
+     "geysers": {
+      "per_map": 6,
+      "every_seconds": 60,
+      "burst_seconds": 8,
+      "does": "throws whoever stands on one 8 levels up; she comes down unhurt"
+     },
+     "style": 9,
+     "ground": {
+      "relief": 3,
+      "craters": 2,
+      "spires": 8,
+      "canyons": 5,
+      "vents": 8,
+      "caves": 0.3
+     }
+    },
+    {
+     "name": "Methane haze",
+     "air": false,
+     "sea": false,
+     "sound": true,
+     "colors": [
+      "#d08a3a",
+      "#6e4522",
+      "#f0c27a"
+     ],
+     "looks": "Orange fog, dark dunes, and shores without a tide.",
+     "group": "Haze",
+     "like": "Saturn's moon Titan",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": {
+      "of": "methane",
+      "share": 0.12,
+      "color": "#5a4a3a",
+      "frozen": true,
+      "levels": [
+       17,
+       18
+      ],
+      "note": "liquid on the real Titan; here it is a little colder, so it has frozen"
+     },
+     "frozen_ocean": null,
+     "sky": "thick, and not to be breathed",
+     "style": 10,
+     "ground": {
+      "relief": 3,
+      "craters": 1,
+      "spires": 6,
+      "canyons": 3,
+      "vents": 4,
+      "caves": 0.35
+     }
+    },
+    {
+     "name": "Nitrogen plains",
+     "air": false,
+     "sea": false,
+     "sound": false,
+     "colors": [
+      "#e9d6d0",
+      "#c7b1b8",
+      "#8fa0ad"
+     ],
+     "looks": "Pink and white plains, pitted like a melon, with thin black plumes.",
+     "group": "Haze",
+     "like": "Neptune's moon Triton",
+     "layers": {
+      "Sky": [
+       8,
+       13
+      ],
+      "Surface": [
+       14,
+       18
+      ],
+      "Subsurface": [
+       19,
+       25
+      ],
+      "Deep": [
+       26,
+       31
+      ]
+     },
+     "jagged": true,
+     "pool": {
+      "of": "nitrogen ice",
+      "share": 0.15,
+      "color": "#fbeef0",
+      "frozen": true,
+      "levels": [
+       17,
+       18
+      ],
+      "note": "it creeps, a hand's width in a year"
+     },
+     "frozen_ocean": null,
+     "style": 11,
+     "ground": {
+      "relief": 3,
+      "craters": 6,
+      "spires": 7,
+      "canyons": 2,
+      "vents": 5,
+      "caves": 0.3
+     }
+    }
+   ],
+   "groups": {
+    "Dust": {
+     "alpha": "Shard stalker",
+     "beta": "Tunnel lash",
+     "scavenger": "Scrap rover",
+     "herbivore": [
+      "Dust strider",
+      "Lamp borer",
+      "Hollow snail"
+     ]
+    },
+    "Fire": {
+     "alpha": "Cinder wyrm",
+     "beta": "Arc sentinel",
+     "scavenger": "Slag crab",
+     "herbivore": [
+      "Brimstone ram",
+      "Rivet mite",
+      "Magnet worm"
+     ]
+    },
+    "Ice": {
+     "alpha": "Pale leviathan",
+     "beta": "Crack spider",
+     "scavenger": "Sounding probe",
+     "herbivore": [
+      "Frost hopper",
+      "Ice auger",
+      "Vent lantern"
+     ]
+    },
+    "Haze": {
+     "alpha": "Haze ray",
+     "beta": "Frost lurker",
+     "scavenger": "Tar digger",
+     "herbivore": [
+      "Pool skater",
+      "Tholin grub",
+      "Deep keeper"
+     ]
+    }
+   }
+  }
  },
  "liminal": {
   "value_range": [
@@ -1172,21 +4855,22 @@
   ],
   "doors": {
    "per_space": 8,
-   "leads_to": "another world, or another star",
+   "leads_to": "another world: half to one with the same star, half to one with another star",
    "opens_within": 2,
    "signal": {
     "channel_hz": 1,
     "amplitude": 64
    },
-   "split": "half lead to a world, half to a star",
-   "to_a_world": "the shore of body 0 of the same star in that world",
-   "to_a_star": "a different star in the same world, body 0, height 16"
+   "split": "half lead to a world with the same star, half to a world with another star",
+   "to_a_world": "the shore of body 0 of a world with the same star",
+   "to_a_star": "body 0 of the nearest world with that star: at height 16 with a ship, on its shore without one"
   },
   "movement": "steers at most Channels numbers at once, each by up to Speed per second",
-  "shared_between_worlds": "yes: a star's spaces and their door addresses are the same in every world",
+  "shared_between_worlds": "yes: worlds with the same star share its spaces and their door addresses",
   "enter": "from a crossing, sleep or dreams on any body, or through a portal in Air, Land or Space, into the spaces of that body's star",
   "leave": "back to the place she came in from, or through a door",
-  "each_star_has_its_own_set": true
+  "each_star_has_its_own_set": true,
+  "one_star": "a world has one star, so it has one set of the six spaces, the set of that star. The eight sets stay in use, each for the worlds of its star"
  },
  "signals": {
   "speed_cells_per_second": {
@@ -1303,6 +4987,39 @@
     "total": "half the dead creature's energy store; a fifth of it if it was eaten",
     "fades_after_seconds": 300,
     "scraps": "0.2 of the store of a creature that was eaten stays where it died, so a scavenger can follow the hunters"
+   },
+   "Rime": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Surface"
+    ],
+    "what": "salts and frost that settle on the rock"
+   },
+   "Ore crumbs": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Subsurface"
+    ],
+    "what": "soft metal and minerals in the walls of caves"
+   },
+   "Warm ooze": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Deep"
+    ],
+    "what": "warm mud that rises round vents"
+   },
+   "Scrap": {
+    "portion": 10,
+    "regrow_seconds": 60,
+    "where": [
+     "Surface",
+     "Subsurface"
+    ],
+    "what": "pieces of machines whose makers left"
    }
   },
   "bite_energy": "prey store / prey starting iron per end * digestible",
@@ -1398,12 +5115,12 @@
  },
  "places": {
   "place": "world + star + body: one map (Sea, Land, Air and crossings) and the orbits around that body, with its own creatures and clock",
-  "bodies_per_world": 64,
-  "species_start_on": "the planets of their cast; the eight foundation species start on every body",
+  "bodies_per_world": 20,
+  "species_start_on": "the planets of their cast; the foundation species on every planet with air, and those of Space in every orbit",
   "map_belongs_to": "exactly one body",
-  "liminal_belongs_to": "exactly one star; every star has its own set of all the spaces in liminal.spaces",
-  "liminal_sets_per_world": 8,
-  "liminal_spaces_in_all": 48,
+  "liminal_belongs_to": "exactly one star, and so to every world that has that star",
+  "liminal_sets_per_world": 1,
+  "liminal_spaces_in_all": "48: six for each of the eight stars",
   "home": {
    "world": 0,
    "star": 0,
@@ -1472,7 +5189,8 @@
   "per_body": {
    "Air": 1,
    "Land": 1,
-   "Space": 1
+   "Space": 1,
+   "note": "planets with air have all three; a moon has one in its bare stone; a gas giant has none"
   },
   "Air": "upright, in the wall of a mountain tower (levels 12 to 15)",
   "Land": "flat, in the stone under the ground (level 19), opening upward; not on the shore or in the sea",
@@ -1489,7 +5207,7 @@
  },
  "entities": {
   "file": "/mnt/project-files/game/entities/entities.json",
-  "version": 12,
+  "version": 15,
   "fundamentals": 64,
   "inventory_places": null,
   "objects_by_level": {
@@ -1500,14 +5218,16 @@
    "5": 24,
    "6": 12
   },
-  "materials": 24,
+  "materials": 28,
   "books": {
    "type": "book_type in entities.json",
    "file": "/mnt/project-files/game/books/books.json",
    "count": 100
   },
   "instruments": 10,
-  "inventory_limit": "none: she can carry any number of things (AG, 2026-12-27); animals at work keep their load limits"
+  "inventory_limit": "none: she can carry any number of things (AG, 2026-12-27); animals at work keep their load limits",
+  "ships": 5,
+  "gear": 1
  },
  "names": {
   "what": [
@@ -2496,7 +6216,7 @@
     "few": "half as many, at least 2",
     "food_total": "the portions a cell holds stay; only how often it grows back changes"
    },
-   "all_18": "the planet is whole: no more edges and no more calls on it. She sees it as a turning globe, can come down anywhere on it from orbit, and earns 'The whole globe'. New land is then on the other 63 planets of the world, and in other worlds"
+   "all_18": "the planet is whole: no more edges and no more calls on it. She sees it as a turning globe, can come down anywhere on it from orbit, and earns 'The whole globe'. New land is then on the other planets and moons of the world, and in other worlds"
   },
   "landmarks": {
    "stone circle": "sounds made inside it come back twice as loud",
@@ -2570,7 +6290,7 @@
  },
  "notices": {
   "file": "/mnt/project-files/game/planet/notices.json",
-  "count": 24
+  "count": 26
  },
  "jam": {
   "file": "/mnt/project-files/game/jam/jam.json",
@@ -3278,6 +6998,174 @@
       "Trumpet"
      ],
      "with": "a buzz in thin air"
+    },
+    "Shard stalker": {
+     "plays": [
+      "Hand drum",
+      "Upright bass"
+     ],
+     "with": "one plate struck on another"
+    },
+    "Tunnel lash": {
+     "plays": [
+      "Electric bass",
+      "Hand drum"
+     ],
+     "with": "both its ends"
+    },
+    "Scrap rover": {
+     "plays": [
+      "Lead voice",
+      "Drum kit"
+     ],
+     "with": "an old message, played back"
+    },
+    "Dust strider": {
+     "plays": [
+      "Acoustic guitar",
+      "Hand drum"
+     ],
+     "with": "six legs like strings"
+    },
+    "Lamp borer": {
+     "plays": [
+      "Saxophone",
+      "Drum kit"
+     ],
+     "with": "steam through its gears"
+    },
+    "Hollow snail": {
+     "plays": [
+      "Trumpet",
+      "Flute"
+     ],
+     "with": "a hum that goes round its shell"
+    },
+    "Cinder wyrm": {
+     "plays": [
+      "Upright bass",
+      "Trombone"
+     ],
+     "with": "a rumble in the rock"
+    },
+    "Arc sentinel": {
+     "plays": [
+      "Electric guitar",
+      "Trumpet"
+     ],
+     "with": "the spark between its horns"
+    },
+    "Slag crab": {
+     "plays": [
+      "Drum kit",
+      "Hand drum"
+     ],
+     "with": "a claw like a hammer"
+    },
+    "Brimstone ram": {
+     "plays": [
+      "Trombone",
+      "Drum kit"
+     ],
+     "with": "its horns, blown like horns"
+    },
+    "Rivet mite": {
+     "plays": [
+      "Harmony voice",
+      "Electric guitar"
+     ],
+     "with": "a thousand small clicks, in tune"
+    },
+    "Magnet worm": {
+     "plays": [
+      "Flute",
+      "Electric bass"
+     ],
+     "with": "filings that sing as they turn"
+    },
+    "Pale leviathan": {
+     "plays": [
+      "Lead voice",
+      "Trombone"
+     ],
+     "with": "a song for the far side of a moon"
+    },
+    "Crack spider": {
+     "plays": [
+      "Acoustic guitar",
+      "Electric guitar"
+     ],
+     "with": "threads of ice, plucked"
+    },
+    "Sounding probe": {
+     "plays": [
+      "Trumpet",
+      "Electric bass"
+     ],
+     "with": "its ping"
+    },
+    "Frost hopper": {
+     "plays": [
+      "Drum kit",
+      "Hand drum"
+     ],
+     "with": "hundreds landing together"
+    },
+    "Ice auger": {
+     "plays": [
+      "Electric bass",
+      "Drum kit"
+     ],
+     "with": "the turn of its drill"
+    },
+    "Vent lantern": {
+     "plays": [
+      "Flute",
+      "Harmony voice"
+     ],
+     "with": "bells of soft glass"
+    },
+    "Haze ray": {
+     "plays": [
+      "Saxophone",
+      "Flute"
+     ],
+     "with": "wind along its edge"
+    },
+    "Frost lurker": {
+     "plays": [
+      "Upright bass",
+      "Acoustic guitar"
+     ],
+     "with": "eight arms on one string"
+    },
+    "Tar digger": {
+     "plays": [
+      "Harmony voice",
+      "Trombone"
+     ],
+     "with": "the same four notes"
+    },
+    "Pool skater": {
+     "plays": [
+      "Acoustic guitar",
+      "Flute"
+     ],
+     "with": "blades on ice"
+    },
+    "Tholin grub": {
+     "plays": [
+      "Hand drum",
+      "Upright bass"
+     ],
+     "with": "a small full belly"
+    },
+    "Deep keeper": {
+     "plays": [
+      "Trombone",
+      "Upright bass"
+     ],
+     "with": "its furnace door"
     }
    }
   }
@@ -3300,7 +7188,7 @@
  "life": {
   "asked_for": "10 more animals in each zone; on each planet one alpha predator, one beta predator, one scavenger and three herbivores",
   "read_as": "species, not single creatures: each of the six is a population that breeds. Unconfirmed",
-  "species": 75,
+  "species": 99,
   "animals_by_zone": {
    "Sea": 13,
    "Land": 13,
@@ -3328,7 +7216,7 @@
   ],
   "cast": {
    "code": "planet/cast.js, Cast.world(species, seed); node planet/cast.test.js checks it",
-   "planet": "6 species: alpha, beta and scavenger from the Sea, Land, Air or a border, and one herbivore each for Sea, Land and Air. The two hunters come from different realms, and each has a herbivore to eat",
+   "planet": "6 species: alpha, beta and scavenger from the Sea, Land, Air or a border, and one herbivore each for Sea, Land and Air. The two hunters come from different realms, and each has a herbivore to eat. Bodies 1 to 3 the same; a gas giant has none (planet: null)",
    "orbit": "space round a planet has six of its own, all from Space",
    "liminal": "a Liminal space has no cast, because no creatures are simulated there; the Liminal zone's animals live on the borders of planets: shore, treetops, thin air and deep dark",
    "all_sections": "one cast for the whole planet, on all 18 sections",
@@ -3343,7 +7231,8 @@
     ],
     "why": "the same in every world, so the first genes and items are within reach"
    },
-   "every_species_somewhere": "each of the 67 lives on at least 5 of the 64 planets or orbits of every world"
+   "every_species_somewhere": "an animal lives on some planets of the eight stars and not on others, so she has to travel to meet them all; a few in a hundred seeds miss one or two",
+   "moons": "on the ground the six of the moon's style, in orbit six of Space"
   },
   "newcomers": {
    "every_seconds": 600,
@@ -3362,10 +7251,26 @@
    "kept": "names, places, items, genes, memory, sections and fog do not change"
   },
   "tested": "in a copy of the simulator with these start numbers, scraps and newcomers: 10 planets with their orbits, 4 worlds each, one hour. Every species was alive at the end. Newcomers were needed most by Andean condor, Griffon vulture, Marabou stork, Stoat, Hagfish and Peregrine falcon",
-  "band": "all 75 can play (jam/jam.json). On about 1 planet in 9 no animal sings, so there she is the singer or the band plays without one"
+  "band": "all 99 can play (jam/jam.json). On about 1 planet or moon in 40 no animal sings, so there she is the singer or the band plays without one",
+  "aliens_and_robots": {
+   "count": {
+    "aliens": 16,
+    "robots": 8
+   },
+   "data": "species/aliens.py; kind, styles, looks, body and colors on each in species.json",
+   "realms": [
+    "surface",
+    "under",
+    "deep"
+   ],
+   "where": "only on moons, by style: Styles.cast(name). Two styles share six",
+   "rule": "the same six parts as on a planet; the three herbivores live one in each layer",
+   "strand": "like any other, so she can become one. Their species code is the other way round, class letter last; a robot's strand is etched in copper",
+   "iron": "as for all"
+  }
  },
  "automata": {
-  "version": 2,
+  "version": 3,
   "status": "AG approved the list on 2026-12-26, if each planet has a pack animal and one that refines and collects",
   "asked_for": "program the appropriate animals to collect a type of item, scout, refine into an item, build something, follow something, look for something, and return to a location after; then: add transfer too",
   "jobs": {
@@ -4945,6 +8850,478 @@
     "pack": false,
     "cells_per_second": 0.5,
     "why": "Pollen from high places, tiny loads."
+   },
+   {
+    "name": "Shard stalker",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Hears a step on the far side of a crater. It hunts for nobody else for long."
+   },
+   {
+    "name": "Tunnel lash",
+    "zone": "Land",
+    "realm": "under",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Waits under the floor. It will not run errands."
+   },
+   {
+    "name": "Scrap rover",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "refine",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Wrought iron",
+      "needs": {
+       "Iron ore": 3,
+       "Charcoal": 1
+      },
+      "energy": 30,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Was built to pick things up and bring them back."
+   },
+   {
+    "name": "Dust strider",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Carries in the hollow of its back, and follows the herd."
+   },
+   {
+    "name": "Lamp borer",
+    "zone": "Land",
+    "realm": "under",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Goes through rock, and leaves a light on the way."
+   },
+   {
+    "name": "Hollow snail",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Glues things to its shell. Very slow."
+   },
+   {
+    "name": "Cinder wyrm",
+    "zone": "Land",
+    "realm": "under",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Finds one thing by its warmth."
+   },
+   {
+    "name": "Arc sentinel",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Walks the same line until told of another."
+   },
+   {
+    "name": "Slag crab",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Steel",
+      "needs": {
+       "Wrought iron": 2,
+       "Charcoal": 1
+      },
+      "energy": 40,
+      "payments": 2.0
+     },
+     {
+      "material": "Copper",
+      "needs": {
+       "Copper ore": 3,
+       "Charcoal": 1
+      },
+      "energy": 25,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Melts what it finds in its claw."
+   },
+   {
+    "name": "Brimstone ram",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "follow",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Climbs where nothing else can, with a load."
+   },
+   {
+    "name": "Rivet mite",
+    "zone": "Land",
+    "realm": "under",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "A line of them moves and joins anything."
+   },
+   {
+    "name": "Magnet worm",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Whatever has iron in it sticks to it."
+   },
+   {
+    "name": "Pale leviathan",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Hears the whole ocean."
+   },
+   {
+    "name": "Crack spider",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Sits in a crack. It has its own plans."
+   },
+   {
+    "name": "Sounding probe",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "refine",
+     "look_for",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Moon brick",
+      "needs": {
+       "Regolith": 3,
+       "Basalt": 1
+      },
+      "energy": 35,
+      "payments": 2.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Collects samples, and presses them into bricks."
+   },
+   {
+    "name": "Frost hopper",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "One small stone at a time, very high."
+   },
+   {
+    "name": "Ice auger",
+    "zone": "Land",
+    "realm": "under",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Brings up cores from below."
+   },
+   {
+    "name": "Vent lantern",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Holds what rises from the vent."
+   },
+   {
+    "name": "Haze ray",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "alpha",
+    "kind": "automaton",
+    "jobs": [
+     "scout",
+     "follow",
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Sees a long way through the fog."
+   },
+   {
+    "name": "Frost lurker",
+    "zone": "Land",
+    "realm": "under",
+    "role": "beta",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "A trap does not travel."
+   },
+   {
+    "name": "Tar digger",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Mortar",
+      "needs": {
+       "Shell": 2,
+       "Sand": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     },
+     {
+      "material": "Concrete",
+      "needs": {
+       "Stone": 2,
+       "Mortar": 1,
+       "Sand": 1
+      },
+      "energy": 20,
+      "payments": 1.0
+     }
+    ],
+    "load": 4,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Sorts, stacks and pours."
+   },
+   {
+    "name": "Pool skater",
+    "zone": "Land",
+    "realm": "surface",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Quick, with tiny loads."
+   },
+   {
+    "name": "Tholin grub",
+    "zone": "Land",
+    "realm": "under",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 1,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Rolls what it finds into balls."
+   },
+   {
+    "name": "Deep keeper",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "build",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 8,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Builds walls round its fire."
    }
   ]
  },

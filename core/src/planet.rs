@@ -177,7 +177,14 @@ pub fn coast(w: &World) -> String {
     (0..N * N / 4).map(|i| char::from_digit((0..4).fold(0, |a, k| a << 1 | wet(i * 4 + k) as u32), 16).unwrap()).collect()
 }
 /// A map from high above, a letter for each cell across: sea, shore, land, portal, block, or how high a rock stands (1 to 9).
-pub fn face(grid: &[u8]) -> String {
+pub fn face(grid: &[u8], bare: bool) -> String {
+    // A moon: the height of its rock, its ice, and the holes that lead down.
+    if bare {
+        return (0..N * N).map(|c| {
+            let d = (TOP..D).find(|d| !matches!(grid[d * N * N + c], 0..=7)).unwrap_or(D - 1);
+            match grid[d * N * N + c] { crate::world::ICE => 'i', PORTAL => 'p', BUILT => 'b', _ if d > 20 => 'o', _ => char::from_digit((20 - d).clamp(1, 9) as u32, 10).unwrap() }
+        }).collect();
+    }
     (0..N * N).map(|c| {
         let d = (TOP..D).find(|d| !matches!(grid[d * N * N + c], 0..=3)).unwrap_or(D - 1);
         match grid[d * N * N + c] { 4 => 'l', SHORE => 's', 6 | 7 => 'w', PORTAL => 'p', BUILT => 'b', _ => char::from_digit((17 - d.min(16)).clamp(1, 9) as u32, 10).unwrap() }
@@ -210,7 +217,7 @@ impl World {
     pub fn planet_time(&self) -> f64 { self.time() + self.ahead }
     pub fn at_place(&self) -> (u32, u8, u8, u8) { (self.number, self.star, self.body, self.section) }
     /// Whether the weather reaches there: the air, the ground, the shore and the top of the sea.
-    pub fn outside(&self, p: P) -> bool { let c = cell(p); matches!(self.grid[c], 2..=5) || (self.grid[c] == 6 && c / N / N == 17) }
+    pub fn outside(&self, p: P) -> bool { let (c, k) = (cell(p), cell(p) / N / N); if self.airless { matches!(self.grid[c], 1 | 4) && k <= self.open } else { matches!(self.grid[c], 2..=5) || (self.grid[c] == 6 && k == 17) } }
     pub fn near_mark(&self, r: &Rules, name: &str, p: P, within: f32) -> bool {
         self.mark.is_some_and(|(k, at)| r.planets.marks[k as usize] == name && (at[0] - p[0]).hypot(at[1] - p[1]) <= within && (at[2] - p[2]).abs() <= within.max(3.0))
     }
@@ -233,7 +240,8 @@ impl World {
         if a.space { 1.0 } else if self.near_mark(r, "hot spring", a.p, 3.0) { 0.0 } else if self.outside(a.p) { self.sky.air.rest } else { 1.0 }
     }
     fn warmth(&self) -> f32 {
-        ((if self.section as i32 / COLS == 1 { 0.7 } else { 0.3 }) + self.land.as_ref().map_or(0.0, |l| l.num("warmth", 0.0)) * 0.25).clamp(0.0, 1.0)
+        if self.airless { return 0.0 }
+        ((if self.section as i32 / COLS == 1 { 0.7 } else { 0.3 }) + self.land.as_ref().map_or(self.mild, |l| l.num("warmth", 0.0)) * 0.25).clamp(0.0, 1.0)
     }
     fn dice(&self) -> u32 { mix(&[self.number, self.star as u32, self.body as u32, self.section as u32]) }
     fn draw(&self, r: &Rules, n: u32) -> u8 {
@@ -247,6 +255,11 @@ impl World {
     fn spell(&self, r: &Rules, n: u32) -> (u8, f64) {
         let mut d = Dice(mix(&[self.dice(), n, 31]));
         d.f();
+        if self.airless {
+            // There is no weather without air. Methane haze has air enough for fog and wind.
+            let name = if r.systems.style(self.star, self.body).is_some_and(|s| s.sound) { ["fog", "wind"][(d.f() < 0.4) as usize] } else { "clear" };
+            return (r.planets.kind(name).unwrap_or(0), (120.0 + 180.0 * d.f()).round());
+        }
         let mut kind = self.draw(r, n);
         if n > 0 && kind == self.draw(r, n - 1) { kind = 0 }
         let now = r.planets.kinds[kind as usize].only.as_deref();
@@ -274,6 +287,8 @@ pub fn turn(w: &mut World, r: &Rules) {
     let wide = N / PATCH;
     if w.sky.up.is_empty() {
         w.sky.spin = spin(w.number, w.star, w.body);
+        // Its year is the time it takes to go once round its star.
+        if (w.number, w.body) != (0, 0) { w.sky.spin.year = (r.systems.year(w.star, w.body) / w.sky.spin.day).round().max(1.0) }
         (w.sky.up, w.sky.grow, w.sky.mean, w.sky.parts) = (vec![0.0; wide * wide], vec![0.0; wide * wide], vec![1.0; wide * wide], vec![DAY; wide * wide]);
         w.sky.day = -1;
         if w.sky.spell.until == 0.0 { let (kind, s) = w.spell(r, 0); w.sky.spell = Spell { n: 0, kind, was: kind, since: t - CHANGE, until: t + s, picked: false } }

@@ -75,6 +75,7 @@ impl Sim {
             (h.realm, h.p) = (Realm::Map, w.shore);
         }
         h.fuel.last = h.p;
+        crate::system::settle(w, r);
         Ok(json!(i))
     }
 }

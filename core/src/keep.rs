@@ -35,7 +35,9 @@ struct Map {
     #[serde(default)]
     spell: crate::planet::Spell,
     #[serde(default)]
-    life: u32, // 1 since each planet has its own kinds
+    life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes
+    #[serde(default)]
+    styled: bool,
     seed: u64,
     ticks: u64,
     came: Option<P>,
@@ -66,7 +68,7 @@ pub fn map(w: &World) -> String {
     let mut genes: Vec<Genome> = vec![];
     let all = w.all.iter().map(|c| (genes.iter().rposition(|g| *g == c.g).unwrap_or_else(|| { genes.push(c.g); genes.len() - 1 }) as u32, c.clone())).collect();
     serde_json::to_string(&Map {
-        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 1, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
+        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 2, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
         patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.iter().map(|x| (*x.0, *x.1)).collect(), ground: w.ground.iter().map(|x| (*x.0, *x.1)).collect(),
         blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
         food: w.larder.stock(w.time() as f32),
@@ -77,20 +79,21 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     let m: Map = serde_json::from_str(text).ok()?;
     let genes = m.genes;
     let all: Vec<Creature> = m.all.into_iter().map(|(g, c)| Some(Creature { g: *genes.get(g as usize)?, ..c })).collect::<Option<_>>()?;
-    let fits = m.v == 1 && m.place.1 < r.stars && m.place.2 < r.bodies && m.section < 18 && (m.spell.kind as usize) < r.planets.kinds.len() && m.land.is_none() == (m.section == crate::planet::HOME) && m.land.as_ref().is_none_or(|l| l.fits()) && m.lost_by.len() <= r.species.len()
+    let fits = m.v == 1 && m.place.1 < r.stars && m.place.2 < r.bodies && m.section < 18 && (m.spell.kind as usize) < r.planets.kinds.len() && (m.land.is_none() == (m.section == crate::planet::HOME) || r.systems.airless(m.place.1, m.place.2)) && m.land.as_ref().is_none_or(|l| l.fits()) && m.lost_by.len() <= r.species.len()
         && all.iter().all(|c| (c.sp as usize) < r.species.len() && c.p.iter().all(|x| x.is_finite()) && (c.space || inside(c.p))) && all.windows(2).all(|x| x[0].id < x[1].id)
         && m.things.iter().all(|x| fits(&x.0, &r.kinds) && (x.1.space || inside(x.1.p))) && m.again.iter().all(|x| (x.1 as usize) < r.kinds.base.len())
         && m.patches.iter().all(|p| (p.m as usize) < r.matter.all.len() && p.cell < N * N * D) && m.patch_again.iter().all(|x| (x.1 as usize) < r.matter.all.len())
         && m.blocks.iter().all(|b| b.0 < N * N * D && (b.1 as usize) < r.matter.all.len());
     let sound = genes.iter().all(|g| [g.nv, g.ns, g.nr].iter().all(|n| *n as usize <= MAX) && g.verb.iter().chain(&g.sense).chain(&g.rate).all(|x| *x < 64));
     if !fits || !sound { return None }
-    let mut w = World::of(m.place, m.section, m.seed, m.land, r);
+    let mut w = World::of(m.place, m.section, m.seed, m.land, m.styled, r);
     (w.ticks, w.came, w.first, w.next, w.rng) = (m.ticks, m.came, m.first, m.next, m.rng);
     // In an older map every kind lived everywhere. Those of other planets have gone; hers stay, and the kinds that were missing arrive.
     let new = if m.life == 0 { std::mem::take(&mut w.all) } else { vec![] };
-    let old = m.life == 0;
+    let (old, before) = (m.life == 0, m.life < 2);
     (w.all, w.things, w.patches, w.again, w.patch_again) = (all, m.things, m.patches, m.again, m.patch_again);
     (w.ready, w.ground, w.coils, w.spots) = (m.ready.into_iter().collect(), m.ground.into_iter().collect(), m.coils, m.spots);
+    if before { crate::origin::since_ships(&mut w, r) }
     w.piles = m.piles.into_iter().filter(|p| (p.m as usize) < r.matter.all.len()).collect();
     (w.made, w.joined, w.deaths, w.lost, w.lost_by) = (m.made, m.joined, m.deaths, m.lost, m.lost_by);
     w.lost_by.resize(r.species.len(), [0; 5]);
@@ -202,6 +205,7 @@ impl Sim {
         if her.realm == Realm::Map && !(inside(her.p) && w.grid[cell(her.p)] < ROCK) { her.p = w.shore }
         if her.realm == Realm::Space { (her.p[0], her.p[1]) = (w.star as f32, w.body as f32) }
         w.her = her;
+        crate::system::settle(w, &self.rules);
         self.settle(i);
         Ok(serde_json::json!(i))
     }

@@ -1,10 +1,11 @@
 //! Who lives on each planet: one alpha predator, one beta predator, one scavenger and three herbivores,
 //! with the few kinds that all the others live on. The same choice as game/planet/cast.js, for the same world.
 use crate::genetics::Species;
+use crate::system::{Sort, PLANETS};
 use crate::world::*;
 
 pub const ROLES: [&str; 5] = ["foundation", "alpha", "beta", "scavenger", "herbivore"];
-pub const REALMS: [&str; 4] = ["space", "sea", "land", "air"];
+pub const REALMS: [&str; 7] = ["space", "sea", "land", "air", "surface", "under", "deep"]; // the last three on moons
 const HOME: [&str; 6] = ["Wolf", "Bat", "Crow", "Humpback whale", "Caribou", "Honeybee"]; // the same in every world
 const EVERY: u64 = 600; // seconds between newcomers
 const COME: usize = 4;
@@ -20,13 +21,14 @@ impl Dice {
     }
 }
 
-/// The six of the planet and the six of its orbit, for every body of every star of a world.
+/// The six of the planet and the six of its orbit, for every planet of every star, and then the orbits of the moons.
 fn all(sp: &[Species], eats: &[Vec<u8>], stars: u8, bodies: u8, world: u32) -> Vec<[[u8; 6]; 2]> {
+    let moons = bodies as usize - PLANETS as usize;
     let mut dice = Dice(world ^ 0x51ec1e5);
     let mut used = vec![0u32; sp.len()];
     let home = HOME.map(|n| sp.iter().position(|s| s.name == n).unwrap_or(0) as u8);
     let mut out = vec![];
-    for k in 0..stars as usize * bodies as usize {
+    for k in 0..stars as usize * PLANETS as usize {
         let both = [false, true].map(|space| {
             let six = if k == 0 && !space { home } else { pick(sp, eats, &used, &mut dice, space) };
             for s in six { used[s as usize] += 1 }
@@ -34,12 +36,21 @@ fn all(sp: &[Species], eats: &[Vec<u8>], stars: u8, bodies: u8, world: u32) -> V
         });
         out.push(both);
     }
+    for star in 0..stars as usize {
+        used.fill(0);
+        for body in 0..PLANETS as usize { for s in out[star * PLANETS as usize + body][1] { used[s as usize] += 1 } }
+        for _ in 0..moons {
+            let six = pick(sp, eats, &used, &mut dice, true);
+            for s in six { used[s as usize] += 1 }
+            out.push([[0; 6], six]);
+        }
+    }
     out
 }
 fn pick(sp: &[Species], eats: &[Vec<u8>], used: &[u32], dice: &mut Dice, space: bool) -> [u8; 6] {
     // The least used first, and by chance between equals.
     let mut by = |role: u8| {
-        let mut l: Vec<(f64, u8)> = (0..sp.len()).filter(|&i| sp[i].role == role && (sp[i].realm == 0) == space).map(|i| (used[i] as f64 + dice.f() * 0.9, i as u8)).collect();
+        let mut l: Vec<(f64, u8)> = (0..sp.len()).filter(|&i| sp[i].role == role && sp[i].realm < 4 && (sp[i].realm == 0) == space).map(|i| (used[i] as f64 + dice.f() * 0.9, i as u8)).collect();
         l.sort_by(|a, b| a.0.total_cmp(&b.0));
         l.into_iter().map(|x| x.1).collect::<Vec<u8>>()
     };
@@ -78,8 +89,12 @@ pub fn cast(r: &Rules, (number, star, body): (u32, u8, u8)) -> Vec<u8> {
         if known.len() > 16 { known.clear() }
         known.insert(number, all(&r.species, &r.eats, r.stars, r.bodies, number));
     }
-    let two = known[&number][star as usize * r.bodies as usize + body as usize];
-    two.into_iter().flatten().chain((0..r.species.len() as u8).filter(|&s| r.species[s as usize].role == 0)).collect()
+    let (planets, moons) = (PLANETS as usize, (r.bodies - PLANETS) as usize);
+    let b = r.systems.body(star, body);
+    let two = known[&number][if b.sort == Sort::Moon { r.stars as usize * planets + star as usize * moons + body as usize - planets } else { star as usize * planets + body as usize }];
+    // On a moon live the six of its landscape; round a gas giant there is only the life in its orbits.
+    let six: &[u8] = match b.sort { Sort::Rocky => &two[0], Sort::Gas => &[], Sort::Moon => &r.systems.style(star, body).unwrap().cast };
+    six.iter().copied().chain(two[1]).chain((0..r.species.len() as u8).filter(|&s| r.species[s as usize].role == 0 && (b.sort == Sort::Rocky || r.home[s as usize] == 0))).collect()
 }
 /// How many of a species a new map starts with.
 pub fn many(r: &Rules, cast: &[u8], s: u8) -> usize {
@@ -103,7 +118,7 @@ impl World {
     pub fn bring(&mut self, r: &Rules, s: u8, many: usize) {
         let home = r.home[s as usize];
         let at = if home == 0 { [self.star as f32, self.body as f32, if r.species[s as usize].base.moves() { 8.0 } else { 0.0 }] } else {
-            let cells: Vec<usize> = (0..self.grid.len()).filter(|&c| self.grid[c] == home).collect();
+            let cells: Vec<usize> = (0..self.grid.len()).filter(|&c| self.is_home(r, s, c)).collect();
             if cells.is_empty() { return }
             center(cells[self.rng.below(cells.len())])
         };

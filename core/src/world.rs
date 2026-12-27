@@ -12,10 +12,11 @@ pub const D: usize = 32; // one past its lowest
 pub const TICKS: u64 = 64; // per second
 
 /// Zone numbers used in the grid. Rock is solid.
-pub const ZONES: [&str; 11] = ["Space", "Thin air", "Air", "Treetops", "Land", "Shore", "Sea", "Deep dark", "Rock", "Portal", "Block"];
+pub const ZONES: [&str; 12] = ["Space", "Thin air", "Air", "Treetops", "Land", "Shore", "Sea", "Deep dark", "Rock", "Portal", "Block", "Ice"];
 pub const ROCK: u8 = 8; // from here on solid
 pub const PORTAL: u8 = 9; // a way into a Liminal space for Daughter; to everything else it is Rock
 pub const BUILT: u8 = 10; // a block that she placed
+pub const ICE: u8 = 11; // the sheet of a frozen pool, on a moon
 const KINDS: usize = ZONES.len();
 pub const SHORE: u8 = 5;
 const AIR: u8 = 2;
@@ -119,6 +120,8 @@ pub struct Rules {
     pub door: (u8, f32, f32), // channel, amplitude, how near it opens
     pub stars: u8,
     pub bodies: u8,
+    pub systems: crate::system::Systems,
+    pub crafts: crate::craft::Crafts,
     pub energy: Energy,
     pub kinds: crate::things::Kinds,
     pub music: crate::jam::Music,
@@ -187,7 +190,10 @@ impl Rules {
         let fuel = Energy::load(species, world, &sp, &senses)?;
         let foods: Vec<String> = fuel.foods.iter().map(|f| f.name.clone()).collect();
         let (kinds, matter) = (crate::things::Kinds::load(entities)?, crate::matter::Matter::load(entities)?);
+        let systems = crate::system::Systems::load(&world["space"], find)?;
+        let crafts = crate::craft::Crafts::load(entities, &kinds, &matter)?;
         Ok(Rules {
+            crafts,
             ways: crate::gait::Way::load(&guesses["movement"], &sp, |n| foods.iter().position(|f| f == n).map(|i| i as u8))?,
             minds: crate::mind::Minds::load(&world["psyche"], sp.iter().map(|s| s.name.clone()))?,
             energy: fuel,
@@ -208,7 +214,7 @@ impl Rules {
             command_letters: letters_in("command_letters")?, reply_letters: letters_in("reply_letters")?,
             pause: turns["random_pause_max_reply_lengths"].as_f64().ok_or("no random pause for replies")?,
             give_up: turns["give_up_seconds_after_hearing_command"].as_f64().ok_or("no limit on waiting to reply")?,
-            bodies: world["space"]["bodies_per_star"].as_u64().unwrap_or(8) as u8,
+            bodies: systems.bodies(), systems,
             portal_sizes: world["portals"]["sizes"].as_array().ok_or("no portal sizes")?.iter().map(|s| [f(&s[0], 4.0) as i32, f(&s[1], 3.0) as i32]).collect(),
             hum: (f(&world["portals"]["hum"]["channel_hz"], 1.0) as u8, f(&world["portals"]["hum"]["amplitude"], 16.0)),
             mountain: ["foot", "tower"].iter().map(|k| {
@@ -424,6 +430,11 @@ pub struct Portal {
 
 pub struct World {
     pub cast: Vec<u8>, // the species that live here
+    pub airless: bool, // a moon, where she needs her suit
+    pub firm: bool,    // it has ground; a gas giant has none
+    pub mild: f32,     // how warm its landscape is, from -1 to 1
+    pub open: usize,   // without air, the lowest level of the bare surface
+    pub styled: bool,  // its first land has the landscape of its planet
     pub portals: Vec<Portal>,
     pub things: Vec<(crate::things::Thing, At)>,
     pub patches: Vec<crate::origin::Patch>,
@@ -472,12 +483,15 @@ pub struct World {
 }
 
 impl World {
-    pub fn new(at: (u32, u8, u8), seed: u64, r: &Rules) -> World { World::of(at, crate::planet::HOME, seed, None, r) }
-    pub fn of((number, star, body): (u32, u8, u8), section: u8, seed: u64, land: Option<crate::planet::Land>, r: &Rules) -> World {
-        let (rng, grid, portals) = ground(star, seed, land.as_ref(), r);
-        let larder = Larder::new(r, &grid);
+    pub fn new(at: (u32, u8, u8), seed: u64, r: &Rules) -> World { World::of(at, crate::planet::HOME, seed, None, true, r) }
+    /// `styled` is false only for the first land of a planet from before there were landscapes, which stays as it was.
+    pub fn of((number, star, body): (u32, u8, u8), section: u8, seed: u64, land: Option<crate::planet::Land>, styled: bool, r: &Rules) -> World {
+        let (rng, grid, mut portals) = ground(star, body, seed, land.as_ref(), styled, r);
+        let (airless, firm) = (r.systems.airless(star, body), r.systems.ground(star, body));
+        if !firm { portals.clear() }
+        let larder = Larder::new(r, &grid, airless);
         let mut w = World {
-            cast: vec![], portals, things: vec![], piles: vec![], refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
+            cast: vec![], airless, firm, open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
             events: VecDeque::new(), event_no: 0, made: 0, joined: 0, lost: [0; 5], lost_by: vec![[0; 5]; r.species.len()], deaths: 0, count: vec![0; r.species.len()],
         };
         // Each species of this planet starts as one small group, so that partners can meet.
@@ -488,7 +502,7 @@ impl World {
             if r.home[s] == 0 {
                 return [star as f32, body as f32, if r.species[s].base.moves() { 8.0 } else { 0.0 }];
             }
-            let cells: Vec<usize> = (0..w.grid.len()).filter(|&c| w.grid[c] == r.home[s]).collect();
+            let cells: Vec<usize> = (0..w.grid.len()).filter(|&c| w.is_home(r, s as u8, c)).collect();
             center(cells[w.rng.below(cells.len())])
         }).collect();
         let mut order = cast.clone();
@@ -499,7 +513,7 @@ impl World {
             if let Some(&e) = r.eats[s].iter().find(|e| cast.contains(e)) {
                 let (prey, [least, most]) = (start[e as usize], r.start_apart);
                 if r.home[s] != 0 {
-                    let cells: Vec<usize> = (0..w.grid.len()).filter(|&c| w.grid[c] == r.home[s] && (least..=most).contains(&line(center(c), prey))).collect();
+                    let cells: Vec<usize> = (0..w.grid.len()).filter(|&c| w.is_home(r, sp, c) && (least..=most).contains(&line(center(c), prey))).collect();
                     if !cells.is_empty() {
                         start[s] = center(cells[w.rng.below(cells.len())]);
                     }
@@ -512,20 +526,31 @@ impl World {
             w.arrive_some(r, sp, start[s], many);
         }
         // She starts on the shore, where the zones meet.
-        let c: Vec<usize> = (0..w.grid.len()).filter(|&c| w.grid[c] == SHORE).collect();
+        // On a moon that is open ground near the middle.
+        let on_top = |c: usize| w.grid[c] == 4 && w.grid[c + N * N] == ROCK && (TOP..c / N / N).all(|z| w.grid[z * N * N + c % (N * N)] < ROCK);
+        let c: Vec<usize> = (0..w.grid.len() - N * N).filter(|&c| if airless { on_top(c) } else { w.grid[c] == SHORE }).collect();
         let c = *c.iter().min_by_key(|&&c| (c % N).abs_diff(N / 2) + (c / N % N).abs_diff(N / 2)).unwrap();
         w.shore = center(c);
         crate::origin::seed(&mut w, r, &mut Rng::new(seed ^ 0x7416));
-        crate::planet::landmark(&mut w, r);
+        if !airless { crate::planet::landmark(&mut w, r) }
         w.her.p = w.shore;
         crate::planet::turn(&mut w, r);
         w
+    }
+    /// Whether a creature of this species starts out in this cell. On a moon some live on the surface and some in the caves.
+    pub fn is_home(&self, r: &Rules, s: u8, c: usize) -> bool {
+        self.grid[c] == r.home[s as usize] && match r.species[s as usize].realm { 4 => c / N / N < 19, 5 => c / N / N >= 19, _ => true }
     }
     pub fn time(&self) -> f64 {
         self.ticks as f64 / TICKS as f64
     }
     pub fn zone(&self, a: At) -> u8 {
         if a.space { 0 } else { self.grid[cell(a.p)] }
+    }
+    /// The name of the place: on a moon that of its layer.
+    pub fn called(&self, r: &Rules, a: At) -> &'static str {
+        let z = self.zone(a);
+        match r.systems.style(self.star, self.body).filter(|_| self.airless && !a.space) { Some(s) => s.layer(z, a.p[2] as usize), None => ZONES[z as usize] }
     }
     pub fn at(&self, id: u32) -> Option<usize> {
         self.all.binary_search_by_key(&id, |c| c.id).ok() // ids only ever grow
@@ -1188,12 +1213,22 @@ impl World {
 }
 
 /// The rock, water and air of a section, before anything lives there.
-pub fn ground(star: u8, seed: u64, land: Option<&crate::planet::Land>, r: &Rules) -> (Rng, Vec<u8>, Vec<Portal>) {
+pub fn ground(star: u8, body: u8, seed: u64, land: Option<&crate::planet::Land>, styled: bool, r: &Rules) -> (Rng, Vec<u8>, Vec<Portal>) {
+    let style = r.systems.style(star, body);
+    if let Some(s) = style.filter(|s| !s.air) {
+        return (0..).find_map(|k| {
+            let mut rng = Rng::new(seed.wrapping_add(k));
+            let mut grid = s.moon(&mut rng);
+            let p = open_portals(&mut grid, &mut Rng::new(seed.wrapping_add(k) ^ 0x90A7), r, star);
+            p.iter().any(|p| p.zone == 4).then_some((rng, grid, p))
+        }).unwrap()
+    }
+    let lay = style.filter(|_| styled && land.is_none()).map_or((0.5, 2), |s| s.lay());
     // A map with no room for a mountain is drawn again from the next seed.
-    let hills = land.map_or(2, |l| l.num("hills", 2.0) as usize);
+    let hills = land.map_or(lay.1, |l| l.num("hills", 2.0) as usize);
     (0..).find_map(|k| {
         let mut rng = Rng::new(seed.wrapping_add(k));
-        let mut grid = make_map(&mut rng, r, land);
+        let mut grid = make_map(&mut rng, r, land, lay.0);
         let mut place = Rng::new(seed.wrapping_add(k) ^ 0x90A7);
         (raise(&mut grid, &mut place, r, hills) || land.is_some()).then(|| {
             let p = open_portals(&mut grid, &mut place, r, star);
@@ -1202,25 +1237,12 @@ pub fn ground(star: u8, seed: u64, land: Option<&crate::planet::Land>, r: &Rules
     }).unwrap()
 }
 
-/// Coastline from two octaves of smooth noise, cut so half the map is sea.
-fn make_map(rng: &mut Rng, r: &Rules, land: Option<&crate::planet::Land>) -> Vec<u8> {
-    let mut h = vec![0f32; N * N];
-    for (size, amp) in [(5usize, 1.0f32), (11, 0.35)] {
-        let k: Vec<f32> = (0..(size + 1) * (size + 1)).map(|_| rng.f()).collect();
-        for y in 0..N {
-            for x in 0..N {
-                let (fx, fy) = (x as f32 / N as f32 * size as f32, y as f32 / N as f32 * size as f32);
-                let (i, j) = (fx as usize, fy as usize);
-                let s = |t: f32| t * t * (3.0 - 2.0 * t);
-                let (u, v) = (s(fx.fract()), s(fy.fract()));
-                let at = |a: usize, b: usize| k[b * (size + 1) + a];
-                h[y * N + x] += amp * ((at(i, j) * (1.0 - u) + at(i + 1, j) * u) * (1.0 - v) + (at(i, j + 1) * (1.0 - u) + at(i + 1, j + 1) * u) * v);
-            }
-        }
-    }
+/// Coastline from two octaves of smooth noise, cut so that this share of the map is sea.
+fn make_map(rng: &mut Rng, r: &Rules, land: Option<&crate::planet::Land>, share: f32) -> Vec<u8> {
+    let h = crate::system::smooth(rng, &[(5, 1.0), (11, 0.35)]);
     let mut sorted = h.clone();
     sorted.sort_by(f32::total_cmp);
-    let cut = sorted[N * N / 2];
+    let cut = sorted[(N as f32 * N as f32 * share) as usize];
     let sea = |x: usize, y: usize| land.map_or_else(|| h[y * N + x] < cut, |l| l.wet(x, y));
     let range = |n: &str| (r.levels[n][0].as_u64().unwrap_or(99) as usize, r.levels[n][1].as_u64().unwrap_or(0) as usize);
     let mut g = vec![ROCK; N * N * D];

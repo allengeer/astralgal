@@ -92,7 +92,7 @@ pub fn hear_voice(w: &mut World, r: &Rules) -> bool {
     if w.her.mother.is_some() || !w.her.bonded {
         return false;
     }
-    let place = match (w.her.realm, w.her.at()) { (Realm::Liminal(k), _) => r.liminal[k as usize].name.clone(), (_, a) => place(a.unwrap()) };
+    let place = match (w.her.realm, w.her.at()) { (Realm::Liminal(k), _) => r.liminal[k as usize].name.clone(), (_, a) => a.map_or("between two bodies".into(), place) };
     w.her.mother = Some((w.time(), place));
     w.say("daughter", "She heard her father's voice for the first time. The Astral Spirit Mother gene woke in her strand.".into(), 0);
     true
@@ -141,8 +141,8 @@ pub fn sources(w: &World, r: &Rules) -> Vec<(u8, Source)> {
         let o = &r.origins.stuff[i];
         if !o.collected {
             if let Some(p) = crate::origin::patch_near(w, r, i) { out.push((i as u8, Source::Patch(p))) }
-        } else if let Some(h) = o.heights {
-            if w.her.realm == Realm::Space && w.her.p[2] <= h[1] && left(w, r, 1 << 40) { out.push((i as u8, Source::Cell(1 << 40))) }
+        } else if let Some(h) = o.heights.filter(|_| !(w.airless && w.her.realm == Realm::Map)) {
+            if w.her.realm == Realm::Space && w.her.trip.is_none() && w.firm && w.her.p[2] <= h[1] && left(w, r, 1 << 40) { out.push((i as u8, Source::Cell(1 << 40))) }
         } else if w.her.realm == Realm::Map {
             let p = w.her.p;
             // Each material uses up a cell on its own.

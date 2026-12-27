@@ -1,4 +1,4 @@
-/* A small picture for each of the 24 notices, by its id in notices.json. NOTICES.icon(id) gives an SVG, 64 x 64, in currentColor.
+/* A small picture for each notice, by its id in notices.json. NOTICES.icon(id) gives an SVG, 64 x 64, in currentColor.
    weather_coming and weather_gone look best with WEATHER.icon(kind); their own pictures are for when the kind is not known.
    place_named, new_creature and the like can show the place or creature itself in the same spot. */
 const NOTICES = (() => {

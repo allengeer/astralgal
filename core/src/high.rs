@@ -218,12 +218,14 @@ pub fn hasten(w: &World, d: &mut Doing, t: f64) {
 /// Go to a place by name, as far as the words of an action allow.
 pub fn go_to(w: &mut World, r: &Rules, s: &Value, to: &str) -> Result<String, String> {
     let n = |k: &str| s[k].as_u64();
-    let star = n("star").unwrap_or(w.star as u64);
-    let world = n("world").unwrap_or(w.number as u64) as u32;
+    // A world has one star, so another star is another world.
+    let world = n("world").map(|x| x as u32).unwrap_or_else(|| n("star").filter(|s| *s != w.star as u64 && *s < r.stars as u64).map_or(w.number, |s| crate::system::world_of(w, r, s as u8)));
+    let named_star = n("world").is_none() && n("star").is_some_and(|s| s != w.star as u64);
+    let star = if n("star").is_some_and(|s| s >= r.stars as u64) { r.stars as u64 } else { crate::system::star_of(w, r, world) as u64 };
     if star >= r.stars as u64 { return Err(format!("the stars are 0 to {}", r.stars - 1)) }
     let (star, body) = (star as u8, n("body"));
     if body.is_some_and(|b| b >= r.bodies as u64) { return Err(format!("a star has bodies 0 to {}", r.bodies - 1)) }
-    if world != w.number {
+    if world != w.number && !named_star {
         if !to.contains("any world") { return Err("it reaches only this world".into()) }
         if to.contains("visited") && !w.her.visited.iter().any(|v| v.0 == world) { return Err(format!("she has never been to world {world}")) }
     }
@@ -240,7 +242,7 @@ pub fn go_to(w: &mut World, r: &Rules, s: &Value, to: &str) -> Result<String, St
         w.her.gate = Some(gate);
         w.her.realm = Realm::Liminal(k);
         w.her.v = (0..r.liminal[k as usize].dims).map(|_| w.rng.below(64) as f32).collect();
-        return Ok(format!("She is inside {}, a Liminal space of star {star}.", r.liminal[k as usize].name));
+        return Ok(format!("She is inside {}, a Liminal space{}.", r.liminal[k as usize].name, if far { format!(" of world {world}") } else { String::new() }));
     }
     if to.contains("any portal") && body.is_none() {
         let want = s["portal"].as_str().unwrap_or("");
@@ -252,18 +254,22 @@ pub fn go_to(w: &mut World, r: &Rules, s: &Value, to: &str) -> Result<String, St
     }
     if body.is_none() && (world, star) == (w.number, w.star) { return Err("it needs the number of a body, a star or a world to go to".into()) }
     let b = body.unwrap_or(0) as u8;
+    let fly = to.contains("orbit");
+    let has = crate::system::can_fly(w, r);
+    if !fly { crate::system::can_land(w, r, star, b)? } else if has.is_err() { crate::system::can_land(w, r, star, b).and(has.clone().or(if (world, star, b) == (w.number, w.star, w.body) { has.clone() } else { Ok(()) }))? }
     w.her.gate = Some(gate);
     w.her.back = None;
-    if to.contains("orbit") {
+    w.her.trip = None;
+    if fly && has.is_ok() {
         let h = r.guess("arrive_height");
         w.her.realm = Realm::Space;
         w.her.orbit = steady(h);
         w.her.travel = Some(Travel { to: (world, star, b), section: None, p: Some([star as f32, b as f32, h]) });
-        return Ok(format!("She is in orbit around body {b} of star {star} in world {world}."));
+        return Ok(format!("She is in orbit around body {b} in world {world}."));
     }
     w.her.realm = Realm::Map;
     w.her.travel = Some(Travel { to: (world, star, b), section: None, p: None });
-    Ok(format!("She is on the shore of body {b} of star {star} in world {world}."))
+    Ok(format!("She is on the {} of body {b} in world {world}{}.", if r.systems.airless(star, b) { "ground" } else { "shore" }, if fly { ", since she has no ship to be in orbit with" } else { "" }))
 }
 /// Her own step while she carries the Multiverse gate.
 pub fn travel(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<(), String> {

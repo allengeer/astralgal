@@ -19,6 +19,8 @@ pub struct Origin {
     pub species: Option<u8>,
     pub food: Option<u8>,
     pub patch: Option<u8>, // of this material
+    pub style: Option<String>, // only in this landscape
+    pub airless: bool, // also on the surface of any moon
     pub liminal: Option<(usize, [i32; 2])>, // numbers changed at most, and by how much
 }
 #[derive(Default)]
@@ -66,6 +68,7 @@ impl Origins {
                 levels: pair(&t["levels"]).map(|p| p.map(|x| x as usize)), heights: pair(&t["heights"]),
                 species: one(&t["species"], &species)?, food: one(&t["food"], &food)?,
                 patch: one(&t["material"], &|n| materials.iter().position(|m| m["name"] == n).map(|i| i as u8))?,
+                style: t["style"].as_str().map(String::from), airless: !t["airless"].is_null(),
                 liminal: t["liminal"]["numbers_changed_at_most"].as_u64().zip(pair(&t["liminal"]["steps"])).map(|(n, p)| (n as usize, p.map(|x| x as i32))),
             })
         };
@@ -95,28 +98,40 @@ fn faces(c: usize) -> impl Iterator<Item = usize> {
 }
 /// Does this cell of the map pass the test?
 pub fn fits(w: &World, o: &Origin, c: usize) -> bool {
+    // The ores that planets have by their sea and in their mountains lie in the caves of a moon.
+    if w.airless && matches!(o.beside, Some(2 | 6)) { return w.grid[c] == ROCK && c / N / N > 19 && faces(c).any(|n| w.grid[n] == 4) }
+    if w.airless && o.airless { return w.grid[c] == ROCK && c / N / N < 20 && faces(c).any(|n| w.grid[n] == 4) }
     o.cells.contains(&w.grid[c]) && o.levels.map_or(true, |l| (l[0]..=l[1]).contains(&(c / N / N)))
         && o.beside.map_or(true, |z| faces(c).any(|n| w.grid[n] == z)) && o.food.map_or(true, |f| w.larder.grows(f, c))
 }
 fn cells(w: &World, o: &Origin) -> Vec<usize> {
+    if !w.firm { return vec![] }
     (0..w.grid.len()).filter(|&c| fits(w, o, c)).collect()
 }
 
 /// Put one fundamental at random where it belongs. If its species is gone, that is anywhere in its zone.
 pub fn appear(w: &mut World, r: &Rules, f: u8, rng: &mut Rng) {
     let (o, zone) = (&r.origins.base[f as usize], r.kinds.base[f as usize].zone);
-    let at = if zone == 0 {
+    // On a moon only what belongs to Space turns up, in orbit or on the surface; round a gas giant only in orbit.
+    let up = o.heights.is_some() || (zone == 0 && o.cells.is_empty());
+    if !up && (w.airless || !w.firm) { return }
+    let at = if up && w.airless && rng.chance(0.5) {
+        let can: Vec<usize> = (0..w.grid.len()).filter(|&c| w.grid[c] == 4 && c / N / N < 19 && w.grid[c + N * N] == ROCK).collect();
+        At { space: false, p: center(can[rng.below(can.len())]) }
+    } else if up {
         let [lo, hi] = o.heights.filter(|_| !o.collected).unwrap_or([2.0, 48.0]);
         At { space: true, p: [w.star as f32, w.body as f32, lo + rng.f() * (hi - lo)] }
     } else {
         let mut can = if o.collected { vec![] } else { cells(w, o) };
-        if can.is_empty() { can = (0..w.grid.len()).filter(|&c| w.grid[c] == zone && (zone != 4 || c / N / N == 18)).collect() }
+        if can.is_empty() { let zone = o.cells.first().copied().unwrap_or(zone); can = (0..w.grid.len()).filter(|&c| w.grid[c] == zone && (zone != 4 || c / N / N == 18)).collect() }
         At { space: false, p: center(can[rng.below(can.len())]) }
     };
     let t = Thing { wild: true, ..r.kinds.fresh(f) };
     w.things.push((t, at));
 }
 fn patch(w: &mut World, r: &Rules, m: u8, rng: &mut Rng) {
+    let style = r.systems.style(w.star, w.body);
+    if r.origins.stuff[m as usize].style.as_ref().is_some_and(|n| style.is_none_or(|s| s.name != *n)) { return }
     let mut can = cells(w, &r.origins.stuff[m as usize]);
     can.retain(|c| !w.patches.iter().any(|p| p.m == m && p.cell == *c));
     if !can.is_empty() { w.patches.push(Patch { m, cell: can[rng.below(can.len())], left: r.origins.portions }) }
@@ -128,12 +143,28 @@ pub fn seed(w: &mut World, r: &Rules, rng: &mut Rng) {
     }
     for m in 0..r.origins.stuff.len() {
         let o = &r.origins.stuff[m];
-        if !o.collected && !o.cells.is_empty() { for _ in 0..r.origins.patches { patch(w, r, m as u8, rng) } }
+        // Ore lies closer on a moon, where no rain has washed it down.
+        let many = if w.airless && r.matter.all[m].name.ends_with(" ore") { 2 } else { 1 };
+        if !o.collected && !o.cells.is_empty() { for _ in 0..many * r.origins.patches { patch(w, r, m as u8, rng) } }
     }
+}
+/// A map from before there were ships: her Fallen star lies on Land now, and the materials of a space suit are there.
+pub fn since_ships(w: &mut World, r: &Rules) {
+    let mut rng = Rng::new(w.seed ^ 0x5417);
+    for f in (0..r.origins.base.len()).filter(|&f| r.kinds.base[f].zone == 0 && r.origins.base[f].heights.is_none() && !r.origins.base[f].collected) {
+        let n = w.things.len();
+        w.things.retain(|x| !(x.0.wild && x.1.space && x.0.parts.len() == 1 && x.0.first() == Some(f as u8)));
+        if w.things.len() < n || !(w.again.iter().any(|x| x.1 == f as u8) || w.things.iter().any(|x| x.0.wild && x.0.first() == Some(f as u8))) {
+            w.again.retain(|x| x.1 != f as u8);
+            appear(w, r, f as u8, &mut rng);
+        }
+    }
+    for m in (0..r.origins.stuff.len()).filter(|&m| r.origins.stuff[m].style.is_some()) { for _ in 0..r.origins.patches { patch(w, r, m as u8, &mut rng) } }
 }
 /// Once a second: what was taken turns up again, and what lost its species starts to turn up.
 pub fn renew(w: &mut World, r: &Rules, t: f64) {
     for f in 0..r.origins.base.len() as u8 {
+        if (w.airless || !w.firm) && r.kinds.base[f as usize].zone != 0 { continue }
         let gone = r.origins.base[f as usize].species.is_some() && !r.origins.gives.iter().enumerate().any(|(s, g)| w.count[s] > 0 && g.iter().any(|x| x.0 == Gift::Base(f)));
         if gone && !w.again.iter().any(|x| x.1 == f) && !w.things.iter().any(|x| x.0.wild && x.0.first() == Some(f)) { w.again.push((t.max(w.ready.get(&f).copied().unwrap_or(0.0)), f)) }
     }
@@ -196,7 +227,7 @@ pub fn stand(w: &mut World, from: Option<u32>, t: f64) -> Result<(), String> {
 /// Is a source of this fundamental on the map itself within her reach?
 fn by_source(w: &World, o: &Origin) -> bool {
     let Some(at) = w.her.at().filter(|_| o.collected && o.species.is_none()) else { return false };
-    if at.space { return o.heights.is_some_and(|h| (h[0]..=h[1]).contains(&at.p[2])) }
+    if at.space { return w.firm && o.heights.is_some_and(|h| (h[0]..=h[1]).contains(&at.p[2])) }
     crate::matter::cube(at.p).any(|c| line(center(c), at.p) <= REACH && match o.patch { Some(m) => w.patches.iter().any(|p| p.m == m && p.cell == c), None => fits(w, o, c) })
 }
 /// Her own sense of where the nearest of something is.
@@ -296,7 +327,7 @@ pub fn nearest(w: &World, r: &Rules, name: &Value) -> Result<Value, String> {
     let living = |why: String| c.map(|c| json!({"creature": c.id, "space": c.space, "p": c.p, "source": format!("the {}", r.species[c.sp as usize].name.to_lowercase())})).ok_or(why);
     if o.species.is_some() || (f.is_some() && !o.collected) { return living(none()) }
     if o.liminal.is_some() { return Err(format!("it is found {}", o.text)) }
-    if let Some(h) = o.heights { return Ok(json!({"space": true, "p": [w.star as f32, w.body as f32, h[0].max(1.0)], "source": o.text})) }
+    if let Some(h) = o.heights.filter(|_| !(w.airless && o.airless && from.is_some_and(|a| !a.space))) { return Ok(json!({"space": true, "p": [w.star as f32, w.body as f32, h[0].max(1.0)], "source": o.text})) }
     let m = o.patch.or(stuff.filter(|_| !o.collected).map(|m| m as u8));
     let list: Vec<usize> = match m { Some(m) => w.patches.iter().filter(|p| p.m == m).map(|p| p.cell).collect(), None => cells(w, o).into_iter().filter(|&c| stuff.map_or(true, |m| crate::matter::left(w, r, place_key(c, m)))).collect() };
     // She must stand in a clear cell, so rock is reached from the cell in front of it.
@@ -311,6 +342,7 @@ pub fn show(w: &World, r: &Rules) -> Value {
     let from = |id: Option<u32>| id.and_then(|id| w.at(id)).map_or(Value::Null, |i| json!(r.species[w.all[i].sp as usize].name));
     let mut out = vec![];
     for f in 0..r.origins.base.len() as u8 {
+        if (w.airless || !w.firm) && r.kinds.base[f as usize].zone != 0 { continue }
         if let Ok(id) = why_not(w, r, f, None, w.time()) { out.push(json!({"item": r.kinds.base[f as usize].name, "id": id, "from": from(id)})) }
     }
     for m in 0..r.matter.all.len() as u8 {
