@@ -75,7 +75,7 @@ const CALM = (() => {
     page = s.page; if (open()) DETAIL.tick(s);
     const h = s.her, as = s.where.match(/^In the body of (\D+) \d+/), p = h.liminal ? `Inside ${h.liminal.name}` : h.orbit ? h.orbit.on_her_way ? `On her way, ${Math.ceil(h.orbit.seconds_left)} s left` : `In Space, above ${h.orbit.body < 8 ? 'planet' : 'moon'} ${h.orbit.body}` : PLACE[h.zone] || 'In ' + String(h.zone).toLowerCase();
     const n = Math.round(h.energy.now), full = h.energy.full, low = h.energy.level === 'weak' || h.energy.level === 'empty';
-    const look = s.view === 'Space' && !h.orbit ? 'Space' : s.view === 'Liminal' && !h.liminal ? 'Liminal spaces' : s.view === 'Map' && (h.orbit || h.liminal) ? 'Sea, land and air' : '';
+    const look = s.view === 'Liminal' && !h.liminal ? 'Liminal spaces' : s.view === 'Map' && ((h.orbit && !s.far) || h.liminal) ? 'Sea, land and air' : '';
     put('title', look ? look : s.away ? 'Another place' : h.worn ? `As ${h.worn.name}` : as ? `${as[1]}, ${p[0].toLowerCase() + p.slice(1)}` : p);
     put('sub', look ? `Daughter is ${p[0].toLowerCase() + p.slice(1)}` : s.away ? 'Daughter is not on this map' : !s.speed ? 'Paused' : h.jam ? 'The band is playing' : h.doing ? `She is ${h.doing}` : `${$('clock').textContent}, energy ${n}`);
     $('fpv').style.setProperty('--e', Math.max(0, Math.min(1, n / full))); $('fpv').classList.toggle('low', low); $('fpv').title = `Energy ${n} of ${full}`;

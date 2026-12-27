@@ -78,3 +78,16 @@ void main() {
   }
   return { set, place, under, draw, ball, sky, bend, get dead() { return dead } };
 };
+// The same answers without WebGL2: no bending, a plain round picture of the land. Space round a planet can then still be seen.
+window.Curve.plain = () => {
+  const CELL = .9375, RAD = Math.PI / 180; let v = { w: 1, h: 1, k: 1, lon: 0, lat: 0 };
+  const far = (lon, l0) => ((lon - l0) % 360 + 540) % 360 - 180, bend = z => { const t = Math.max(0, Math.min(1, Math.log(1 / z) / Math.log(1 / .55))); return Math.max(.004, t * t * (3 - 2 * t)) };
+  const place = (lon, lat) => { const x = far(lon, v.lon) / CELL * v.k, y = (v.lat - lat) / CELL * v.k; return Math.hypot(x, y) > v.k / CELL / RAD ? null : [v.w / 2 + x, v.h / 2 + y, 1] };
+  const under = (x, y) => { x -= v.w / 2; y -= v.h / 2; const lat = v.lat - y / v.k * CELL; return Math.hypot(x, y) > v.k / CELL / RAD || Math.abs(lat) > 90 ? null : [((v.lon + x / v.k * CELL) % 360 + 360) % 360, lat] };
+  function ball(g, { x, y, r, lon, lat, box }) {
+    const k = r * CELL * RAD, s = g.createRadialGradient(x - r * .4, y - r * .4, r * .2, x, y, r); s.addColorStop(0, '#0000'); s.addColorStop(1, '#1b0d3c90');
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.clip(); g.fillStyle = '#e4deea'; g.fillRect(x - r, y - r, r * 2, r * 2); if (last) g.drawImage(last, x + far(box[0], lon) / CELL * k, y + (lat - box[1]) / CELL * k, 64 * k, 64 * k); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+  }
+  let last = null;
+  return { bend, place, under, dead: false, set: q => { v = q }, sky() { }, ball(g, q) { if (q.sheet) last = q.sheet; ball(g, q) }, draw(g, { sheet, box }) { last = sheet; g.fillStyle = '#120a1e'; g.fillRect(0, 0, v.w, v.h); ball(g, { x: v.w / 2, y: v.h / 2, r: v.k / CELL / RAD, lon: v.lon, lat: v.lat, box }) } };
+};

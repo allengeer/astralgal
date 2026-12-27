@@ -18,7 +18,7 @@ const TOPICS = {
   'writing patterns': [/^\{"do":"write","pattern"/, /\b(patterns?|crystals?|methyl\w*|write)\b/i],
   'space, portals and Liminal spaces': [/^(\{"do":"enter"|Portals:|Space and ships:|Faster ships|Moons have no air)/, /\b(space\w*|ships?|starships?|suit|moons?|launch|rocket|orbit|stars?|planets?|body|portals?|liminal|rooms?|gates?|sleep|dreams?|doors?|worlds?|universe)\b/i, l => has(l.orbit) || has(l.liminal)],
   'using, building and holding things': [/^\{"do":"(use|build|hold)"/, /\b(use|using|build\w*|make|making|craft\w*|join|hold\w*|wear|tools?|create)\b/i, l => has(l.carries) || has(l.in_her_hand)],
-  'jumping': [/^\{"do":"jump"/, /\b(jump\w*|hop|leap)\b/i],
+  'jumping': [/^\{"do":"jump"/, /\b(jump\w*|hop|leap|climb\w*|mountains?|goal|gravity)\b/i],
   'refining and placing materials': [/^Materials:/, /\b(refin\w*|materials?|place|blocks?|walls?|towers?|house|break|dig|build\w*)\b/i, l => has(l.materials?.can_refine_now)],
   'sounds': [/^LOOK lists the sounds/, /\b(around|near\w*|here|see|hear\w*|sounds?|listen\w*|noise|loud)\b/i],
   'companion genomes': [/^Companion genomes:/, /\b(genomes?|put on|dog|lamp|screen|bell|control|device|real world)\b/i, l => has(l.wearing)],
