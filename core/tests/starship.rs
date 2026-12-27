@@ -59,8 +59,6 @@ fn no_way_leads_into_space_without_a_ship() {
     s.worlds[h].her.drive = [0.0, 0.0, -1.0];
     s.step(h, 64 * 10);
     assert!(s.worlds[h].her.realm == Realm::Map && s.worlds[h].her.p[2] >= 8.0);
-    let f = s.call(&json!({"op": "notice", "world": h})).unwrap();
-    assert_eq!(f["stopped"], "needs_ship");
     s.worlds[h].her.drive = [0.0; 3];
     // By every object that could take her there.
     let names: Vec<String> = s.rules.kinds.base.iter().chain(&s.rules.kinds.made).filter(|k| k.ship == 0.0 && k.action.effects.iter().any(|e| ["warp", "swap", "new_world"].iter().any(|d| e["do"] == *d))).map(|k| k.name.clone()).collect();

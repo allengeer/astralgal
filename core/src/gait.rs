@@ -81,6 +81,14 @@ impl World {
         } else if at.space { self.up_and_down(way, i, t, speed) } else { self.wander(r, way, i, t, speed, hungry, asleep) };
         if goal.is_some() { self.all[i].leg.rest = false }
         self.all[i].v = v;
+        if at.space || r.flies[self.all[i].sp as usize] || self.watery(cell(at.p)) { return }
+        // On legs: along the ground, as fast as it goes, until it is right under or over its goal.
+        self.all[i].v[2] = 0.0;
+        let Some(g) = goal.filter(|g| !g.space) else { return };
+        let (x, y, rise) = (g.p[0] - at.p[0], g.p[1] - at.p[1], at.p[2] - g.p[2]);
+        let far = x.hypot(y);
+        if v != [0.0; 3] { let go = if far < stop.min(0.8) { 0.0 } else { (speed / far).min(4.0) }; (self.all[i].v[0], self.all[i].v[1]) = (x * go, y * go) }
+        if far < 1.2 && rise > 1.2 && self.all[i].fall == 0.0 && rise <= self.pull.leap + 0.5 && self.over(cell(at.p)) as f32 + 0.6 >= rise { self.all[i].fall = -self.pull.push(rise + 0.15) }
     }
 
     /// The one it follows. An animal without a group joins the nearest that has room.
@@ -197,20 +205,22 @@ impl World {
         }
         let mut v = [v[0], v[1], rise];
         if !leg.rest && !asleep { v = manner(way, id, t, v) }
+        let heavy = !r.flies[sp] && !self.watery(cell(p));
         // It stays in its own zone. Where the ground ahead is one step higher or lower, as at the coast, it climbs or
         // sinks first. It goes over a mountain if it can, and else round it.
         let far = v[0].hypot(v[1]);
         if far > 0.01 {
-            let next = |a: f32, dz: f32| { let (sin, cos) = a.sin_cos(); let q = [p[0] + (v[0] * cos - v[1] * sin) / far * 0.7, p[1] + (v[0] * sin + v[1] * cos) / far * 0.7, p[2] + dz]; inside(q) && self.grid[cell(q)] == home };
+            let next = |a: f32, dz: f32| { let (sin, cos) = a.sin_cos(); let q = [p[0] + (v[0] * cos - v[1] * sin) / far * 0.7, p[1] + (v[0] * sin + v[1] * cos) / far * 0.7, p[2] + dz]; if heavy { self.treads(home, p, q) } else { inside(q) && self.grid[cell(q)] == home } };
             if !next(0.0, 0.0) {
                 let side = if id % 2 == 0 { PI / 4.0 } else { -PI / 4.0 };
-                if let Some(dz) = [-1.0, 1.0, -2.0, -3.0, -4.0, -5.0, -6.0].into_iter().find(|&dz| next(0.0, dz)) { v[2] = speed * dz.signum() }
+                if let Some(dz) = (if heavy { &[][..] } else { &[-1.0, 1.0, -2.0, -3.0, -4.0, -5.0, -6.0][..] }).iter().copied().find(|&dz| next(0.0, dz)) { v[2] = speed * dz.signum() }
                 else if let Some(a) = [side, -side, 2.0 * side, -2.0 * side].into_iter().find(|&a| next(a, 0.0)) {
                     let (sin, cos) = a.sin_cos();
                     v = [v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos, v[2]];
                 }
             }
         }
+        if heavy { return if far <= 0.01 || self.treads(home, p, [p[0] + v[0] * 0.3, p[1] + v[1] * 0.3, p[2]]) { v } else { [0.0; 3] } }
         for w in [v, [v[0], v[1], 0.0], [0.0, 0.0, v[2]], [v[0], 0.0, v[2]], [0.0, v[1], v[2]]] {
             // Not past a corner either: on the way there it is for a moment only across, or only up.
             let q = [0, 1, 2].map(|k| p[k] + w[k] * 0.3);
@@ -219,11 +229,20 @@ impl World {
         [0.0; 3]
     }
 
+    /// Whether one on legs can come to this point: over ground of its own zone, or onto a ledge there that it can hop up.
+    fn treads(&self, home: u8, p: P, q: P) -> bool {
+        if !inside(q) { return false }
+        let to = cell(q);
+        let on = |c: usize| self.grid[self.land(c, home == 3)] == home;
+        if self.grid[to] < ROCK { on(to) } else { (1..=self.pull.leap as usize).take_while(|k| p[2] as usize >= TOP + k).find(|k| self.grid[to - k * N * N] < ROCK).is_some_and(|k| on(to - k * N * N)) }
+    }
+
     /// Begin the next leg or the next rest, if it is time, and turn away from where its zone ends.
     fn next_leg(&mut self, r: &Rules, way: &Way, i: usize, t: f64, hungry: bool) {
         let (sp, p, mut leg) = { let c = &self.all[i]; (c.sp as usize, c.p, c.leg) };
         let home = r.home[sp];
-        let open = |w: &World, a: f32, far: f32| { [0.0, -1.0, 1.0].iter().any(|dz| { let q = [p[0] + a.cos() * far, p[1] + a.sin() * far, p[2] + dz]; inside(q) && w.grid[cell(q)] == home }) };
+        let heavy = !r.flies[sp] && !self.watery(cell(p));
+        let open = |w: &World, a: f32, far: f32| { if heavy { return w.treads(home, p, [p[0] + a.cos() * far, p[1] + a.sin() * far, p[2]]) } [0.0, -1.0, 1.0].iter().any(|dz| { let q = [p[0] + a.cos() * far, p[1] + a.sin() * far, p[2] + dz]; inside(q) && w.grid[cell(q)] == home }) };
         let there = way.flowers.is_some() && !leg.rest && (leg.hub[0] - p[0]).hypot(leg.hub[1] - p[1]) < 1.0;
         let rests = way.rest[1] > 0.0 && !hungry;
         if t >= leg.until || there || (leg.rest && hungry && way.round == 0.0) {

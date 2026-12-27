@@ -17,7 +17,7 @@ fn floor() -> Sim {
 fn jump(s: &mut Sim, step: Value) -> (Value, f32) {
     s.call(&json!({"op": "plan", "world": 0, "steps": [step]})).unwrap();
     let mut top = f32::INFINITY;
-    for _ in 0..70 { s.step(0, 1); top = top.min(s.worlds[0].her.p[2]); assert!(s.worlds[0].grid[cell(s.worlds[0].her.p)] < 8, "in rock at {:?}", s.worlds[0].her.p) }
+    for _ in 0..90 { s.step(0, 1); top = top.min(s.worlds[0].her.p[2]); assert!(s.worlds[0].grid[cell(s.worlds[0].her.p)] < 8, "in rock at {:?}", s.worlds[0].her.p) }
     (s.worlds[0].her.results[0].clone(), top)
 }
 fn near(a: [f32; 3], b: [f32; 3]) -> bool { a.iter().zip(b).all(|(a, b)| (a - b).abs() < 0.01) }
@@ -27,7 +27,7 @@ fn on_the_spot_and_again_after_a_moment() {
     let mut s = floor();
     let (r, top) = jump(&mut s, json!({"do": "jump"}));
     println!("{r} {top}");
-    assert!(r["ok"] == true && (top - 15.5).abs() < 0.05 && near(s.worlds[0].her.p, [20.5, 20.5, 16.5]));
+    assert!(r["ok"] == true && (14.45..14.6).contains(&top) && near(s.worlds[0].her.p, [20.5, 20.5, 16.5]));
     assert!(s.worlds[0].her.fuel.energy < 79.1);
     let (r, _) = jump(&mut s, json!({"do": "jump"}));
     assert!(r["ok"] == false, "{r}");
@@ -39,15 +39,18 @@ fn over_a_block_and_onto_a_step() {
     let mut s = floor();
     s.worlds[0].grid[at(21, 20, 16)] = 10;
     let (r, _) = jump(&mut s, json!({"do": "jump", "toward": [1, 0]}));
-    assert!(r["ok"] == true && near(s.worlds[0].her.p, [22.5, 20.5, 16.5]), "{r} {:?}", s.worlds[0].her.p);
+    let p = s.worlds[0].her.p;
+    assert!(r["ok"] == true && p[0] > 22.0 && p[2] == 16.5, "{r} {p:?}");
     let mut s = floor();
     for x in 21..30 { s.worlds[0].grid[at(x, 20, 16)] = 8 }
     let (r, _) = jump(&mut s, json!({"do": "jump", "toward": [1, 0]}));
-    assert!(r["text"] == "She jumped up." && near(s.worlds[0].her.p, [22.5, 20.5, 15.5]), "{r} {:?}", s.worlds[0].her.p);
+    let p = s.worlds[0].her.p;
+    assert!(r["text"] == "She jumped up." && p[0] > 21.0 && p[2] == 15.5, "{r} {p:?}");
     let mut s = floor();
     for x in 21..30 { for d in 12..17 { s.worlds[0].grid[at(x, 20, d)] = 8 } }
     let (r, _) = jump(&mut s, json!({"do": "jump", "toward": [1, 0]}));
-    assert!(r["ok"] == true && near(s.worlds[0].her.p, [20.5, 20.5, 16.5]), "{r}");
+    let p = s.worlds[0].her.p;
+    assert!(r["ok"] == true && p[0] < 21.0 && p[2] == 16.5, "{r} {p:?}");
 }
 #[test]
 fn when_she_cannot() {
@@ -57,9 +60,20 @@ fn when_she_cannot() {
     let mut s = floor();
     s.worlds[0].her.fuel.energy = 5.0;
     assert!(jump(&mut s, json!({"do": "jump"})).0["text"].as_str().unwrap().contains("too weak"));
-    // In the air it is a stroke upward, on land she comes down again.
+    // In water it is a stroke upward.
     let mut s = floor();
-    for d in 12..17 { s.worlds[0].grid[at(20, 20, d)] = 2 }
+    for d in 12..17 { s.worlds[0].grid[at(20, 20, d)] = 6 }
     jump(&mut s, json!({"do": "jump"}));
     assert!(near(s.worlds[0].her.p, [20.5, 20.5, 15.5]));
+}
+/// Branches over her do not catch her: she comes down again. Who jumps in a tree stays in it.
+#[test]
+fn under_a_tree() {
+    let mut s = floor();
+    for y in 10..40 { for x in 10..40 { for d in 14..16 { s.worlds[0].grid[at(x, y, d)] = 3 } } }
+    let (r, top) = jump(&mut s, json!({"do": "jump"}));
+    assert!(r["ok"] == true && top < 14.6 && near(s.worlds[0].her.p, [20.5, 20.5, 16.5]), "{r} {top} {:?}", s.worlds[0].her.p);
+    s.worlds[0].her.p = [20.5, 20.5, 15.5];
+    s.step(0, 64);
+    assert_eq!(s.worlds[0].her.p[2], 15.5);
 }

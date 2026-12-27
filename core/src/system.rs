@@ -50,6 +50,9 @@ pub struct Systems {
     least: f64,
 }
 
+impl Style {
+    pub fn ocean(&self) -> bool { self.ocean }
+}
 impl Systems {
     pub fn load(space: &Value, species: impl Fn(&str) -> Option<u8>) -> Result<Systems, String> {
         let (all, looks) = (&space["systems"], &space["landscapes"]);
@@ -83,6 +86,7 @@ impl Systems {
         }
         Ok(Systems { stars, styles, unit: n(&all["seconds_per_unit"], 20.0), least: n(&all["shortest_seconds"], 5.0) })
     }
+    pub fn size(&self, star: u8, body: u8) -> f32 { self.body(star, body).show["size"].as_f64().unwrap_or(1.0) as f32 }
     pub fn bodies(&self) -> u8 { self.stars[0].1.len() as u8 }
     pub fn body(&self, star: u8, body: u8) -> &Body { &self.stars[star as usize].1[body as usize] }
     pub fn style(&self, star: u8, body: u8) -> Option<&Style> { self.body(star, body).style.map(|k| &self.styles[k as usize]) }
@@ -203,6 +207,7 @@ pub fn show(w: &World, r: &Rules) -> Value {
         let k = k as u8;
         let mut v = b.show.clone();
         v["n"] = json!(k);
+        v["pull"] = if b.sort == Sort::Gas { Value::Null } else { let p = crate::weight::Pull::new(r, w.star, k); json!({"g": p.g, "jump": p.leap}) };
         v["orbits"] = json!(b.orbits);
         v["distance"] = json!(b.distance);
         v["period"] = json!(b.period);

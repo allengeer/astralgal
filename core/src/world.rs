@@ -112,6 +112,7 @@ pub struct Rules {
     pub levels: Value,
     pub eats: Vec<Vec<u8>>,
     pub ways: Vec<crate::gait::Way>, // how each species gets about
+    pub flies: Vec<bool>, // which stay up in the air by themselves
     pub liminal: Vec<Liminal>,
     pub waves: Vec<crate::waves::Band>,
     pub portal_sizes: Vec<[i32; 2]>,
@@ -194,6 +195,7 @@ impl Rules {
         let crafts = crate::craft::Crafts::load(entities, &kinds, &matter)?;
         Ok(Rules {
             crafts,
+            flies: crate::weight::fliers(&guesses["gravity"], &sp, &names(&species["verbs"], 3, 64)),
             ways: crate::gait::Way::load(&guesses["movement"], &sp, |n| foods.iter().position(|f| f == n).map(|i| i as u8))?,
             minds: crate::mind::Minds::load(&world["psyche"], sp.iter().map(|s| s.name.clone()))?,
             energy: fuel,
@@ -307,6 +309,8 @@ pub struct Creature {
     pub ready: f64,        // may reproduce after this time
     pub fuel: Fuel,
     pub left: P,           // where it was last in its home zone
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub fall: f32,         // cells a second downward, below 0 in a hop
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub trapped: f64,      // immobile until
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
@@ -431,6 +435,7 @@ pub struct Portal {
 pub struct World {
     pub cast: Vec<u8>, // the species that live here
     pub airless: bool, // a moon, where she needs her suit
+    pub pull: crate::weight::Pull,
     pub firm: bool,    // it has ground; a gas giant has none
     pub mild: f32,     // how warm its landscape is, from -1 to 1
     pub open: usize,   // without air, the lowest level of the bare surface
@@ -491,7 +496,7 @@ impl World {
         if !firm { portals.clear() }
         let larder = Larder::new(r, &grid, airless);
         let mut w = World {
-            cast: vec![], airless, firm, open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
+            cast: vec![], airless, firm, pull: crate::weight::Pull::new(r, star, body), open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
             events: VecDeque::new(), event_no: 0, made: 0, joined: 0, lost: [0; 5], lost_by: vec![[0; 5]; r.species.len()], deaths: 0, count: vec![0; r.species.len()],
         };
         // Each species of this planet starts as one small group, so that partners can meet.
@@ -533,6 +538,7 @@ impl World {
         w.shore = center(c);
         crate::origin::seed(&mut w, r, &mut Rng::new(seed ^ 0x7416));
         if !airless { crate::planet::landmark(&mut w, r) }
+        for c in w.all.iter_mut().filter(|c| !c.space && !r.flies[c.sp as usize]) { c.fall = 0.001 }
         w.her.p = w.shore;
         crate::planet::turn(&mut w, r);
         w
@@ -590,7 +596,7 @@ impl World {
         let fuel = Fuel::new(r.energy.diets[sp as usize].store * part, p);
         self.all.push(Creature {
             id, sp, male, space: r.home[sp as usize] == 0, p, v: [0.0; 3], g, marks: vec![], iron: r.species[sp as usize].iron, born: t, generation, parents,
-            ready: t + gap, fuel, left: p, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
+            ready: t + gap, fuel, left: p, fall: 0.0, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
         });
         id
     }
@@ -692,7 +698,16 @@ impl World {
         }
         for i in 0..self.all.len() {
             let c = &self.all[i];
-            if c.hers || c.iron == 0 || t < c.trapped || t < c.still || c.v == [0.0; 3] || c.fuel.energy <= 0.0 {
+            if c.hers || c.iron == 0 { continue }
+            let legs = self.legs(r, Some(i));
+            let heavy = !c.space && !legs.flies;
+            if heavy && inside(c.p) {
+                let (p, fall) = self.sink(c.p, c.fall, dt, legs, false);
+                if p != c.p || fall != c.fall { (self.all[i].p, self.all[i].fall) = (p, fall) }
+            }
+            let c = &self.all[i];
+            let heavy = heavy && !self.watery(cell(c.p));
+            if t < c.trapped || t < c.still || c.v == [0.0; 3] || c.fuel.energy <= 0.0 {
                 continue;
             }
             let p = [c.p[0] + c.v[0] * dt, c.p[1] + c.v[1] * dt, c.p[2] + c.v[2] * dt];
@@ -703,6 +718,20 @@ impl World {
             }
             if c.space {
                 if (1.0..=64.0).contains(&p[2]) { self.all[i].p = p } else { self.all[i].v = [0.0; 3] }
+            } else if heavy {
+                // On legs it goes along the ground, and hops up a ledge that is not too high for it.
+                let p = [p[0], p[1], c.p[2]];
+                let (from, to) = (cell(c.p), cell(p));
+                if !inside(p) { self.all[i].v = [0.0; 3] }
+                else if self.grid[to] < ROCK && self.may_be_in(r, c, self.grid[self.land(to, legs.trees)]) {
+                    if self.grid[to] == r.home[c.sp as usize] { self.all[i].left = p }
+                    self.all[i].p = p;
+                } else if c.fall == 0.0 {
+                    match self.ledge(from, to).filter(|&k| self.may_be_in(r, c, self.grid[self.land(to - k * N * N, legs.trees)])) {
+                        Some(k) => self.all[i].fall = -self.pull.push(k as f32 + 0.15),
+                        None => self.all[i].v = [0.0; 3],
+                    }
+                }
             } else if inside(p) && self.may_be_in(r, c, self.grid[cell(p)]) {
                 if self.grid[cell(p)] == r.home[c.sp as usize] {
                     self.all[i].left = p;
@@ -716,6 +745,7 @@ impl World {
         self.spots.retain(|x| t < x.3);
         crate::origin::renew(self, r, t);
         self.newcomers(r);
+        if self.ticks % TICKS as u64 == 1 { self.settle() }
         self.dead.retain(|x| t - x.0 <= 60.0);
         if self.all.iter().any(|c| c.iron == 0) {
             self.all.retain(|c| c.iron > 0);

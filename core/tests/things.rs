@@ -104,6 +104,8 @@ fn every_collected_fundamental_has_a_source_she_can_stand_at() {
         w.her.fuel.coming = 0.0;
         if let Some(id) = q["creature"].as_u64() { w.all.retain(|c| c.id as u64 == id) }
         for c in &mut w.all { c.fuel.energy = 400.0; c.hunting = false }
+        // She stands on the ground, and the creature has come down to her.
+        if q["creature"].is_u64() && q["space"] != true { w.her.p = center(w.land(cell(w.her.p), true)); let p = w.her.p; w.all[0].p = p }
         let t = w.time();
         let r = run(&mut s, json!([{"do": "gather", "item": n}, {"do": "gather", "item": n}]));
         assert!(r[0]["ok"] == true && r[1]["ok"] == false, "{n}: {r:?}");
@@ -295,6 +297,8 @@ fn every_species_gives_something_as_herself_and_in_a_body() {
         w.all.retain(|c| c.id == id);
         let i = 0;
         for c in &mut w.all { c.fuel.energy = 400.0; c.held = 1e9 }
+        // On the map she stands on the ground, and it has come down to her.
+        if !w.all[i].space { w.all[i].p = center(w.land(cell(w.all[i].p), true)) }
         w.her.p = w.all[i].p;
         w.her.orbit = 64.0 / w.her.p[2].sqrt();
         w.her.realm = if w.all[i].space { Realm::Space } else { Realm::Map };

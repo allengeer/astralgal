@@ -280,7 +280,7 @@ pub fn take(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {
     let m = r.matter.find(&s["item"])?;
     let at = w.her.at()?;
     let name = &r.matter.all[m as usize].name;
-    let Some(k) = w.piles.iter().position(|p| p.m == m && dist(p.at, at) <= REACH) else { return Some(Err(format!("no {name} lies within 1.5 cells of her. To get it from its source she uses gather"))) };
+    let Some(k) = w.piles.iter().position(|p| p.m == m && w.hop_to(at, p.at) <= REACH) else { return Some(Err(format!("no {name} lies within 1.5 cells of her. To get it from its source she uses gather"))) };
     let mut n = 0;
     let want = s["portions"].as_u64().unwrap_or(64) as u16;
     while n < want && w.piles[k].n > 0 { w.piles[k].n -= 1; crate::matter::add(w, m, 1); n += 1 }
@@ -324,6 +324,7 @@ pub fn homeward(w: &World, r: &Rules, i: usize) -> Option<P> {
 fn way(w: &World, r: &Rules, i: usize, good: &dyn Fn(usize) -> bool, to: Option<P>) -> Option<(Vec<u32>, bool)> {
     let (from, sp) = (cell(w.all[i].p), w.all[i].sp);
     let ok = |c: usize| goes(r, sp, w.grid[c]);
+    let (legs, mut next) = (w.legs(r, Some(i)), vec![]);
     let mut prev = vec![u32::MAX; w.grid.len()];
     let mut q = VecDeque::from([from]);
     prev[from] = from as u32;
@@ -331,11 +332,9 @@ fn way(w: &World, r: &Rules, i: usize, good: &dyn Fn(usize) -> bool, to: Option<
     while let Some(c) = q.pop_front() {
         if good(c) { hit = Some(c); break }
         if let Some(p) = to { let d = line(center(c), p); if d < best.0 { best = (d, c) } }
-        let (x, y, d) = ((c % N) as i32, (c / N % N) as i32, (c / N / N) as i32);
-        let next = |a: i32, b: i32, e: i32| { let (i, j, k) = (x + a, y + b, d + e); (i >= 0 && j >= 0 && k >= TOP as i32 && i < N as i32 && j < N as i32 && k < D as i32).then(|| (k as usize * N + j as usize) * N + i as usize).filter(|&n| ok(n)) };
-        for (a, b, e) in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (1, 1, 0), (1, -1, 0), (-1, 1, 0), (-1, -1, 0)] {
-            let Some(n) = next(a, b, e).filter(|&n| prev[n] == u32::MAX) else { continue };
-            if a != 0 && b != 0 && (next(a, 0, 0).is_none() || next(0, b, 0).is_none()) { continue } // it cannot cut a corner
+        w.onward(c, legs, &ok, &mut next);
+        for &n in &next {
+            if prev[n] != u32::MAX { continue }
             prev[n] = c as u32;
             q.push_back(n);
         }
@@ -349,7 +348,8 @@ fn way(w: &World, r: &Rules, i: usize, good: &dyn Fn(usize) -> bool, to: Option<
 fn walk(w: &World, r: &Rules, i: usize, j: &mut Job, t: f64) -> Option<P> {
     let c = &w.all[i];
     if !goes(r, c.sp, w.zone(c.at())) { return Some(c.left) } // back into its own zone first
-    while j.now.path.last().is_some_and(|&n| line(center(n as usize), c.p) < 0.35) { j.now.path.pop(); }
+    if r.flies[c.sp as usize] { while j.now.path.last().is_some_and(|&n| line(center(n as usize), c.p) < 0.35) { j.now.path.pop(); } }
+    else if let Some(k) = j.now.path.iter().position(|&n| { let q = center(n as usize); (q[0] - c.p[0]).hypot(q[1] - c.p[1]) < 0.35 && (q[2] - c.p[2]).abs() < 1.0 }) { j.now.path.truncate(k) }
     if line(j.now.stuck.0, c.p) > 0.3 { j.now.stuck = (c.p, t) }
     if t > j.now.stuck.1 + 8.0 { j.now.path.clear(); j.now.stuck.1 = t; return Some(c.p) } // something is in the way: it works out a new one
     j.now.path.last().map(|&n| center(n as usize))
@@ -357,10 +357,12 @@ fn walk(w: &World, r: &Rules, i: usize, j: &mut Job, t: f64) -> Option<P> {
 /// Go to within `near` of a point, or as near as it can. None when it is there.
 fn go(w: &World, r: &Rules, i: usize, j: &mut Job, to: P, near: f32, t: f64) -> Option<P> {
     let p = w.all[i].p;
-    if line(p, to) <= near && goes(r, w.all[i].sp, w.zone(w.all[i].at())) { j.now.path.clear(); return None }
+    let flies = r.flies[w.all[i].sp as usize];
+    let off = |p: P| if flies { line(p, to) } else { w.hop_to(At { space: false, p }, At { space: false, p: to }) };
+    if off(p) <= near && goes(r, w.all[i].sp, w.zone(w.all[i].at())) { j.now.path.clear(); return None }
     if line(j.now.to, to) > 1.0 || j.now.path.is_empty() {
         j.now.to = to;
-        j.now.path = way(w, r, i, &|c| line(center(c), to) <= (near - 0.35).max(0.5), Some(to)).map(|x| x.0).unwrap_or_default();
+        j.now.path = way(w, r, i, &|c| (flies || w.rests(c, false)) && off(center(c)) <= (near - 0.35).max(0.5), Some(to)).map(|x| x.0).unwrap_or_default();
     }
     walk(w, r, i, j, t)
 }
@@ -400,6 +402,21 @@ fn sources_by(w: &World, r: &Rules, item: Item, t: f64, me: u32, by: Option<P>) 
     out.extend(w.all.iter().filter(|c| c.id != me && !c.space && c.iron > 0 && !crate::origin::busy(c) && crate::origin::gives(r, c.sp, gift))
         .filter(|c| if let Item::Stuff(m) = item { left(w, r, gift_key(c.id, m)) } else { true }).map(|c| (c.p, Source::Creature(c.id))));
     out
+}
+/// Where it can hold on to things from: its own place, and for one on legs also as high as it hops.
+fn tall(w: &World, r: &Rules, i: usize) -> Vec<P> {
+    let p = w.all[i].p;
+    let up = if r.flies[w.all[i].sp as usize] || !inside(p) { 0 } else { w.over(cell(p)) };
+    (0..=up).map(|k| [p[0], p[1], p[2] - k as f32]).collect()
+}
+/// One on legs hops for what is over its head, so the place to go to is the ground below.
+fn from_below(w: &World, r: &Rules, i: usize, good: &mut [bool]) {
+    if r.flies[w.all[i].sp as usize] { return }
+    for c in TOP * N * N..good.len() {
+        if !good[c] || w.grid[c] >= ROCK { continue }
+        let k = w.land(c, false);
+        if k != c { good[c] = false; if (k - c) / (N * N) <= w.over(k) { good[k] = true } }
+    }
 }
 fn in_reach(p: P, list: &[(P, Source)]) -> Option<Source> {
     list.iter().filter(|x| line(x.0, p) <= REACH).min_by(|a, b| line(a.0, p).total_cmp(&line(b.0, p))).map(|x| x.1)
@@ -516,7 +533,7 @@ pub fn errand(w: &mut World, r: &Rules, i: usize, what: Errand, aim: &str, since
         match then {
             Then::Go(g) => Got::On(Some(g)),
             Then::Stay => Got::On(None),
-            Then::Done(_) => { if what == Errand::Put { j.laid = Some(w.all[i].p) } Got::Done(j.found.filter(|_| matches!(what, Errand::Search(_)))) }
+            Then::Done(_) => { if what == Errand::Put { j.laid = Some(center(w.land(cell(w.all[i].p), true))) } Got::Done(j.found.filter(|_| matches!(what, Errand::Search(_)))) }
             Then::Fail(_) => Got::Not,
         }
     };
@@ -542,9 +559,8 @@ fn nearest(w: &World, r: &Rules, i: usize) -> Option<Item> {
     let mut lies: Vec<(usize, Item)> = w.things.iter().filter(|x| x.0.wild && !x.1.space && x.0.parts.len() == 1).map(|x| (cell(x.1.p), Item::Base(x.0.parts[0].f))).collect();
     lies.extend(w.patches.iter().filter(|x| r.matter.all[x.m as usize].needs.is_empty()).map(|x| (x.cell, Item::Stuff(x.m))));
     let here = |c: usize| {
-        let p = center(c);
-        lies.iter().find(|x| line(center(x.0), p) <= 1.1).map(|x| x.1).or_else(|| crate::matter::cube(p).filter(|&q| q / N / N >= TOP && line(center(q), p) <= 1.1)
-            .find_map(|q| grown.iter().find(|(m, o)| crate::origin::fits(w, o, q) && left(w, r, place_key(q, *m as usize))).map(|x| Item::Stuff(x.0))))
+        (0..=if r.flies[w.all[i].sp as usize] { 0 } else { w.over(c) }).map(|k| center(c - k * N * N)).find_map(|p| lies.iter().find(|x| line(center(x.0), p) <= 1.1).map(|x| x.1).or_else(|| crate::matter::cube(p).filter(|&q| q / N / N >= TOP && line(center(q), p) <= 1.1)
+            .find_map(|q| grown.iter().find(|(m, o)| crate::origin::fits(w, o, q) && left(w, r, place_key(q, *m as usize))).map(|x| Item::Stuff(x.0)))))
     };
     let (path, _) = way(w, r, i, &|c| here(c).is_some(), None)?;
     here(path[0] as usize)
@@ -557,8 +573,8 @@ fn pick(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>, n: 
     let stuff = |m: u8| match item { None => true, Some(Item::Stuff(x)) => x == m, Some(Item::Base(_)) => false };
     let at = w.all[i].at();
     while j.now.got < n {
-        if let Some(k) = w.things.iter().position(|x| free(&x.1) && dist(x.1, at) <= REACH && base(&x.0)) { j.load.push(w.things.remove(k).0) }
-        else if let Some(k) = w.piles.iter().position(|x| free(&x.at) && dist(x.at, at) <= REACH && stuff(x.m)) { j.add(w.piles[k].m, 1); w.piles[k].n -= 1; w.piles.retain(|x| x.n > 0) }
+        if let Some(k) = w.things.iter().position(|x| free(&x.1) && w.hop_to(at, x.1) <= REACH && base(&x.0)) { j.load.push(w.things.remove(k).0) }
+        else if let Some(k) = w.piles.iter().position(|x| free(&x.at) && w.hop_to(at, x.at) <= REACH && stuff(x.m)) { j.add(w.piles[k].m, 1); w.piles[k].n -= 1; w.piles.retain(|x| x.n > 0) }
         else { break }
         j.now.got += 1;
         j.now.path.clear();
@@ -569,6 +585,11 @@ fn pick(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>, n: 
         let spots: Vec<P> = w.things.iter().filter(|x| free(&x.1) && base(&x.0)).map(|x| x.1.p).chain(w.piles.iter().filter(|x| free(&x.at) && stuff(x.m)).map(|x| x.at.p)).collect();
         let mut good = vec![false; w.grid.len()];
         for q in &spots { for c in crate::matter::cube(*q).filter(|&c| line(center(c), *q) <= 1.1) { good[c] = true } }
+        from_below(w, r, i, &mut good);
+        if !r.flies[w.all[i].sp as usize] {
+            // What is over its head it hops for, from the ground below.
+            for c in TOP * N * N..good.len() { if good[c] && w.grid[c] < ROCK { let k = w.land(c, false); if k != c { good[c] = false; if (k - c) / (N * N) <= w.over(k) { good[k] = true } } } }
+        }
         match if spots.is_empty() { None } else { way(w, r, i, &|c| good[c], None) } {
             Some((path, _)) => j.now.path = path,
             None if j.now.got > 0 => return Then::Done("took what there was".into()),
@@ -599,9 +620,9 @@ fn deliver(w: &mut World, r: &Rules, i: usize, j: &mut Job, to: &Aim, t: f64) ->
     let what: Vec<String> = j.load.iter().map(|x| x.title(&r.kinds).to_string()).chain(j.stuff.iter().map(|x| many(x.1, &r.matter.all[x.0 as usize].name))).collect();
     let (load, stuff) = (std::mem::take(&mut j.load), std::mem::take(&mut j.stuff));
     let at = w.all[i].at();
-    let hand = *to == Aim::Daughter && w.her.at().is_some_and(|a| dist(a, at) <= REACH);
+    let hand = *to == Aim::Daughter && w.her.at().is_some_and(|a| w.hop_to(at, a) <= REACH);
     // Another animal at work takes what it has room for. The rest is laid down beside it.
-    let other = whom(w, to, i).filter(|&k| w.all[k].job.is_some() && dist(w.all[k].at(), at) <= REACH);
+    let other = whom(w, to, i).filter(|&k| w.all[k].job.is_some() && w.hop_to(at, w.all[k].at()) <= REACH);
     let room = |w: &World| other.filter(|&k| w.all[k].job.as_ref().is_some_and(|o| o.weight() < load_of(w, r, k)));
     for x in load {
         if hand { crate::things::task_done(w, &x); w.her.bag.push(x) }
@@ -646,8 +667,8 @@ fn transfer(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>,
     if beside && whom(w, from, i).is_none() && j.now.got == 0 && !takes(w) { return Then::Fail("it would take things to where they are".into()) }
     if let Some(g) = go(w, r, i, j, start, 1.0, t) { return Then::Go(g) }
     let at = w.all[i].at();
-    if line(at.p, start) > REACH + 0.5 { return Then::Fail(format!("it cannot get to {}", aimed(w, r, from))) }
-    let giver = whom(w, from, i).filter(|&k| w.all[k].job.is_some() && dist(w.all[k].at(), at) <= REACH);
+    if w.hop_to(at, At { space: false, p: start }) > REACH + 0.5 { return Then::Fail(format!("it cannot get to {}", aimed(w, r, from))) }
+    let giver = whom(w, from, i).filter(|&k| w.all[k].job.is_some() && w.hop_to(at, w.all[k].at()) <= REACH);
     let base = |x: &Thing| match item { None => true, Some(Item::Base(f)) => x.parts.len() == 1 && x.parts[0].f == f, Some(Item::Stuff(_)) => false };
     let stuff = |m: u8| match item { None => true, Some(Item::Stuff(x)) => x == m, Some(Item::Base(_)) => false };
     let mut took = 0;
@@ -659,8 +680,8 @@ fn transfer(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>,
         }
         if beside && (took > 0 || !takes(w)) { break } // one at a time
         // Only what somebody put down: what turned up by itself is for collecting.
-        if let Some(k) = w.things.iter().position(|x| !x.0.wild && dist(x.1, at) <= REACH && base(&x.0)) { j.load.push(w.things.remove(k).0); took += 1; continue }
-        if let Some(k) = w.piles.iter().position(|x| dist(x.at, at) <= REACH && stuff(x.m)) { j.add(w.piles[k].m, 1); w.piles[k].n -= 1; w.piles.retain(|x| x.n > 0); took += 1; continue }
+        if let Some(k) = w.things.iter().position(|x| !x.0.wild && w.hop_to(at, x.1) <= REACH && base(&x.0)) { j.load.push(w.things.remove(k).0); took += 1; continue }
+        if let Some(k) = w.piles.iter().position(|x| w.hop_to(at, x.at) <= REACH && stuff(x.m)) { j.add(w.piles[k].m, 1); w.piles[k].n -= 1; w.piles.retain(|x| x.n > 0); took += 1; continue }
         break;
     }
     j.now.got += took;
@@ -678,10 +699,10 @@ fn collect(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Item, n: u16, 
         let home = j.home();
         return match deliver(w, r, i, j, &home, t) { Err(x) => x, Ok(_) => { j.now.haul = false; j.now.path.clear(); Then::Stay } };
     }
-    let (p, id) = (w.all[i].p, w.all[i].id);
+    let id = w.all[i].id;
     let (secs, cost) = match item { Item::Base(_) => (r.origins.seconds, r.origins.energy), Item::Stuff(_) => (r.matter.grind_seconds, r.matter.grind_energy) };
     if let Some(until) = j.now.busy {
-        let Some(from) = in_reach(p, &sources_by(w, r, item, t, id, Some(p))) else { j.now.busy = None; return Then::Stay };
+        let Some(from) = tall(w, r, i).into_iter().find_map(|p| in_reach(p, &sources_by(w, r, item, t, id, Some(p)))) else { j.now.busy = None; return Then::Stay };
         if let Source::Creature(c) = from { if let Some(c) = w.get(c) { c.still = t + 0.4 } }
         if t < until { return Then::Stay }
         j.now.busy = None;
@@ -694,13 +715,18 @@ fn collect(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Item, n: u16, 
     if t >= j.now.next || j.now.path.is_empty() {
         j.now.next = t + 4.0;
         let list = sources(w, r, item, t, id);
-        if in_reach(p, &list).is_some() && goes(r, w.all[i].sp, w.zone(w.all[i].at())) {
+        if tall(w, r, i).into_iter().any(|p| in_reach(p, &list).is_some()) && goes(r, w.all[i].sp, w.zone(w.all[i].at())) {
             j.now.path.clear();
             j.now.busy = Some(t + secs);
             return Then::Stay;
         }
         let mut good = vec![false; w.grid.len()];
         for (q, _) in &list { for c in crate::matter::cube(*q).filter(|&c| line(center(c), *q) <= 1.1) { good[c] = true } }
+        from_below(w, r, i, &mut good);
+        if !r.flies[w.all[i].sp as usize] {
+            // What is over its head it hops for, from the ground below.
+            for c in TOP * N * N..good.len() { if good[c] && w.grid[c] < ROCK { let k = w.land(c, false); if k != c { good[c] = false; if (k - c) / (N * N) <= w.over(k) { good[k] = true } } } }
+        }
         match way(w, r, i, &|c| good[c], None) {
             Some((path, _)) => j.now.path = path,
             None => return Then::Fail(format!("{} of {n} collected, and there is no more {name} it can reach for now", j.now.got)),
@@ -914,7 +940,7 @@ fn join(w: &mut World, r: &Rules, i: usize, j: &mut Job, made: u8, t: f64) -> Th
         let (mut ids, mut lack) = (vec![], vec![]);
         for &f in &k.parts {
             let one = |x: &Thing| x.parts.len() == 1 && x.parts[0].f == f && x.made.is_none() && x.book == 0 && !ids.contains(&x.id);
-            match j.load.iter().find(|x| one(x)).or(w.things.iter().filter(|x| dist(x.1, at) <= REACH).map(|x| &x.0).find(|x| one(x))) { Some(x) => ids.push(x.id), None => lack.push(f) }
+            match j.load.iter().find(|x| one(x)).or(w.things.iter().filter(|x| w.hop_to(at, x.1) <= REACH).map(|x| &x.0).find(|x| one(x))) { Some(x) => ids.push(x.id), None => lack.push(f) }
         }
         (ids, lack)
     };

@@ -370,7 +370,7 @@ pub fn heard(w: &World, r: &Rules, at: At, set: impl Fn(u8) -> bool) -> Vec<u32>
 fn near(w: &World) -> Vec<(u32, f32)> {
     let mut v: Vec<(u32, f32)> = match (w.her.realm, w.her.at()) {
         (Realm::Liminal(s), _) => w.her.stash.iter().filter(|x| x.0 == s).map(|x| (x.2.id, apart(&x.1, &w.her.v))).collect(),
-        (_, Some(at)) => w.things.iter().map(|(t, p)| (t.id, dist(*p, at))).collect(),
+        (_, Some(_)) => w.things.iter().map(|(t, p)| (t.id, crate::daughter::off_her(w, *p))).collect(),
         _ => vec![],
     };
     let far = if matches!(w.her.realm, Realm::Liminal(_)) { REACH } else { w.her.bred.hands.max(REACH) };

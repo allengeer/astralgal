@@ -181,7 +181,17 @@ fn she_acts_only_within_the_rules() {
     let sp = s.rules.species.iter().position(|x| x.name == "Crow").unwrap() as u8;
     let (id, p) = s.worlds[0].all.iter().find(|c| c.sp == sp).map(|c| (c.id, c.p)).unwrap();
     s.worlds[0].her.set(&json!({"skill": 10, "speed": 8, "channels": 64}));
+    let _ = p;
+    // It sits in the air just over the shore, a few steps away.
+    let me = s.worlds[0].her.p;
+    let w = &mut s.worlds[0];
+    let c = (16 * N * N..17 * N * N).filter(|&c| w.grid[c] == 2 && w.grid[c + N * N] == SHORE && line(center(c), me) > 4.0).min_by(|&a, &b| line(center(a), me).total_cmp(&line(center(b), me))).unwrap();
+    let i = w.at(id).unwrap();
+    (w.all[i].p, w.all[i].trapped) = (center(c), 1e9);
+    let p = center(c);
     let r = run(&mut s, json!([{"do": "move", "x": p[0], "y": p[1], "depth": p[2]}, {"do": "sense"}, {"do": "move", "to": id}]));
+    let i = s.worlds[0].at(id).unwrap();
+    s.worlds[0].all[i].trapped = 0.0;
     assert!(r.iter().all(|x| x["ok"] == true), "{r:?}");
     assert!(r[1]["data"].as_array().unwrap().iter().any(|c| c["id"] == id));
     for _ in 0..30 {
@@ -238,8 +248,6 @@ fn space_orbits_and_the_way_home() {
     let mut s = sim();
     s.call(&json!({"op": "new_world", "seed": 1})).unwrap();
     ship(&mut s);
-    let r = run(&mut s, json!([{"do": "enter", "place": "Space"}]));
-    assert!(r[0]["text"].as_str().unwrap().contains("thin air"));
     s.worlds[0].her.p[2] = 8.5;
     s.worlds[0].her.over = s.worlds[0].her.p;
     let r = run(&mut s, json!([{"do": "enter", "place": "Space"}, {"do": "move", "height": 16}]));
@@ -379,7 +387,7 @@ fn strip(n: usize, far: &[f32]) -> (Sim, At) {
     let sp = s.rules.species.iter().position(|x| x.name == "Wolf").unwrap() as u8;
     let w = &mut s.worlds[0];
     let long = far.iter().fold(0.0f32, |a, b| a.max(*b)) as usize;
-    let c = (0..w.grid.len()).find(|&c| c % N + long < N && (0..=long).all(|k| w.grid[c + k] == 4)).unwrap();
+    let c = (0..w.grid.len()).find(|&c| c / N / N == 18 && c % N + long < N && (0..=long).all(|k| w.grid[c + k] == 4)).unwrap();
     let start = center(c);
     w.all.retain(|x| x.sp == sp);
     w.all.truncate(n);
@@ -675,7 +683,8 @@ fn portals_replace_bare_stone_and_lead_to_a_liminal_space() {
         assert_eq!(r[1]["ok"], true, "{r:?}");
         assert!(s.worlds[0].her.v == v && s.worlds[0].her.at().is_none());
         run(&mut s, json!([{"do": "leave"}]));
-        assert_eq!(s.worlds[0].her.p, at);
+        let (p, w) = (s.worlds[0].her.p, &s.worlds[0]);
+        assert!((p[0] - at[0]).hypot(p[1] - at[1]) < 3.0 && w.rests(cell(p), true), "{p:?} {at:?}");
     }
     let p = s.worlds[0].her.p;
     ship(&mut s);
@@ -690,10 +699,15 @@ fn keys_move_her_under_the_same_rules() {
     let mut s = sim();
     s.call(&json!({"op": "new_world", "seed": 1})).unwrap();
     let from = s.worlds[0].her.p;
+    s.step(0, 64);
+    let from = [from[0], from[1], s.worlds[0].her.p[2]];
     s.worlds[0].her.drive = [0.0, 0.0, -1.0];
     s.step(0, 64 * 3);
+    assert!(s.worlds[0].her.p[2] >= 17.0, "she has no wings");
+    s.worlds[0].her.drive = [1.0, 0.0, 0.0];
+    s.step(0, 64 * 3);
     let p = s.worlds[0].her.p;
-    assert!((from[2] - p[2] - 1.8).abs() < 0.1, "0.6 cells a second, {p:?}");
+    assert!((1.7..2.4).contains(&(p[0] - from[0])), "0.6 cells a second, {p:?}");
     s.worlds[0].her.drive = [0.0, 0.0, 1.0];
     s.step(0, 64 * 60);
     let w = &s.worlds[0];

@@ -54,7 +54,7 @@ fn a_crow_collects_more_than_it_can_carry_and_brings_it_back() {
     let (done, said) = wait(&mut s, id, 1800);
     assert!(done, "{said:?} {}", s.call(&json!({"op": "state", "world": 0})).unwrap()["jobs"]);
     assert_eq!(piled(&s, "Fiber"), 5, "{said:?}");
-    assert!(s.worlds[0].piles.iter().all(|p| line(p.at.p, from) < 2.5), "{said:?} {from:?} {:?}", s.worlds[0].piles.iter().map(|p| (p.n, p.at.p)).collect::<Vec<_>>());
+    assert!(s.worlds[0].piles.iter().all(|p| (p.at.p[0] - from[0]).hypot(p.at.p[1] - from[1]) < 2.5 && s.worlds[0].rests(cell(p.at.p), true)), "{said:?} {from:?} {:?}", s.worlds[0].piles.iter().map(|p| (p.n, p.at.p)).collect::<Vec<_>>());
 }
 #[test]
 fn a_caribou_a_crow_and_a_honeybee_make_canvas_together() {

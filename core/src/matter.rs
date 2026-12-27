@@ -146,7 +146,7 @@ pub fn sources(w: &World, r: &Rules) -> Vec<(u8, Source)> {
         } else if w.her.realm == Realm::Map {
             let p = w.her.p;
             // Each material uses up a cell on its own.
-            let near = cube(p).filter(|&c| line(center(c), p) <= REACH && crate::origin::fits(w, o, c) && left(w, r, place_key(c, i))).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p)));
+            let near = (0..=w.over(cell(p))).find_map(|k| { let p = [p[0], p[1], p[2] - k as f32]; cube(p).filter(|&c| line(center(c), p) <= REACH && crate::origin::fits(w, o, c) && left(w, r, place_key(c, i))).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p))) });
             if let Some(c) = near { out.push((i as u8, Source::Cell(place_key(c, i)))) }
         }
     }

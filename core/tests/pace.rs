@@ -12,7 +12,8 @@ fn slow_but_she_gets_there() {
         let p = s.worlds[0].her.p;
         s.worlds[0].her.drive = [1.0, 0.0, 0.0];
         s.step(0, 64);
-        let went = line(p, s.worlds[0].her.p);
+        let went = p[0] - s.worlds[0].her.p[0];
+        let went = went.abs();
         assert!(went < 0.95, "it was 2 cells or more in a second: {went} {p:?} {:?}", s.worlds[0].her.p);
         s.worlds[0].her.drive = [0.0; 3];
         s.worlds[0].her.fuel.energy = 100.0;

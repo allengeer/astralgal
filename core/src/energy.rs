@@ -482,6 +482,8 @@ impl World {
 
     fn in_reach(&self, r: &Rules, who: Option<usize>, at: At, d: &Diet, fuel: &Fuel, t: f64) -> Option<Meal> {
         let touch = r.guess("touch_cells");
+        let hops = who.is_none_or(|i| !r.flies[self.all[i].sp as usize]) && !at.space;
+        let dist = |to: At, from: At| if hops { self.hop_to(from, to) } else { crate::world::dist(to, from) };
         if let Some(i) = who {
             let eats = &r.eats[self.all[i].sp as usize];
             if !eats.is_empty() && t >= self.all[i].calm {
@@ -501,7 +503,8 @@ impl World {
                     }
                 }
                 Kind::Grows if !at.space => {
-                    let c = self.ripe_near(f, at, touch, t);
+                    let up = if hops { (self.over(cell(at.p)) as f32).min(self.pull.leap) } else { 0.0 };
+                    let c = self.ripe_near(f, at, touch, t).or_else(|| (1..=up as usize).find_map(|k| self.ripe_near(f, At { space: false, p: [at.p[0], at.p[1], at.p[2] - k as f32] }, touch, t)));
                     if let Some(c) = c {
                         return Some(Meal::Cell(f, c));
                     }

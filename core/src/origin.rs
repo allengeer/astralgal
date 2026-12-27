@@ -200,7 +200,7 @@ pub fn haze(w: &mut World, r: &Rules) {
 /// The nearest creature within her reach that gives this, and still has some. With `from`, only that one.
 pub fn giver(w: &World, r: &Rules, gift: Gift, from: Option<u32>) -> Option<u32> {
     let at = w.her.at()?;
-    w.all.iter().filter(|c| c.iron > 0 && from.map_or(true, |id| c.id == id) && dist(c.at(), at) <= REACH)
+    w.all.iter().filter(|c| c.iron > 0 && from.map_or(true, |id| c.id == id) && w.hop_to(at, c.at()) <= REACH)
         .filter(|c| gives(r, c.sp, gift) && match gift { Gift::Stuff(m) => crate::matter::left(w, r, crate::matter::gift_key(c.id, m)), _ => true })
         .min_by(|a, b| (busy(a), dist(a.at(), at)).partial_cmp(&(busy(b), dist(b.at(), at))).unwrap()).map(|c| c.id)
 }
@@ -219,16 +219,18 @@ pub fn gives(r: &Rules, sp: u8, gift: Gift) -> bool {
 pub fn stand(w: &mut World, from: Option<u32>, t: f64) -> Result<(), String> {
     let Some(id) = from else { return Ok(()) };
     let at = w.her.at().ok_or("she is not there any more")?;
-    let c = w.get(id).filter(|c| c.iron > 0).ok_or("the creature is gone")?;
-    if dist(c.at(), at) > REACH { return Err("the creature is out of her reach".into()) }
-    c.still = t + 0.1;
+    let c = w.at(id).map(|i| &w.all[i]).filter(|c| c.iron > 0).ok_or("the creature is gone")?;
+    let c_at = c.at();
+    if w.hop_to(at, c_at) > REACH { return Err("the creature is out of her reach".into()) }
+    w.get(id).unwrap().still = t + 0.1;
     Ok(())
 }
 /// Is a source of this fundamental on the map itself within her reach?
 fn by_source(w: &World, o: &Origin) -> bool {
     let Some(at) = w.her.at().filter(|_| o.collected && o.species.is_none()) else { return false };
     if at.space { return w.firm && o.heights.is_some_and(|h| (h[0]..=h[1]).contains(&at.p[2])) }
-    crate::matter::cube(at.p).any(|c| line(center(c), at.p) <= REACH && match o.patch { Some(m) => w.patches.iter().any(|p| p.m == m && p.cell == c), None => fits(w, o, c) })
+    // A jump brings her to what is over her.
+    (0..=w.over(cell(at.p))).any(|k| { let p = [at.p[0], at.p[1], at.p[2] - k as f32]; crate::matter::cube(p).any(|c| line(center(c), p) <= REACH && match o.patch { Some(m) => w.patches.iter().any(|p| p.m == m && p.cell == c), None => fits(w, o, c) }) })
 }
 /// Her own sense of where the nearest of something is.
 pub fn look_for(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing>, String> {
@@ -334,8 +336,11 @@ pub fn nearest(w: &World, r: &Rules, name: &Value) -> Result<Value, String> {
     let p = from.filter(|a| !a.space).map_or(w.shore, |a| a.p);
     let mut spots: Vec<(f32, usize)> = list.into_iter().map(|c| (line(center(c), p), c)).collect();
     spots.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let stand = spots.iter().find_map(|x| if w.grid[x.1] < ROCK { Some(x.1) } else { faces(x.1).filter(|&n| w.grid[n] < ROCK).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p))) }); let Some(stand) = stand else { return living(none()) };
-    Ok(json!({"space": false, "p": center(stand), "source": o.text}))
+    // Not into a hollow that no way leads to.
+    let seen = from.filter(|a| w.firm && !a.space && !spots.is_empty()).map(|_| crate::daughter::reached(w, r));
+    let fits = |c: usize| w.jumpable(c) && seen.as_ref().is_none_or(|s| s[w.land(c, true)]);
+    let stand = spots.iter().find_map(|x| if w.grid[x.1] < ROCK { Some(x.1).filter(|&c| fits(c)) } else { faces(x.1).filter(|&n| w.grid[n] < ROCK && fits(n)).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p))) }); let Some(stand) = stand else { return living(none()) };
+    Ok(json!({"space": false, "p": center(w.land(stand, true)), "source": o.text}))
 }
 /// Everything she could gather right here, now: the item, and the creature it would come from.
 pub fn show(w: &World, r: &Rules) -> Value {

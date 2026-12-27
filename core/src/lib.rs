@@ -5,6 +5,7 @@ pub mod daughter;
 pub mod hall;
 pub mod books;
 pub mod waves;
+pub mod weight;
 pub mod custom;
 pub mod coil;
 pub mod gait;
@@ -453,7 +454,7 @@ fn state(w: &World, r: &Rules, after: u64) -> Value {
     json!({
         "time": w.time(), "number": w.number, "star": w.star, "body": w.body, "section": w.section, "seed": w.seed, "population": pop, "with_joined_pattern": with, "alive": w.all.len(),
         "offspring_made": w.made, "patterns_joined": w.joined, "deaths": w.deaths, "iron_lost": w.lost,
-        "jobs": jobs::show(w, r), "piles": jobs::piles(w, r), "coils": coil::show(w, r), "her": {"here": h.here, "worn": coil::worn(w), "p": h.p, "place": her_place(w, r), "zone": h.at().map(|a| w.called(r, a)), "orbit": orbit(w, r), "liminal": liminal(w, r),
+        "jobs": jobs::show(w, r), "piles": jobs::piles(w, r), "coils": coil::show(w, r), "pull": w.pull.g, "jump_cells": w.pull.leap, "her": {"here": h.here, "worn": coil::worn(w), "p": h.p, "above_ground": daughter::above(w, r), "place": her_place(w, r), "zone": h.at().map(|a| w.called(r, a)), "orbit": orbit(w, r), "liminal": liminal(w, r),
              "attributes": attributes(w), "own_skill": h.skill, "eyes": waves::show(h, r), "custom": custom::show(w, r, w.time()), "jam": jam::show(w, r, w.time()), "plays": jam::ready(w, r), "log": log::show(&h.log), "names": h.names.iter().map(matter::Name::show).collect::<Vec<_>>(), "names_here": matter::names_here(w, r), "mother": h.mother.as_ref().map(|m| json!({"time": m.0, "place": m.1})), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "amplitude": h.amplitude(w.time()), "hand": high::show(w, r), "bag": h.bag.iter().map(|x| x.card(r)).collect::<Vec<_>>(), "in_reach": reach_list(w, r), "boosts": boosts(w), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
              "body": h.body, "energy": her_energy(w, r), "portals": heard(w, r),
             "busy": h.busy(), "doing": h.doing(), "results": h.results, "path": h.path(), "left": h.plan.len()},
@@ -504,7 +505,7 @@ fn look(w: &World, r: &Rules) -> Value {
         v
     });
     json!({
-        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": h.at().map(|a| w.called(r, a)), "orbit": orbit(w, r), "liminal": liminal(w, r),
+        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": h.at().map(|a| w.called(r, a)), "weight": {"pull_here": hundredth(w.pull.g), "jump_cells_high": hundredth(w.pull.leap)}, "orbit": orbit(w, r), "liminal": liminal(w, r),
         "animals_at_work": jobs::show(w, r), "materials_lying_about": jobs::piles(w, r),
         "names_of_this_place": matter::names_here(w, r), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "astral_spirit_mother_gene": h.mother.is_some(), "linked_with_companion": h.bonded && h.linked,
         "attributes": attributes(w), "working_for_her": boosts(w), "in_her_hand": high::show(w, r), "carries": things::told(w, r), "things_in_reach": reach_list(w, r), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
@@ -686,3 +687,5 @@ pub extern "C" fn her_ptr(w: usize) -> *const f32 {
 pub extern "C" fn time(w: usize) -> f64 {
     sim().worlds[w].time()
 }
+
+fn hundredth(x: f32) -> f64 { (x as f64 * 100.0).round() / 100.0 }

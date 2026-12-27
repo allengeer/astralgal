@@ -34,6 +34,10 @@ pub struct Daughter {
     pub v: Vec<f32>, // her address in a Liminal space
     pub back: Option<(Realm, P, f32)>, // where she went in
     #[serde(skip)]
+    pub fall: f32, // cells a second downward on the map, below 0 on her way up
+    #[serde(skip)]
+    pub holds: bool, // she hangs on to a rock face or a trunk
+    #[serde(skip)]
     pub hall: Option<crate::hall::Hall>, // the Liminal space as a building; p is where she stands in it
     pub doors: BTreeSet<(u8, u8)>, // doors she has found
     #[serde(skip)]
@@ -145,7 +149,7 @@ pub enum Doing {
     Control { step: Value, at: f64 },
     Move { path: Vec<usize>, to: Option<u32>, end: P, give_up: f64, dash: f32 },
     Over { side: usize, until: f64 },
-    Jump { from: P, to: P, at: f64 },
+    Jump { from: P, to: Option<P>, run: [f32; 2], at: f64 }, // `to` for a stroke in water or air
     Until(f64, String),
     Read { book: u8, aloud: bool, again: bool, at: f64 },
     Pen { text: String, at: f64 },
@@ -169,7 +173,7 @@ impl Daughter {
             here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
-            wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
+            fall: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
         }
     }
     /// Move every time she keeps along, for a clock that is `d` seconds ahead.
@@ -349,6 +353,7 @@ fn go_on(w: &mut World, r: &Rules) {
     crate::high::work(w, r, t);
     crate::system::arrive(w, r, t);
     fall(w, r);
+    weigh(w, r);
     if w.came.is_none() && matches!(w.her.realm, Realm::Map) { w.came = Some(w.her.p); w.first = !std::mem::replace(&mut w.her.began, true) }
     crate::origin::haze(w, r);
     crate::hall::keep(w);
@@ -548,14 +553,19 @@ fn go_on(w: &mut World, r: &Rules) {
             if let Some(i) = to.filter(|_| near.flatten().is_some_and(|d| d < 6.0)).and_then(|id| w.at(id)) {
                 if !w.all[i].hunting { w.all[i].still = w.all[i].still.max(t + 0.5) }
             }
-            if near.flatten().is_some_and(|d| d < 1.0) {
+            // What flies over her stays out of reach, unless a jump gets her to it.
+            let under = to.and_then(|id| w.at(id)).map(|i| w.all[i].at()).filter(|a| near.flatten().is_some_and(|d| d >= 1.0) && (a.p[0] - w.her.p[0]).hypot(a.p[1] - w.her.p[1]) < 0.7 && w.her.fall == 0.0 && foot(w, r, a.p)[2] == w.her.p[2]);
+            if let Some(a) = under {
+                let up = w.her.p[2] - a.p[2];
+                over = Some((format!("Reached {}. It is {up:.0} cells above her, {}.", name(w, r, to.unwrap()), if off_her(w, a) <= r.guess("touch_cells") { "and she can jump up to it" } else { "too high to jump to; it must come down to her" }), Value::Null));
+            } else if near.flatten().is_some_and(|d| d < 1.0) {
                 over = Some((format!("Reached {}.", name(w, r, to.unwrap())), Value::Null));
             } else if !trapped && pace > 0.0 {
                 if path.is_empty() {
                     if let Some(id) = *to {
                         let goal = w.all[w.at(id).unwrap()].p;
-                        *end = goal;
-                        match route(w, r, goal) {
+                        *end = foot(w, r, goal);
+                        match route(w, r, *end) {
                             Some(p) => *path = p,
                             None => return w.her.fail("There is no way through to it."),
                         }
@@ -566,6 +576,14 @@ fn go_on(w: &mut World, r: &Rules) {
                     _ => *end,
                 };
                 let d = dist(At { space: false, p: target }, At { space: false, p: w.her.p });
+                let (c, legs) = (cell(w.her.p), w.legs(r, w.her.body.and_then(|b| w.at(b))));
+                w.her.holds = w.holdable(c) && w.her.fall == 0.0; // she climbs where the way goes up or down
+                if !legs.flies && !w.her.holds && !w.rests(c, legs.trees) || w.her.fall != 0.0 {
+                    // She drops; what she falls past is behind her.
+                    while path.len() > 1 && path.last().is_some_and(|&n| n % (N * N) == c % (N * N) && n <= c) { path.pop(); }
+                    w.her.now = Some(now);
+                    return;
+                }
                 let go = w.her.going(t) * r.guess("her_cells_per_speed") * pace * *dash * w.slowed(r, At { space: false, p: w.her.p }, None) / TICKS as f32;
                 if d <= go {
                     w.her.p = target;
@@ -585,16 +603,21 @@ fn go_on(w: &mut World, r: &Rules) {
                 }
             }
         }
-        Doing::Jump { from, to, at } => {
-            // Up in the first quarter, across in the middle, down in the last.
-            let u = ((t - *at) / r.guess("jump_seconds") as f64).min(1.0) as f32;
-            let across = ((u - 0.25) * 2.0).clamp(0.0, 1.0);
-            let high = from[2] - 1.0;
-            w.her.p = [from[0] + (to[0] - from[0]) * across, from[1] + (to[1] - from[1]) * across, if u < 0.25 { from[2] - u * 4.0 } else if u < 0.75 { high } else { high + (to[2] - high) * (u - 0.75) * 4.0 }];
-            if u >= 1.0 {
-                w.her.p = *to;
-                let far = line([from[0], from[1], 0.0], [to[0], to[1], 0.0]);
-                over = Some((if to[2] < from[2] - 0.5 { "She jumped up." } else if far > 0.5 { "She jumped." } else { "She jumped on the spot." }.into(), Value::Null));
+        Doing::Jump { from, to, run, at } => {
+            if let Some(to) = to {
+                let u = ((t - *at) / r.guess("jump_seconds") as f64).min(1.0) as f32;
+                w.her.p[2] = from[2] + (to[2] - from[2]) * u;
+                if u >= 1.0 { over = Some(("She went up a little.".into(), Value::Null)) }
+            } else if w.her.fall != 0.0 {
+                let me = w.her.body.and_then(|b| w.at(b));
+                for k in 0..2 {
+                    let mut p = w.her.p;
+                    p[k] += run[k] / TICKS as f32;
+                    if fits(w, r, me, p) { w.her.p = p }
+                }
+            } else {
+                let (p, far) = (w.her.p, line([from[0], from[1], 0.0], [w.her.p[0], w.her.p[1], 0.0]));
+                over = Some((if p[2] < from[2] - 0.5 { "She jumped up." } else if p[2] > from[2] + 0.5 { "She jumped down." } else if far > 0.5 { "She jumped." } else { "She jumped on the spot." }.into(), Value::Null));
             }
         }
         Doing::Over { side, until } => {
@@ -648,7 +671,7 @@ fn go_on(w: &mut World, r: &Rules) {
                 let me = w.her.body.unwrap();
                 let cost = if std::mem::take(&mut w.her.free_write) { 0.0 } else { r.energy.write_cost * w.her.stat("pattern_cost").0 * fuel(w, r).1 };
                 let Some(i) = w.at(*target) else { return w.her.fail("The creature she was writing on has died.") };
-                if *target != me && w.her.at().map_or(true, |m| dist(w.all[i].at(), m) > r.guess("touch_cells")) {
+                if *target != me && off_her(w, w.all[i].at()) > r.guess("touch_cells") {
                     return w.her.fail("It moved out of touch before the crystal's beat came.");
                 }
                 if let Err(why) = spend(w, r, cost, "writing a pattern") {
@@ -724,12 +747,28 @@ fn glide(w: &mut World, r: &Rules, t: f64) {
                 if over_edge(w, side) { return }
             }
             // Along a wall she slides, one axis at a time.
-            for k in 0..3 {
+            let legs = w.legs(r, me);
+            let afloat = |w: &World, c: usize| legs.flies || w.watery(c) || w.grid[c] >= ROCK;
+            for k in 0..2 {
                 let mut p = w.her.p;
                 p[k] += go[k];
-                if inside(p) && me.map_or(w.grid[cell(p)] < ROCK || (w.her.law.rock && w.grid[cell(p)] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[cell(p)])) {
-                    w.her.p = p;
+                let c = cell(w.her.p);
+                if fits(w, r, me, p) { w.her.p = p }
+                else if go[k] != 0.0 && inside(p) && !afloat(w, c) && w.her.fall == 0.0 && w.ledge(c, cell(p)) == Some(1) && fits(w, r, me, [p[0], p[1], p[2] - 1.0]) {
+                    w.her.fall = -w.pull.push(1.15); // a step up
                 }
+            }
+            let (c, mut p) = (cell(w.her.p), w.her.p);
+            p[2] += go[2];
+            if afloat(w, c) {
+                if inside(p) && fits(w, r, me, p) && (afloat(w, cell(p)) || go[2] > 0.0) { w.her.p = p }
+            } else if go[2] < 0.0 && legs.climbs && w.her.fall >= 0.0 && w.holdable(c) {
+                // Up a rock face or a trunk.
+                if inside(p) && w.grid[cell(p)] < ROCK { w.her.p = p; (w.her.fall, w.her.holds) = (0.0, true) }
+            } else if go[2] > 0.0 && w.her.fall == 0.0 && inside(p) && w.grid[cell(p)] < ROCK {
+                let ground = cell(p) + N * N >= w.grid.len() || w.grid[cell(p) + N * N] >= ROCK;
+                if ground { p[2] = p[2].min(p[2].floor() + 0.5); w.her.holds = false }
+                w.her.p = p;
             }
         }
     }
@@ -920,14 +959,15 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                 }
                 return Ok(Some(Doing::Orbit { height: Some(goal[2].clamp(0.0, 64.0)), speed: None, body, give_up: t + 600.0 }));
             }
-            let end = match to {
+            let asked = match to {
                 Some(id) if w.all[known(w, id)?].space => return Err("that creature is in Space".into()),
                 Some(id) => w.all[known(w, id)?].p,
                 None => [num("x")?.floor() as f32 + 0.5, num("y")?.floor() as f32 + 0.5, num("depth")?.floor() as f32 + 0.5],
             };
-            if !inside(end) {
+            if !inside(asked) {
                 return Err("that is outside this section of the ground; to go on over an edge, use cross with toward west, east, north or south".into());
             }
+            let end = foot(w, r, asked);
             let path = route(w, r, end).ok_or(if w.grid[cell(end)] >= ROCK { "that is solid rock" } else if w.her.body.is_some() { "this body cannot leave its own zone, except to eat when it is hungry and its food lives elsewhere" } else { "there is no way through" })?;
             Ok(Some(Doing::Move { path, to, end, give_up: t + 600.0, dash: 1.0 }))
         }
@@ -938,7 +978,8 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             if w.her.worn.is_some() { return Err("a companion's genome cannot leave the section where hers lies".into()) }
             let side = crate::planet::SIDES.iter().position(|x| s["toward"].as_str().is_some_and(|t| t.eq_ignore_ascii_case(x))).ok_or("toward must be west, east, north or south")?;
             let far = |c: &usize| { let p = center(*c); match side { 0 => p[0], 1 => N as f32 - p[0], 2 => p[1], _ => N as f32 - p[1] } };
-            let mut can: Vec<usize> = (TOP * N * N..w.grid.len()).filter(|c| far(c) < 1.0 && w.grid[*c] < ROCK).collect();
+            let legs = w.legs(r, w.her.body.and_then(|b| w.at(b)));
+            let mut can: Vec<usize> = (TOP * N * N..w.grid.len()).filter(|c| far(c) < 1.0 && w.grid[*c] < ROCK && (legs.flies || w.rests(*c, legs.trees))).collect();
             can.sort_by(|a, b| line(center(*a), w.her.p).total_cmp(&line(center(*b), w.her.p)));
             // From the nearest on; if there is no way to it, try one farther along.
             let path = can.iter().step_by(7).take(8).chain(can.iter().rev().take(1)).find_map(|&c| route(w, r, center(c)).map(|p| (p, center(c))));
@@ -983,8 +1024,9 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             let zone = w.her.at().map(|a| w.zone(a));
             if place.eq_ignore_ascii_case("space") {
                 crate::system::can_fly(w, r)?;
-                if zone != Some(1) {
-                    return Err(if w.airless { "the way into Space is up through the sky, two cells or more above the ground" } else { "the way into Space is up through thin air" }.into());
+                let up = w.her.at().filter(|a| !a.space && inside(a.p)).ok_or("she can take off only from the map")?;
+                if (TOP..up.p[2] as usize).any(|z| w.grid[z * N * N + cell(up.p) % (N * N)] >= ROCK) {
+                    return Err("there is rock over her, and her ship needs the open sky".into());
                 }
                 let h = r.guess("enter_height");
                 w.her.gate = Some(things::stand(w));
@@ -1001,7 +1043,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                 let front = p.front.iter().map(|&c| center(c)).min_by(|a, b| line(*a, w.her.p).total_cmp(&line(*b, w.her.p))).unwrap_or(w.her.p);
                 let l = &r.liminal[p.to as usize];
                 w.her.gate = Some(things::stand(w));
-                w.her.back = Some((w.her.realm, front, w.her.orbit));
+                w.her.back = Some((w.her.realm, if w.her.realm == Realm::Map { center(w.land(cell(front), true)) } else { front }, w.her.orbit));
                 w.her.realm = Realm::Liminal(p.to);
                 w.her.v = p.v.clone();
                 w.her.done(format!("The portal took her into {}, a Liminal space of star {} with {} numbers. It always opens at {}.", l.name, l.star, l.dims, address(&p.v)), Value::Null);
@@ -1010,7 +1052,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             let k = r.space_of(w.star, |l| l.name.eq_ignore_ascii_case(place)).ok_or(format!("there is no place called {place} to enter"))?;
             let l = &r.liminal[k as usize];
             match l.entrance.as_str() {
-                "map" if w.her.realm != Realm::Map || l.zone != zone => return Err(format!("she can enter it only from that crossing on the map ({})", l.name)),
+                "map" if w.her.realm != Realm::Map || !(l.zone == zone || matches!(l.zone, Some(1 | 3)) && (1..=w.over(cell(w.her.p))).any(|k| Some(w.grid[cell(w.her.p) - k * N * N]) == l.zone)) => return Err(format!("she can enter it only from that crossing on the map ({})", l.name)),
                 "dreaming" if !matches!(w.her.realm, Realm::Liminal(s) if r.liminal[s as usize].entrance == "sleeping") => return Err("dreams open only from Sleep".into()),
                 "sleeping" if matches!(w.her.realm, Realm::Liminal(_)) => return Err("she can fall asleep only on the map or in Space".into()),
                 _ => {}
@@ -1150,7 +1192,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
             let i = known(w, id)?;
             // With the Underworld she steps straight out of a dying body into another near it.
             let out = w.her.fell.filter(|f| w.her.law.step_out > 0.0 && t <= f.1 + 30.0 && dist(w.all[i].at(), f.0) <= w.her.law.step_out).is_some();
-            if !out && w.her.at().map_or(true, |m| dist(w.all[i].at(), m) > r.guess("touch_cells")) {
+            if !out && off_her(w, w.all[i].at()) > r.guess("touch_cells") {
                 return Err(format!("creature {id} is not close enough to touch"));
             }
             let chance = things::chance(w, id, t);
@@ -1192,7 +1234,7 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                     else { format!("she has not learned {want}, and this crystal's native pattern is {}", r.pattern_name(sp.native_pair)) });
             }
             let ti = if target == me { b } else { known(w, target)? };
-            if target != me && w.her.at().map_or(true, |m| dist(w.all[ti].at(), m) > r.guess("touch_cells")) {
+            if target != me && off_her(w, w.all[ti].at()) > r.guess("touch_cells") {
                 return Err(format!("creature {target} is not close enough to touch"));
             }
             let c = &w.all[ti];
@@ -1272,29 +1314,27 @@ fn jump(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String> {
     if me.is_some_and(|i| !w.all[i].g.moves()) { return Err("this body never leaves its place".into()) }
     if me.is_some_and(|i| t < w.all[i].trapped) || w.her.has("rooted", t) { return Err("she is held fast".into()) }
     if t - w.her.jumped < (r.guess("jump_again_seconds") + r.guess("jump_seconds")) as f64 { return Err("she has only just jumped".into()) }
-    let from = w.her.p;
-    let free = |w: &World, p: P| inside(p) && me.map_or(w.grid[cell(p)] < ROCK, |i| w.may_be_in(r, &w.all[i], w.grid[cell(p)]));
-    let up = |p: P| [p[0], p[1], p[2] - 1.0];
-    if !free(w, up(from)) { return Err("there is no room above her".into()) }
-    let to = if !matches!(ZONES[w.grid[cell(from)] as usize], "Land" | "Shore" | "Treetops") {
-        up(from)
-    } else {
-        let way = [0, 1].map(|k| s["toward"][k].as_f64().unwrap_or(0.0) as f32);
-        let long = way[0].hypot(way[1]);
-        let on = |k: f32| [from[0] + way[0] / long * k, from[1] + way[1] / long * k, from[2]];
-        // The farthest landing with a clear way to it, level with her or one step up.
-        let clear = |w: &World, k: f32| (1..=(k * 4.0) as usize).all(|q| free(w, up(on(q as f32 / 4.0))));
-        if long < 1e-3 { from } else {
-            let far = r.guess("jump_cells");
-            [far, far * 0.75, far * 0.5].into_iter().filter(|&k| clear(w, k)).find_map(|k| [on(k), up(on(k))].into_iter().find(|&p| free(w, p))).unwrap_or(from)
-        }
-    };
+    if w.her.fall != 0.0 { return Err("she has nothing under her to jump from".into()) }
+    let (from, legs) = (w.her.p, w.legs(r, me));
+    let c = cell(from);
+    let up = [from[0], from[1], from[2] - 1.0];
+    if !inside(up) || w.grid[cell(up)] >= ROCK { return Err("there is no room above her".into()) }
+    // In water and on the wing it is one stroke upward; at the top of the water she leaps out of it.
+    let stroke = legs.flies || (w.watery(c) && w.watery(cell(up)));
+    if stroke && !fits(w, r, me, up) { return Err("there is no room above her".into()) }
     let (f, store) = fuel(w, r);
     if f.energy < store * 0.25 { return Err("she is too weak to jump, and needs to eat first".into()) }
     let cost = if w.her.body.is_some() { store * 0.01 } else { 1.0 };
     spend(w, r, cost, "a jump")?;
     w.her.jumped = t;
-    Ok(Doing::Jump { from, to, at: t })
+    if stroke { return Ok(Doing::Jump { from, to: Some(up), run: [0.0; 2], at: t }) }
+    let way = [0, 1].map(|k| s["toward"][k].as_f64().unwrap_or(0.0) as f32);
+    let long = way[0].hypot(way[1]);
+    // She goes as high as the pull of this body lets her, or until her head meets something.
+    let push = w.pull.push(w.pull.leap);
+    let across = if long < 1e-3 { 0.0 } else { w.pull.far / (2.0 * push / w.pull.by) / long };
+    (w.her.fall, w.her.holds) = (-push, false);
+    Ok(Doing::Jump { from, to: None, run: way.map(|x| x * across), at: t })
 }
 
 fn act(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing>, String> {
@@ -1512,15 +1552,31 @@ pub fn answered(w: &mut World, r: &Rules, id: u32, from: At, hz: u8, asked: f64,
 }
 
 /// Shortest path through cells she may enter, last step first.
+/// Every cell she can come to on foot, by climbing or swimming from where she is.
+pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
+    let who = w.her.body.and_then(|b| w.at(b));
+    let legs = w.legs(r, who);
+    let from = cell(w.her.p);
+    let ok = |c: usize| c == from || who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c]));
+    let (mut seen, mut q, mut next) = (vec![false; w.grid.len()], vec![from], vec![]);
+    seen[from] = true;
+    while let Some(c) = q.pop() {
+        w.onward(c, legs, &ok, &mut next);
+        for &n in &next { if !seen[n] { seen[n] = true; q.push(n) } }
+    }
+    seen
+}
 fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
-    let body = w.her.body.and_then(|b| w.at(b)).map(|i| &w.all[i]);
+    let who = w.her.body.and_then(|b| w.at(b));
+    let legs = w.legs(r, who);
     let (from, to) = (cell(w.her.p), cell(end));
-    let ok = |c: usize| c == from || body.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |b| w.may_be_in(r, b, w.grid[c]));
+    let ok = |c: usize| c == from || who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c]));
     if !ok(to) {
         return None;
     }
     let mut prev = vec![u32::MAX; w.grid.len()];
     let mut q = VecDeque::from([from]);
+    let mut next = vec![];
     prev[from] = from as u32;
     while let Some(c) = q.pop_front() {
         if c == to {
@@ -1533,19 +1589,55 @@ fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
             }
             return Some(path);
         }
-        let (x, y, d) = ((c % N) as i32, (c / N % N) as i32, (c / N / N) as i32);
-        // Straight steps first, then diagonals on one level.
-        for (a, b, e) in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1), (1, 1, 0), (1, -1, 0), (-1, 1, 0), (-1, -1, 0)] {
-            let (i, j, k) = (x + a, y + b, d + e);
-            if i < 0 || j < 0 || k < TOP as i32 || i >= N as i32 || j >= N as i32 || k >= D as i32 {
-                continue;
-            }
-            let n = (k as usize * N + j as usize) * N + i as usize;
-            if prev[n] == u32::MAX && ok(n) {
+        w.onward(c, legs, &ok, &mut next);
+        for &n in &next {
+            if prev[n] == u32::MAX {
                 prev[n] = c as u32;
                 q.push_back(n);
             }
         }
     }
     None
+}
+/// Where she comes to stand when she goes to a point: there, or on the ground under it unless she can fly.
+fn foot(w: &World, r: &Rules, end: P) -> P {
+    let legs = w.legs(r, w.her.body.and_then(|b| w.at(b)));
+    let c = cell(end);
+    if legs.flies || !inside(end) || w.rests(c, legs.trees) { return end }
+    let q = center(w.land(c, legs.trees));
+    [end[0], end[1], q[2]]
+}
+/// How she goes now. In a jump from the ground she passes the branches, and comes down again.
+fn legs_now(w: &World, r: &Rules) -> crate::weight::Legs {
+    let mut legs = w.legs(r, w.her.body.and_then(|b| w.at(b)));
+    if let Some(Doing::Jump { from, to: None, .. }) = w.her.now { legs.trees &= w.grid[cell(from)] == 3 }
+    legs
+}
+/// Her weight. She stays up in water, in branches and in a body that flies, and hangs on to what she climbs.
+fn weigh(w: &mut World, r: &Rules) {
+    if w.her.realm != Realm::Map || !inside(w.her.p) { (w.her.fall, w.her.holds) = (0.0, false); return }
+    let me = w.her.body.and_then(|b| w.at(b));
+    let legs = legs_now(w, r);
+    let c = cell(w.her.p);
+    w.her.holds &= w.holdable(c) && !(w.rests(c, legs.trees) && (w.her.p[2] - center(c)[2]).abs() < 0.01);
+    let (p, fall) = w.sink(w.her.p, w.her.fall, 1.0 / TICKS as f32, legs, w.her.holds || (w.her.law.rock && (w.her.drive[2] != 0.0 || matches!(w.her.now, Some(Doing::Move { .. })))));
+    (w.her.p, w.her.fall) = (p, fall);
+    if let Some(i) = me { w.all[i].p = p }
+}
+/// How far something on the map is from her, once she has jumped for it.
+pub fn off_her(w: &World, at: At) -> f32 { w.her.at().map_or(f32::INFINITY, |m| w.hop_to(m, at)) }
+/// Whether she may be at this point of the map: for one with weight, whether she may be on the ground there.
+fn fits(w: &World, r: &Rules, me: Option<usize>, p: P) -> bool {
+    let Some(i) = me else { return inside(p) && (w.grid[cell(p)] < ROCK || (w.her.law.rock && w.grid[cell(p)] == ROCK)) };
+    if !inside(p) { return false }
+    let (c, legs) = (cell(p), w.legs(r, me));
+    w.may_be_in(r, &w.all[i], w.grid[if legs.flies || w.grid[c] >= ROCK { c } else { w.land(c, legs.trees) }])
+}
+/// How many cells she is over the place where she would come down: 0 on the ground, in water, in a tree or when she can fly.
+pub fn above(w: &World, r: &Rules) -> f32 {
+    let legs = legs_now(w, r);
+    if w.her.realm != Realm::Map || !inside(w.her.p) || legs.flies { return 0.0 }
+    let c = cell(w.her.p);
+    // In a leap out of water or a tree she is still over the cell she left.
+    (center(w.land(c, legs.trees))[2] - w.her.p[2]).max(0.0) * if w.watery(c) { 0.0 } else { 1.0 }
 }
