@@ -39,7 +39,7 @@ try {
   // Stopping a slow answer frees the line for the next.
   const c = new AbortController(); setTimeout(() => c.abort(), 300); await assert.rejects(post('ask', { input: 'slow' }, {}, c.signal)); assert.equal((await (await post('ask', { input: 'hi' })).json()).text, 'Hello from the stand-in.');
   const a = await (await post('agent/ask', { wish: 'please remember the lake' })).json(); assert.equal(a.did[0].tool, 'remember'); assert.equal((await (await fetch(me + '/api/agent')).json()).notes.length, 1);
-  const wolf = await (await post('agent/ask', { wish: 'tell me of the wolf' })).json(); assert(/Wolf/.test(wolf.text), wolf.text);
+  const wolf = await (await post('agent/ask', { wish: 'tell me of the wolf' })).json(); assert(/Wolf/.test(wolf.text), wolf.text); assert(asked.at(-1).messages[0].content.includes('Wolf (animal or plant)'), 'the library is laid before the agent');
   console.log('server ok');
   const g = createRequire(import.meta.url); let pw; try { pw = g('playwright') } catch { try { pw = g(process.env.PLAYWRIGHT || '') } catch { console.log('No Playwright here, so the pages were not checked.') } }
   if (pw) {
@@ -56,6 +56,9 @@ try {
     const raw = sent.find(t => t.startsWith('You are the mind')), at = m => raw.indexOf(m), B = await import('./brief.mjs'), goals = readFileSync(new URL('./game/app.js', import.meta.url), 'utf8').match(/const GOALS = `([\s\S]*?)`;/)[1]; assert(raw, 'her question was seen');
     const whole = { rules: raw.slice(0, at('\nYOUR COMPANION:')).trimEnd(), bond: raw.slice(at('\nYOUR COMPANION:'), at('\n\nWHERE FUND')), recipes: raw.slice(at('\n\nWHERE FUND') + 2, at('\n\nGUIDE\n')), goals, guide: JSON.parse(raw.slice(at('\n\nGUIDE\n') + 8, at('\n\nTHE CONVERSATION'))), look: JSON.parse(raw.slice(raw.lastIndexOf('\n\nLOOK\n') + 7, raw.lastIndexOf('\n\nThis is round'))) }, lives = createRequire(import.meta.url)('./game/lives.json');
     const page1 = (say, more = '') => `${whole.rules}\n${whole.bond}\n\n${whole.recipes}\n\nGUIDE\n${JSON.stringify(whole.guide)}${more}\n\nTHE CONVERSATION BEFORE THIS\n[]\n\nYOUR COMPANION SAYS\n${say}\n\nLOOK\n${JSON.stringify(whole.look)}\n\nThis is round 1 of at most 6.`;
+    // Different questions begin alike, so that the model reads and keeps the common part once.
+    const one = B.brief(page1('make a Lantern'), lives).text, two = B.brief(page1('Ask Hearth what a wolf eats'), lives).text; let same = 0; while (one[same] === two[same]) same++; assert(same > 6000 && same > two.length * .5, `${same} of ${two.length}`); console.log('the same in two questions:', same, 'of', one.length, 'and', two.length);
+    assert(/use \{"do":"sense"\} first/.test(B.brief(page1('What do you see around you?'), lives).text)); assert(!/They ask what is around/.test(one));
     const lantern = B.brief(page1('make a Lantern'), lives).text; assert(/Lantern = Light \+ Thread; /.test(lantern)); assert(/\{"name":"Wolf"/.test(lantern)); assert(!/"Octopus"/.test(lantern)); assert(/This is round 1 of at most 6\.$/.test(lantern)); assert(/"do":"build","parts"/.test(lantern)); assert(!/Music:/.test(lantern));
     assert(/\{"name":"Octopus"/.test(B.brief(page1('where do octopuses live, or an Octopus?'), lives).text)); assert.equal(B.brief('Write a poem'), null); assert.equal(B.brief('You are the mind of Daughter, in some new form'), null);
     const goal = B.brief(page1('gather wood', '\n' + whole.goals), lives).text; assert(goal.includes(whole.goals.trim()), 'the rules for goals stay whole'); assert(goal.length < 24000, String(goal.length));

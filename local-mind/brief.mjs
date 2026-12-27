@@ -1,6 +1,8 @@
 // Shortens what the game sends to Daughter's model. The page writes for a very large model: every rule, every recipe and all the
 // animals, about 75,000 characters each time. A model on this computer reads that slowly and needs gigabytes of memory for it.
 // Here only what this request and this place call for is kept, and the model may ask for the rest by name.
+// What is the same in every question comes first: the model program keeps what it has read, so a common beginning is read once
+// and takes memory once. Whatever changes with the request comes after it.
 const START = 'You are the mind of Daughter';
 const has = v => v != null && v !== false && v !== '' && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
 const safe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), names = (text, name) => new RegExp(`\\b${safe(name)}(?:s|es)?\\b`, 'i').test(text);
@@ -18,7 +20,7 @@ const TOPICS = {
   'using, building and holding things': [/^\{"do":"(use|build|hold)"/, /\b(use|using|build\w*|make|making|craft\w*|join|hold\w*|wear|tools?|create)\b/i, l => has(l.carries) || has(l.in_her_hand)],
   'jumping': [/^\{"do":"jump"/, /\b(jump\w*|hop|leap)\b/i],
   'refining and placing materials': [/^Materials:/, /\b(refin\w*|materials?|place|blocks?|walls?|towers?|house|break|dig|build\w*)\b/i, l => has(l.materials?.can_refine_now)],
-  'sounds': [/^LOOK lists the sounds/, /\b(hear\w*|sounds?|listen\w*|noise|loud)\b/i],
+  'sounds': [/^LOOK lists the sounds/, /\b(around|near\w*|here|see|hear\w*|sounds?|listen\w*|noise|loud)\b/i],
   'companion genomes': [/^Companion genomes:/, /\b(genomes?|put on|dog|lamp|screen|bell|control|device|real world)\b/i, l => has(l.wearing)],
   'naming places': [/^Names:/, /\b(names?|naming|named)\b/i],
   'remembering': [/^Memory:/, /\b(remember\w*|forg[eo]t\w*|memor\w*|recall)\b/i],
@@ -33,14 +35,14 @@ const TOPICS = {
 const ALL_RECIPES = 'all recipes', ALL_GUIDE = 'all animals';
 const TALK = /^(You are the mind|Reply with only|"say" is|SPEAKING OF PLACES|If they only want to talk|YOUR COMPANION)/; // enough when she may only speak
 
-/** The rules in topics, each line under the topic that owns it. */
+/** The rules every question has, the added ones for the topics wanted, and the topics left out. */
 function rules(text, wanted, quiet) {
-  const kept = [], left = new Set();
+  const kept = [], added = [], left = new Set();
   for (const l of text.split('\n')) {
     if (quiet) { if (TALK.test(l)) kept.push(l); continue }
-    const t = Object.keys(TOPICS).find(k => TOPICS[k][0].test(l)); if (!t || wanted.has(t)) kept.push(l); else left.add(t);
+    const t = Object.keys(TOPICS).find(k => TOPICS[k][0].test(l)); if (!t) kept.push(l); else if (wanted.has(t)) added.push(l); else left.add(t);
   }
-  return { text: kept.join('\n').replace(/\n{3,}/g, '\n\n'), left: [...left] };
+  return { text: kept.join('\n').replace(/\n{3,}/g, '\n\n'), added, left: [...left] };
 }
 /** Only the recipes of things that are spoken of or carried, with the recipes of their parts. */
 function recipes(text, near) {
@@ -50,8 +52,9 @@ function recipes(text, near) {
   for (const n of byName.keys()) if (names(near, n)) add(n, 0);
   const out = [...take].flatMap(n => byName.get(n)); return out.length ? `HOW TO GET OR MAKE WHAT WAS SPOKEN OF\n${out.join('; ')}` : '';
 }
-const species = (s, w) => ({ name: s.name, zone: s.zone, verbs: s.verbs, eats: s.eats, moves: s.can_move, hears_up_to_hz: s.hears_up_to_hz, iron: s.iron,
-  ...(s.mind && !/^Unitary/.test(s.mind) ? { mind: s.mind } : {}), ...(w.has('writing patterns') ? { native_pattern: s.native_pattern } : {}), ...(w.has('programs for animals') ? { can_be_programmed: s.can_be_programmed } : {}), ...(w.has('minds that split') ? { senses: s.senses } : {}) });
+const species = s => ({ name: s.name, zone: s.zone, verbs: s.verbs, eats: s.eats, moves: s.can_move, hears_up_to_hz: s.hears_up_to_hz, iron: s.iron, ...(s.mind && !/^Unitary/.test(s.mind) ? { mind: s.mind } : {}) });
+const extras = (s, w) => ({ ...(w.has('writing patterns') ? { native_pattern: s.native_pattern } : {}), ...(w.has('programs for animals') ? { can_be_programmed: s.can_be_programmed } : {}), ...(w.has('minds that split') ? { senses: s.senses } : {}) });
+const AROUND = /\b(around|do you see|can you see|what is here|near you|nearby)\b/i;
 /** LOOK without what is empty, and without the lists that no topic here needs. */
 function look(l, w) {
   const slim = v => Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, x]) => has(x) && k !== 'p').map(([k, x]) => [k, slim(x)])) : typeof v === 'number' ? Math.round(v * 10) / 10 : v;
@@ -70,16 +73,21 @@ export function brief(prompt, lives = {}, need = []) {
     let [head, middle] = cut(front, '\n\nGUIDE\n'), guide = null, made = '';
     if (middle !== null) { const n = middle.indexOf('\n'); guide = JSON.parse(middle.slice(0, n)); middle = middle.slice(n + 1).replace(/^\n+/, ''); [head, made] = cut(head, '\n\nWHERE FUNDAMENTALS COME FROM\n') } else { [head, middle] = cut(head, '\n\nTHE CONVERSATION SO FAR\n'); if (middle === null) return null; middle = 'THE CONVERSATION SO FAR\n' + middle }
     const quiet = !guide, goals = middle.indexOf('\nTHE CONVERSATION'), spoken = goals > 0 ? middle.slice(goals) : middle; // the rules for goals name everything, so they are not read for topics
-    const wanted = new Set(need), asked = seen.agents?.can_be_asked || [];
+    const asks = middle.split(/\n\n(?:YOUR COMPANION SAYS|YOUR COMPANION HAS JUST SAID|REQUEST)\n/)[1]?.split('\n\nWHAT HAS HAPPENED')[0] || '', wanted = new Set(need), asked = seen.agents?.can_be_asked || [];
     for (const [k, [, words, state]] of Object.entries(TOPICS)) if (words.test(spoken) || state?.(seen)) wanted.add(k);
     if (asked.some(a => names(spoken, a.name))) wanted.add('agents');
     const r = rules(head, wanted, quiet), out = [r.text];
     if (guide) {
       const all = wanted.has(ALL_GUIDE), cast = lives[`${seen.world}-${seen.star}-${seen.planet}`] || [], near = `${spoken}\n${JSON.stringify(seen.creatures_sensed || [])}\n${JSON.stringify(seen.body || '')}`;
-      const some = guide.filter(s => all || cast.includes(s.name) || names(near, s.name));
+      const local = guide.filter(s => cast.includes(s.name)), some = guide.filter(s => !local.includes(s) && (all || names(near, s.name))), rows = l => l.map(s => JSON.stringify(s)).join('\n');
       const full = wanted.has(ALL_RECIPES), carried = `${spoken}\n${JSON.stringify([seen.carries, seen.things_in_reach, seen.in_her_hand, seen.materials?.can_refine_now])}`, how = full ? 'WHERE FUNDAMENTALS COME FROM\n' + made : recipes('WHERE FUNDAMENTALS COME FROM\n' + made, carried);
+      if (local.length) out.push(`GUIDE (the animals and plants of this planet)\n${rows(local.map(species))}`);
+      // From here on it depends on the request.
+      if (r.added.length) out.push(`MORE STEPS AND RULES, FOR THIS REQUEST\n${r.added.join('\n')}`);
       if (how) out.push(how);
-      out.push(`GUIDE${all ? '' : ' (the animals and plants of this planet, and those spoken of)'}\n${some.map(s => JSON.stringify(species(s, wanted))).join('\n')}`);
+      const more1 = [...local, ...some].map(s => ({ name: s.name, ...extras(s, wanted) })).filter(s => Object.keys(s).length > 1);
+      if (some.length) out.push(`GUIDE, OTHER SPECIES${cast.length ? ' (they live on other planets)' : ''}\n${rows(some.map(species))}`); if (more1.length) out.push(`GUIDE, MORE ON THEM\n${rows(more1)}`);
+      if (AROUND.test(asks)) out.push('They ask what is around you: use {"do":"sense"} first, unless RESULTS already have it. Then name the creatures you found, what you hear and what can be gathered here.');
       const more = [...r.left, ...(full ? [] : [ALL_RECIPES]), ...(all ? [] : [ALL_GUIDE])];
       if (more.length && !need.length) out.push(`RULES NOT SHOWN HERE: ${more.join('; ')}.\nIf you cannot plan this without one of them, reply only {"need":["${more[0]}"]} with up to 3 of these names, and you will be given them. Do not guess such steps.`);
       r.left = need.length ? [] : more;
