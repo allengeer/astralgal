@@ -129,7 +129,7 @@ fn parts(w: &World, r: &Rules, x: &Value) -> Result<Vec<From>, String> {
     for n in x["made_of"].as_array().into_iter().flatten().filter_map(|n| n.as_str()) {
         let k = (0..w.her.bag.len()).find(|k| !used.contains(k) && { let b = &w.her.bag[*k]; b.title(&r.kinds).eq_ignore_ascii_case(n) && may(b, r) });
         if let Some(k) = k { used.push(k); out.push(From::Bag(k)); continue }
-        let m = r.matter.all.iter().position(|m| m.name.eq_ignore_ascii_case(n)).filter(|&m| crate::matter::has(w, m as u8) > taken[m]).ok_or(format!("she no longer carries {n}"))?;
+        let m = r.matter.all.iter().position(|m| m.name.eq_ignore_ascii_case(n)).filter(|&m| crate::matter::has(w, m as u8) > taken[m] as u32).ok_or(format!("she no longer carries {n}"))?;
         taken[m] += 1;
         out.push(From::Stuff(m as u8));
     }
@@ -149,8 +149,6 @@ fn can(w: &mut World, r: &Rules, x: &Value) -> Result<Vec<From>, String> {
     energy(w, r, MAKE_COST)?;
     if w.her.customs.iter().any(|c| x["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(&c.1))) { return Err("there is already a thing with that name".into()) }
     if w.her.customs.iter().filter(|c| c.0 == w.number).count() >= PER_WORLD { return Err(format!("this world holds {PER_WORLD} of her own things already")) }
-    let free = p.iter().any(|x| match x { From::Bag(_) => true, From::Stuff(m) => crate::matter::has(w, *m) == 1 });
-    if !free && crate::matter::carried(w, r) >= w.her.places() { return Err("she has no free place for it".into()) }
     Ok(p)
 }
 pub fn made(w: &mut World, r: &Rules, name: &str) -> Result<(String, Value), String> {

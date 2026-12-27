@@ -318,7 +318,7 @@ impl Sim {
                 let list = |k: &str| q[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect::<Vec<_>>();
                 (w.her.genes, w.her.every_gene, w.her.every_book) = (list("names"), list("all"), list("books"));
                 w.her.levels = serde_json::from_value(q["levels"].clone()).unwrap_or_default();
-                w.her.bred = genes::Bred::read(&q["effects"]); Ok(json!(w.her.places()))
+                w.her.bred = genes::Bred::read(&q["effects"]); Ok(Value::Null)
             }
             // What has happened to her since this was last asked.
             "happened" => Ok(json!(std::mem::take(&mut w.her.happened))),
@@ -439,7 +439,7 @@ fn state(w: &World, r: &Rules, after: u64) -> Value {
         "time": w.time(), "number": w.number, "star": w.star, "body": w.body, "section": w.section, "seed": w.seed, "population": pop, "with_joined_pattern": with, "alive": w.all.len(),
         "offspring_made": w.made, "patterns_joined": w.joined, "deaths": w.deaths, "iron_lost": w.lost,
         "jobs": jobs::show(w, r), "piles": jobs::piles(w, r), "coils": coil::show(w, r), "her": {"here": h.here, "worn": coil::worn(w), "p": h.p, "place": her_place(w, r), "zone": h.at().map(|a| ZONES[w.zone(a) as usize]), "orbit": orbit(w, r), "liminal": liminal(w, r),
-             "attributes": attributes(w), "own_skill": h.skill, "eyes": waves::show(h, r), "custom": custom::show(w, r, w.time()), "jam": jam::show(w, r, w.time()), "plays": jam::ready(w, r), "log": log::show(&h.log), "names": h.names.iter().map(matter::Name::show).collect::<Vec<_>>(), "names_here": matter::names_here(w, r), "mother": h.mother.as_ref().map(|m| json!({"time": m.0, "place": m.1})), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "places_used": matter::carried(w, r), "places": h.places(), "amplitude": h.amplitude(w.time()), "hand": high::show(w, r), "bag": h.bag.iter().map(|x| x.card(r)).collect::<Vec<_>>(), "in_reach": reach_list(w, r), "boosts": boosts(w), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
+             "attributes": attributes(w), "own_skill": h.skill, "eyes": waves::show(h, r), "custom": custom::show(w, r, w.time()), "jam": jam::show(w, r, w.time()), "plays": jam::ready(w, r), "log": log::show(&h.log), "names": h.names.iter().map(matter::Name::show).collect::<Vec<_>>(), "names_here": matter::names_here(w, r), "mother": h.mother.as_ref().map(|m| json!({"time": m.0, "place": m.1})), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "amplitude": h.amplitude(w.time()), "hand": high::show(w, r), "bag": h.bag.iter().map(|x| x.card(r)).collect::<Vec<_>>(), "in_reach": reach_list(w, r), "boosts": boosts(w), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
              "body": h.body, "energy": her_energy(w, r), "portals": heard(w, r),
             "busy": h.busy(), "doing": h.doing(), "results": h.results, "path": h.path(), "left": h.plan.len()},
         "customs": w.things.iter().filter_map(|(x, _)| x.custom.as_ref().map(|c| json!({"id": x.id, "name": x.name, "what": x.what, "image": c.image}))).collect::<Vec<_>>(),
@@ -490,7 +490,7 @@ fn look(w: &World, r: &Rules) -> Value {
         "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": z.map(|z| ZONES[z as usize]), "orbit": orbit(w, r), "liminal": liminal(w, r),
         "animals_at_work": jobs::show(w, r), "materials_lying_about": jobs::piles(w, r),
         "names_of_this_place": matter::names_here(w, r), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "astral_spirit_mother_gene": h.mother.is_some(), "linked_with_companion": h.bonded && h.linked,
-        "attributes": attributes(w), "working_for_her": boosts(w), "in_her_hand": high::show(w, r), "carries": h.bag.iter().map(|x| x.card(r)).collect::<Vec<_>>(), "things_in_reach": reach_list(w, r), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
+        "attributes": attributes(w), "working_for_her": boosts(w), "in_her_hand": high::show(w, r), "carries": things::told(w, r), "things_in_reach": reach_list(w, r), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
         "things_known": w.things.iter().filter(|x| h.found.contains(&x.0.id)).map(|(x, p)| json!({"id": x.id, "name": x.title(&r.kinds), "at": daughter::place(*p), "say_where": speech::from_start(w, *p)})).collect::<Vec<_>>(),
         "her_own_energy": her_energy(w, r), "her_eyes": waves::show(h, r),
         "reach_in_cells": reach,

@@ -77,7 +77,7 @@ pub struct Daughter {
     pub struck: bool, // her body was hit while she gathered
     pub inside: Option<u8>, // the Liminal space she was in at the last tick
     pub haze: Vec<(Vec<f32>, u8)>, // its patches there: address, portions left
-    pub stuff: Vec<(u8, u16)>, // building materials: which, and how many portions
+    pub stuff: Vec<(u8, u32)>, // building materials: which, and how many portions
     #[serde(skip)]
     pub goal: Option<crate::goal::Goal>,
     pub worn: Option<crate::coil::Worn>, // a companion genome, while hers lies safe where she stands

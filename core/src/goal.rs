@@ -298,8 +298,6 @@ pub fn impossible(w: &World, r: &Rules, q: &Value) -> Value {
     if let Some(l) = g.limit.filter(|l| g.age >= *l) { return json!({"agreed": true, "why": format!("the time limit of {l:.0} seconds has passed")}) }
     if q["proof"] != "time" {
         for t in g.tests.iter().filter(|t| !t.met()) { if let Some((_, why)) = t.never(w, r, here) { return json!({"agreed": true, "why": why}) } }
-        let places: f64 = g.tests.iter().filter(|t| t.kind() == "has").map(|t| if r.matter.find(&t.v["what"]).is_some() { (t.n / r.matter.stack as f64).ceil() } else { t.n }).sum();
-        if places > w.her.places() as f64 { return json!({"agreed": true, "why": format!("it needs {places:.0} places and she has only {}", w.her.places())}) }
     }
     json!({"agreed": false})
 }

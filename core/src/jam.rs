@@ -12,7 +12,7 @@ pub struct Tool { pub name: String, pub chair: usize, gene: String, thing: bool,
 enum Need { Stuff(u8), Thing(u8) }
 impl Need {
     fn name<'a>(&self, r: &'a Rules) -> &'a str { match self { Need::Stuff(m) => &r.matter.all[*m as usize].name, Need::Thing(f) => &r.kinds.base[*f as usize].name } }
-    fn has(&self, w: &World) -> u16 { match self { Need::Stuff(m) => crate::matter::has(w, *m), Need::Thing(_) => w.her.bag.iter().filter(|x| self.is(x)).count() as u16 } }
+    fn has(&self, w: &World) -> u32 { match self { Need::Stuff(m) => crate::matter::has(w, *m), Need::Thing(_) => w.her.bag.iter().filter(|x| self.is(x)).count() as u32 } }
     fn is(&self, x: &Thing) -> bool { matches!(self, Need::Thing(f) if x.parts.len() == 1 && x.parts[0].f == *f) }
 }
 #[derive(Default)]
@@ -171,12 +171,10 @@ pub fn plan(w: &World, r: &Rules, s: &Value) -> Option<usize> {
 }
 fn short(w: &mut World, r: &Rules, k: usize) -> Result<(), String> {
     let t = &r.music.tools[k];
-    let no: Vec<String> = t.needs.iter().filter(|x| x.0.has(w) < x.1).map(|x| format!("{} {}", x.1 - x.0.has(w), x.0.name(r))).collect();
+    let no: Vec<String> = t.needs.iter().filter(|x| x.0.has(w) < x.1 as u32).map(|x| format!("{} {}", x.1 as u32 - x.0.has(w), x.0.name(r))).collect();
     if !no.is_empty() { return Err(format!("for the {} she still needs {}", t.name, no.join(" and "))) }
     let e = fuel(w, r).0.energy;
     if e < MAKE_ENERGY { return Err(format!("it costs {MAKE_ENERGY:.0} energy, and she has {e:.0}")) }
-    let frees = t.needs.iter().any(|x| matches!(x.0, Need::Thing(_)) || x.0.has(w) == x.1);
-    if !frees && crate::matter::carried(w, r) >= w.her.places() { return Err("she has no free place for it".into()) }
     Ok(())
 }
 pub fn make(w: &mut World, r: &Rules, k: usize, t: f64) -> Result<Doing, String> {

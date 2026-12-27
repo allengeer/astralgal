@@ -178,15 +178,15 @@ fn every_action_of_every_kind_does_something() {
 }
 
 #[test]
-fn she_takes_looks_puts_down_and_carries_sixteen() {
+fn she_takes_looks_puts_down_and_carries_more() {
     let mut s = sim(5);
     let h = here(&s);
     let at = s.worlds[h].her.at().unwrap();
     for x in &mut s.worlds[h].things { x.1 = at; }
     let out = run(&mut s, json!((0..17).map(|_| json!({"do": "take"})).collect::<Vec<_>>()));
-    assert_eq!(out.iter().filter(|x| x["ok"] == true).count(), PLACES);
+    assert_eq!(out.iter().filter(|x| x["ok"] == true).count(), 17);
     // What no kind here gives turns up by itself, so there may be more than the 20 that were left.
-    assert!(s.worlds[h].things.len() >= 20);
+    assert!(s.worlds[h].things.len() >= 19);
     let name = out[0]["data"]["name"].clone();
     let out = run(&mut s, json!([{"do": "look", "item": name}, {"do": "put", "item": name}, {"do": "take", "item": name}]));
     assert!(out.iter().all(|x| x["ok"] == true), "{out:?}");
@@ -199,7 +199,6 @@ fn she_takes_looks_puts_down_and_carries_sixteen() {
     s.worlds[h].her.v[0] -= 10.0;
     assert_eq!(run(&mut s, json!([{"do": "take"}]))[0]["ok"], true);
 }
-const PLACES: usize = astralgal::things::PLACES;
 
 #[test]
 fn every_recipe_makes_its_object_in_any_order() {
@@ -384,4 +383,42 @@ fn she_is_kept_between_visits() {
     let w = &t.worlds[here(&t)];
     assert!((w.star, w.body, w.her.bag.len()) == (3, 2, 2) && t.worlds.iter().filter(|w| w.her.here).count() == 1);
     assert!(t.call(&json!({"op": "load", "her": {"version": 9}})).is_err());
+}
+
+#[test]
+fn she_carries_any_number_of_things() {
+    let mut s = sim(5);
+    for _ in 0..300 { give(&mut s, "Goal") }
+    for n in ["Blade", "Boat"] { give(&mut s, n) }
+    let w = here(&s);
+    let m = s.rules.matter.find(&json!("Wood")).unwrap();
+    astralgal::matter::add(&mut s.worlds[w], m, 70_000);
+    // She takes one more thing, and loses none.
+    let at = s.worlds[w].her.at().unwrap();
+    let t = s.rules.kinds.new_thing("Seed").unwrap();
+    let id = t.id;
+    s.worlds[w].things.push((t, at));
+    let r = run(&mut s, json!([{"do": "take", "item": id}]));
+    assert_eq!(r[0]["ok"], true, "{r:?}");
+    let q = s.call(&json!({"op": "look", "world": w})).unwrap();
+    let c = q["carries"].as_array().unwrap();
+    assert_eq!(c.len(), 4, "things that are alike stand together");
+    assert_eq!(c.iter().find(|x| x["name"] == "Goal").unwrap()["count"], 300);
+    assert_eq!(astralgal::matter::has(&s.worlds[w], m), 70_000);
+}
+#[test]
+fn octopus_hands_take_what_lies_about_but_not_what_was_put_down() {
+    let mut s = sim(5);
+    let w = here(&s);
+    let at = s.worlds[w].her.at().unwrap();
+    s.worlds[w].things.clear();
+    let mut lay = |n: &str, dx: f32, wild: bool| { let mut t = s.rules.kinds.new_thing(n).unwrap(); t.wild = wild; let mut a = at; a.p[0] += dx; let id = t.id; s.worlds[w].things.push((t, a)); id };
+    let (first, _, _, _) = (lay("Seed", 3.0, true), lay("Blade", -3.0, true), lay("Goal", 1.0, false), lay("Token", 6.0, true));
+    assert_eq!(run(&mut s, json!([{"do": "take", "item": first}]))[0]["ok"], false);
+    s.call(&json!({"op": "genes", "world": w, "effects": [{"rule": "take_all_within", "radius": 4}], "levels": {}, "names": [], "all": [], "books": []})).unwrap();
+    let r = run(&mut s, json!([{"do": "take", "item": first}]));
+    assert_eq!(r[0]["ok"], true, "{r:?}");
+    assert_eq!(s.worlds[w].her.bag.len(), 2, "{r:?}");
+    let still = |n: &str| s.worlds[w].things.iter().any(|x| x.0.title(&s.rules.kinds) == n);
+    assert!(still("Goal") && still("Token") && !still("Blade"));
 }

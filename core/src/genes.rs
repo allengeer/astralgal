@@ -11,7 +11,7 @@ const ATTRIBUTES: [&str; 6] = ["projection", "speed", "channels", "skill", "reti
 #[derive(Clone)]
 pub struct Bred {
     pub add: [f32; 6],       // to each attribute
-    pub places: usize,       // more things to carry
+    pub hands: f32,          // from how far she takes everything at once, or 0
     pub light: f32,          // energy a second in light, as herself
     pub pack: (f32, f32),    // how much likelier the next follows, for each follower, and at most
     pub rest: f32,           // parts of the usual
@@ -25,7 +25,7 @@ pub struct Bred {
     pub door: f32,           // how much farther she hears doors
 }
 impl Default for Bred {
-    fn default() -> Self { Bred { add: [0.0; 6], places: 0, light: 0.0, pack: (0.0, 0.0), rest: 1.0, send: 1.0, gather: 1.0, look: false, thrust: 1.0, wakes: None, portals: false, spared: false, door: 1.0 } }
+    fn default() -> Self { Bred { add: [0.0; 6], hands: 0.0, light: 0.0, pack: (0.0, 0.0), rest: 1.0, send: 1.0, gather: 1.0, look: false, thrust: 1.0, wakes: None, portals: false, spared: false, door: 1.0 } }
 }
 impl Bred {
     /// From the effects in progress.json. What only the page can do (memory, sight, music) is left to it.
@@ -35,7 +35,7 @@ impl Bred {
             let n = |k: &str, d: f64| e[k].as_f64().unwrap_or(d);
             if let Some(k) = ATTRIBUTES.iter().position(|a| e["attribute"] == *a) { b.add[k] += n("add", 0.0) as f32 }
             match e["rule"].as_str().unwrap_or("") {
-                "inventory_places" => b.places += n("add", 0.0) as usize,
+                "take_all_within" => b.hands = b.hands.max(n("radius", 0.0) as f32),
                 "light_income" => b.light += n("add_per_second", 0.0) as f32,
                 "follow_bonus_per_follower" => b.pack = (n("add", 0.0) as f32, n("up_to", 0.0) as f32),
                 "rest_cost_factor" => b.rest *= n("factor", 1.0) as f32,

@@ -2,7 +2,7 @@
 //! a source, and some turn up at random in certain places.
 use crate::daughter::*;
 use crate::genetics::Rng;
-use crate::matter::{carried, place_key};
+use crate::matter::place_key;
 use crate::things::{Thing, REACH};
 use crate::world::*;
 use serde_json::{json, Value};
@@ -238,7 +238,6 @@ pub fn gather(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doin
     if let Some(m) = r.matter.find(&want) { return crate::matter::grind(w, r, m, from, s, t) }
     let f = find(r, &want).ok_or(format!("nothing that can be gathered is called {want}"))?;
     let from = why_not(w, r, f, from, t)?;
-    if carried(w, r) >= w.her.places() { return Err("she has no free place".into()) }
     agrees(w, r, from)?;
     Ok(Some(Doing::Collect { f, from, at: t + r.origins.seconds * w.her.gathering() }))
 }

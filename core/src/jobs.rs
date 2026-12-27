@@ -260,7 +260,7 @@ pub fn stop(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
 pub struct Pile { pub m: u8, pub n: u16, pub at: At }
 pub fn pile(w: &mut World, m: u8, n: u16, at: At) {
     if n == 0 { return }
-    match w.piles.iter_mut().find(|p| p.m == m && dist(p.at, at) <= 1.0) { Some(p) => p.n += n, None => w.piles.push(Pile { m, n, at }) }
+    match w.piles.iter_mut().find(|p| p.m == m && dist(p.at, at) <= 1.0) { Some(p) => p.n = p.n.saturating_add(n), None => w.piles.push(Pile { m, n, at }) }
 }
 /// She puts portions of a material down, for an animal to use.
 pub fn put(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {
@@ -269,7 +269,7 @@ pub fn put(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {
     let name = &r.matter.all[m as usize].name;
     let Some(at) = w.her.at() else { return Some(Err("materials can be put down only on the map or in Space".into())) };
     if have == 0 { return Some(Err(format!("she carries no {name}"))) }
-    let n = (s["portions"].as_u64().unwrap_or(1) as u16).clamp(1, have);
+    let n = (s["portions"].as_u64().unwrap_or(1)).clamp(1, have.min(u16::MAX as u32) as u64) as u16;
     crate::matter::add(w, m, -(n as i32));
     pile(w, m, n, at);
     w.her.done(format!("She put down {}.", many(n, name)), Value::Null);
@@ -283,9 +283,8 @@ pub fn take(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {
     let Some(k) = w.piles.iter().position(|p| p.m == m && dist(p.at, at) <= REACH) else { return Some(Err(format!("no {name} lies within 1.5 cells of her. To get it from its source she uses gather"))) };
     let mut n = 0;
     let want = s["portions"].as_u64().unwrap_or(64) as u16;
-    while n < want && w.piles[k].n > 0 && crate::matter::room(w, r, m) { w.piles[k].n -= 1; crate::matter::add(w, m, 1); n += 1 }
+    while n < want && w.piles[k].n > 0 { w.piles[k].n -= 1; crate::matter::add(w, m, 1); n += 1 }
     w.piles.retain(|p| p.n > 0);
-    if n == 0 { return Some(Err("she has no free place".into())) }
     w.her.done(format!("She took {}.", many(n, name)), Value::Null);
     Some(Ok(()))
 }
@@ -605,12 +604,12 @@ fn deliver(w: &mut World, r: &Rules, i: usize, j: &mut Job, to: &Aim, t: f64) ->
     let other = whom(w, to, i).filter(|&k| w.all[k].job.is_some() && dist(w.all[k].at(), at) <= REACH);
     let room = |w: &World| other.filter(|&k| w.all[k].job.as_ref().is_some_and(|o| o.weight() < load_of(w, r, k)));
     for x in load {
-        if hand && crate::matter::carried(w, r) < w.her.places() { crate::things::task_done(w, &x); w.her.bag.push(x) }
+        if hand { crate::things::task_done(w, &x); w.her.bag.push(x) }
         else if let Some(k) = room(w) { w.all[k].job.as_mut().unwrap().load.push(x) }
         else { w.things.push((x, at)) }
     }
     for (m, n) in stuff { for _ in 0..n {
-        if hand && crate::matter::room(w, r, m) { crate::matter::add(w, m, 1) }
+        if hand { crate::matter::add(w, m, 1) }
         else if let Some(k) = room(w) { w.all[k].job.as_mut().unwrap().add(m, 1) }
         else { pile(w, m, 1, at) }
     } }
@@ -643,7 +642,7 @@ fn transfer(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Option<Item>,
     let Some(start) = where_is(w, from, j, i) else { return Then::Fail(format!("{} is not on this map", aimed(w, r, from))) };
     // When the two are beside each other, what lies there is there already, unless somebody has room to take it up.
     let beside = where_is(w, to, j, i).is_some_and(|q| line(q, start) <= 2.0 * REACH);
-    let takes = |w: &World| if *to == Aim::Daughter { crate::matter::carried(w, r) < w.her.places() } else { whom(w, to, i).is_some_and(|k| w.all[k].job.as_ref().is_some_and(|o| o.weight() < load_of(w, r, k))) };
+    let takes = |w: &World| *to == Aim::Daughter || { whom(w, to, i).is_some_and(|k| w.all[k].job.as_ref().is_some_and(|o| o.weight() < load_of(w, r, k))) };
     if beside && whom(w, from, i).is_none() && j.now.got == 0 && !takes(w) { return Then::Fail("it would take things to where they are".into()) }
     if let Some(g) = go(w, r, i, j, start, 1.0, t) { return Then::Go(g) }
     let at = w.all[i].at();

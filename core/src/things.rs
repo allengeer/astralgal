@@ -8,7 +8,7 @@ use crate::world::*;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-pub const PLACES: usize = 16; // what she can carry
+const TOLD: usize = 20; // so many kinds of things with a whole card
 pub const REACH: f32 = 1.5;
 
 pub struct Action {
@@ -303,8 +303,6 @@ impl Daughter {
     pub fn costs(&self, t: f64) -> [f32; 3] {
         [self.thrift(t), self.stat("rest_cost").0 * self.bred.rest, self.stat("walk_cost").0]
     }
-    /// How many different things she can carry.
-    pub fn places(&self) -> usize { PLACES + self.bred.places }
     /// Dots on her retina, in eights.
     pub fn dots(&self) -> u8 { (self.retina as f32 + self.bred.add[4]).min(64.0) as u8 }
     fn lend(&mut self, what: &str, factor: f32, add: f32, until: f64) {
@@ -368,12 +366,29 @@ fn near(w: &World) -> Vec<(u32, f32)> {
         (_, Some(at)) => w.things.iter().map(|(t, p)| (t.id, dist(*p, at))).collect(),
         _ => vec![],
     };
-    v.retain(|x| x.1 <= REACH);
+    let far = if matches!(w.her.realm, Realm::Liminal(_)) { REACH } else { w.her.bred.hands.max(REACH) };
+    v.retain(|x| x.1 <= far);
     v.sort_by(|a, b| a.1.total_cmp(&b.1));
     v
 }
 pub fn in_reach(w: &World) -> Vec<u32> {
     near(w).into_iter().map(|x| x.0).collect()
+}
+
+/// What her model is told of what she carries. She can carry any number, so things that are alike stand together,
+/// only the newest kinds have a whole card, and what is empty is left out.
+pub fn told(w: &World, r: &Rules) -> Value {
+    let mut kinds: Vec<Vec<&Thing>> = vec![];
+    for t in w.her.bag.iter().rev() {
+        let name = t.title(&r.kinds);
+        match kinds.iter_mut().find(|k| k[0].title(&r.kinds) == name) { Some(k) => k.push(t), None => kinds.push(vec![t]) }
+    }
+    json!(kinds.iter().enumerate().map(|(n, k)| {
+        let mut v = if n < TOLD { k[0].card(r) } else { json!({"id": k[0].id, "name": k[0].title(&r.kinds)}) };
+        if let Some(o) = v.as_object_mut() { o.retain(|_, x| !(x.is_null() || *x == "" || *x == false || *x == json!(0) || x.as_array().is_some_and(|a| a.is_empty()))) }
+        if k.len() > 1 { v["count"] = json!(k.len()); v["ids"] = json!(k.iter().take(8).map(|x| x.id).collect::<Vec<_>>()) }
+        v
+    }).collect::<Vec<_>>())
 }
 
 /// Which carried thing a step means: by id, by name, or by its place in the list from 1.
@@ -389,21 +404,24 @@ pub fn take(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
         let t = w.things.iter().map(|x| &x.0).chain(w.her.stash.iter().map(|x| &x.2)).find(|t| t.id == id).unwrap();
         s["item"].is_null() || s["item"].as_u64() == Some(id as u64) || s["item"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(t.title(&r.kinds)))
     };
-    let Some(id) = near.iter().map(|x| x.0).find(|&id| named(w, id)) else { return crate::jobs::take(w, r, s).unwrap_or(Err("nothing like that lies within 1.5 cells of her".into())) };
-    let fits = |t: &Thing| t.book > 0 && w.her.bag.iter().any(|x| crate::books::same_place(x, t));
-    if crate::matter::carried(w, r) >= w.her.places() && !w.things.iter().map(|x| &x.0).chain(w.her.stash.iter().map(|x| &x.2)).any(|t| t.id == id && fits(t)) {
-        return Err(format!("she already carries {} things", w.her.places()));
+    let Some(id) = near.iter().map(|x| x.0).find(|&id| named(w, id)) else { return crate::jobs::take(w, r, s).unwrap_or(Err(format!("nothing like that lies within {} cells of her", w.her.bred.hands.max(REACH)))) };
+    // With Octopus Hands whatever else lies about in her reach comes along, but not what somebody put down.
+    let mut ids = vec![id];
+    if w.her.bred.hands > 0.0 { ids.extend(w.things.iter().filter(|x| x.0.wild && x.0.id != id && near.iter().any(|n| n.0 == x.0.id)).map(|x| x.0.id)) }
+    let (mut names, mut more, mut card) = (vec![], String::new(), Value::Null);
+    for id in ids {
+        let mut t = match w.things.iter().position(|x| x.0.id == id) {
+            Some(k) => w.things.remove(k).0,
+            None => { let k = w.her.stash.iter().position(|x| x.2.id == id).unwrap(); w.her.stash.remove(k).2 }
+        };
+        names.push(format!("the {}", t.title(&r.kinds)));
+        more += &task_done(w, &t);
+        crate::origin::taken(w, r, &mut t);
+        if card.is_null() { card = t.card(r) }
+        w.her.bag.push(t);
     }
-    let mut t = match w.things.iter().position(|x| x.0.id == id) {
-        Some(k) => w.things.remove(k).0,
-        None => { let k = w.her.stash.iter().position(|x| x.2.id == id).unwrap(); w.her.stash.remove(k).2 }
-    };
-    let mut text = format!("She took the {}.", t.title(&r.kinds));
-    text += &task_done(w, &t);
-    crate::origin::taken(w, r, &mut t);
-    let card = t.card(r);
-    w.her.bag.push(t);
-    w.her.done(text, card);
+    let last = names.pop().unwrap();
+    w.her.done(format!("She took {}{last}.{more}", if names.is_empty() { String::new() } else { names.join(", ") + " and " }), card);
     Ok(())
 }
 /// If this was what she was sent to find, she is rewarded.
@@ -490,7 +508,7 @@ pub fn build(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
     let more = made.and_then(|m| r.kinds.new_thing(&r.kinds.made[m as usize].name));
     w.her.bag.push(t);
     for _ in 1..w.her.law.copies {
-        if let Some(x) = more.clone().filter(|_| crate::matter::carried(w, r) < w.her.places()) {
+        if let Some(x) = more.clone() {
             w.her.bag.push(Thing { id: r.kinds.new_id(), ..x });
             text += " The Replicator gave her a second one.";
         }
@@ -580,11 +598,7 @@ pub fn employ(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doin
             w.her.bag.remove(k);
         }
     }
-    for x in out {
-        if crate::matter::carried(w, r) < w.her.places() { w.her.bag.push(x); continue }
-        text += &format!(" She had no place for the {}, so it lies beside her.", x.title(&r.kinds));
-        match (w.her.realm, w.her.at()) { (Realm::Liminal(l), _) => w.her.stash.push((l, w.her.v.clone(), x)), (_, at) => w.things.push((x, at.unwrap())) }
-    }
+    w.her.bag.extend(out);
     let data = if data.len() == 1 { data.remove(0) } else if data.is_empty() { Value::Null } else { json!(data) };
     w.say("daughter", text.clone(), 0);
     match doing {
@@ -849,7 +863,6 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
             let great = w.her.bag[k].kind(&r.kinds).filter(|x| x.level > 2);
             if let Some(x) = great.filter(|x| !x.lasts) { return Err(format!("the {} is legendary: {}", x.name, if e["do"] == "copy_entity" { "there can be only one" } else { "it never wears out" })) }
             if e["do"] == "copy_entity" {
-                if w.her.bag[k].book == 0 && crate::matter::carried(w, r) >= w.her.places() { return Err("she has no free place for a copy".into()) }
                 let mut c = w.her.bag[k].clone();
                 c.id = r.kinds.new_id();
                 if great.is_some() { (c.left, c.copy) = (num("copy_uses", 1.0) as u16, true) }
@@ -878,7 +891,6 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
         "bring_entity" => {
             let mut got = vec![];
             for n in 0..e["count"].as_u64().unwrap_or(1).max(1) as usize {
-            if crate::matter::carried(w, r) >= w.her.places() { if n > 0 { break } return Err("she has no free place".into()) }
             // With two to bring, "want" may name two.
             let want = s["want"].as_str().or(s["want"][n].as_str()).filter(|_| n == 0 || s["want"].is_array()).unwrap_or("");
             let k = w.things.iter().position(|(x, _)| x.parts.len() == 1 && (want.is_empty() || x.title(&r.kinds).eq_ignore_ascii_case(want))).ok_or(format!("no {want} lies on this map"));

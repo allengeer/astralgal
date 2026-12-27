@@ -19,7 +19,7 @@ fn her(s: &mut Sim) -> Value { op(s, json!({"op": "state"})).unwrap()["her"].clo
 fn genes(s: &mut Sim, names: &[&str], levels: Value) { op(s, json!({"op": "genes", "effects": [], "names": names, "all": names, "levels": levels})).unwrap(); }
 fn carries(s: &mut Sim, list: &[(&str, u16)]) {
     let w = here(s);
-    let stuff = list.iter().map(|x| (s.rules.matter.all.iter().position(|m| m.name == x.0).unwrap() as u8, x.1)).collect();
+    let stuff = list.iter().map(|x| (s.rules.matter.all.iter().position(|m| m.name == x.0).unwrap() as u8, x.1 as u32)).collect();
     s.worlds[w].her.stuff = stuff;
     s.worlds[w].her.fuel.energy = 100.0;
 }

@@ -117,7 +117,6 @@ pub struct Matter {
     pub per_cell: u8,
     pub rests: f64,
     pub own_energy: f32,
-    pub stack: u16,
 }
 impl Matter {
     pub fn load(v: &Value) -> Result<Matter, String> {
@@ -129,7 +128,7 @@ impl Matter {
             needs: m["needs"].as_object().into_iter().flatten().map(|(k, n)| find(k).map(|i| (i, n.as_u64().unwrap_or(1) as u16)).ok_or(format!("no material {k}"))).collect::<Result<_, String>>()?,
             energy: m["energy"].as_f64().unwrap_or(0.0) as f32, seconds: m["seconds"].as_f64().unwrap_or(0.0), blows: m["durability"].as_u64().unwrap_or(1) as u16, hand: crate::high::held(m)?,
         })).collect::<Result<_, String>>()?;
-        Ok(Matter { all, grind_seconds: g["seconds"].as_f64().ok_or("no grinding time")?, grind_energy: g["energy"].as_f64().ok_or("no grinding energy")? as f32, per_cell: 4, rests: 300.0, own_energy: 50.0, stack: 64 })
+        Ok(Matter { all, grind_seconds: g["seconds"].as_f64().ok_or("no grinding time")?, grind_energy: g["energy"].as_f64().ok_or("no grinding energy")? as f32, per_cell: 4, rests: 300.0, own_energy: 50.0 })
     }
     pub fn find(&self, v: &Value) -> Option<u8> {
         self.all.iter().position(|m| v.as_str().is_some_and(|n| n.eq_ignore_ascii_case(&m.name))).map(|i| i as u8)
@@ -172,18 +171,11 @@ pub fn cube(p: P) -> impl Iterator<Item = usize> {
     (-1..=1).flat_map(move |a| (-1..=1).flat_map(move |b| (-1..=1).map(move |d| [p[0] + a as f32, p[1] + b as f32, p[2] + d as f32]))).filter(|&q| inside(q)).map(cell)
 }
 
-pub fn room(w: &World, r: &Rules, m: u8) -> bool {
-    w.her.stuff.iter().any(|x| x.0 == m && x.1 % r.matter.stack != 0) || carried(w, r) < w.her.places()
-}
-/// Her places in use: one for each thing, and one for each 64 portions of a material.
-pub fn carried(w: &World, r: &Rules) -> usize {
-    crate::books::places(&w.her.bag) + w.her.stuff.iter().map(|x| x.1.div_ceil(r.matter.stack) as usize).sum::<usize>()
-}
 pub fn add(w: &mut World, m: u8, n: i32) {
-    match w.her.stuff.iter_mut().find(|x| x.0 == m) { Some(x) => x.1 = (x.1 as i32 + n) as u16, None => w.her.stuff.push((m, n as u16)) }
+    match w.her.stuff.iter_mut().find(|x| x.0 == m) { Some(x) => x.1 = x.1.saturating_add_signed(n), None => w.her.stuff.push((m, n as u32)) }
     w.her.stuff.retain(|x| x.1 > 0);
 }
-pub fn has(w: &World, m: u8) -> u16 {
+pub fn has(w: &World, m: u8) -> u32 {
     w.her.stuff.iter().find(|x| x.0 == m).map_or(0, |x| x.1)
 }
 
@@ -193,7 +185,6 @@ pub fn grind(w: &mut World, r: &Rules, m: u8, from: Option<u32>, s: &Value, t: f
         return Err(format!("{} is not gathered; it is refined", k.name));
     }
     let found = source(w, r, m, from).ok_or(format!("no {} within 1.5 cells of her has any left. Its source is {}", k.name, k.source))?;
-    if !room(w, r, m) { return Err("she has no free place".into()) }
     let from = if let Source::Creature(id) = found { Some(id) } else { None };
     crate::origin::agrees(w, r, from)?;
     Ok(Some(Doing::Grind { m, want: s["portions"].as_u64().unwrap_or(1).clamp(1, 64) as u16, got: 0, from, at: t + r.matter.grind_seconds * w.her.gathering() }))
@@ -212,7 +203,6 @@ pub fn grinding(w: &mut World, r: &Rules, m: u8, want: u16, got: &mut u16, from:
     let why = match source(w, r, m, from) {
         _ if struck => Some("She was struck, so she stopped."),
         None => Some("There is no more here for now."),
-        Some(_) if !room(w, r, m) => Some("She has no free place for more."),
         Some(k) => if spend(w, r, r.matter.grind_energy, "gathering").is_err() { Some("She has too little energy to go on.") } else {
             let mut again = false;
             match k {
@@ -252,7 +242,7 @@ pub fn missing(w: &World, r: &Rules, m: u8) -> Option<String> {
     if k.needs.is_empty() { return Some(format!("{} is gathered, not refined. Its source is {}", k.name, k.source)) }
     if w.her.mother.is_none() { return Some("she does not have the Astral Spirit Mother gene yet; it wakes when she first hears her father's voice".into()) }
     if !w.her.bonded || !w.her.linked { return Some("she and her companion are not linked".into()) }
-    let short: Vec<String> = k.needs.iter().filter(|x| has(w, x.0) < x.1).map(|x| format!("{} {}", x.1 - has(w, x.0), r.matter.all[x.0 as usize].name)).collect();
+    let short: Vec<String> = k.needs.iter().filter(|x| has(w, x.0) < x.1 as u32).map(|x| format!("{} {}", x.1 as u32 - has(w, x.0), r.matter.all[x.0 as usize].name)).collect();
     if !short.is_empty() { return Some(format!("she still needs {}", short.join(" and "))) }
     if w.her.fuel.energy < r.matter.own_energy { return Some(format!("her own energy is {:.0}, and refining needs it at {:.0} or more", w.her.fuel.energy, r.matter.own_energy)) }
     None

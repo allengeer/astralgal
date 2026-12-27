@@ -65,7 +65,7 @@ fn only_real_proofs_count() {
     assert!(no(&mut s, json!({"kind": "is", "what": "Dragon"})));
     assert!(no(&mut s, json!({"kind": "at", "star": 12})));
     assert!(no(&mut s, json!({"kind": "energy", "n": 9000})));
-    assert!(no(&mut s, json!({"kind": "has", "what": "Blade", "n": 17})));
+    assert!(!no(&mut s, json!({"kind": "has", "what": "Blade", "n": 17})));
     assert!(!no(&mut s, json!({"kind": "has", "what": "Wood", "n": 200})));
     assert!(!no(&mut s, json!({"kind": "is", "what": "Wolf"})));
     let id = s.worlds[0].all[0].id;

@@ -618,7 +618,7 @@
     ],
     "not_for": "things that already lie on the map; she takes those with Take",
     "reach_cells": 1.5,
-    "free_place": "needs one, or a stack of the same material with room",
+    "free_place": "not needed: her inventory has no limit",
     "choose": "if a source gives more than one item she names the one she wants",
     "fundamental": {
      "seconds": 10,
@@ -734,7 +734,28 @@
     },
     "map_cell_by_keyboard": "Shift with the arrows"
    },
-   "as_built": "live since 2026-12-26, 20:05 UTC"
+   "as_built": "live since 2026-12-26, 20:05 UTC",
+   "Look up": {
+    "asked_for": "let her reference the documentation of the app to figure out recipes and genes",
+    "step": {
+     "do": "look up",
+     "about": "a name or a few words"
+    },
+    "hers": "always, as herself, in any body and in every place, for her own plans, her companion's requests and goals",
+    "searches": "the game's own catalog",
+    "finds": {
+     "thing": "what it does, and how to get or make it, down to the parts that cannot be made; for a material also what refining needs",
+     "gene": "what it does, how to get it, and how far she is",
+     "species": "where it lives, what it eats, its commands and what it gives when she gathers from it",
+     "food": "where it is found and what it does to the eater",
+     "place": "what kind of place it is and how to get there"
+    },
+    "seconds": 0,
+    "energy": 0,
+    "does_not_tell": "where anything lies on this map, or what she has forgotten: it is a book of rules, not a map, so she still has to search with her senses or Look for",
+    "unknown": "if nothing fits, it gives the nearest names",
+    "limits": "none on how often within a plan's steps; it uses no Claude usage of its own"
+   }
   },
   "speaking_of_places": {
    "asked_for": "her voice gives no coordinate values, only the general location from the start, such as SSW",
@@ -1028,7 +1049,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 33,
+ "version": 34,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -1468,9 +1489,9 @@
  },
  "entities": {
   "file": "/mnt/project-files/game/entities/entities.json",
-  "version": 10,
+  "version": 12,
   "fundamentals": 64,
-  "inventory_places": 16,
+  "inventory_places": null,
   "objects_by_level": {
    "1": 64,
    "2": 128,
@@ -1485,7 +1506,8 @@
    "file": "/mnt/project-files/game/books/books.json",
    "count": 100
   },
-  "instruments": 10
+  "instruments": 10,
+  "inventory_limit": "none: she can carry any number of things (AG, 2026-12-27); animals at work keep their load limits"
  },
  "names": {
   "what": [

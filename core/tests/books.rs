@@ -46,13 +46,11 @@ fn every_place_has_a_cell_and_books_are_laid_once() {
     assert_eq!(s.worlds[w].her.stash.len(), 1);
 }
 #[test]
-fn a_series_shares_a_place_and_books_never_join() {
+fn books_never_join() {
     let mut s = sim();
     let w = here(&s);
     s.call(&json!({"op": "lay", "world": w, "books": [book(1, "Shore", 0.1, Some("S")), book(2, "Shore", 0.2, Some("S")), book(3, "Shore", 0.3, None)]})).unwrap();
-    let was = state(&mut s)["her"]["places_used"].as_u64().unwrap();
     for n in ["Book 1", "Book 2", "Book 3"] { give(&mut s, n) }
-    assert_eq!(state(&mut s)["her"]["places_used"].as_u64().unwrap(), was + 2);
     let r = plan(&mut s, json!([{"do": "build", "parts": ["Book 1", "Book 3"]}]), 1);
     assert_eq!(r[0]["ok"], false, "{r:?}");
     assert_eq!(s.worlds[here(&s)].her.bag.iter().filter(|x| x.book > 0).count(), 3);

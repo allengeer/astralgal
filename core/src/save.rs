@@ -60,7 +60,7 @@ impl Sim {
         let h = &mut w.her;
         h.began = true;
         h.bag = v["bag"].as_array().into_iter().flatten().filter_map(|t| read(r, t)).collect();
-        h.stuff = v["stuff"].as_array().into_iter().flatten().filter_map(|x| Some((x[0].as_u64().filter(|m| (*m as usize) < r.matter.all.len())? as u8, x[1].as_u64()? as u16))).collect();
+        h.stuff = v["stuff"].as_array().into_iter().flatten().filter_map(|x| Some((x[0].as_u64().filter(|m| (*m as usize) < r.matter.all.len())? as u8, x[1].as_u64()? as u32))).collect();
         h.log = crate::log::read(&v["log"]);
         h.legends = v["legends"].as_array().into_iter().flatten().filter_map(|x| Some((x[0].as_u64()? as u32, x[1].as_u64()? as u8))).collect();
         h.hand = v["hand"]["thing"].as_u64().and_then(|k| h.bag.get(k as usize)).map(|x| crate::high::Hand::Thing(x.id)).or(v["hand"]["stuff"].as_u64().map(|m| crate::high::Hand::Stuff(m as u8)));

@@ -22,7 +22,7 @@ fn run(s: &mut Sim, steps: Value) -> Vec<Value> {
 fn m(s: &Sim, n: &str) -> u8 {
     s.rules.matter.all.iter().position(|x| x.name == n).unwrap() as u8
 }
-fn has(s: &Sim, n: &str) -> u16 {
+fn has(s: &Sim, n: &str) -> u32 {
     astralgal::matter::has(&s.worlds[0], m(s, n))
 }
 
@@ -119,7 +119,6 @@ fn a_block_is_solid_until_it_breaks() {
     let mut s = sim(1);
     let sand = m(&s, "Clay");
     s.worlds[0].her.stuff = vec![(sand, 65)];
-    assert_eq!(astralgal::matter::carried(&s.worlds[0], &s.rules), 2, "64 portions share a place");
     let p = s.worlds[0].her.p;
     let c = [[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]].map(|d| [p[0] + d[0], p[1] + d[1], p[2]]).into_iter().find(|&q| s.worlds[0].grid[cell(q)] < ROCK && !s.worlds[0].things.iter().any(|t| !t.1.space && cell(t.1.p) == cell(q))).unwrap();
     let was = s.worlds[0].grid[cell(c)];

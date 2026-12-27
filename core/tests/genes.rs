@@ -32,7 +32,7 @@ fn genes_change_her_numbers() {
         let d = after["attributes"][k].as_f64().unwrap() - before["attributes"][k].as_f64().unwrap();
         assert!((d - add).abs() < 0.01, "{k} changed by {d}");
     }
-    assert_eq!(after["places"].as_u64().unwrap(), 20);
+    assert!(after["places"].is_null());
     // Given again they do not add up, and without them she is as she was.
     give(&mut s, w, &[]);
     assert_eq!(s.call(&json!({"op": "state", "world": w})).unwrap()["her"]["attributes"], before["attributes"]);

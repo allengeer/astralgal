@@ -121,7 +121,7 @@ fn a_load_goes_from_one_worker_to_another_and_to_daughter() {
     let x = tell(&mut s, a, json!([{"job": "transfer", "item": "Shell", "count": 2, "from": b, "to": "daughter"}]));
     assert_eq!(x["ok"], true, "{x}");
     let (done, said) = wait(&mut s, a, 900);
-    let hers = s.worlds[0].her.stuff.iter().filter(|x| x.0 == shell).map(|x| x.1).sum::<u16>();
+    let hers = s.worlds[0].her.stuff.iter().filter(|x| x.0 == shell).map(|x| x.1).sum::<u32>() as u16;
     assert!(done && hers + piled(&s, "Shell") >= 2, "{hers} {said:?}");
 }
 #[test]

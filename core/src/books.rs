@@ -5,7 +5,6 @@ use crate::genetics::Rng;
 use crate::things::Thing;
 use crate::world::*;
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
 
 pub const HERS: u8 = 100; // the one she can write in
 const PAGE: f64 = 20.0; // seconds for a page
@@ -19,13 +18,6 @@ pub struct Shelf {
     pub done: bool,
 }
 
-fn series(t: &Thing) -> Option<&str> { t.attributes["series"].as_str() }
-/// The volumes of one series share one of her places.
-pub fn same_place(a: &Thing, b: &Thing) -> bool { a.book > 0 && b.book > 0 && series(a).is_some() && series(a) == series(b) }
-pub fn places(bag: &[Thing]) -> usize {
-    let mut sets = BTreeSet::new();
-    bag.iter().filter(|t| t.book == 0 || series(t).is_none_or(|s| sets.insert(s))).count()
-}
 fn volume(r: &Rules, b: &Value) -> Option<Thing> {
     let n = b["n"].as_u64().filter(|n| (1..=100).contains(n))? as u8;
     Some(Thing { parts: vec![], name: b["name"].as_str()?.into(), what: b["what"].as_str().unwrap_or("").into(), attributes: b["attributes"].clone(), book: n, ..r.kinds.fresh(0) })
