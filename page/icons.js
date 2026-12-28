@@ -33,13 +33,14 @@ const GLYPH = (() => {
     run: '<path d="M8 6l6 6-6 6M14 6l6 6-6 6M4 9v6"/>',
     door: '<path d="M6 21V3.500h12V21M3.500 21h17M14.500 12v1.500"/>',
     search: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>',
+    crown: '<path d="M4 18.500h16M4.500 15.500 3 7l5 3.500L12 5l4 5.500L21 7l-1.500 8.500z"/>',
     haze: '<path d="M4 8h11M8 12h12M5 16h9M17 16h2"/>',
     eye: '<path d="M2.500 12c5-7.500 14-7.500 19 0-5 7.500-14 7.500-19 0z"/><circle cx="12" cy="12" r="2.800"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>', block: '<path d="M12 3.500 19.500 8v8L12 20.500 4.500 16V8zM4.500 8l7.500 4.500L19.500 8M12 12.500v8"/>',
     ask: '<path d="M4 5.500h16v11h-9L6.500 20v-3.500H4z"/>', swap: '<path d="M7 4 3.500 7.500 7 11M3.500 7.500H17M17 13l3.500 3.500L17 20M20.500 16.500H7"/>',
     light: '<path d="M9 17c0-2.500-3-3.500-3-7.500a6 6 0 0 1 12 0c0 4-3 5-3 7.500zM10 20.500h4"/>', bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10.500 21h3"/>', gauge: '<path d="M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5"/>', dots: '<path d="M6 12h.1M12 12h.1M18 12h.1" stroke-width="3.600"/>',
   };
-  const NAMED = { Map: 'map', 'Sea, land, air': 'map', 'Sea, land and air': 'map', Daughter: 'girl', Menu: 'menu', Genome: 'helix', Signals: 'signal', Inventory: 'bag', Goals: 'flag', Band: 'note', Programs: 'paw', Minds: 'mind', Agents: 'antenna', Life: 'leaf', Catalog: 'book', 'Companion genomes': 'paw', 'Link a place': 'pin', Settings: 'sliders', 'About this design': 'info', Space: 'planet', Liminal: 'spiral', More: 'dots', Less: 'close' };
+  const NAMED = { Map: 'map', 'Sea, land, air': 'map', 'Sea, land and air': 'map', Daughter: 'girl', Menu: 'menu', Genome: 'helix', Signals: 'signal', Inventory: 'bag', Goals: 'flag', Band: 'note', Programs: 'paw', 'Great works': 'crown', Minds: 'mind', Agents: 'antenna', Life: 'leaf', Catalog: 'book', 'Companion genomes': 'paw', 'Link a place': 'pin', Settings: 'sliders', 'About this design': 'info', Space: 'planet', Liminal: 'spiral', More: 'dots', Less: 'close' };
   const MOVES = [[/^(Fly|Glide|Sail|Soar|Hover|Flutter|Drift|Float)/, 'wing'], [/^(Swim|Dive|Jet|Pulse)/, 'wave'], [/^(Rise|Climb)/, 'up'], [/^(Sink|Burrow|Dig)/, 'down']];
   // the first rule that fits the words of an action names its picture and, for the tool bar, a shorter name
   const DEEDS = [[/^Details/, 'info'], [/^Jump$/, 'jump'], [/^Use /, 'hand'], [/^Place /, 'block'], [/^Take /, 'bag'], [/^(Start|Play|End the music)/, 'note'], [/^Listen/, 'ear'], [/^Eat$/, 'eat'], [/^Go up into Space/, 'planet', 'Space'], [/^Cross to body (\d+)/, 'planet', 'Body $1'], [/^Go to the portal on the mountain/, 'portal', 'Mountain portal'], [/^Go to the portal in the ground/, 'portal', 'Ground portal'], [/^Go down to the portal/, 'portal', 'Down to portal'], [/^Step into the portal/, 'portal', 'Step in'], [/^Send her through/, 'portal'],

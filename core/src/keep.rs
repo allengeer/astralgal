@@ -46,6 +46,10 @@ struct Map {
     book: Option<crate::ecology::Book>,
     #[serde(default)]
     seen: f64,
+    #[serde(default, skip_serializing_if = "plain")]
+    real: f64,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    days: std::collections::BTreeMap<i64, crate::jobs::lines::Day>,
     seed: u64,
     ticks: u64,
     came: Option<P>,
@@ -76,7 +80,7 @@ pub fn map(w: &World) -> String {
     let mut genes: Vec<Genome> = vec![];
     let all = w.all.iter().map(|c| (genes.iter().rposition(|g| *g == c.g).unwrap_or_else(|| { genes.push(c.g); genes.len() - 1 }) as u32, c.clone())).collect();
     serde_json::to_string(&Map {
-        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 4, seeds: w.seeds.clone(), book: w.book.clone(), seen: w.seen, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
+        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 4, seeds: w.seeds.clone(), book: w.book.clone(), seen: w.seen, real: w.real, days: w.days.clone(), styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
         patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.iter().map(|x| (*x.0, *x.1)).collect(), ground: w.ground.iter().map(|x| (*x.0, *x.1)).collect(),
         blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), fading: w.fading.iter().map(|x| (*x.0, *x.1)).collect(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
         food: w.larder.stock(w.time() as f32),
@@ -104,7 +108,7 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     if before { crate::origin::since_ships(&mut w, r) }
     w.piles = m.piles.into_iter().filter(|p| (p.m as usize) < r.matter.all.len()).collect();
     w.fading = m.fading.into_iter().collect();
-    w.seen = m.seen;
+    (w.seen, w.real, w.days) = (m.seen, m.real, m.days);
     w.seeds = m.seeds.into_iter().filter(|s| (s.sp as usize) < r.species.len() && inside_or_space(r, s.sp, s.p)).collect();
     w.book = m.book.filter(|b| b.fits(r));
     (w.made, w.joined, w.deaths, w.lost, w.lost_by) = (m.made, m.joined, m.deaths, m.lost, m.lost_by);

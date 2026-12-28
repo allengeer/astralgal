@@ -504,6 +504,8 @@ pub struct World {
     pub seeds: Vec<crate::living::Seed>,
     pub sown: [u64; 6], // seeds that lay their time, and of these: in the wrong place, climate, far from a source, no room; and those that came up
     pub book: Option<crate::ecology::Book>,
+    pub real: f64, // the real time, in seconds, up to which its lines have been counted, or 0
+    pub days: std::collections::BTreeMap<i64, crate::jobs::lines::Day>, // what the lines did on each real day
     pub seen: f64, // how long she had lived when she was last here, or 0
     pub deaths: u64,
     pub count: Vec<usize>, // living, by species
@@ -519,7 +521,7 @@ impl World {
         let larder = Larder::new(r, &grid, airless);
         let mut w = World {
             cast: vec![], airless, firm, pull: crate::weight::Pull::new(r, star, body), open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], fading: BTreeMap::new(), refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
-            sources: vec![], lava: vec![], seeds: vec![], sown: [0; 6], book: None, seen: 0.0,
+            sources: vec![], lava: vec![], seeds: vec![], sown: [0; 6], book: None, seen: 0.0, real: 0.0, days: Default::default(),
             events: VecDeque::new(), event_no: 0, made: 0, joined: 0, lost: [0; 5], lost_by: vec![[0; 5]; r.species.len()], deaths: 0, count: vec![0; r.species.len()],
         };
         // Each species of this planet starts as one small group, so that partners can meet.
@@ -985,9 +987,12 @@ impl World {
             return true;
         }
         c.iron -= 1;
+        let at_work = cause == 3 && c.job.as_ref().is_some_and(|j| j.line());
         let (space, p) = (c.space, c.p);
         if let Some(s) = &mut c.psyche { s.hurt(matches!(cause, 0 | 1 | 4), space, p, t) }
         self.her.struck |= c.hers;
+        if at_work { self.today().hunger += 1 }
+        let c = &mut self.all[i];
         if c.hers { self.her.struck_at = Some(self.ticks as f64 / TICKS as f64) }
         let (id, left, hers, sp) = (c.id, c.iron, c.hers, c.sp as usize);
         let name = &r.species[sp].name;

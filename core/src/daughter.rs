@@ -116,6 +116,8 @@ pub struct Daughter {
     pub every_book: Vec<String>,
     #[serde(default)]
     pub room: u8, // for how many books she can take to heart; the page keeps it
+    #[serde(skip)]
+    pub lines: usize, // how many go on elsewhere
     pub shelf: BTreeMap<u8, crate::books::Shelf>, // how far she is in each book she has opened
     pub tricks: Vec<Value>,  // the actions of her own she knows, checked by the page
     pub tricked: f64,        // when she last did one
@@ -188,7 +190,7 @@ impl Daughter {
             here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], turned: 0.0, orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
-            fall: 0.0, room: 2, spent: 0.0, dry: None, for_air: false, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
+            fall: 0.0, room: 2, lines: 0, spent: 0.0, dry: None, for_air: false, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
         }
     }
     /// Move every time she keeps along, for a clock that is `d` seconds ahead.

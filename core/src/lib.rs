@@ -51,6 +51,7 @@ pub struct Sim {
     pub lands: BTreeMap<(u32, u8, u8, u8), planet::Land>, // the sections she has found, besides each planet's first
     pub last: BTreeMap<(u32, u8, u8), u8>, // the section of each planet she was in last
     pub shelf: BTreeMap<(u32, u8, u8, u8), String>, // maps kept from an earlier visit that nobody has opened yet
+    counted: BTreeMap<(u32, u8, u8, u8), f64>, // up to when the lines of those have been counted
     view: Vec<f32>,
     field: Vec<f32>,
     pub eyes: eyes::Eyes,
@@ -61,7 +62,7 @@ pub const STRIDE: usize = 14;
 
 impl Sim {
     pub fn new(species: &Value, world: &Value, guesses: &Value, entities: &Value) -> Result<Sim, String> {
-        Ok(Sim { rules: Rules::load(species, world, guesses, entities)?, worlds: vec![], lands: BTreeMap::new(), last: BTreeMap::new(), shelf: BTreeMap::new(), view: vec![], field: vec![0.0; N * N], eyes: Default::default() })
+        Ok(Sim { rules: Rules::load(species, world, guesses, entities)?, worlds: vec![], lands: BTreeMap::new(), last: BTreeMap::new(), shelf: BTreeMap::new(), counted: BTreeMap::new(), view: vec![], field: vec![0.0; N * N], eyes: Default::default() })
     }
     /// Move one place's clock on. Each place keeps its own time.
     pub fn step(&mut self, w: usize, ticks: u32) {
@@ -196,6 +197,47 @@ impl Sim {
             self.worlds.len() - 1
         })
     }
+    /// Counts what the lines have done up to this real time, where nobody was looking. Of the maps that are only kept as text
+    /// it does one in each call, and gives it back as text to keep; "more" says that others wait.
+    fn lines(&mut self, now: f64, live: bool, mut site: Option<jobs::lines::Site>, since: i64) -> Value {
+        use jobs::lines::*;
+        let here = self.worlds.iter().position(|w| w.her.here).unwrap_or(0);
+        let names = self.worlds[here].her.names.clone();
+        let (mut report, mut kept, mut days) = (vec![], Value::Null, vec![]);
+        let ledger = |w: &World| json!({"number": w.number, "star": w.star, "body": w.body, "section": w.section, "days": w.days.range(since..).filter(|x| x.1.over).collect::<BTreeMap<_, _>>()});
+        let works = |w: &World, s: &Option<Site>| count(w) > 0 || s.as_ref().is_some_and(|s| s.place == w.at_place());
+        let told = |w: &World, n: (i64, i64), lines: Vec<Value>| json!({"number": w.number, "star": w.star, "body": w.body, "section": w.section, "days": (n.1 - n.0) as f64 / 12.0, "lines": lines});
+        for (i, w) in self.worlds.iter_mut().enumerate() {
+            let n = due(w, &self.rules, now, live && i == here, &mut site);
+            if n.0 == n.1 || !works(w, &site) { if w.days.range(since..).any(|x| x.1.over) { days.push(ledger(w)) } continue }
+            if i != here { w.her.names = names.clone() }
+            let x = count_up(w, &self.rules, n, &mut site);
+            if i != here { w.her.names.clear() }
+            report.push(told(w, n, x));
+            days.push(ledger(w));
+        }
+        let mut wait: Vec<_> = self.shelf.iter().filter(|x| (count_in(x.1) > 0 || site.as_ref().is_some_and(|s| s.place == *x.0)) && self.counted.get(x.0).is_none_or(|t| (now / ROUND).floor() > (t / ROUND).floor())).map(|x| *x.0).collect();
+        if let Some(at) = wait.pop() {
+            self.counted.insert(at, now);
+            if let Some(mut w) = keep::open(&self.shelf[&at], &self.rules) {
+                let had = w.real;
+                let n = due(&mut w, &self.rules, now, false, &mut site);
+                self.counted.insert(at, w.real);
+                w.her.names = names.clone();
+                if n.0 < n.1 { let x = count_up(&mut w, &self.rules, n, &mut site); report.push(told(&w, n, x)) }
+                days.push(ledger(&w));
+                if n.0 < n.1 || had != w.real {
+                    let text = keep::map(&w);
+                    kept = json!({"number": w.number, "star": w.star, "body": w.body, "section": w.section, "text": text});
+                    self.shelf.insert(at, text);
+                }
+            }
+        }
+        let total = self.worlds.iter().map(count).sum::<usize>() + self.shelf.values().map(|t| count_in(t)).sum::<usize>();
+        let own = count(&self.worlds[here]);
+        self.worlds[here].her.lines = total - own;
+        json!({"days": days, "begun": site.is_some_and(|s| s.begun), "report": report, "kept": kept, "more": !wait.is_empty(), "lines": total, "most": FIRST + self.worlds[here].her.room as usize})
+    }
     fn view(&mut self, w: usize) -> usize {
         let (r, w) = (&self.rules, &self.worlds[w]);
         self.view.clear();
@@ -275,6 +317,7 @@ impl Sim {
         if op == "load" {
             return self.load(&q["her"]);
         }
+        if op == "lines" { return Ok(self.lines(q["now"].as_f64().unwrap_or(0.0), q["live"] == true, serde_json::from_value(q["site"].clone()).ok(), q["since"].as_i64().unwrap_or(i64::MAX))) }
         if op == "worlds" {
             return Ok(self.worlds.iter().map(|w| json!({"number": w.number, "star": w.star, "body": w.body, "section": w.section, "time": w.time(), "she_is_here": w.her.here})).collect());
         }

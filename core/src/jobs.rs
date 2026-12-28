@@ -11,6 +11,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 
+#[path = "lines.rs"]
+pub mod lines;
+
 const AT_ONCE: usize = 6; // programs on one map
 const MOST_STEPS: usize = 6;
 const LOW: f32 = 0.35; // of its store: it stops work to eat
@@ -94,6 +97,10 @@ pub struct Job {
     pub(crate) tired: bool,
     #[serde(default)]
     worked: bool, // some job of this round came to something
+    #[serde(default)]
+    failed: bool, // and some did not
+    #[serde(default)]
+    pub proved: bool, // it has done a whole round, so all it needs can be reached
     #[serde(default)]
     rest: f64, // it waits until then before the next round
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -236,7 +243,11 @@ pub fn give(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<(), String> {
     }
     set_down(w, r, i);
     let rounds = if s["repeat"] == "until stopped" { 0 } else { s["repeat"].as_u64().unwrap_or(1).clamp(1, 99) as u16 };
-    let mut job = Job { steps, at: 0, round: 1, rounds, start: at.p, found: None, tired: false, worked: false, rest: 0.0, laid: None, load: vec![], stuff: vec![], now: Now::default() };
+    if rounds == 0 {
+        let most = lines::FIRST + w.her.room as usize;
+        if w.her.lines + w.all.iter().filter(|c| c.id != id && c.job.as_ref().is_some_and(|j| j.line())).count() >= most { return Err(format!("{most} lines are going already, on all maps together. She can have 4, and one more for each room she has for a story")) }
+    }
+    let mut job = Job { steps, at: 0, round: 1, rounds, start: at.p, found: None, tired: false, worked: false, failed: false, proved: false, rest: 0.0, laid: None, load: vec![], stuff: vec![], now: Now::default() };
     begin(&mut job, t);
     let text = format!("{name} said yes and starts: {}.", job.steps.iter().map(|s| words(w, r, s)).collect::<Vec<_>>().join(", then "));
     w.all[i].job = Some(Box::new(job));
@@ -263,15 +274,19 @@ pub struct Pile {
     pub n: u16,
     pub at: At,
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub l: u16, // how many of them a line brought
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub gone: f64, // when it fades, if a body left it
 }
-pub fn pile(w: &mut World, m: u8, n: u16, at: At) {
+pub fn pile(w: &mut World, m: u8, n: u16, at: At) { pile_by(w, m, n, at, false) }
+fn pile_by(w: &mut World, m: u8, n: u16, at: At, line: bool) {
     if n == 0 { return }
-    match w.piles.iter_mut().find(|p| p.m == m && p.gone == 0.0 && dist(p.at, at) <= 1.0) { Some(p) => p.n = p.n.saturating_add(n), None => w.piles.push(Pile { m, n, at, gone: 0.0 }) }
+    let l = if line { n } else { 0 };
+    match w.piles.iter_mut().find(|p| p.m == m && p.gone == 0.0 && dist(p.at, at) <= 1.0) { Some(p) => { p.l = p.l.min(p.n).saturating_add(l); p.n = p.n.saturating_add(n) } None => w.piles.push(Pile { m, n, at, l, gone: 0.0 }) }
 }
 /// The same for what a body leaves.
 pub fn fading(w: &mut World, m: u8, n: u16, at: At, gone: f64) {
-    match w.piles.iter_mut().find(|p| p.m == m && p.gone > 0.0 && dist(p.at, at) <= 1.0) { Some(p) => { p.n = p.n.saturating_add(n); p.gone = gone } None => w.piles.push(Pile { m, n, at, gone }) }
+    match w.piles.iter_mut().find(|p| p.m == m && p.gone > 0.0 && dist(p.at, at) <= 1.0) { Some(p) => { p.n = p.n.saturating_add(n); p.gone = gone } None => w.piles.push(Pile { m, n, at, l: 0, gone }) }
 }
 /// She puts portions of a material down, for an animal to use.
 pub fn put(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {
@@ -304,9 +319,9 @@ fn many(n: u16, name: &str) -> String { format!("{n} portion{} of {name}", if n 
 pub fn set_down(w: &mut World, _r: &Rules, i: usize) {
     let at = w.all[i].at();
     let Some(j) = w.all[i].job.as_mut() else { return };
-    let (load, stuff) = (std::mem::take(&mut j.load), std::mem::take(&mut j.stuff));
-    for x in load { w.things.push((x, at)) }
-    for (m, n) in stuff { pile(w, m, n, at) }
+    let (load, stuff, own) = (std::mem::take(&mut j.load), std::mem::take(&mut j.stuff), j.line());
+    for mut x in load { x.by_line |= own; w.things.push((x, at)) }
+    for (m, n) in stuff { pile_by(w, m, n, at, own) }
 }
 /// Before a creature is taken to another map.
 pub fn leaves(w: &mut World, r: &Rules, id: u32) { if let Some(i) = w.at(id) { over(w, r, i) } }
@@ -315,8 +330,10 @@ pub fn over(w: &mut World, r: &Rules, i: usize) {
     drop_errand(w, i);
     if w.all[i].job.is_none() { return }
     set_down(w, r, i);
+    let t = w.time();
+    let next = lines::hand_on(w, i, t).and_then(|k| w.at(k));
     w.all[i].job = None;
-    let (text, id) = (format!("{}'s program ended. What it carried lies where it was.", title(w, r, i)), w.all[i].id);
+    let (text, id) = (match next { Some(k) => format!("{}'s line goes on: {} has taken it over.", title(w, r, i), title(w, r, k)), None => format!("{}'s program ended. What it carried lies where it was.", title(w, r, i)) }, w.all[i].id);
     w.say("jobs", text, id);
 }
 
@@ -484,13 +501,17 @@ pub fn work(w: &mut World, r: &Rules, i: usize, t: f64) -> Option<P> {
     let step = j.steps[j.at].clone();
     let then = one(w, r, i, &mut j, &step, t);
     if matches!(then, Then::Done(_)) && !matches!(step, Step::Return { .. }) { j.worked = true }
+    if matches!(then, Then::Fail(_)) { j.failed = true }
     let (text, go) = match then { Then::Go(g) => (None, g), Then::Stay => (None, p), Then::Done(x) => (Some(x), p), Then::Fail(x) => (Some(format!("could not {}: {x}", words(w, r, &step))), p) };
     if let Some(x) = text {
         let name = title(w, r, i);
         w.say("jobs", format!("{name} {x}."), id);
         j.at += 1;
         if j.at == j.steps.len() {
-            (j.at, j.round) = (0, j.round + 1);
+            (j.at, j.round) = (0, j.round.saturating_add(1));
+            j.proved |= j.worked && !j.failed;
+            if j.line() && j.worked && !j.failed { *w.today().rounds.entry(id).or_default() += 1 }
+            j.failed = false;
             if j.rounds > 0 && j.round > j.rounds {
                 w.all[i].job = Some(j);
                 set_down(w, r, i);
@@ -531,7 +552,7 @@ pub fn holds(r: &Rules, sp: u8) -> u16 { r.jobs[sp as usize].load.max(1) }
 pub fn errand(w: &mut World, r: &Rules, i: usize, what: Errand, aim: &str, since: f64, t: f64) -> Got {
     let p = w.all[i].p;
     if w.all[i].space { return Got::Not }
-    let new = || Box::new(Job { steps: vec![Step::Return { to: Aim::Start }], at: 0, round: 1, rounds: 1, start: p, found: None, tired: false, worked: false, rest: -1.0, laid: None, load: vec![], stuff: vec![], now: Now::default() });
+    let new = || Box::new(Job { steps: vec![Step::Return { to: Aim::Start }], at: 0, round: 1, rounds: 1, start: p, found: None, tired: false, worked: false, failed: false, proved: false, rest: -1.0, laid: None, load: vec![], stuff: vec![], now: Now::default() });
     let mut j = w.all[i].errand.take().unwrap_or_else(new);
     let mut ok = true;
     if j.rest != since {
@@ -629,13 +650,14 @@ fn deliver(w: &mut World, r: &Rules, i: usize, j: &mut Job, to: &Aim, t: f64) ->
     };
     if let Some(g) = go(w, r, i, j, end, 1.0, t) { return Err(Then::Go(g)) }
     let what: Vec<String> = j.load.iter().map(|x| x.title(&r.kinds).to_string()).chain(j.stuff.iter().map(|x| many(x.1, &r.matter.all[x.0 as usize].name))).collect();
-    let (load, stuff) = (std::mem::take(&mut j.load), std::mem::take(&mut j.stuff));
+    let (load, stuff, own) = (std::mem::take(&mut j.load), std::mem::take(&mut j.stuff), j.line());
     let at = w.all[i].at();
     let hand = *to == Aim::Daughter && w.her.at().is_some_and(|a| w.hop_to(at, a) <= REACH);
     // Another animal at work takes what it has room for. The rest is laid down beside it.
     let other = whom(w, to, i).filter(|&k| w.all[k].job.is_some() && w.hop_to(at, w.all[k].at()) <= REACH);
     let room = |w: &World| other.filter(|&k| w.all[k].job.as_ref().is_some_and(|o| o.weight() < load_of(w, r, k)));
-    for x in load {
+    for mut x in load {
+        x.by_line |= own;
         if hand { crate::things::task_done(w, &x); w.her.bag.push(x) }
         else if let Some(k) = room(w) { w.all[k].job.as_mut().unwrap().load.push(x) }
         else { w.things.push((x, at)) }
@@ -643,7 +665,7 @@ fn deliver(w: &mut World, r: &Rules, i: usize, j: &mut Job, to: &Aim, t: f64) ->
     for (m, n) in stuff { for _ in 0..n {
         if hand { crate::matter::add(w, m, 1) }
         else if let Some(k) = room(w) { w.all[k].job.as_mut().unwrap().add(m, 1) }
-        else { pile(w, m, 1, at) }
+        else { pile_by(w, m, 1, at, own) }
     } }
     Ok((what.join(" and "), dist(at, At { space: false, p: end }) <= REACH))
 }
@@ -721,6 +743,7 @@ fn collect(w: &mut World, r: &Rules, i: usize, j: &mut Job, item: Item, n: u16, 
         let x = draw(w, r, item, from, t);
         match (x, item) { (Some(x), _) => j.load.push(x), (None, Item::Stuff(m)) => j.add(m, 1), _ => {} }
         j.now.got += 1;
+        if j.line() { w.today().add(name) }
         return Then::Stay;
     }
     if t >= j.now.next || j.now.path.is_empty() {
@@ -843,7 +866,7 @@ fn use_up(w: &mut World, j: &mut Job, m: u8, mut n: u16, at: At) {
     w.piles.retain(|p| p.n > 0);
 }
 /// It keeps what it made if it can carry it, and puts it down if not.
-fn keep(w: &mut World, r: &Rules, i: usize, j: &mut Job, m: u8, at: At) { if j.weight() < load_of(w, r, i) { j.add(m, 1) } else { pile(w, m, 1, at) } }
+fn keep(w: &mut World, r: &Rules, i: usize, j: &mut Job, m: u8, at: At) { if j.weight() < load_of(w, r, i) { j.add(m, 1) } else { pile_by(w, m, 1, at, j.line()) } }
 /// Where the parts lie: it goes there. While something is missing it waits near the place it brings things to.
 fn bench(w: &World, r: &Rules, i: usize, j: &mut Job, spots: Vec<P>, enough: &dyn Fn(&Job, At) -> bool, lack: String, t: f64) -> Then {
     let (at, fixed) = (w.all[i].at(), !w.all[i].g.moves());
@@ -876,6 +899,7 @@ fn refine(w: &mut World, r: &Rules, i: usize, j: &mut Job, m: u8, n: u16, t: f64
             keep(w, r, i, j, m, at);
             (j.now.busy, j.now.paid) = (None, 0);
             j.now.got += 1;
+            if j.line() { w.today().add(&k.name) }
             Then::Stay
         }
         _ => {
@@ -974,7 +998,8 @@ fn join(w: &mut World, r: &Rules, i: usize, j: &mut Job, made: u8, t: f64) -> Th
         let x = match j.load.iter().position(|x| x.id == id) { Some(k) => j.load.remove(k), None => { let k = w.things.iter().position(|x| x.0.id == id).unwrap(); let mut x = w.things.remove(k).0; crate::origin::taken(w, r, &mut x); x } };
         parts.extend(x.parts);
     }
-    let x = Thing { parts, made: Some(made), ..r.kinds.fresh(0) };
+    let x = Thing { parts, made: Some(made), by_line: j.line(), ..r.kinds.fresh(0) };
+    if j.line() { w.today().add(&k.name) }
     if j.weight() < load_of(w, r, i) { j.load.push(x) } else { w.things.push((x, at)) }
     Then::Done(format!("has built a {}", k.name))
 }
@@ -1005,13 +1030,13 @@ pub fn show(w: &World, r: &Rules) -> Value {
     let t = w.time();
     w.all.iter().enumerate().filter_map(|(i, c)| c.job.as_ref().map(|j| json!({
         "id": c.id, "species": r.species[c.sp as usize].name, "p": c.p, "zone": ZONES[w.zone(c.at()) as usize], "sees": range(c), "scouting": matches!(j.steps[j.at], Step::Scout { .. }), "at": place(c.at()), "say_where": crate::speech::from_start(w, c.at()),
-        "steps": j.steps.iter().map(|s| words(w, r, s)).collect::<Vec<_>>(), "step": j.at, "round": j.round, "rounds": j.rounds, "got": j.now.got,
+        "steps": j.steps.iter().map(|s| words(w, r, s)).collect::<Vec<_>>(), "step": j.at, "round": j.round, "rounds": j.rounds, "line": j.line(), "proved": j.proved, "got": j.now.got,
         "state": if c.hers { "Daughter is in this body" } else if j.tired { "eating" } else if t < j.rest { "resting before the next round" } else if j.now.haul { "bringing its load" } else if j.now.lack.is_some() && !matches!(j.steps[j.at], Step::Follow { .. }) { "waiting for parts" } else { "working" },
         "carries": j.load.iter().map(|x| x.title(&r.kinds).to_string()).chain(j.stuff.iter().map(|x| format!("{} {}", x.1, r.matter.all[x.0 as usize].name))).collect::<Vec<_>>(),
     })).map(|v| { let _ = i; v })).collect()
 }
 pub fn piles(w: &World, r: &Rules) -> Value {
-    w.piles.iter().map(|p| json!({"name": r.matter.all[p.m as usize].name, "m": p.m, "portions": p.n, "space": p.at.space, "p": p.at.p, "in_reach": w.her.at().is_some_and(|a| dist(a, p.at) <= REACH), "say_where": crate::speech::from_start(w, p.at)})).collect()
+    w.piles.iter().map(|p| json!({"name": r.matter.all[p.m as usize].name, "m": p.m, "portions": p.n, "by_lines": p.l.min(p.n), "space": p.at.space, "p": p.at.p, "in_reach": w.her.at().is_some_and(|a| dist(a, p.at) <= REACH), "say_where": crate::speech::from_start(w, p.at)})).collect()
 }
 /// What a species can be told, for the field guide.
 pub fn can(r: &Rules, sp: usize) -> Value {

@@ -162,6 +162,7 @@ fn a_pair_meets_the_female_carries_and_the_young_grow_up() {
 #[test]
 fn a_day_begun_hungry_starts_the_count_again() {
     let mut s = sim();
+    s.rules.living.wander = 0.0; // or it may walk on to the next section meanwhile
     let id = alone(&mut s, "Wolf");
     s.worlds[0].get(id).unwrap().full = 0;
     s.worlds[0].get(id).unwrap().calm = 1e9;

@@ -65,6 +65,8 @@ pub struct Thing {
     pub book: u8, // which of the 100 books it is, or 0
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub custom: Option<Box<crate::custom::Custom>>, // one of her own making
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub by_line: bool, // a line has built it or brought it
 }
 /// A place on a map where something is going on.
 #[derive(Clone, Copy, PartialEq)]
@@ -148,7 +150,7 @@ impl Kinds {
         for i in ids { self.next.fetch_max(i.saturating_add(1), std::sync::atomic::Ordering::Relaxed); }
     }
     pub fn fresh(&self, f: u8) -> Thing {
-        Thing { id: self.new_id(), parts: vec![Part { f, left: self.base[f as usize].uses, copy: false }], made: None, name: String::new(), what: String::new(), attributes: Value::Null, wild: false, inner: vec![], left: 0, copy: false, book: 0, custom: None }
+        Thing { id: self.new_id(), parts: vec![Part { f, left: self.base[f as usize].uses, copy: false }], made: None, name: String::new(), what: String::new(), attributes: Value::Null, wild: false, inner: vec![], left: 0, copy: false, book: 0, custom: None, by_line: false }
     }
     /// The object of level 3 or more made of exactly the things with these names.
     fn great(&self, names: &[&str]) -> Option<u8> {

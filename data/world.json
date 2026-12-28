@@ -1059,7 +1059,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 48,
+ "version": 49,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -7484,7 +7484,8 @@
   },
   "swimming": {
    "asked_for": "AG, 2026-12-28: a gene, learn to swim, that lets her float and cross the surface of a water body, or dive for short periods",
-   "status": "being built; the numbers are proposals",
+   "status": "live in the game since 2026-12-28 02:06 UTC; the numbers are proposals",
+   "ground": "the sea has sheer walls down to the deep and no gentle floor, so without the gene she sinks, walks the floor and may climb rock faces; her planned ways keep out of deep water, and a target across water is refused with that reason",
    "gene": "Learn to Swim, ATG TTA, progress.json number 61",
    "without": "she sinks at 0.5 cells a second to the bottom and walks there; she cannot swim up, but she can walk up a slope or climb a ledge of 1 cell. Out of breath she is back where she went in, as before",
    "floats": "left alone at the surface she stays there with her head out and breathes; left alone under water she rises at 0.5 cells a second until her head is out",
@@ -7610,7 +7611,8 @@
    "young": "young_that_live are born, of the offspring in the genome: all of up to four, and up to 12 of thousands of eggs",
    "grown": "after adult_after_days; until then it is small, uses half, and does not breed",
    "age": "animals do not die of age",
-   "room": "room_on_a_map is how many of its kind find a territory on one map; the more there are, the fewer young, and none when it is full. This is Claude's addition: without it a map fills up"
+   "room": "room_on_a_map is how many of its kind find a territory on one map; the more there are, the fewer young, and none when it is full. Alpha and beta predators have a quarter of the room of a grazer of their size.",
+   "refuge": "prey hides, and cannot be hunted, while no more of its kind are left on the map than 4 or a quarter of its room, whichever is more. This is Claude's addition: without it a map fills up"
   },
   "plant": {
    "light": "1 energy a minute while it is lit, and 0.5 less a minute in the dark; lit means Planet.daylight above 0.25, and in water not deeper than level 24. Giant kelp reaches the surface and counts as in the open",
@@ -7777,6 +7779,7 @@
    "reach": 0.5,
    "finds": 0.97,
    "hidden": 4,
+   "hidden_share": 0.25,
    "half": 5,
    "leaves": 0.03,
    "germinates": 0.4,

@@ -11,11 +11,11 @@ use serde_json::Value;
 const LANDS: usize = 18;
 const MOST: i64 = 200; // days worked out one by one; by then things have settled
 
-pub struct Macros { holds: f32, reach: f32, finds: f32, pub hidden: f32, half: f32, germinates: f32, by_a_source: f32, eaten_left: f32, dead_left: f32, digests: f32 }
+pub struct Macros { holds: f32, reach: f32, finds: f32, pub hidden: f32, pub hidden_share: f32, half: f32, germinates: f32, by_a_source: f32, eaten_left: f32, dead_left: f32, digests: f32 }
 impl Macros {
     pub fn load(v: &Value) -> Macros {
         let f = |k: &str, d: f64| v[k].as_f64().unwrap_or(d) as f32;
-        Macros { holds: f("cell_holds", 10.0), reach: f("reach", 0.5), finds: f("finds", 0.97), hidden: f("hidden", 4.0), half: f("half", 5.0), germinates: f("germinates", 0.4),
+        Macros { holds: f("cell_holds", 10.0), reach: f("reach", 0.5), finds: f("finds", 0.97), hidden: f("hidden", 4.0), hidden_share: f("hidden_share", 0.25), half: f("half", 5.0), germinates: f("germinates", 0.4),
             by_a_source: f("by_a_source", 0.5), eaten_left: f("eaten_left", 0.2), dead_left: f("dead_left", 0.5), digests: f("digests", 0.8) }
     }
 }
@@ -58,7 +58,7 @@ fn day(r: &Rules, cast: &[u8], s: &mut Land, g: &Ground, rng: &mut Rng) {
             let need = v[k].uses * mouths;
             let mut got = v[k].sun * mouths * if g.space { 1.0 } else { g.lit * 2.0 };
             let prey: Vec<usize> = r.eats[k].iter().filter_map(|e| cast.iter().position(|c| c == e)).collect();
-            let seen: Vec<f32> = prey.iter().map(|&p| (all(s, p) - bitten[p] / r.species[cast[p] as usize].iron as f32 - m.hidden).max(0.0)).collect();
+            let seen: Vec<f32> = prey.iter().map(|&p| (all(s, p) - bitten[p] / r.species[cast[p] as usize].iron as f32 - m.hidden.max(r.living.lives[cast[p] as usize].room as f32 * m.hidden_share)).max(0.0)).collect();
             let sum: f32 = seen.iter().sum();
             if sum > 0.0 && got < need {
                 let bites = (need - got) * sum / (sum + m.half);
@@ -158,15 +158,17 @@ impl World {
                 let to = crate::planet::beside(k as u8)[side] as usize;
                 let some = if Some(k) == played { self.set_off(r, book.cast[i], side, some as usize) as u16 } else { some };
                 book.lands[k].n[i][0] -= some;
-                moves.push((to, i, some, side));
+                moves.push((to, i, some, side, k));
             }
         }
         let mut here = vec![];
-        for (to, i, some, side) in moves {
+        for (to, i, some, side, from) in moves {
             if Some(to) == played { for _ in 0..some { here.push((book.cast[i], side)) } } else {
-                // No more than there is room for; the rest walk on.
+                // No more than there is room for; the rest turn back.
                 let (n, room) = (&mut book.lands[to].n[i], r.living.lives[book.cast[i] as usize].room as u16);
-                n[0] += some.min(room.saturating_sub(n[0] + n[1]));
+                let stay = some.min(room.saturating_sub(n[0] + n[1]));
+                n[0] += stay;
+                if Some(from) != played { book.lands[from].n[i][0] += some - stay }
             }
         }
         here

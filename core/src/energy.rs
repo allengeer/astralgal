@@ -306,9 +306,9 @@ fn around(c: usize, k: i32) -> impl Iterator<Item = usize> {
 }
 
 impl World {
-    /// Prey hides once few of its kind are left in this world.
+    /// Prey hides once few of its kind are left in this world: four, or a quarter of its room.
     pub fn huntable(&self, r: &Rules, c: &Creature) -> bool {
-        c.iron > 0 && !(c.hers && (self.her.law.safe || self.her.has("hidden", self.time()))) && self.count[c.sp as usize] > r.energy.hides
+        c.iron > 0 && !(c.hers && (self.her.law.safe || self.her.has("hidden", self.time()))) && self.count[c.sp as usize] > r.energy.hides.max((r.living.lives[c.sp as usize].room as f32 * r.living.macros.hidden_share) as usize)
     }
     /// An animal does not take a bite of meat that it has no room for, unless it is really hungry.
     pub fn worth(&self, r: &Rules, i: usize, prey: &Creature) -> bool {
