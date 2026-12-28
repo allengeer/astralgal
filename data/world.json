@@ -163,11 +163,12 @@
    "channels",
    "skill",
    "retina",
-   "vision"
+   "vision",
+   "stories"
   ],
   "genome": {
-   "strand": "GACAGT GACAAC GACAAT GACAAA GACCGT GACATT TGTGCT",
-   "rule": "GAC + 3 letters for each attribute in attributes_order, value = the three letters read in base 4, plus 1; then one block for each gene she has, in the order of their codes; then her companion section",
+   "strand": "GACAGT GACAAC GACAAT GACAAA GACCGT GACATT GACAAC TGTGCT",
+   "rule": "GAC + 3 letters for each attribute in attributes_order, value = the three letters read in base 4, plus 1; then one block for each gene she has, in the order of their codes; then one for each story she carries (stories.json, genome); then her companion section",
    "no_zone_or_species": "she takes those from the body she is in",
    "retina_and_vision": "stay hers in every body, and do not mutate",
    "addendum": {
@@ -580,16 +581,23 @@
       "block": "ATGTGT",
       "changes_attribute": null,
       "copies": 5
+     },
+     {
+      "number": 61,
+      "gene": "Learn to Swim",
+      "block": "ATGTTA",
+      "changes_attribute": null
      }
     ],
-    "strand_with_all": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAC ATGTAG ATGTAT ATGTCA ATGTCC ATGTCG ATGTCT ATGTGA ATGTGC ATGTGG ATGTGT TGTGCT",
-    "letters_at_start": 42,
-    "letters_with_all": 402,
-    "codes_left": 4,
+    "strand_with_all": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAC ATGTAG ATGTAT ATGTCA ATGTCC ATGTCG ATGTCT ATGTGA ATGTGC ATGTGG ATGTGT ATGTTA TGTGCT",
+    "letters_at_start": 48,
+    "letters_with_all": 414,
+    "codes_left": 3,
     "live": "her genome is written with the blocks of the genes she has now; a new gene goes in the moment she gets it",
-    "strand_with_every_copy": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAA ATGTAA ATGTAA ATGTAA ATGTAC ATGTAC ATGTAC ATGTAC ATGTAC ATGTAG ATGTAG ATGTAG ATGTAG ATGTAG ATGTAT ATGTAT ATGTAT ATGTAT ATGTAT ATGTCA ATGTCA ATGTCA ATGTCA ATGTCA ATGTCC ATGTCC ATGTCC ATGTCC ATGTCC ATGTCG ATGTCG ATGTCG ATGTCG ATGTCG ATGTCT ATGTCT ATGTCT ATGTCT ATGTCT ATGTGA ATGTGA ATGTGA ATGTGA ATGTGA ATGTGC ATGTGC ATGTGC ATGTGC ATGTGC ATGTGG ATGTGG ATGTGG ATGTGG ATGTGG ATGTGT ATGTGT ATGTGT ATGTGT ATGTGT TGTGCT",
-    "letters_with_every_copy": 690,
-    "copies": "a music gene can be there 1 to 5 times side by side; the number of copies is her level on that instrument"
+    "strand_with_every_copy": "GACCAC GACAAG GACACT GACAAC GACGAT GACCCT GACCCT ATGAAA ATGAAC ATGAAG ATGAAT ATGACA ATGACC ATGACG ATGACT ATGAGA ATGAGC ATGAGG ATGAGT ATGATA ATGATC ATGATG ATGATT ATGCAA ATGCAC ATGCAG ATGCAT ATGCCA ATGCCC ATGCCG ATGCCT ATGCGA ATGCGC ATGCGG ATGCGT ATGCTA ATGCTC ATGCTG ATGCTT ATGGAA ATGGAC ATGGAG ATGGAT ATGGCA ATGGCC ATGGCG ATGGCT ATGGGA ATGGGC ATGGGG ATGGGT ATGGTA ATGGTC ATGGTG ATGGTT ATGTAA ATGTAA ATGTAA ATGTAA ATGTAA ATGTAC ATGTAC ATGTAC ATGTAC ATGTAC ATGTAG ATGTAG ATGTAG ATGTAG ATGTAG ATGTAT ATGTAT ATGTAT ATGTAT ATGTAT ATGTCA ATGTCA ATGTCA ATGTCA ATGTCA ATGTCC ATGTCC ATGTCC ATGTCC ATGTCC ATGTCG ATGTCG ATGTCG ATGTCG ATGTCG ATGTCT ATGTCT ATGTCT ATGTCT ATGTCT ATGTGA ATGTGA ATGTGA ATGTGA ATGTGA ATGTGC ATGTGC ATGTGC ATGTGC ATGTGC ATGTGG ATGTGG ATGTGG ATGTGG ATGTGG ATGTGT ATGTGT ATGTGT ATGTGT ATGTGT ATGTTA TGTGCT",
+    "letters_with_every_copy": 702,
+    "copies": "a music gene can be there 1 to 5 times side by side; the number of copies is her level on that instrument",
+    "stories": "each story she carries adds one block of 6 letters before the companion section, 144 with all 24; these strands show none"
    }
   },
   "astral_spirit_mother": {
@@ -612,7 +620,7 @@
     "asked_for": "a way to collect items from the animals and trees; she had no native action for it",
     "hers": "she always has it, as herself and in any body; it is not a verb in a strand and needs no letters",
     "works_on": [
-     "any of the 105 species: entities.json, origins.from_species",
+     "any of the 117 species: entities.json, origins.from_species",
      "trees and other plants on the map: Treetops cells, grass, nectar, plankton",
      "every other source in entities.json: 'origin' with way 'collected', and the patches of random materials"
     ],
@@ -1024,6 +1032,13 @@
    "rule": "she holds one item at a time; see on_her_rules in entities.json",
    "step": "Take in hand",
    "at_start": null
+  },
+  "stories": {
+   "min": 2,
+   "max": 24,
+   "start": 2,
+   "unit": "stories she can carry that shape how she sees the world; how it grows: stories/stories.json, rooms",
+   "file": "/mnt/project-files/game/stories/stories.json"
   }
  },
  "genetics": {
@@ -1044,7 +1059,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 43,
+ "version": 48,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -5998,7 +6013,10 @@
      "Ghost crab",
      "Flying squirrel",
      "Tiger",
-     "Sea urchin"
+     "Sea urchin",
+     "Whip spider",
+     "Cave cricket",
+     "Oilbird"
     ],
     "dawn_and_dusk": [
      "Wolf",
@@ -7207,6 +7225,90 @@
      ],
      "with": "hot air between its petals"
     },
+    "Goblin shark": {
+     "plays": [
+      "Electric bass",
+      "Trombone"
+     ],
+     "with": "a jaw that comes in late and hard"
+    },
+    "Whip spider": {
+     "plays": [
+      "Acoustic guitar",
+      "Hand drum"
+     ],
+     "with": "two very long fingers"
+    },
+    "Vampire squid": {
+     "plays": [
+      "Saxophone",
+      "Upright bass"
+     ],
+     "with": "its cloak, opened and closed"
+    },
+    "Yeti crab": {
+     "plays": [
+      "Drum kit",
+      "Hand drum"
+     ],
+     "with": "a whole crowd that waves on the beat"
+    },
+    "Cave cricket": {
+     "plays": [
+      "Hand drum",
+      "Electric guitar"
+     ],
+     "with": "back legs on hollow rock"
+    },
+    "Oilbird": {
+     "plays": [
+      "Lead voice",
+      "Drum kit"
+     ],
+     "with": "a scream, and clicks in between"
+    },
+    "Sunflower": {
+     "plays": [
+      "Trumpet",
+      "Harmony voice"
+     ],
+     "with": "its big round face"
+    },
+    "Saguaro": {
+     "plays": [
+      "Upright bass",
+      "Flute"
+     ],
+     "with": "wind across its ribs"
+    },
+    "Mangrove": {
+     "plays": [
+      "Trombone",
+      "Hand drum"
+     ],
+     "with": "water knocking between its roots"
+    },
+    "Cottongrass": {
+     "plays": [
+      "Flute",
+      "Harmony voice"
+     ],
+     "with": "a field of small white brushes"
+    },
+    "Seagrass": {
+     "plays": [
+      "Harmony voice",
+      "Acoustic guitar"
+     ],
+     "with": "long blades that slide on each other"
+    },
+    "Spanish moss": {
+     "plays": [
+      "Acoustic guitar",
+      "Flute"
+     ],
+     "with": "strings that nobody tuned"
+    },
     "Haze ray": {
      "plays": [
       "Saxophone",
@@ -7270,7 +7372,7 @@
  "life": {
   "asked_for": "10 more animals in each zone; on each planet one alpha predator, one beta predator, one scavenger and three herbivores",
   "read_as": "species, not single creatures: each of the six is a population that breeds. Unconfirmed",
-  "species": 105,
+  "species": 117,
   "animals_by_zone": {
    "Sea": 13,
    "Land": 13,
@@ -7287,14 +7389,26 @@
    "foundation": "what the others live on. Not counted among the six, and on every planet or orbit"
   },
   "foundation": [
-   "Oak",
-   "Giant kelp",
    "Coral",
+   "Oak",
    "Dandelion seed",
-   "Fungal network",
    "Lichen",
+   "Giant kelp",
+   "Fungal network",
    "Star lily",
-   "Deinococcus"
+   "Deinococcus",
+   "Chimney fern",
+   "Sulfur mat",
+   "Ember cap",
+   "Ghost root",
+   "Iron bloom",
+   "Cinder rose",
+   "Sunflower",
+   "Saguaro",
+   "Mangrove",
+   "Cottongrass",
+   "Seagrass",
+   "Spanish moss"
   ],
   "cast": {
    "code": "planet/cast.js, Cast.world(species, seed); node planet/cast.test.js checks it",
@@ -7333,7 +7447,7 @@
    "kept": "names, places, items, genes, memory, sections and fog do not change"
   },
   "tested": "in a copy of the simulator with these start numbers, scraps and newcomers: 10 planets with their orbits, 4 worlds each, one hour. Every species was alive at the end. Newcomers were needed most by Andean condor, Griffon vulture, Marabou stork, Stoat, Hagfish and Peregrine falcon",
-  "band": "all 105 can play (jam/jam.json). With the plants of the dark there is a singer for every planet and moon",
+  "band": "all 117 can play (jam/jam.json). With the plants of the dark there is a singer for every planet and moon",
   "aliens_and_robots": {
    "count": {
     "aliens": 16,
@@ -7362,11 +7476,24 @@
   "fills_again": "at the surface, or wherever it can breathe",
   "scuba": "entities.json, gear, SCUBA, and scuba_rules",
   "space_suit": "it has its own air, so in the oceans under the ice of a moon she needs no SCUBA; it is not worn where there is air",
-  "sinking": "in water she sinks unless she swims up, also with SCUBA",
+  "sinking": "without the gene Learn to Swim she sinks in water, and cannot swim up; with it see swimming",
   "out_of_breath": {
    "she": "is back where she went into the water, with everything she carries and her breath full",
    "an_animal": "dies",
    "in_a_body": "the animal dies; she becomes herself again where that animal went into the water"
+  },
+  "swimming": {
+   "asked_for": "AG, 2026-12-28: a gene, learn to swim, that lets her float and cross the surface of a water body, or dive for short periods",
+   "status": "being built; the numbers are proposals",
+   "gene": "Learn to Swim, ATG TTA, progress.json number 61",
+   "without": "she sinks at 0.5 cells a second to the bottom and walks there; she cannot swim up, but she can walk up a slope or climb a ledge of 1 cell. Out of breath she is back where she went in, as before",
+   "floats": "left alone at the surface she stays there with her head out and breathes; left alone under water she rises at 0.5 cells a second until her head is out",
+   "crosses": "at the surface she moves at 0.7 of her walking speed and it costs what walking costs",
+   "dives": "going down takes her under, at 0.7 of her walking speed, for as long as her breath lasts: 12 breaths, 60 seconds. At 3 breaths left she turns for the surface by herself, unless her companion or she herself holds her down",
+   "with_scuba": "with SCUBA and the gene she stays at the depth where she stops, and there is no turning back; with SCUBA alone she still sinks",
+   "in_a_body": "the gene is hers, not the animal's: in a body she swims as that animal does",
+   "routes": "without the gene her own plans keep out of water deeper than her head; with it they go over the surface. Something on the sea floor within one breath is in reach",
+   "old_saves": "who has already spent 60 seconds in the Sea has the gene at once"
   }
  },
  "remains": {
@@ -7470,7 +7597,7 @@
  },
  "living": {
   "asked_for": "animals die of hunger, a telomere fills the energy up again, no telomeres is death; plants live on light, or on heat or chemicals in the dark; they seed at an age their genes give, and lose a telomere with age; animals breed after starting a number of days full, carry their young, and the young grow up; what happened while she was away is worked out from large numbers",
-  "status": "these numbers are proposals; the rules are being built",
+  "status": "live in the game since 2026-12-28 01:19 UTC; the numbers are proposals, set again after 40-day runs in the game itself",
   "days": "days of the planet the creature is on, so they depend on how fast it turns (AG, 2026-12-27). On a moon or in an orbit, the days of that body",
   "per_species": "species.json, life; the genome blocks are named in life_marker there",
   "animal": {
@@ -7653,7 +7780,7 @@
    "half": 5,
    "leaves": 0.03,
    "germinates": 0.4,
-   "by_a_source": 0.5,
+   "by_a_source": 0.3,
    "eaten_left": 0.2,
    "dead_left": 0.5,
    "digests": 0.8
@@ -7667,7 +7794,7 @@
   }
  },
  "automata": {
-  "version": 4,
+  "version": 5,
   "status": "AG approved the list on 2026-12-26, if each planet has a pack animal and one that refines and collects",
   "asked_for": "program the appropriate animals to collect a type of item, scout, refine into an item, build something, follow something, look for something, and return to a location after; then: add transfer too",
   "jobs": {
@@ -9797,6 +9924,193 @@
     "pack": false,
     "cells_per_second": 1.0,
     "why": "Rooted by its fire."
+   },
+   {
+    "name": "Goblin shark",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "alpha",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Moves only when it has to."
+   },
+   {
+    "name": "Whip spider",
+    "zone": "Land",
+    "realm": "land",
+    "role": "beta",
+    "kind": "automaton",
+    "jobs": [
+     "look_for",
+     "return"
+    ],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Feels every crack of a cave until it finds the thing."
+   },
+   {
+    "name": "Vampire squid",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "scavenger",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "refine",
+     "transfer",
+     "return"
+    ],
+    "refines": [
+     {
+      "material": "Canvas",
+      "needs": {
+       "Fiber": 3,
+       "Resin": 1
+      },
+      "energy": 10,
+      "payments": 1.0
+     }
+    ],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Its threads catch what falls, and dry into cloth."
+   },
+   {
+    "name": "Yeti crab",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "Small things stick in its fur."
+   },
+   {
+    "name": "Cave cricket",
+    "zone": "Land",
+    "realm": "land",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 4,
+    "pack": true,
+    "cells_per_second": 1.5,
+    "why": "Tiny, but a whole roof of them carries together."
+   },
+   {
+    "name": "Oilbird",
+    "zone": "Air",
+    "realm": "air",
+    "role": "herbivore",
+    "kind": "automaton",
+    "jobs": [
+     "collect",
+     "scout",
+     "transfer",
+     "return"
+    ],
+    "refines": [],
+    "load": 2,
+    "pack": false,
+    "cells_per_second": 1.5,
+    "why": "Flies a long way in the dark and brings fruit home."
+   },
+   {
+    "name": "Sunflower",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It only turns."
+   },
+   {
+    "name": "Saguaro",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "It stands."
+   },
+   {
+    "name": "Mangrove",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "It holds the shore, and that is job enough."
+   },
+   {
+    "name": "Cottongrass",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It nods."
+   },
+   {
+    "name": "Seagrass",
+    "zone": "Sea",
+    "realm": "sea",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It bends."
+   },
+   {
+    "name": "Spanish moss",
+    "zone": "Liminal",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "It hangs."
    }
   ]
  },

@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27, 105 species: 75 animals, plants and microbes, 16 aliens, 8 robots and 6 plants of the dark",
+ "version": "2026-12-27, 117 species: 87 animals, plants and microbes, 16 aliens, 8 robots and 6 plants of the dark",
  "letters": "A=0 C=1 G=2 T=3",
  "verbs": {
   "AAA": "Match",
@@ -215,7 +215,8 @@
      "Green sea turtle",
      "Sea urchin",
      "Parrotfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 40.0,
     "dormant_when_empty": false
@@ -249,7 +250,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 12,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -806,7 +807,9 @@
      "Kangaroo",
      "Clouded leopard",
      "Sloth",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Whip spider",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
@@ -840,7 +843,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 4,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -1379,7 +1382,9 @@
      "Flying fox",
      "Macaw",
      "Marine iguana",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Yeti crab",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 8.0,
     "dormant_when_empty": false
@@ -1410,7 +1415,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 2,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -2529,15 +2534,15 @@
     "AGACCG",
     "AAAATT",
     "AAAAAT",
+    "GTAAAC",
+    "GTAAAC",
     "GTAAAG",
-    "GTAAAG",
-    "GTAAAT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAACGTAAACGTAAAGAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAACGTAAACGTAAAGAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     23
@@ -2557,7 +2562,8 @@
      "Grass and leaves"
     ],
     "eats_creatures": [
-     "Fungal network"
+     "Fungal network",
+     "Cottongrass"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -2586,15 +2592,15 @@
     "kind": "animal",
     "energy_source": "food",
     "use_per_day": 100.0,
-    "breeds_after_full_days": 3,
-    "gestation_days": 3,
-    "adult_after_days": 4,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
     "young_that_live": 1,
     "room_on_a_map": 24,
     "blocks": [
-     "GTAAAG",
-     "GTAAAG",
-     "GTAAAT"
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
     ]
    }
   },
@@ -2849,7 +2855,8 @@
      "Monarch butterfly",
      "Flying fox",
      "Macaw",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 8.0,
     "dormant_when_empty": false
@@ -2880,7 +2887,7 @@
     "gestation_days": 2,
     "adult_after_days": 2,
     "young_that_live": 1,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAC",
@@ -3688,7 +3695,8 @@
      "Manatee",
      "Parrotfish",
      "Anglerfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 64.0,
     "dormant_when_empty": false
@@ -3723,7 +3731,7 @@
     "gestation_days": 6,
     "adult_after_days": 7,
     "young_that_live": 1,
-    "room_on_a_map": 8,
+    "room_on_a_map": 4,
     "blocks": [
      "GTAAAT",
      "GTAACC",
@@ -3836,7 +3844,8 @@
      "Sea urchin",
      "Parrotfish",
      "Anglerfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -3866,7 +3875,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 5,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -3974,7 +3983,8 @@
      "Green sea turtle",
      "Sea urchin",
      "Parrotfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
@@ -4003,7 +4013,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 10,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -4112,7 +4122,8 @@
      "Green sea turtle",
      "Sea urchin",
      "Parrotfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 26.7,
     "dormant_when_empty": false
@@ -4142,7 +4153,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 11,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -4517,7 +4528,9 @@
     "eats_food": [
      "Plankton"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Seagrass"
+    ],
     "bite_energy_if_eaten": 16.0,
     "dormant_when_empty": false
    },
@@ -4652,7 +4665,8 @@
      "Plankton"
     ],
     "eats_creatures": [
-     "Giant kelp"
+     "Giant kelp",
+     "Seagrass"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -5065,7 +5079,9 @@
      "Kangaroo",
      "Clouded leopard",
      "Sloth",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Whip spider",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -5098,7 +5114,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 3,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -5220,7 +5236,9 @@
      "Kangaroo",
      "Clouded leopard",
      "Sloth",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Whip spider",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -5254,7 +5272,7 @@
     "gestation_days": 2,
     "adult_after_days": 4,
     "young_that_live": 2,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAC",
@@ -5370,7 +5388,8 @@
     ],
     "eats_creatures": [
      "Hare",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 13.3,
     "dormant_when_empty": false
@@ -5404,7 +5423,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 4,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -5516,7 +5535,8 @@
     ],
     "eats_creatures": [
      "Hare",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 13.3,
     "dormant_when_empty": false
@@ -5548,7 +5568,7 @@
     "gestation_days": 2,
     "adult_after_days": 1,
     "young_that_live": 5,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAC",
@@ -5931,7 +5951,9 @@
      "Grass and leaves"
     ],
     "eats_creatures": [
-     "Ghost root"
+     "Ghost root",
+     "Sunflower",
+     "Cottongrass"
     ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
@@ -6064,7 +6086,8 @@
      "Grass and leaves"
     ],
     "eats_creatures": [
-     "Oak"
+     "Oak",
+     "Saguaro"
     ],
     "bite_energy_if_eaten": 16.0,
     "dormant_when_empty": false
@@ -6507,7 +6530,10 @@
      "Clouded leopard",
      "Sloth",
      "Flying squirrel",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Whip spider",
+     "Cave cricket",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 16.0,
     "dormant_when_empty": false
@@ -6541,7 +6567,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 2,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -6665,7 +6691,10 @@
      "Clouded leopard",
      "Sloth",
      "Flying squirrel",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Whip spider",
+     "Cave cricket",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
@@ -6697,7 +6726,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 3,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -6813,7 +6842,9 @@
      "Flying fox",
      "Macaw",
      "Flying squirrel",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Cave cricket",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
@@ -6845,7 +6876,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 4,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -6987,7 +7018,7 @@
     "gestation_days": 1,
     "adult_after_days": 1,
     "young_that_live": 10,
-    "room_on_a_map": 24,
+    "room_on_a_map": 12,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -7635,7 +7666,9 @@
     "eats_food": [
      "Nectar"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Saguaro"
+    ],
     "bite_energy_if_eaten": 13.3,
     "dormant_when_empty": false
    },
@@ -7774,7 +7807,8 @@
      "Nectar"
     ],
     "eats_creatures": [
-     "Dandelion seed"
+     "Dandelion seed",
+     "Sunflower"
     ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
@@ -7956,7 +7990,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 3,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -8091,7 +8125,7 @@
     "gestation_days": 5,
     "adult_after_days": 6,
     "young_that_live": 1,
-    "room_on_a_map": 8,
+    "room_on_a_map": 4,
     "blocks": [
      "GTAAAT",
      "GTAACA",
@@ -8227,7 +8261,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 7,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -8365,7 +8399,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 7,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -9247,7 +9281,10 @@
      "Anglerfish",
      "Marine iguana",
      "Sloth",
-     "Flying squirrel"
+     "Flying squirrel",
+     "Whip spider",
+     "Yeti crab",
+     "Cave cricket"
     ],
     "bite_energy_if_eaten": 32.0,
     "dormant_when_empty": false
@@ -9278,7 +9315,7 @@
     "gestation_days": 2,
     "adult_after_days": 5,
     "young_that_live": 7,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAC",
@@ -9391,7 +9428,8 @@
      "Sea urchin",
      "Parrotfish",
      "Anglerfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 40.0,
     "dormant_when_empty": false
@@ -9422,7 +9460,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 12,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -9535,7 +9573,9 @@
      "Flying fox",
      "Macaw",
      "Flying squirrel",
-     "Alpine bumblebee"
+     "Alpine bumblebee",
+     "Cave cricket",
+     "Oilbird"
     ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
@@ -9566,7 +9606,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 3,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -9670,7 +9710,8 @@
      "Green sea turtle",
      "Sea urchin",
      "Parrotfish",
-     "Marine iguana"
+     "Marine iguana",
+     "Yeti crab"
     ],
     "bite_energy_if_eaten": 26.7,
     "dormant_when_empty": false
@@ -9699,7 +9740,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 10,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -9803,7 +9844,9 @@
      "Remains",
      "Plankton"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Mangrove"
+    ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
    },
@@ -10206,7 +10249,9 @@
      "Grass and leaves",
      "Nectar"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Spanish moss"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -10337,7 +10382,9 @@
     "eats_food": [
      "Nectar"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Spanish moss"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -10664,7 +10711,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 2,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -10809,7 +10856,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 4,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -11539,7 +11586,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 2,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -11694,7 +11741,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 2,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -12421,7 +12468,7 @@
     "gestation_days": 5,
     "adult_after_days": 6,
     "young_that_live": 1,
-    "room_on_a_map": 8,
+    "room_on_a_map": 4,
     "blocks": [
      "GTAAAT",
      "GTAACA",
@@ -12571,7 +12618,7 @@
     "gestation_days": 1,
     "adult_after_days": 2,
     "young_that_live": 7,
-    "room_on_a_map": 20,
+    "room_on_a_map": 10,
     "blocks": [
      "GTAAAA",
      "GTAAAA",
@@ -13301,7 +13348,7 @@
     "gestation_days": 3,
     "adult_after_days": 4,
     "young_that_live": 2,
-    "room_on_a_map": 12,
+    "room_on_a_map": 6,
     "blocks": [
      "GTAAAG",
      "GTAAAG",
@@ -13448,7 +13495,7 @@
     "gestation_days": 2,
     "adult_after_days": 3,
     "young_that_live": 5,
-    "room_on_a_map": 16,
+    "room_on_a_map": 8,
     "blocks": [
      "GTAAAC",
      "GTAAAC",
@@ -14089,7 +14136,7 @@
     "AAAAAC",
     "AAAAAA",
     "GTAAAT",
-    "GTAACC",
+    "GTAACT",
     "GTAATC",
     "GTAAAC",
     "GTAAAC",
@@ -14098,8 +14145,8 @@
     "CTTTTT",
     "GGGGGG"
    ],
-   "strand": "ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACCGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG",
-   "with_iron": "FeFeFe-ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACCGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG-FeFeFe",
+   "strand": "ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACTGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG",
+   "with_iron": "FeFeFe-ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACTGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG-FeFeFe",
    "biofield_channels_hz": [
     16,
     43
@@ -14145,7 +14192,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 6,
+    "telomere_every_days": 8,
     "seeds_every_days": 4,
     "seeds": 3,
     "room_on_a_map": 24,
@@ -14165,7 +14212,7 @@
     },
     "blocks": [
      "GTAAAT",
-     "GTAACC",
+     "GTAACT",
      "GTAATC",
      "GTAAAC",
      "GTAAAC",
@@ -14236,7 +14283,7 @@
     "AAAAAA",
     "AAAAAA",
     "GTAAAC",
-    "GTAAAT",
+    "GTAACG",
     "GTAATT",
     "GTAAAA",
     "GTAAAC",
@@ -14245,8 +14292,8 @@
     "AAATTT",
     "AAAAAA"
    ],
-   "strand": "ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAAATGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA",
-   "with_iron": "FeFe-ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAAATGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA-FeFe",
+   "strand": "ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAACGGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA",
+   "with_iron": "FeFe-ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAACGGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA-FeFe",
    "biofield_channels_hz": [
     59,
     22
@@ -14291,7 +14338,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 4,
+    "telomere_every_days": 7,
     "seeds_every_days": 2,
     "seeds": 3,
     "room_on_a_map": 40,
@@ -14311,7 +14358,7 @@
     },
     "blocks": [
      "GTAAAC",
-     "GTAAAT",
+     "GTAACG",
      "GTAATT",
      "GTAAAA",
      "GTAAAC",
@@ -14381,7 +14428,7 @@
     "AAAAAC",
     "AAAAAA",
     "GTAAAG",
-    "GTAACG",
+    "GTAAGT",
     "GTAAGT",
     "GTAAAA",
     "GTAAGT",
@@ -14390,8 +14437,8 @@
     "TTTTTT",
     "GGGGGG"
    ],
-   "strand": "CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAACGGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG",
-   "with_iron": "FeFe-CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAACGGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG-FeFe",
+   "strand": "CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAAGTGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG",
+   "with_iron": "FeFe-CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAAGTGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     42,
     1
@@ -14437,7 +14484,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 7,
+    "telomere_every_days": 12,
     "seeds_every_days": 3,
     "seeds": 3,
     "room_on_a_map": 32,
@@ -14457,7 +14504,7 @@
     },
     "blocks": [
      "GTAAAG",
-     "GTAACG",
+     "GTAAGT",
      "GTAAGT",
      "GTAAAA",
      "GTAAGT",
@@ -14527,7 +14574,7 @@
     "AAAAAA",
     "AAAAAC",
     "GTAACA",
-    "GTAAGA",
+    "GTAATC",
     "GTAAGT",
     "GTAAAC",
     "GTAAGT",
@@ -14536,8 +14583,8 @@
     "AAACCT",
     "AAAAAA"
    ],
-   "strand": "CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAAGAGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA",
-   "with_iron": "FeFeFe-CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAAGAGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA-FeFeFe",
+   "strand": "CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAATCGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA",
+   "with_iron": "FeFeFe-CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAATCGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     33,
     22
@@ -14582,7 +14629,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 9,
+    "telomere_every_days": 14,
     "seeds_every_days": 5,
     "seeds": 3,
     "room_on_a_map": 24,
@@ -14602,7 +14649,7 @@
     },
     "blocks": [
      "GTAACA",
-     "GTAAGA",
+     "GTAATC",
      "GTAAGT",
      "GTAAAC",
      "GTAAGT",
@@ -14673,7 +14720,7 @@
     "AAAAAA",
     "AAAAAA",
     "GTAAAT",
-    "GTAACG",
+    "GTAAGG",
     "GTAATT",
     "GTAAAC",
     "GTAAGC",
@@ -14682,8 +14729,8 @@
     "AAACTT",
     "AAAAAA"
    ],
-   "strand": "CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAACGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA",
-   "with_iron": "FeFeFeFe-CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAACGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA-FeFeFeFe",
+   "strand": "CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAAGGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA",
+   "with_iron": "FeFeFeFe-CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAAGGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     6,
     43
@@ -14728,7 +14775,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 7,
+    "telomere_every_days": 11,
     "seeds_every_days": 4,
     "seeds": 3,
     "room_on_a_map": 32,
@@ -14748,7 +14795,7 @@
     },
     "blocks": [
      "GTAAAT",
-     "GTAACG",
+     "GTAAGG",
      "GTAATT",
      "GTAAAC",
      "GTAAGC",
@@ -14820,7 +14867,7 @@
     "AAAAAC",
     "AAAAAC",
     "GTAACA",
-    "GTAACG",
+    "GTAAGG",
     "GTAATT",
     "GTAAAC",
     "GTAAGG",
@@ -14829,8 +14876,8 @@
     "ACTTTT",
     "GGGGGG"
    ],
-   "strand": "CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAACGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG",
-   "with_iron": "FeFeFeFe-CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAACGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG-FeFeFeFe",
+   "strand": "CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAAGGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG",
+   "with_iron": "FeFeFeFe-CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAAGGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG-FeFeFeFe",
    "biofield_channels_hz": [
     63,
     1
@@ -14876,7 +14923,7 @@
     "energy_per_minute": 1,
     "dark_per_minute": 0.5,
     "empty_days": 5,
-    "telomere_every_days": 7,
+    "telomere_every_days": 11,
     "seeds_every_days": 5,
     "seeds": 3,
     "room_on_a_map": 32,
@@ -14896,12 +14943,1741 @@
     },
     "blocks": [
      "GTAACA",
-     "GTAACG",
+     "GTAAGG",
      "GTAATT",
      "GTAAAC",
      "GTAAGG",
      "GTATGC",
      "GTAAAA"
+    ]
+   }
+  },
+  {
+   "name": "Goblin shark",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark, from Sea",
+   "species_code": "CTTAAA",
+   "klass": "Seer",
+   "skill": "Second mouth: throw the jaw forward and take what thought it was safe",
+   "blind_letter": "G",
+   "blind_spot": "slow until the last moment",
+   "verbs": [
+    "Seek",
+    "Dive",
+    "Drift",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "senses": [
+    {
+     "sense": "Electric",
+     "focus": "close",
+     "hz": 32
+    },
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 6,
+   "iron_per_end": 5,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Seek",
+    "kind": "verb",
+    "methylated_block": "GCG(AT)C",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AT",
+    "CTTAAA",
+    "GCGATC",
+    "GCGTAC",
+    "GCGTAG",
+    "GCGACG",
+    "GCGGTT",
+    "GCGTTG",
+    "AGATCC",
+    "AGACCG",
+    "AAACTT",
+    "AAAAAT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
+    "AAAACC",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "ATCTTAAAGCGATCGCGTACGCGTAGGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAAATGTAAAGGTAAAGGTAAATAAAACCTTTTTTTTTTTT",
+   "strand_male": "ATCTTAAAGCGATCGCGTACGCGTAGGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAAATGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-ATCTTAAAGCGATCGCGTACGCGTAGGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAAATGTAAAGGTAAAGGTAAATAAAACCTTTTTTTTTTTT-FeFeFeFeFe",
+   "biofield_channels_hz": [
+    32,
+    1
+   ],
+   "biofield_amplitude": 20,
+   "biofield_radius_cells": [
+    10.5,
+    12
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Octopus",
+     "Axolotl",
+     "Mudskipper",
+     "Siphonophore",
+     "Moray eel",
+     "Barracuda",
+     "Green sea turtle",
+     "Manatee",
+     "Sea urchin",
+     "Parrotfish",
+     "Anglerfish",
+     "Marine iguana",
+     "Yeti crab"
+    ],
+    "bite_energy_if_eaten": 32.0,
+    "dormant_when_empty": false
+   },
+   "role": "alpha",
+   "realm": "sea",
+   "looks": "A long, soft, pink-grey shark with a flat blade for a nose. It hangs in the dark almost without moving, and then its whole jaw shoots out.",
+   "body": "fish",
+   "colors": [
+    "#d9a5a8",
+    "#8f6a78",
+    "#f3dcd8"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Attack",
+    "Charge"
+   ],
+   "commands_why": "Drifts up without a sound, then snaps.",
+   "breath": {
+    "in": "water",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Blade": 3
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 4,
+    "room_on_a_map": 6,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
+   }
+  },
+  {
+   "name": "Whip spider",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GTGCCC",
+   "klass": "Weaver",
+   "skill": "Ten-foot fingers: know a whole wall by touch",
+   "blind_letter": "A",
+   "blind_spot": "lost in bright light",
+   "verbs": [
+    "Probe",
+    "Climb",
+    "Stalk",
+    "Seek",
+    "Trap",
+    "Attack"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 16
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 40,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Probe",
+    "kind": "verb",
+    "methylated_block": "GCG(AA)G",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "GTGCCC",
+    "GCGAAG",
+    "GCGTCC",
+    "GCGACG",
+    "GCGATC",
+    "GCGATT",
+    "GCGGTT",
+    "AGAGGG",
+    "AGAGCC",
+    "AAACTT",
+    "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
+    "AAAGCT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CCGTGCCCGCGAAGGCGTCCGCGACGGCGATCGCGATTGCGGTTAGAGGGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAGCTTTTTTTTTTTTT",
+   "strand_male": "CCGTGCCCGCGAAGGCGTCCGCGACGGCGATCGCGATTGCGGTTAGAGGGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-CCGTGCCCGCGAAGGCGTCCGCGACGGCGATCGCGATTGCGGTTAGAGGGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAGCTTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    47,
+    22
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    2.1,
+    3.0
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [
+     "Hare",
+     "Flying squirrel",
+     "Cave cricket"
+    ],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   },
+   "role": "beta",
+   "realm": "land",
+   "looks": "A flat, dark cave hunter as wide as a plate. Two of its legs are whips, thinner than wire and very long, and they never stop feeling the rock.",
+   "body": "many-legged walker",
+   "colors": [
+    "#3b2f2a",
+    "#8a6a4e",
+    "#c9b08a"
+   ],
+   "commands": [
+    "Search",
+    "Stalk",
+    "Trap",
+    "Attack"
+   ],
+   "commands_why": "Feels its way to prey and folds its spined arms round it.",
+   "breath": {
+    "in": "air",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Thread": 1,
+    "Shell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 7,
+    "room_on_a_map": 10,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
+   }
+  },
+  {
+   "name": "Vampire squid",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark, from Sea",
+   "species_code": "TAAGGG",
+   "klass": "Grower",
+   "skill": "Inside out: turn into a ball of spines and go dark",
+   "blind_letter": "C",
+   "blind_spot": "gentle, whatever its name says",
+   "verbs": [
+    "Drift",
+    "Filter",
+    "Shelter",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Dim light",
+     "focus": "wide",
+     "hz": 8
+    },
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 800,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Filter",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)C",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AT",
+    "TAAGGG",
+    "GCGTAG",
+    "GCGGAC",
+    "GCGCAG",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAATA",
+    "AGACAC",
+    "AAAACT",
+    "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
+    "ATACTT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "ATTAAGGGGCGTAGGCGGACGCGCAGGCGATCGCGCATGCGCCTGCGTTTAGAATAAGACACAAAACTAAAAATGTAAAAGTAAAAGTAAACATACTTTTTTTTTTTTTT",
+   "strand_male": "ATTAAGGGGCGTAGGCGGACGCGCAGGCGATCGCGCATGCGCCTGCGTTTAGAATAAGACACAAAACTAAAAATGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-ATTAAGGGGCGTAGGCGGACGCGCAGGCGATCGCGCATGCGCCTGCGTTTAGAATAAGACACAAAACTAAAAATGTAAAAGTAAAAGTAAACATACTTTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    49,
+    43
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    7.0,
+    7.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Remains",
+     "Litter"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   },
+   "role": "scavenger",
+   "realm": "sea",
+   "looks": "A small dark red squid with skin between its arms like a cloak, and one blue eye on each side. It catches what sinks on two long threads.",
+   "body": "squid",
+   "colors": [
+    "#5a1220",
+    "#a8324a",
+    "#7fc4ff"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Gathers what falls from above on sticky threads.",
+   "breath": {
+    "in": "water",
+    "breaths": 20,
+    "seconds": 100
+   },
+   "leaves": {
+    "Shadow": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 10,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
+   }
+  },
+  {
+   "name": "Yeti crab",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark, from Sea",
+   "species_code": "AGACCC",
+   "klass": "Weaver",
+   "skill": "Garden arms: wave them until dinner grows there",
+   "blind_letter": "T",
+   "blind_spot": "cannot leave the warm water",
+   "verbs": [
+    "Dance",
+    "Climb",
+    "Filter",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 8
+    },
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 4
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 1000,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Flock",
+    "pair": "CG",
+    "acts_on": "Dance",
+    "kind": "verb",
+    "methylated_block": "GCG(CG)A",
+    "seconds_between_writes": 8.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AT",
+    "AGACCC",
+    "GCGCGA",
+    "GCGTCC",
+    "GCGGAC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGACAC",
+    "AGATAC",
+    "AAAACT",
+    "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
+    "ATTGCT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "ATAGACCCGCGCGAGCGTCCGCGGACGCGCATGCGCCTGCGTTTAGACACAGATACAAAACTAAAAATGTAAAAGTAAAAGTAAACATTGCTTTTTTTTTTTTT",
+   "strand_male": "ATAGACCCGCGCGAGCGTCCGCGGACGCGCATGCGCCTGCGTTTAGACACAGATACAAAACTAAAAATGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-ATAGACCCGCGCGAGCGTCCGCGGACGCGCATGCGCCTGCGTTTAGACACAGATACAAAACTAAAAATGTAAAAGTAAAAGTAAACATTGCTTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    9,
+    22
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    12,
+    10.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Plankton"
+    ],
+    "eats_creatures": [
+     "Sulfur mat",
+     "Chimney fern"
+    ],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "sea",
+   "looks": "A white crab with thick pale fur on its arms. Crowds of them stand round springs on the sea floor and wave slowly, all together.",
+   "body": "crab",
+   "colors": [
+    "#f3efe4",
+    "#d8c58a",
+    "#b9aa9a"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Combs food and small things out of its fur.",
+   "breath": {
+    "in": "water",
+    "breaths": 24,
+    "seconds": 120
+   },
+   "leaves": {
+    "Shell": 1,
+    "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 10,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
+   }
+  },
+  {
+   "name": "Cave cricket",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "ACCTTT",
+   "klass": "Wanderer",
+   "skill": "First jump: be gone before the thought is finished",
+   "blind_letter": "G",
+   "blind_spot": "cannot sing",
+   "verbs": [
+    "Leap",
+    "Probe",
+    "Shelter",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Touch",
+     "focus": "far",
+     "hz": 32
+    },
+    {
+     "sense": "Vibration",
+     "focus": "wide",
+     "hz": 16
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 60,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Edge",
+    "pair": "CA",
+    "acts_on": "Shelter",
+    "kind": "verb",
+    "methylated_block": "GCG(CA)G",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "ACCTTT",
+    "GCGTCT",
+    "GCGAAG",
+    "GCGCAG",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGGG",
+    "AGAGCA",
+    "AAACTT",
+    "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
+    "AAATGT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "CCACCTTTGCGTCTGCGAAGGCGCAGGCGCATGCGCCTGCGTTTAGAGGGAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAATGTTTTTTTTTTTTT",
+   "strand_male": "CCACCTTTGCGTCTGCGAAGGCGCAGGCGCATGCGCCTGCGTTTAGAGGGAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-CCACCTTTGCGTCTGCGAAGGCGCAGGCGCATGCGCCTGCGTTTAGAGGGAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAATGTTTTTTTTTTTTT-FeFe",
+   "biofield_channels_hz": [
+    6,
+    64
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    4.8,
+    1.5
+   ],
+   "energy": {
+    "size": "Tiny",
+    "store": 25,
+    "rest_per_second": 0.0354,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Litter"
+    ],
+    "eats_creatures": [
+     "Ghost root",
+     "Ember cap"
+    ],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "land",
+   "looks": "A humpbacked amber cricket without wings, with feelers four times as long as itself. Dozens sit on a cave roof and all jump at once.",
+   "body": "bug",
+   "colors": [
+    "#b9803f",
+    "#7a4d26",
+    "#ecc98a"
+   ],
+   "commands": [
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Carries crumbs between the cave mouth and the dark.",
+   "breath": {
+    "in": "air",
+    "breaths": 4,
+    "seconds": 20
+   },
+   "leaves": {
+    "Amino acid": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 7,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
+   }
+  },
+  {
+   "name": "Oilbird",
+   "invented": false,
+   "zone": "Air",
+   "zone_code": "GG",
+   "crossing": null,
+   "species_code": "AGGTTT",
+   "klass": "Wanderer",
+   "skill": "Clicking home: fly fast through a cave with no light at all",
+   "blind_letter": "C",
+   "blind_spot": "blinks in the sun",
+   "verbs": [
+    "Fly",
+    "Echo",
+    "Nest",
+    "Seek",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "senses": [
+    {
+     "sense": "Sound",
+     "focus": "wide",
+     "hz": 32
+    },
+    {
+     "sense": "Scent",
+     "focus": "far",
+     "hz": 8
+    }
+   ],
+   "reproduction": "sexual",
+   "offspring": 4,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Orbit",
+    "pair": "TT",
+    "acts_on": "Echo",
+    "kind": "verb",
+    "methylated_block": "GCGC(TT)",
+    "seconds_between_writes": 2.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "GG",
+    "AGGTTT",
+    "GCGTGA",
+    "GCGCTT",
+    "GCGGGA",
+    "GCGATC",
+    "GCGCAT",
+    "GCGCCT",
+    "GCGTTT",
+    "AGAGAA",
+    "AGACCG",
+    "AAACTT",
+    "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
+    "AAAAAT",
+    "TTTTTTTTTTTT"
+   ],
+   "strand": "GGAGGTTTGCGTGAGCGCTTGCGGGAGCGATCGCGCATGCGCCTGCGTTTAGAGAAAGACCGAAACTTAAAACTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGAGGTTTGCGTGAGCGCTTGCGGGAGCGATCGCGCATGCGCCTGCGTTTAGAGAAAGACCGAAACTTAAAACTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-GGAGGTTTGCGTGAGCGCTTGCGGGAGCGATCGCGCATGCGCCTGCGTTTAGAGAAAGACCGAAACTTAAAACTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT-FeFeFe",
+   "biofield_channels_hz": [
+    11,
+    64
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    8.5,
+    3.5
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [
+     "Nectar"
+    ],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 13.3,
+    "dormant_when_empty": false
+   },
+   "role": "herbivore",
+   "realm": "air",
+   "looks": "A brown bird with white spots, big dark eyes and a hooked beak. It sleeps in caves by day, and at night it goes out clicking to find fruit.",
+   "body": "bird",
+   "colors": [
+    "#8a5a3a",
+    "#f2e6d0",
+    "#2c1c16"
+   ],
+   "commands": [
+    "Search",
+    "Collect",
+    "Take",
+    "Put"
+   ],
+   "commands_why": "Finds fruit by its smell and brings it home whole.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 1,
+    "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
+   }
+  },
+  {
+   "name": "Sunflower",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CGGAAA",
+   "klass": "Seer",
+   "skill": "Turn to it: always know where the light is",
+   "blind_letter": "T",
+   "blind_spot": "helpless on a grey day",
+   "verbs": [
+    "Align",
+    "Bloom",
+    "Seed"
+   ],
+   "senses": [
+    {
+     "sense": "Color",
+     "focus": "far",
+     "hz": 1
+    },
+    {
+     "sense": "Warmth",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 1000,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Change",
+    "pair": "AT",
+    "acts_on": "Align",
+    "kind": "verb",
+    "methylated_block": "GCG(AT)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Flock",
+    "Spiral",
+    "Change"
+   ],
+   "blocks": [
+    "CC",
+    "CGGAAA",
+    "GCGATA",
+    "GCGGGG",
+    "GCGGGC",
+    "AGAAAG",
+    "AGATAT",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAT",
+    "GTAACC",
+    "GTAAGC",
+    "GTAAAC",
+    "GTAAAT",
+    "GTAGCC",
+    "GTAGCC",
+    "ATTGCT",
+    "GGGGGG"
+   ],
+   "strand": "CCCGGAAAGCGATAGCGGGGGCGGGCAGAAAGAGATATAAAAAAAAAAAAGTAAATGTAACCGTAAGCGTAAACGTAAATGTAGCCGTAGCCATTGCTGGGGGG",
+   "with_iron": "FeFe-CCCGGAAAGCGATAGCGGGGGCGGGCAGAAAGAGATATAAAAAAAAAAAAGTAAATGTAACCGTAAGCGTAAACGTAAATGTAGCCGTAGCCATTGCTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    27,
+    1
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.3,
+    11.8
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": true,
+    "light_per_second": 0.3,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 40.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "looks": "A tall flower with a brown face and a ring of gold. A whole field turns together from morning to evening.",
+   "body": "flower",
+   "colors": [
+    "#f6c12f",
+    "#6b3f1d",
+    "#5c8a3a"
+   ],
+   "commands": [],
+   "commands_why": "A flower. It turns, but it does not walk.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Seed": 2,
+    "Fiber": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 6,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 10,
+     "germinates_days": 2,
+     "biome": "Land",
+     "temperature_c": [
+      0,
+      32
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACC",
+     "GTAAGC",
+     "GTAAAC",
+     "GTAAAT",
+     "GTAGCC",
+     "GTAGCC"
+    ]
+   }
+  },
+  {
+   "name": "Saguaro",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CTTGGG",
+   "klass": "Grower",
+   "skill": "One rain: drink once and stand for a year",
+   "blind_letter": "A",
+   "blind_spot": "very slow to grow",
+   "verbs": [
+    "Store",
+    "Endure",
+    "Root"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "change",
+     "hz": 1
+    },
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 4096,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Endure",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "CC",
+    "CTTGGG",
+    "GCGGCC",
+    "GCGGTA",
+    "GCGGCA",
+    "AGACGT",
+    "AGATAC",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAGA",
+    "GTAATC",
+    "GTAATC",
+    "GTAAAG",
+    "GTAAAT",
+    "GTATAC",
+    "GTAGCC",
+    "TTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "CCCTTGGGGCGGCCGCGGTAGCGGCAAGACGTAGATACAAAAAAAAAAAAGTAAGAGTAATCGTAATCGTAAAGGTAAATGTATACGTAGCCTTTTTTGGGGGG",
+   "with_iron": "FeFeFeFe-CCCTTGGGGCGGCCGCGGTAGCGGCAAGACGTAGATACAAAAAAAAAAAAGTAAGAGTAATCGTAATCGTAAAGGTAAATGTATACGTAGCCTTTTTTGGGGGG-FeFeFeFe",
+   "biofield_channels_hz": [
+    32,
+    43
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.8,
+    2.4
+   ],
+   "energy": {
+    "size": "Giant",
+    "store": 400,
+    "rest_per_second": 0.2828,
+    "makes_from_light": true,
+    "light_per_second": 0.8485,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 40.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "looks": "A giant green cactus with arms held up, pleated like a curtain. White flowers sit on top like a hat.",
+   "body": "cactus",
+   "colors": [
+    "#4f8a4b",
+    "#2f5a36",
+    "#fff3e0"
+   ],
+   "commands": [],
+   "commands_why": "A cactus.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Living water": 2,
+    "Fiber": 2
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 14,
+    "seeds_every_days": 9,
+    "seeds": 3,
+    "room_on_a_map": 24,
+    "seed": {
+     "spread_cells": 14,
+     "germinates_days": 3,
+     "biome": "Land",
+     "temperature_c": [
+      24,
+      56
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAAGA",
+     "GTAATC",
+     "GTAATC",
+     "GTAAAG",
+     "GTAAAT",
+     "GTATAC",
+     "GTAGCC"
+    ]
+   }
+  },
+  {
+   "name": "Mangrove",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "CA",
+   "crossing": "shore, from Land",
+   "species_code": "TTACCC",
+   "klass": "Weaver",
+   "skill": "Standing on stilts: hold the edge of the land in place",
+   "blind_letter": "G",
+   "blind_spot": "cannot live where the water is cold",
+   "verbs": [
+    "Root",
+    "Shelter",
+    "Filter"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 1
+    },
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 300,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Edge",
+    "pair": "CA",
+    "acts_on": "Shelter",
+    "kind": "verb",
+    "methylated_block": "GCG(CA)G",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Orbit"
+   ],
+   "blocks": [
+    "CA",
+    "TTACCC",
+    "GCGGCA",
+    "GCGCAG",
+    "GCGGAC",
+    "AGAGTA",
+    "AGACTC",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAACC",
+    "GTAAGC",
+    "GTACAC",
+    "GTAAAC",
+    "GTAAAG",
+    "GTAGGC",
+    "GTAGCT",
+    "ACAGGT",
+    "GGGGGG"
+   ],
+   "strand": "CATTACCCGCGGCAGCGCAGGCGGACAGAGTAAGACTCAAAAAAAAAAAAGTAACCGTAAGCGTACACGTAAACGTAAAGGTAGGCGTAGCTACAGGTGGGGGG",
+   "with_iron": "FeFeFe-CATTACCCGCGGCAGCGCAGGCGGACAGAGTAAGACTCAAAAAAAAAAAAGTAACCGTAAGCGTACACGTAAACGTAAAGGTAGGCGTAGCTACAGGTGGGGGG-FeFeFe",
+   "biofield_channels_hz": [
+    61,
+    22
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    3.6,
+    6.0
+   ],
+   "energy": {
+    "size": "Large",
+    "store": 200,
+    "rest_per_second": 0.1682,
+    "makes_from_light": true,
+    "light_per_second": 0.5045,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 26.7,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "looks": "A tree on a tangle of arched roots, half in the water, with thick shining leaves. Small things hide between the roots.",
+   "body": "tree",
+   "colors": [
+    "#3f7a4a",
+    "#6e4a35",
+    "#9fb77a"
+   ],
+   "commands": [],
+   "commands_why": "A tree.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Wood": 3,
+    "Resin": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 10,
+    "seeds_every_days": 6,
+    "seeds": 3,
+    "room_on_a_map": 24,
+    "seed": {
+     "spread_cells": 18,
+     "germinates_days": 2,
+     "biome": "Shore",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 3
+     }
+    },
+    "blocks": [
+     "GTAACC",
+     "GTAAGC",
+     "GTACAC",
+     "GTAAAC",
+     "GTAAAG",
+     "GTAGGC",
+     "GTAGCT"
+    ]
+   }
+  },
+  {
+   "name": "Cottongrass",
+   "invented": false,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "CAAGGG",
+   "klass": "Grower",
+   "skill": "White flags: make a warm day out of a cold wind",
+   "blind_letter": "T",
+   "blind_spot": "drowns in shade",
+   "verbs": [
+    "Seed",
+    "Cling",
+    "Endure"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "change",
+     "hz": 1
+    },
+    {
+     "sense": "Moisture",
+     "focus": "close",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 80,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Endure",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Flock",
+    "Edge",
+    "Rest",
+    "Orbit"
+   ],
+   "blocks": [
+    "CC",
+    "CAAGGG",
+    "GCGGGC",
+    "GCGCTA",
+    "GCGGTA",
+    "AGAGTT",
+    "AGACGC",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAG",
+    "GTAAAT",
+    "GTACTT",
+    "GTAAAC",
+    "GTAAAT",
+    "GTACGC",
+    "GTAGCC",
+    "AACATT",
+    "AAAAAA"
+   ],
+   "strand": "CCCAAGGGGCGGGCGCGCTAGCGGTAAGAGTTAGACGCAAAAAAAAAAAAGTAAAGGTAAATGTACTTGTAAACGTAAATGTACGCGTAGCCAACATTAAAAAA",
+   "with_iron": "FeFe-CCCAAGGGGCGGGCGCGCTAGCGGTAAGAGTTAGACGCAAAAAAAAAAAAGTAAAGGTAAATGTACTTGTAAACGTAAATGTACGCGTAGCCAACATTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    17,
+    43
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.9,
+    1.8
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": true,
+    "light_per_second": 0.1784,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "looks": "Thin stems in the snow, each with a tuft like a torn cloud. Thousands of them nod in the wind.",
+   "body": "grass",
+   "colors": [
+    "#fbfaf5",
+    "#a9b98a",
+    "#6f7f5a"
+   ],
+   "commands": [],
+   "commands_why": "A grass.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 1,
+    "Seed": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 4,
+    "seeds_every_days": 3,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 32,
+     "germinates_days": 2,
+     "biome": "Land",
+     "temperature_c": [
+      -24,
+      8
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAAAG",
+     "GTAAAT",
+     "GTACTT",
+     "GTAAAC",
+     "GTAAAT",
+     "GTACGC",
+     "GTAGCC"
+    ]
+   }
+  },
+  {
+   "name": "Seagrass",
+   "invented": false,
+   "zone": "Sea",
+   "zone_code": "AA",
+   "crossing": null,
+   "species_code": "ATAGGG",
+   "klass": "Grower",
+   "skill": "Long meadow: one plant, from here to the horizon",
+   "blind_letter": "C",
+   "blind_spot": "needs clear water",
+   "verbs": [
+    "Anchor",
+    "Share",
+    "Shelter"
+   ],
+   "senses": [
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 1
+    },
+    {
+     "sense": "Color",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 48,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Anchor",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)G",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Change"
+   ],
+   "blocks": [
+    "AA",
+    "ATAGGG",
+    "GCGGAG",
+    "GCGCCC",
+    "GCGCAG",
+    "AGAGTA",
+    "AGAAAT",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAG",
+    "GTAACA",
+    "GTAAGT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAGCG",
+    "GTAACA",
+    "AAAGTT",
+    "AAAAAA"
+   ],
+   "strand": "AAATAGGGGCGGAGGCGCCCGCGCAGAGAGTAAGAAATAAAAAAAAAAAAGTAAAGGTAACAGTAAGTGTAAAAGTAAAAGTAGCGGTAACAAAAGTTAAAAAA",
+   "with_iron": "FeFe-AAATAGGGGCGGAGGCGCCCGCGCAGAGAGTAAGAAATAAAAAAAAAAAAGTAAAGGTAACAGTAAGTGTAAAAGTAAAAGTAGCGGTAACAAAAGTTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    13,
+    43
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    9.8,
+    5.4
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": true,
+    "light_per_second": 0.1784,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "sea",
+   "looks": "Long green ribbons that lie over with each wave and stand up again. Young fish hang between them.",
+   "body": "grass",
+   "colors": [
+    "#5fae6a",
+    "#2f7a5a",
+    "#c7e08a"
+   ],
+   "commands": [],
+   "commands_why": "A grass, under water.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 5,
+    "seeds_every_days": 3,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 12,
+     "germinates_days": 1,
+     "biome": "Sea",
+     "temperature_c": [
+      -16,
+      48
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAG",
+     "GTAACA",
+     "GTAAGT",
+     "GTAAAA",
+     "GTAAAA",
+     "GTAGCG",
+     "GTAACA"
+    ]
+   }
+  },
+  {
+   "name": "Spanish moss",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "CG",
+   "crossing": "treetops, from Land",
+   "species_code": "TGTCCC",
+   "klass": "Weaver",
+   "skill": "Borrowed branch: live on air and ask the tree for nothing",
+   "blind_letter": "A",
+   "blind_spot": "falls when the branch does",
+   "verbs": [
+    "Cling",
+    "Shelter",
+    "Store"
+   ],
+   "senses": [
+    {
+     "sense": "Moisture",
+     "focus": "wide",
+     "hz": 1
+    },
+    {
+     "sense": "Flow",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 40,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Store",
+    "kind": "verb",
+    "methylated_block": "GCGG(CC)",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "CG",
+    "TGTCCC",
+    "GCGCTA",
+    "GCGCAG",
+    "GCGGCC",
+    "AGACGA",
+    "AGAGTT",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAT",
+    "GTAACC",
+    "GTAATC",
+    "GTAAAA",
+    "GTAACA",
+    "GTAGGC",
+    "GTAGCG",
+    "AAAGCT",
+    "AAAAAA"
+   ],
+   "strand": "CGTGTCCCGCGCTAGCGCAGGCGGCCAGACGAAGAGTTAAAAAAAAAAAAGTAAATGTAACCGTAATCGTAAAAGTAACAGTAGGCGTAGCGAAAGCTAAAAAA",
+   "with_iron": "FeFe-CGTGTCCCGCGCTAGCGCAGGCGGCCAGACGAAGAGTTAAAAAAAAAAAAGTAAATGTAACCGTAATCGTAAAAGTAACAGTAGGCGTAGCGAAAGCTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    60,
+    22
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    2.3,
+    3.8
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": true,
+    "light_per_second": 0.1784,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "looks": "Grey-green curls that hang from branches like an old beard, and move when the air does. It has no roots.",
+   "body": "hanging moss",
+   "colors": [
+    "#a9b8a0",
+    "#7d8f78",
+    "#dfe6d2"
+   ],
+   "commands": [],
+   "commands_why": "It hangs.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 6,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 14,
+     "germinates_days": 1,
+     "biome": "Treetops",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 2
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACC",
+     "GTAATC",
+     "GTAAAA",
+     "GTAACA",
+     "GTAGGC",
+     "GTAGCG"
     ]
    }
   }
@@ -15000,7 +16776,11 @@
     "Sounding probe",
     "Ice auger",
     "Haze ray",
-    "Tar digger"
+    "Tar digger",
+    "Goblin shark",
+    "Whip spider",
+    "Vampire squid",
+    "Oilbird"
    ]
   },
   {
@@ -15031,7 +16811,9 @@
     "Cinder wyrm",
     "Crack spider",
     "Haze ray",
-    "Frost lurker"
+    "Frost lurker",
+    "Goblin shark",
+    "Whip spider"
    ]
   },
   {
@@ -15096,7 +16878,8 @@
     "Arc sentinel",
     "Crack spider",
     "Vent lantern",
-    "Frost lurker"
+    "Frost lurker",
+    "Whip spider"
    ]
   },
   {
@@ -15158,7 +16941,11 @@
     "Tar digger",
     "Pool skater",
     "Tholin grub",
-    "Deep keeper"
+    "Deep keeper",
+    "Vampire squid",
+    "Yeti crab",
+    "Cave cricket",
+    "Oilbird"
    ]
   },
   {
@@ -15235,7 +17022,11 @@
     "Tar digger",
     "Pool skater",
     "Tholin grub",
-    "Deep keeper"
+    "Deep keeper",
+    "Vampire squid",
+    "Yeti crab",
+    "Cave cricket",
+    "Oilbird"
    ]
   },
   {
@@ -15287,7 +17078,9 @@
     "Pale leviathan",
     "Crack spider",
     "Haze ray",
-    "Frost lurker"
+    "Frost lurker",
+    "Goblin shark",
+    "Whip spider"
    ]
   },
   {
@@ -15319,7 +17112,8 @@
     "Arc sentinel",
     "Brimstone ram",
     "Pale leviathan",
-    "Haze ray"
+    "Haze ray",
+    "Goblin shark"
    ]
   },
   {
@@ -15388,7 +17182,11 @@
     "Tar digger",
     "Pool skater",
     "Tholin grub",
-    "Deep keeper"
+    "Deep keeper",
+    "Vampire squid",
+    "Yeti crab",
+    "Cave cricket",
+    "Oilbird"
    ]
   }
  ],
@@ -15408,7 +17206,8 @@
    "Shard stalker",
    "Cinder wyrm",
    "Pale leviathan",
-   "Haze ray"
+   "Haze ray",
+   "Goblin shark"
   ],
   "beta": [
    "Octopus",
@@ -15427,7 +17226,8 @@
    "Tunnel lash",
    "Arc sentinel",
    "Crack spider",
-   "Frost lurker"
+   "Frost lurker",
+   "Whip spider"
   ],
   "scavenger": [
    "Mantis shrimp",
@@ -15445,7 +17245,8 @@
    "Scrap rover",
    "Slag crab",
    "Sounding probe",
-   "Tar digger"
+   "Tar digger",
+   "Vampire squid"
   ],
   "herbivore": [
    "Humpback whale",
@@ -15490,7 +17291,10 @@
    "Vent lantern",
    "Pool skater",
    "Tholin grub",
-   "Deep keeper"
+   "Deep keeper",
+   "Yeti crab",
+   "Cave cricket",
+   "Oilbird"
   ],
   "foundation": [
    "Coral",
@@ -15506,7 +17310,13 @@
    "Ember cap",
    "Ghost root",
    "Iron bloom",
-   "Cinder rose"
+   "Cinder rose",
+   "Sunflower",
+   "Saguaro",
+   "Mangrove",
+   "Cottongrass",
+   "Seagrass",
+   "Spanish moss"
   ]
  },
  "life_marker": {

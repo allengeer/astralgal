@@ -18,7 +18,8 @@ pub struct Breath {
     pub leaves: Vec<Vec<(Gift, u16)>>, // for each species, what its body leaves
     lasts: f64,
     most: usize, // how much of that lies on a map at once
-    sinks: f32,  // cells a second
+    sinks: f32,  // cells a second, and up again for one who swims
+    stroke: f32, // how fast she swims, as a part of her walk
 }
 impl Lungs {
     fn load(v: &Value) -> Result<Lungs, String> {
@@ -38,7 +39,7 @@ impl Breath {
         Ok(Breath {
             hers: Lungs { air: true, water: false, seconds: b["her_seconds"].as_f64().unwrap_or(60.0) as f32 }, one: b["seconds_per_breath"].as_f64().unwrap_or(5.0) as f32,
             kinds: list.iter().map(|s| Lungs::load(&s["breath"])).collect::<Result<_, _>>()?, leaves,
-            lasts: world["remains"]["last_seconds"].as_f64().unwrap_or(600.0), most: guesses["remains_most"].as_u64().unwrap_or(150) as usize, sinks: guesses["sinks_cells_per_second"].as_f64().unwrap_or(0.5) as f32,
+            lasts: world["remains"]["last_seconds"].as_f64().unwrap_or(600.0), most: guesses["remains_most"].as_u64().unwrap_or(150) as usize, sinks: guesses["sinks_cells_per_second"].as_f64().unwrap_or(0.5) as f32, stroke: guesses["swims_part_of_walk"].as_f64().unwrap_or(0.7) as f32,
         })
     }
 }
@@ -117,7 +118,8 @@ pub fn tick(w: &mut World, r: &Rules, dt: f32) {
         w.her.spent += dt;
         if w.her.spent >= l.seconds { return out(w, r) }
     }
-    // She goes down unless she swims.
+    swim(w, r, dt);
+    if w.her.body.is_none() { return }
     let idle = w.her.drive == [0.0; 3] && matches!(w.her.now, None | Some(Doing::Until(..))) && w.her.fall == 0.0;
     if wet && idle && !l.water && !w.legs(r, me).flies && !(w.her.law.rock && w.grid[c] >= ROCK) {
         let floor = c + UP >= w.grid.len() || !w.watery(c + UP);
@@ -125,6 +127,69 @@ pub fn tick(w: &mut World, r: &Rules, dt: f32) {
         w.her.p[2] = if floor { z.min(center(c)[2]).max(p[2]) } else { z };
         if let Some(i) = me { w.all[i].p = w.her.p }
     }
+}
+/// Whether there is nothing but water under her, and she cannot swim.
+pub fn sinking(w: &World, legs: crate::weight::Legs) -> bool { let c = cell(w.her.p); legs.sinks && w.watery(c) && w.bottom(c, legs) != c }
+/// How fast she goes here, as a part of her walk.
+pub fn stroke(w: &World, r: &Rules) -> f32 {
+    let legs = w.legs(r, None);
+    if w.her.body.is_none() && !legs.sinks && !legs.flies && w.deep(cell(w.her.p)) { r.breath.stroke } else { 1.0 }
+}
+/// With one breath she cannot go everywhere: down there, and up again.
+pub fn reach(w: &World, r: &Rules, path: &[usize]) -> Result<(), String> {
+    if w.her.body.is_some() || !w.her.bred.swims || geared(w, r) { return Ok(()) }
+    let (mut run, mut most, mut low) = (0.0f32, 0.0f32, 0);
+    for &c in path.iter().rev() {
+        if w.watery(c) && w.watery(c - UP) { run += 1.0; low = c } else { run = 0.0 }
+        // A way that ends down there has to leave her enough to come up.
+        most = most.max(run);
+    }
+    let mut up = 0.0;
+    if run > 0.0 { while w.watery(low - UP) { low -= UP; up += 1.0 } }
+    let speed = w.her.going(w.time()) * r.guess("her_cells_per_speed") * r.breath.stroke;
+    if most.max(run + up) / speed.max(0.1) > r.breath.hers.seconds - r.breath.one - w.her.spent { Err("it is too far under water for one breath; with SCUBA she could go there".into()) } else { Ok(()) }
+}
+/// In water as herself: she sinks to the floor until she has learned to swim, and then she floats.
+fn swim(w: &mut World, r: &Rules, dt: f32) {
+    let (p, legs) = (w.her.p, w.legs(r, None));
+    let c = cell(p);
+    if w.her.body.is_some() || !w.watery(c) || legs.flies || w.her.fall != 0.0 || (w.her.law.rock && w.grid[c] >= ROCK) { w.her.for_air = false; return }
+    if legs.sinks {
+        // At work she holds on to the rock.
+        let works = !matches!(w.her.now, None | Some(Doing::Move { .. } | Doing::Until(..)));
+        if w.her.holds || (works && w.holdable(c)) || matches!(w.her.now, Some(Doing::Jump { .. })) { return }
+        let floor = w.bottom(c, legs) == c;
+        let z = p[2] + r.breath.sinks * dt;
+        w.her.p[2] = if floor { z.min(center(c)[2]).max(p[2]) } else { z };
+        return;
+    }
+    let (under, gear) = (w.under(p, 1), geared(w, r));
+    // Seconds from here to the surface, with a little to spare.
+    let speed = w.her.going(w.time()) * r.guess("her_cells_per_speed") * r.breath.stroke;
+    let (mut top, mut n) = (c, 0.0);
+    while w.watery(top - UP) { top -= UP; n += 1.0 }
+    let left = r.breath.hers.seconds - w.her.spent;
+    if under && !gear && !w.her.for_air && w.her.drive[2] <= 0.0 && left <= (3.0 * r.breath.one).max(n / speed.max(0.1) + r.breath.one) {
+        w.her.for_air = true;
+        if !matches!(w.her.now, None | Some(Doing::Move { .. } | Doing::Until(..))) { w.her.fail("She had to go up to breathe.") }
+    }
+    if w.her.for_air && (gear || w.her.drive[2] > 0.0 || (!under && w.her.spent == 0.0)) {
+        w.her.for_air = false;
+        // On with what she was doing, from here.
+        if let Some(Doing::Move { end, .. }) = w.her.now {
+            match crate::daughter::route(w, r, end) {
+                Some(new) => if let Some(Doing::Move { path, .. }) = &mut w.her.now { *path = new },
+                None => w.her.fail("There is no way on from here."),
+            }
+        }
+    }
+    let idle = w.her.drive == [0.0; 3] && matches!(w.her.now, None | Some(Doing::Until(..)));
+    // Just under the surface she comes up while the keys move her along too, as when she wades in from the shore.
+    let near = w.her.now.is_none() && w.her.drive[2] == 0.0 && p[2] < center(top)[2] + 1.2;
+    let rise = if w.her.for_air { speed } else if (idle || near) && !gear { r.breath.sinks } else { return };
+    // Up until her head is out, and there she floats.
+    let mid = center(top)[2];
+    if p[2] > mid { w.her.p[2] = (p[2] - rise * dt).max(mid) }
 }
 /// Her breath is gone: she is back where she could last breathe and stand, with all she carries.
 fn out(w: &mut World, r: &Rules) {
@@ -151,5 +216,5 @@ pub fn show(w: &World, r: &Rules) -> Value {
     let under = w.under(w.her.p, 1);
     if l.never() { return json!({"under_water": under, "needs_none": true}) }
     let gear = geared(w, r);
-    json!({"under_water": under, "breaths": ((l.seconds - w.her.spent) / one).ceil().max(0.0), "of": (l.seconds / one).round(), "breathes": if l.air { "air" } else { "water" }, "scuba": gear, "counting_down": !gear && w.her.spent > 0.0 && if w.watery(cell(w.her.p)) { !l.water && under } else { !l.air }})
+    json!({"under_water": under, "breaths": ((l.seconds - w.her.spent) / one).ceil().max(0.0), "of": (l.seconds / one).round(), "floating": !under && w.deep(cell(w.her.p)), "can_swim": w.her.bred.swims || w.her.body.is_some(), "going_up_for_air": w.her.for_air, "breathes": if l.air { "air" } else { "water" }, "scuba": gear, "counting_down": !gear && w.her.spent > 0.0 && if w.watery(cell(w.her.p)) { !l.water && under } else { !l.air }})
 }

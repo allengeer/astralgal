@@ -6,9 +6,10 @@ fn data(name: &str) -> Value { serde_json::from_str(&std::fs::read_to_string(for
 #[test]
 fn slow_but_she_gets_there() {
     let (mut reached, mut tried) = (0, 0);
-    for seed in 1..9 {
+    for seed in 1..17 {
         let mut s = Sim::new(&data("species"), &data("world"), &data("guesses"), &data("entities")).unwrap();
         s.call(&json!({"op": "new_world", "seed": seed})).unwrap();
+        s.worlds[0].her.bred.swims = true;
         let p = s.worlds[0].her.p;
         s.worlds[0].her.drive = [1.0, 0.0, 0.0];
         s.step(0, 64);

@@ -343,7 +343,7 @@ impl Sim {
             // The effects of the genes she has, as in progress.json.
             "lay" => books::lay(w, r, q),
             "tower" => Ok(json!(w.mark.is_some_and(|m| r.planets.marks[m.0 as usize] == "broken tower"))),
-            "shelf" => { w.her.shelf = serde_json::from_value(q["shelf"].clone()).map_err(|e| e.to_string())?; Ok(Value::Null) }
+            "shelf" => { w.her.shelf = serde_json::from_value(q["shelf"].clone()).map_err(|e| e.to_string())?; w.her.room = q["room"].as_u64().unwrap_or(2) as u8; Ok(Value::Null) }
             "genes" => {
                 let list = |k: &str| q[k].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect::<Vec<_>>();
                 (w.her.genes, w.her.every_gene, w.her.every_book) = (list("names"), list("all"), list("books"));

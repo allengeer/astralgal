@@ -177,12 +177,13 @@ fn caves_have_stairs_and_the_dark_has_its_plants() {
     let mut s = sim();
     for (n, body) in [(0u32, 0u8), (1, 1), (4, 2), (9, 3)] {
         let i = s.open((n, 0, body));
+        s.worlds[i].her.bred.swims = true; // some lie across the water
         let w = &s.worlds[i];
         let caves: Vec<usize> = (0..w.grid.len()).filter(|&c| living::cave(w.airless, &w.grid, c)).collect();
         assert!(caves.len() > 100, "{n} {body}: {}", caves.len());
         let mut her = w.her.p;
         her[2] = w.shore[2];
-        let seen = astralgal::daughter::reached(w, &s.rules);
+        let seen = astralgal::daughter::reached(w, &s.rules, false);
         let floor: Vec<&usize> = caves.iter().filter(|c| w.grid[**c + N * N] >= ROCK && !w.hot(**c)).collect();
         let reach = floor.iter().filter(|c| seen[***c]).count();
         assert!(reach * 10 > floor.len() * 9, "{n} {body}: {reach} of {}", floor.len());
@@ -266,6 +267,30 @@ fn an_older_map_gets_the_plants_of_the_dark() {
     for d in dark { assert!(x.count[d as usize] >= 4) }
     for _ in 0..640 { x.step(r) }
     assert!(x.all.iter().filter(|c| r.living.lives[c.sp as usize].plant).all(|c| c.aged > 0.0));
+}
+
+#[test]
+fn a_map_from_before_the_twelve_new_kinds_changes_once() {
+    let mut s = sim();
+    s.call(&json!({"op": "new_world", "seed": 5, "body": 1})).unwrap();
+    s.step(0, 64);
+    let r = &s.rules;
+    let w = &mut s.worlds[0];
+    // One kind that no longer lives here, with one of them marked; and one that has come since.
+    let gone = (0..r.species.len() as u8).find(|&k| !w.cast.contains(&k) && r.home[k as usize] != 0 && r.species[k as usize].base.moves()).unwrap();
+    let new = *w.cast.iter().find(|&&k| r.species[k as usize].base.moves() && r.home[k as usize] != 0).unwrap();
+    let at = w.shore;
+    w.arrive_some(r, gone, at, 4);
+    let kept = w.all.iter().find(|c| c.sp == gone).unwrap().id;
+    w.get(kept).unwrap().friend = true;
+    w.all.retain(|c| c.sp != new);
+    let mut v: Value = serde_json::from_str(&astralgal::keep::map(w)).unwrap();
+    v["life"] = json!(3);
+    let x = astralgal::keep::open(&v.to_string(), r).unwrap();
+    assert_eq!(x.count[gone as usize], 1);
+    assert!(x.count[new as usize] >= 2 && x.all.iter().filter(|c| c.sp == gone).all(|c| c.id == kept));
+    let y = astralgal::keep::open(&astralgal::keep::map(&x), r).unwrap();
+    assert_eq!(y.count, x.count);
 }
 
 /// Not a check but a count, run with --ignored: how many of each kind there are, day by day.

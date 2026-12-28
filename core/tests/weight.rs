@@ -80,6 +80,7 @@ fn she_can_get_at_everything() {
             let mut w = World::new(at, seed, r);
             w.her.realm = astralgal::daughter::Realm::Map;
             w.her.here = true;
+            w.her.bred.swims = true;
             for _ in 0..130 { w.step(r) }
             // Where she can get to.
             let legs = w.legs(r, None);

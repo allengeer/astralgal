@@ -43,6 +43,8 @@ pub struct Daughter {
     #[serde(default)]
     pub dry: Option<Stand>, // where she could last breathe and stand
     #[serde(skip)]
+    pub for_air: bool, // on her way up to breathe
+    #[serde(skip)]
     pub gasped: f64, // when her breath last ran out
     #[serde(skip)]
     pub holds: bool, // she hangs on to a rock face or a trunk
@@ -112,6 +114,8 @@ pub struct Daughter {
     pub every_gene: Vec<String>,
     #[serde(skip)]
     pub every_book: Vec<String>,
+    #[serde(default)]
+    pub room: u8, // for how many books she can take to heart; the page keeps it
     pub shelf: BTreeMap<u8, crate::books::Shelf>, // how far she is in each book she has opened
     pub tricks: Vec<Value>,  // the actions of her own she knows, checked by the page
     pub tricked: f64,        // when she last did one
@@ -161,6 +165,7 @@ pub enum Doing {
     Jump { from: P, to: Option<P>, run: [f32; 2], at: f64 }, // `to` for a stroke in water or air
     Until(f64, String),
     Read { book: u8, aloud: bool, again: bool, at: f64 },
+    Heart { book: u8, take: bool, belief: String, at: f64 },
     Pen { text: String, at: f64 },
     Trick { step: Value, at: f64 },
     Forge { name: String, at: f64 },
@@ -183,7 +188,7 @@ impl Daughter {
             here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], turned: 0.0, orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
-            fall: 0.0, spent: 0.0, dry: None, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
+            fall: 0.0, room: 2, spent: 0.0, dry: None, for_air: false, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
         }
     }
     /// Move every time she keeps along, for a clock that is `d` seconds ahead.
@@ -239,6 +244,7 @@ impl Daughter {
             Some(Doing::Over { .. }) => "waiting at the edge",
             Some(Doing::Jump { .. }) => "jumping",
             Some(Doing::Read { .. }) => "reading",
+            Some(Doing::Heart { .. }) => "thinking about a book",
             Some(Doing::Pen { .. }) => "writing in a book",
             Some(Doing::Trick { .. }) => "trying something new",
             Some(Doing::Forge { .. }) => "making something new",
@@ -275,7 +281,7 @@ impl Daughter {
         self.plan.clear();
     }
     /// A step that was under way went wrong; the rest of the plan goes with it.
-    fn fail(&mut self, why: &str) {
+    pub(crate) fn fail(&mut self, why: &str) {
         self.results.push(json!({"ok": false, "text": why}));
         self.now = None;
         self.plan.clear();
@@ -519,6 +525,9 @@ fn go_on(w: &mut World, r: &Rules) {
         Doing::Read { book, aloud, again, at } => {
             if t >= *at { over = Some(crate::books::turned(&w.her, *book, *aloud, *again)) }
         }
+        Doing::Heart { book, take, belief, at } => {
+            if t >= *at { over = Some(crate::books::hearted(&mut w.her, *book, *take, belief)) }
+        }
         Doing::Pen { text, at } => {
             if t >= *at { over = Some(("She wrote a page in The Hundredth Book.".into(), json!({"wrote": text}))) }
         }
@@ -566,7 +575,7 @@ fn go_on(w: &mut World, r: &Rules) {
             }
             // What flies over her stays out of reach, unless a jump gets her to it.
             let under = to.and_then(|id| w.at(id)).map(|i| w.all[i].at()).filter(|a| near.flatten().is_some_and(|d| d >= 1.0) && (a.p[0] - w.her.p[0]).hypot(a.p[1] - w.her.p[1]) < 0.7 && w.her.fall == 0.0 && foot(w, r, a.p)[2] == w.her.p[2]);
-            if let Some(a) = under {
+            if w.her.for_air { *give_up += 1.0 / TICKS as f64 } else if let Some(a) = under {
                 let up = w.her.p[2] - a.p[2];
                 over = Some((format!("Reached {}. It is {up:.0} cells above her, {}.", name(w, r, to.unwrap()), if off_her(w, a) <= r.guess("touch_cells") { "and she can jump up to it" } else { "too high to jump to; it must come down to her" }), Value::Null));
             } else if near.flatten().is_some_and(|d| d < 1.0) {
@@ -589,13 +598,13 @@ fn go_on(w: &mut World, r: &Rules) {
                 let d = dist(At { space: false, p: target }, At { space: false, p: w.her.p });
                 let (c, legs) = (cell(w.her.p), w.legs(r, w.her.body.and_then(|b| w.at(b))));
                 w.her.holds = w.holdable(c) && w.her.fall == 0.0; // she climbs where the way goes up or down
-                if !legs.flies && !w.her.holds && !w.rests(c, legs.trees) || w.her.fall != 0.0 {
+                if !legs.flies && !w.her.holds && (!w.rests(c, legs.trees) || crate::breath::sinking(w, legs)) || w.her.fall != 0.0 {
                     // She drops; what she falls past is behind her.
                     while path.len() > 1 && path.last().is_some_and(|&n| n % (N * N) == c % (N * N) && n <= c) { path.pop(); }
                     w.her.now = Some(now);
                     return;
                 }
-                let go = w.her.going(t) * r.guess("her_cells_per_speed") * pace * *dash * w.slowed(r, At { space: false, p: w.her.p }, None) / TICKS as f32;
+                let go = w.her.going(t) * r.guess("her_cells_per_speed") * pace * *dash * crate::breath::stroke(w, r) * w.slowed(r, At { space: false, p: w.her.p }, None) / TICKS as f32;
                 if d <= go {
                     w.her.p = target;
                     path.pop();
@@ -749,7 +758,7 @@ fn glide(w: &mut World, r: &Rules, t: f64) {
             if long < 1e-3 {
                 return;
             }
-            let slow = w.slowed(r, At { space: false, p: w.her.p }, None);
+            let slow = w.slowed(r, At { space: false, p: w.her.p }, None) * crate::breath::stroke(w, r);
             let go = push.map(|x| x / long.max(1.0) * w.her.going(t) * r.guess("her_cells_per_speed") * pace * slow * dt);
             // Over an edge she comes into the next section, if anyone knows what is there.
             let over = [w.her.p[0] + go[0], w.her.p[1] + go[1], w.her.p[2]];
@@ -759,7 +768,7 @@ fn glide(w: &mut World, r: &Rules, t: f64) {
             }
             // Along a wall she slides, one axis at a time.
             let legs = w.legs(r, me);
-            let afloat = |w: &World, c: usize| legs.flies || w.watery(c) || w.grid[c] >= ROCK;
+            let afloat = |w: &World, c: usize| legs.flies || (w.watery(c) && !legs.sinks) || w.grid[c] >= ROCK;
             for k in 0..2 {
                 let mut p = w.her.p;
                 p[k] += go[k];
@@ -925,6 +934,8 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
         "place" => matter::place_block(w, r, s).map(|_| None),
         "break" => matter::strike(w, s, t),
         "read" | "read aloud" | "read_aloud" => crate::books::read(w, r, s, t).map(Some),
+        "take to heart" | "take_to_heart" => crate::books::heart(w, s, t, true).map(Some),
+        "let go of story" | "let_go_of_story" => crate::books::heart(w, s, t, false).map(Some),
         "write in book" | "write_in_book" => crate::books::pen(w, s, t).map(Some),
         "use" => things::employ(w, r, s, t),
         "move" => {
@@ -980,7 +991,8 @@ pub fn begin(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Option<Doing
                 return Err("that is outside this section of the ground; to go on over an edge, use cross with toward west, east, north or south".into());
             }
             let end = foot(w, r, asked);
-            let path = route(w, r, end).ok_or(if w.grid[cell(end)] >= ROCK { "that is solid rock" } else if w.her.body.is_some() { "this body cannot leave its own zone, except to eat when it is hungry and its food lives elsewhere" } else { "there is no way through" })?;
+            let path = route(w, r, end).ok_or(if w.grid[cell(end)] >= ROCK { "that is solid rock" } else if w.her.body.is_some() { "this body cannot leave its own zone, except to eat when it is hungry and its food lives elsewhere" } else if w.legs(r, None).sinks && !crate::breath::geared(w, r) { "there is no way through on foot; deep water may be in the way, and she cannot swim yet" } else { "there is no way through" })?;
+            crate::breath::reach(w, r, &path)?;
             Ok(Some(Doing::Move { path, to, end, give_up: t + 600.0, dash: 1.0 }))
         }
         "jump" => jump(w, r, s, t).map(Some),
@@ -1332,7 +1344,9 @@ fn jump(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String> {
     let up = [from[0], from[1], from[2] - 1.0];
     if !inside(up) || w.grid[cell(up)] >= ROCK { return Err("there is no room above her".into()) }
     // In water and on the wing it is one stroke upward; at the top of the water she leaps out of it.
-    let stroke = legs.flies || (w.watery(c) && w.watery(cell(up)));
+    let stroke = legs.flies || (w.watery(c) && w.watery(cell(up)) && !legs.sinks);
+    let floor = legs.sinks && w.deep(c);
+    if floor && w.bottom(c, legs) != c { return Err("there is only water under her, and she cannot swim yet".into()) }
     if stroke && !fits(w, r, me, up) { return Err("there is no room above her".into()) }
     let (f, store) = fuel(w, r);
     if f.energy < store * 0.25 { return Err("she is too weak to jump, and needs to eat first".into()) }
@@ -1343,7 +1357,7 @@ fn jump(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String> {
     let way = [0, 1].map(|k| s["toward"][k].as_f64().unwrap_or(0.0) as f32);
     let long = way[0].hypot(way[1]);
     // She goes as high as the pull of this body lets her, or until her head meets something.
-    let push = w.pull.push(w.pull.leap);
+    let push = w.pull.push(if floor { 1.15 } else { w.pull.leap });
     let across = if long < 1e-3 { 0.0 } else { w.pull.far / (2.0 * push / w.pull.by) / long };
     (w.her.fall, w.her.holds) = (-push, false);
     Ok(Doing::Jump { from, to: None, run: way.map(|x| x * across), at: t })
@@ -1563,12 +1577,13 @@ pub fn answered(w: &mut World, r: &Rules, id: u32, from: At, hz: u8, asked: f64,
     }
 }
 
-/// Every cell she can come to on foot, by climbing or swimming from where she is.
-pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
+/// Every cell she can come to on foot, by climbing or swimming from where she is. With `wet` also through deep water
+/// when she cannot swim.
+pub fn reached(w: &World, r: &Rules, wet: bool) -> Vec<bool> {
     let who = w.her.body.and_then(|b| w.at(b));
     let legs = w.legs(r, who);
     let from = cell(w.her.p);
-    let ok = |c: usize| c == from || (!w.hot(c) && who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c])));
+    let ok = may_go(w, r, None, wet);
     let (mut seen, mut q, mut next) = (vec![false; w.grid.len()], vec![from], vec![]);
     seen[from] = true;
     while let Some(c) = q.pop() {
@@ -1579,11 +1594,11 @@ pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
 }
 /// The shortest way through cells she may enter, last step first. While she has to hold her breath,
 /// a step under water counts as four, so she swims at the surface where she can.
-fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
+pub(crate) fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
     let who = w.her.body.and_then(|b| w.at(b));
     let legs = w.legs(r, who);
     let (from, to) = (cell(w.her.p), cell(end));
-    let ok = |c: usize| c == from || (!w.hot(c) && who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c])));
+    let ok = may_go(w, r, Some(to), false);
     if !ok(to) {
         return None;
     }
@@ -1635,6 +1650,16 @@ fn foot(w: &World, r: &Rules, end: P) -> P {
     let q = center(w.land(c, legs.trees));
     [end[0], end[1], q[2]]
 }
+/// Where she may go by herself: not into rock or heat, and without swimming not into water over her head, unless she
+/// is in it already, has air with her, or is asked to go there.
+fn may_go<'a>(w: &'a World, r: &'a Rules, to: Option<usize>, wet: bool) -> impl Fn(usize) -> bool + use<'a> {
+    let who = w.her.body.and_then(|b| w.at(b));
+    let (from, legs) = (cell(w.her.p), w.legs(r, who));
+    let shy = !wet && legs.sinks && !w.deep(from) && !to.is_some_and(|t| w.deep(t)) && !crate::breath::geared(w, r);
+    let rock = w.her.law.rock;
+    let kinds = who.map(|i| (0..=20u8).map(|z| w.may_be_in(r, &w.all[i], z)).collect::<Vec<_>>());
+    move |c| c == from || (!w.hot(c) && !(shy && w.deep(c)) && kinds.as_ref().map_or(w.grid[c] < ROCK || (rock && w.grid[c] == ROCK), |k| k.get(w.grid[c] as usize).copied().unwrap_or(false)))
+}
 /// How she goes now. In a jump from the ground she passes the branches, and comes down again.
 fn legs_now(w: &World, r: &Rules) -> crate::weight::Legs {
     let mut legs = w.legs(r, w.her.body.and_then(|b| w.at(b)));
@@ -1647,7 +1672,7 @@ fn weigh(w: &mut World, r: &Rules) {
     let me = w.her.body.and_then(|b| w.at(b));
     let legs = legs_now(w, r);
     let c = cell(w.her.p);
-    w.her.holds &= w.holdable(c) && !(w.rests(c, legs.trees) && (w.her.p[2] - center(c)[2]).abs() < 0.01);
+    w.her.holds &= w.holdable(c) && !(w.rests(c, legs.trees) && !crate::breath::sinking(w, legs) && (w.her.p[2] - center(c)[2]).abs() < 0.01);
     let (p, fall) = w.sink(w.her.p, w.her.fall, 1.0 / TICKS as f32, legs, w.her.holds || (w.her.law.rock && (w.her.drive[2] != 0.0 || matches!(w.her.now, Some(Doing::Move { .. })))));
     (w.her.p, w.her.fall) = (p, fall);
     if let Some(i) = me { w.all[i].p = p }

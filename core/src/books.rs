@@ -16,6 +16,10 @@ pub struct Shelf {
     pub read: u16,
     pub of: u16,
     pub done: bool,
+    #[serde(default)]
+    pub held: bool, // she took it to heart
+    #[serde(default)]
+    pub fixed: String, // why she cannot let it go yet, or not take it, or nothing
 }
 
 fn volume(r: &Rules, b: &Value) -> Option<Thing> {
@@ -79,6 +83,25 @@ pub fn read(w: &mut World, r: &Rules, s: &Value, t: f64) -> Result<Doing, String
     let again = s["again"] == true;
     if !again && w.her.shelf.get(&b.book).is_some_and(|x| x.read >= x.of && x.of > 0) { return Err(format!("she has read {} to its last page. With \"again\": true she starts it over", b.name)) }
     Ok(Doing::Read { book: b.book, aloud: s["aloud"] == true || s["do"] != "read", again, at: t + PAGE })
+}
+/// She takes a book she has finished to heart, or lets one go. It costs nothing, and she stands still for it.
+pub fn heart(w: &World, s: &Value, t: f64, take: bool) -> Result<Doing, String> {
+    let name = s["book"].as_str().or(s["item"].as_str()).unwrap_or("").trim();
+    let carried = s["book"].as_u64().or(s["item"].as_u64()).and_then(|id| w.her.bag.iter().find(|x| x.id as u64 == id)).map(|x| x.book);
+    let (n, b) = w.her.shelf.iter().find(|(n, b)| b.name.eq_ignore_ascii_case(name) || carried == Some(**n)).ok_or("she has not read a book of that name")?;
+    if take {
+        if b.held { return Err(format!("{} is with her already", b.name)) }
+        if !b.done { return Err(format!("she has not read {} to its last page", b.name)) }
+        let has = w.her.shelf.values().filter(|b| b.held).count();
+        if has >= w.her.room as usize { return Err(format!("she has room for {} stories, and all of it is taken", w.her.room)) }
+    } else if !b.held { return Err(format!("{} is not one of her stories", b.name)) }
+    if !b.fixed.is_empty() { return Err(b.fixed.clone()) }
+    Ok(Doing::Heart { book: *n, take, belief: s["belief"].as_str().unwrap_or("").chars().take(200).collect(), at: t + 10.0 })
+}
+pub fn hearted(h: &mut Daughter, book: u8, take: bool, belief: &str) -> (String, Value) {
+    let b = h.shelf.entry(book).or_default();
+    b.held = take;
+    if take { (format!("She took {} to heart.", b.name), json!({"heart": book, "belief": belief})) } else { (format!("She let {} go. Its notes stay with her.", b.name), json!({"let_go": book})) }
 }
 pub fn turned(h: &Daughter, book: u8, aloud: bool, again: bool) -> (String, Value) {
     let name = h.bag.iter().find(|x| x.book == book).map_or("the book", |x| x.name.as_str());

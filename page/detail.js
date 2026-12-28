@@ -40,14 +40,14 @@ speed: v => `<h4>To cross the map on foot, 64 cells</h4>${[...new Set([1, 2, 4, 
   let chosen = '';
   const level = g => g.most > 1 && g.have ? `<p><strong>Level ${g.copies} of ${g.most}</strong>, one for each copy in her genome.</p>` : '';
   function genome(T) {
-    const have = T.mind.genes, copies = T.mind.copies, own = Object.fromEntries(ORDER.map(k => [k, T.own(k)])), all = DAUGHTER.genes(WORLD.daughter, own, { list: GENES, have, counts: T.mind.counts, copies }), mine = all.filter(g => g.have);
+    const have = T.mind.genes, copies = T.mind.copies, own = { ...Object.fromEntries(ORDER.map(k => [k, T.own(k)])), stories: T.hearts.room }, all = DAUGHTER.genes(WORLD.daughter, own, { list: GENES, have, counts: T.mind.counts, copies, stories: T.hearts.genes }), mine = all.filter(g => g.have);
     if (changed('mine', [mine, chosen, T.bonded])) {
       const g = mine.find(x => x.id === chosen) || mine[0], at = $('helix').contains(document.activeElement);
       $('helix').innerHTML = mine.map(x => `<button data-g="${esc(x.id)}" aria-pressed="${x === g}">${turn(x, T.bonded)}<span>${esc(x.name)}</span></button>`).join('');
-      const l = g.letters, rest = l.slice(3), what = g.attr ? `GAC means an attribute. ${rest} is its value: ${sum(rest)}.` : l.startsWith('ATG') ? `ATG means a gene she has gained. ${rest} is its name.` : `TGT means she accepts a companion. ${rest} is what the companion may do.`;
+      const l = g.letters, rest = l.slice(3), what = g.attr ? `GAC means an attribute. ${rest} is its value: ${sum(rest)}.` : l.startsWith('ATG') ? `ATG means a gene she has gained. ${rest} is its name.` : g.story ? `${l.slice(0, 3)} means a book she took to heart, her story number ${g.story}. ${rest} is the book.` : `TGT means she accepts a companion. ${rest} is what the companion may do.`;
       $('genecard').innerHTML = `<h3>${esc(g.name)}${g.value != null ? ` ${g.value}` : ''}</h3><div class="letters">${beads(l.slice(0, 3))}<u></u>${beads(rest)}</div><p>${esc(g.does)}</p><p>${esc(what)}</p>${level(g)}${g.attr ? '' : `<p>${esc(g.how)}</p>`}`;
       if (at) $('helix').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
-      $('genesum').textContent = `${mine.length} blocks: ${mine.filter(x => x.attr).length} attributes, ${have.length} gained gene${have.length === 1 ? '' : 's'} and the place where her companion joins.${T.bonded ? ' The orange strand is her companion’s.' : ''}`;
+      $('genesum').textContent = `${mine.length} blocks: ${mine.filter(x => x.attr).length} attributes, ${have.length} gained gene${have.length === 1 ? '' : 's'}${T.hearts.genes.length ? `, ${T.hearts.genes.length} stor${T.hearts.genes.length === 1 ? 'y' : 'ies'}` : ''} and the place where her companion joins.${T.bonded ? ' The orange strand is her companion’s.' : ''}`;
     }
     const far = all.filter(g => g.of).map(g => [g.count, g.copies]), box = $('findlist'), wereOpen = changed('find', [have, far]) && [...box.querySelectorAll('details[open]')].map(d => d.dataset.n);
     if (wereOpen) {

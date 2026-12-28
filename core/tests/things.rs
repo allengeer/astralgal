@@ -96,10 +96,12 @@ fn every_collected_fundamental_has_a_source_she_can_stand_at() {
     for (f, n) in names {
         let mut s = sim(4);
         let h = here(&s);
+        s.worlds[h].her.bred.swims = true;
         if let Some(k) = s.rules.origins.base[f as usize].species { if !s.worlds[h].lives(k) { s.worlds[h].bring(&s.rules, k, 4) } }
         let q = s.call(&json!({"op": "source", "world": h, "name": n})).unwrap();
         let w = &mut s.worlds[h];
         w.her.p = [0, 1, 2].map(|k| q["p"][k].as_f64().unwrap() as f32);
+        w.her.bred.swims = true;
         if q["space"] == true { w.her.realm = Realm::Space; w.her.orbit = 64.0 / w.her.p[2].sqrt(); }
         w.her.fuel.coming = 0.0;
         if let Some(id) = q["creature"].as_u64() { w.all.retain(|c| c.id as u64 == id) }
@@ -290,6 +292,7 @@ fn every_species_gives_something_as_herself_and_in_a_body() {
         assert!(!gifts.is_empty());
         let w = &mut s.worlds[h];
         w.her.fuel.energy = 90.0;
+        w.her.bred.swims = true;
         if !w.lives(k as u8) { w.bring(&s.rules, k as u8, 1) }
         let i = w.all.iter().position(|c| c.sp as usize == k).unwrap();
         let (id, iron) = (w.all[i].id, w.all[i].iron);

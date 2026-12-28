@@ -337,10 +337,18 @@ pub fn nearest(w: &World, r: &Rules, name: &Value) -> Result<Value, String> {
     let mut spots: Vec<(f32, usize)> = list.into_iter().map(|c| (line(center(c), p), c)).collect();
     spots.sort_by(|a, b| a.0.total_cmp(&b.0));
     // Not into a hollow that no way leads to.
-    let seen = from.filter(|a| w.firm && !a.space && !spots.is_empty()).map(|_| crate::daughter::reached(w, r));
-    let fits = |c: usize| w.jumpable(c) && seen.as_ref().is_none_or(|s| s[w.land(c, true)]);
-    let stand = spots.iter().find_map(|x| if w.grid[x.1] < ROCK { Some(x.1).filter(|&c| fits(c)) } else { faces(x.1).filter(|&n| w.grid[n] < ROCK && fits(n)).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p))) }); let Some(stand) = stand else { return living(none()) };
-    Ok(json!({"space": false, "p": center(w.land(stand, true)), "source": o.text}))
+    let look = |seen: Option<Vec<bool>>| { let fits = |c: usize| w.jumpable(c) && seen.as_ref().is_none_or(|s| s[w.land(c, true)]);
+        spots.iter().find_map(|x| if w.grid[x.1] < ROCK { Some(x.1).filter(|&c| fits(c)) } else { faces(x.1).filter(|&n| w.grid[n] < ROCK && fits(n)).min_by(|a, b| line(center(*a), p).total_cmp(&line(center(*b), p))) })
+    };
+    let on_map = from.filter(|a| w.firm && !a.space && !spots.is_empty());
+    let mut wet = "";
+    let mut stand = look(on_map.map(|_| crate::daughter::reached(w, r, false)));
+    if stand.is_none() && on_map.is_some() && w.legs(r, None).sinks {
+        stand = look(Some(crate::daughter::reached(w, r, true)));
+        wet = ", under water, where she can only sink and climb until she has learned to swim";
+    }
+    let Some(stand) = stand else { return living(if wet.is_empty() { none() } else { format!("it comes from {}, and there she cannot get to it before she has learned to swim", o.text) }) };
+    Ok(json!({"space": false, "p": center(w.land(stand, true)), "source": format!("{}{wet}", o.text)}))
 }
 /// Everything she could gather right here, now: the item, and the creature it would come from.
 pub fn show(w: &World, r: &Rules) -> Value {

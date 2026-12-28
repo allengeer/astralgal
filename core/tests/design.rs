@@ -181,6 +181,7 @@ fn she_acts_only_within_the_rules() {
     let sp = s.rules.species.iter().position(|x| x.name == "Crow").unwrap() as u8;
     let (id, p) = s.worlds[0].all.iter().find(|c| c.sp == sp).map(|c| (c.id, c.p)).unwrap();
     s.worlds[0].her.set(&json!({"skill": 10, "speed": 8, "channels": 64}));
+    s.worlds[0].her.bred.swims = true;
     let _ = p;
     // It sits in the air just over the shore, a few steps away.
     let me = s.worlds[0].her.p;

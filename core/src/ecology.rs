@@ -259,6 +259,7 @@ impl World {
     }
     /// A map from before plants needed light: they stand in the wrong places, and those of the dark are missing.
     pub fn since_life(&mut self, r: &Rules) {
+        for s in self.cast.clone() { if !r.living.lives[s as usize].plant && self.count[s as usize] == 0 { self.bring(r, s, crate::life::many(r, s)) } }
         for s in self.cast.clone().into_iter().filter(|&s| r.living.lives[s as usize].plant && r.home[s as usize] != 0) {
             if self.count[s as usize] >= 4 { continue }
             let beds = self.beds(r, s);

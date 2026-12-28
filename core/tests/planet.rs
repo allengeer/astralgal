@@ -76,6 +76,7 @@ fn she_picks_the_weather_only_with_the_machine() {
 #[test]
 fn over_the_edge_she_comes_into_the_next_section() {
     let mut s = sim(3);
+    s.worlds[0].her.bred.swims = true;
     let r = run(&mut s, json!([{"do": "cross", "toward": "east"}]));
     assert_eq!(r.last().unwrap()["ok"], false, "nobody knows it yet: {r:?}");
     known(&mut s);

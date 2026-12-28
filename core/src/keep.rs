@@ -35,7 +35,7 @@ struct Map {
     #[serde(default)]
     spell: crate::planet::Spell,
     #[serde(default)]
-    life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes, 3 since plants live on light, heat and chemicals
+    life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes, 3 since plants live on light, heat and chemicals, 4 since there are 117 kinds
     #[serde(default)]
     styled: bool,
     #[serde(default)]
@@ -76,7 +76,7 @@ pub fn map(w: &World) -> String {
     let mut genes: Vec<Genome> = vec![];
     let all = w.all.iter().map(|c| (genes.iter().rposition(|g| *g == c.g).unwrap_or_else(|| { genes.push(c.g); genes.len() - 1 }) as u32, c.clone())).collect();
     serde_json::to_string(&Map {
-        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 3, seeds: w.seeds.clone(), book: w.book.clone(), seen: w.seen, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
+        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 4, seeds: w.seeds.clone(), book: w.book.clone(), seen: w.seen, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
         patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.iter().map(|x| (*x.0, *x.1)).collect(), ground: w.ground.iter().map(|x| (*x.0, *x.1)).collect(),
         blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), fading: w.fading.iter().map(|x| (*x.0, *x.1)).collect(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
         food: w.larder.stock(w.time() as f32),
@@ -120,6 +120,12 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
         }
         w.say("daughter", "Some of them have moved on. There are new tracks here.".into(), 0);
     }
+    if m.life < 4 {
+        // Other kinds suit this land now. Those that belong to her, work or are marked stay.
+        let (n, cast) = (w.all.len(), w.cast.clone());
+        w.all.retain(|c| cast.contains(&c.sp) || c.hers || c.friend || !c.marks.is_empty() || c.job.is_some() || c.errand.is_some());
+        if !old && w.all.len() < n { w.say("daughter", "Some of them have moved on. There are new tracks here.".into(), 0) }
+    }
     for (c, m, blows) in m.blocks {
         if w.grid[c] >= ROCK { continue }
         w.blocks.insert(c, Block { m, blows, was: w.grid[c] });
@@ -147,7 +153,7 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     (w.ahead, w.laid, w.sky) = (m.ahead, m.laid, Default::default());
     w.sky.spell = m.spell;
     crate::planet::turn(&mut w, r);
-    if m.life < 3 { w.since_life(r) }
+    if m.life < 4 { w.since_life(r) }
     Some(w)
 }
 fn inside_or_space(r: &Rules, sp: u8, p: P) -> bool { r.home[sp as usize] == 0 || inside(p) }

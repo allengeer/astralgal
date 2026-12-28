@@ -101,3 +101,25 @@ fn landmarks_hold_a_book_and_bone() {
     assert_eq!(r[0]["ok"], true, "{r:?}");
     assert!(s.worlds[w].her.bag.iter().any(|x| x.title(&s.rules.kinds) == "Bone"));
 }
+#[test]
+fn she_takes_finished_books_to_heart_and_has_room_for_two() {
+    let mut s = sim();
+    let w = here(&s);
+    let b = |name: &str, done: bool, held: bool, fixed: &str| json!({"name": name, "read": 3, "of": 3, "done": done, "held": held, "fixed": fixed});
+    let shelf = json!({"11": b("The Third Strand", true, false, ""), "12": b("One Letter Wrong", true, false, ""), "13": b("Iron", true, false, ""), "14": b("Again", false, false, "")});
+    s.call(&json!({"op": "shelf", "world": w, "shelf": shelf, "room": 2})).unwrap();
+    let r = plan(&mut s, json!([{"do": "take to heart", "book": "the third strand"}]), 9);
+    assert!(r.is_empty(), "it takes ten seconds");
+    let r = plan(&mut s, json!([{"do": "take to heart", "book": "The Third Strand"}, {"do": "take to heart", "book": "One Letter Wrong"}]), 22);
+    assert_eq!((r[0]["data"]["heart"].clone(), r[1]["data"]["heart"].clone()), (json!(11), json!(12)), "{r:?}");
+    for (book, why) in [("Iron", "all of it is taken"), ("The Third Strand", "already"), ("Again", "last page"), ("Nothing", "no")] {
+        let r = plan(&mut s, json!([{"do": "take to heart", "book": book}]), 1);
+        assert!(r[0]["ok"] == false && r[0]["text"].as_str().unwrap().contains(why), "{r:?}");
+    }
+    let r = plan(&mut s, json!([{"do": "let go of story", "book": "One Letter Wrong"}, {"do": "take to heart", "book": "Iron"}]), 22);
+    assert!(r[0]["data"]["let_go"] == 12 && r[1]["data"]["heart"] == 13, "{r:?}");
+    let shelf = json!({"11": b("The Third Strand", true, true, "it has been with her for less than 30 days")});
+    s.call(&json!({"op": "shelf", "world": w, "shelf": shelf, "room": 2})).unwrap();
+    let r = plan(&mut s, json!([{"do": "let go of story", "book": "The Third Strand"}]), 1);
+    assert!(r[0]["text"].as_str().unwrap().contains("30 days"), "{r:?}");
+}

@@ -39,16 +39,21 @@ pub fn fliers(all: &Value, species: &[Species], verbs: &[String]) -> Vec<bool> {
 
 /// How one gets about under its own weight.
 #[derive(Clone, Copy)]
-pub struct Legs { pub flies: bool, pub trees: bool, pub climbs: bool }
+pub struct Legs {
+    pub flies: bool,
+    pub trees: bool,
+    pub climbs: bool,
+    pub sinks: bool, // walks on the floor of the water, for want of swimming
+}
 
 impl World {
     /// The way she moves, as herself or in the body she is in.
     pub fn legs(&self, r: &Rules, who: Option<usize>) -> Legs {
         let lifted = self.her.has("any zone", self.time()); // a Wing carries her for a while
-        let Some(i) = who else { return Legs { flies: lifted, trees: true, climbs: true } };
+        let Some(i) = who else { return Legs { flies: lifted, trees: true, climbs: true, sinks: !lifted && !self.her.bred.swims && self.her.worn.is_none() } };
         let sp = self.all[i].sp as usize;
         let climb = r.verbs.iter().position(|v| v == "Climb").is_some_and(|v| self.all[i].g.has_verb(v as u8));
-        Legs { flies: r.flies[sp] || (lifted && self.all[i].hers), trees: r.home[sp] == 3, climbs: climb || r.home[sp] == 3 }
+        Legs { flies: r.flies[sp] || (lifted && self.all[i].hers), trees: r.home[sp] == 3, climbs: climb || r.home[sp] == 3, sinks: false }
     }
     pub fn watery(&self, c: usize) -> bool {
         match self.grid[c] {
@@ -63,11 +68,19 @@ impl World {
     pub fn rests(&self, c: usize, trees: bool) -> bool { self.solid(c + UP) || self.watery(c) || (trees && self.grid[c] == 3) || self.grid[c] >= ROCK }
     /// Where something let go in this cell comes to rest.
     pub fn land(&self, mut c: usize, trees: bool) -> usize { while !self.rests(c, trees) { c += UP } c }
+    /// The same for her: without swimming she goes on down through the water, to its floor.
+    pub fn bottom(&self, c: usize, legs: Legs) -> usize {
+        let mut c = self.land(c, legs.trees);
+        while legs.sinks && self.watery(c) && !self.solid(c + UP) { c += UP }
+        c
+    }
+    /// Water over her head: too deep to stand in.
+    pub fn deep(&self, c: usize) -> bool { self.watery(c) && (!self.solid(c + UP) || (c >= UP && self.watery(c - UP))) }
     fn side(&self, c: usize, (a, b): (i32, i32)) -> Option<usize> {
         let (x, y) = ((c % N) as i32 + a, (c / N % N) as i32 + b);
         (x >= 0 && y >= 0 && x < N as i32 && y < N as i32).then(|| c / UP * UP + y as usize * N + x as usize)
     }
-    fn face(&self, c: usize) -> bool { SIDES.iter().any(|&s| self.side(c, s).is_some_and(|n| self.solid(n))) }
+    fn face(&self, c: usize) -> bool { c < self.grid.len() && SIDES.iter().any(|&s| self.side(c, s).is_some_and(|n| self.solid(n))) }
     /// Is there a rock face beside this cell, or just below its foot, or a trunk with branches over it?
     pub fn holdable(&self, c: usize) -> bool { self.face(c) || (c + UP < self.grid.len() && self.face(c + UP)) || self.trunk(c) }
     fn trunk(&self, c: usize) -> bool { self.grid[c] != 3 && [1, 2].iter().any(|k| c >= k * UP && self.grid[c - k * UP] == 3) }
@@ -109,6 +122,14 @@ impl World {
     pub fn onward(&self, c: usize, legs: Legs, ok: &dyn Fn(usize) -> bool, out: &mut Vec<usize>) {
         out.clear();
         let at = |a: i32, b: i32| self.side(c, (a, b));
+        if legs.sinks && self.deep(c) {
+            // On the floor of the water she walks, and she climbs its rock faces as she does on land. Else she goes down.
+            let (floor, face) = (self.solid(c + UP), self.face(c));
+            if floor || face || self.face(c + UP) { out.extend(SIDES.iter().filter_map(|&(a, b)| at(a, b)).filter(|&n| ok(n))) }
+            if face && !self.solid(c - UP) { out.push(c - UP) }
+            if !floor { out.push(c + UP) }
+            return;
+        }
         let afloat = legs.flies || self.watery(c) || self.grid[c] >= ROCK;
         let may = |n: usize| if legs.flies || self.grid[n] >= ROCK { ok(n) } else { ok(self.land(n, legs.trees)) };
         // One that cannot climb gets no higher along a rock face than it can jump, and falls into what is deeper.

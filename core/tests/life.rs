@@ -19,7 +19,7 @@ fn the_same_cast_as_the_design() {
             assert!(rest.iter().all(|&x| s.rules.species[x as usize].role == 0));
             let ground = rest.iter().filter(|&&x| s.rules.home[x as usize] != 0).count();
             assert_eq!(rest.len() - ground, 3);
-            assert!(if moon { ground == 2 } else if k % 20 < 4 { (6..=9).contains(&ground) } else { ground == 0 }, "{k} {ground}");
+            assert!(if moon { ground == 2 } else if k % 20 < 4 { (6..=13).contains(&ground) } else { ground == 0 }, "{k} {ground}");
         }
     }
 }

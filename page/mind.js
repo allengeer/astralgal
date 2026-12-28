@@ -2,7 +2,7 @@
 // The core tells what has happened; here it is counted. Nothing here draws the page: `show` gets what is new.
 //   const mind = Mind({ call, world, state, sample, plan, may, show, think, where, landmark, music })     see app.js
 //   mind.tick(quiet, paused)  once a second     mind.genes  the names she has     mind.told()  what goes to her model
-window.Mind = ({ call, world, state, sample, plan, may, show, think, where, landmark, music }) => {
+window.Mind = ({ call, world, state, sample, plan, may, show, think, where, landmark, music, stories }) => {
   const data = { progress: PROGRESS_DATA, entities: ENTITIES, species: SPECIES, books: BOOKS_DATA, jam: JAM_DATA };
   const LINES = [...THOUGHT_LINES.lines, ...Orbit.lines]; let p = PROGRESS.make(data), m = MEMORY.make(WORLD.daughter.memory), t = THOUGHTS.make(WORLD.daughter.thoughts, LINES), setting = 'Now and then', given = '', settled = false, logWas = '', asking = false, close = {};
   const crystal = Object.fromEntries(SPECIES.species.map(s => [s.name, s.time_crystal.pattern]));
@@ -58,8 +58,8 @@ window.Mind = ({ call, world, state, sample, plan, may, show, think, where, land
 
   const about = n => ({ map: n.map, body: n.body === 'herself' ? null : n.body, zone: n.zone, memories: n.zone === 'Space' ? [] : m.show(n.time).long.concat(m.show(n.time).short), carries: state().her.bag.map(b => b.name) });
   async function aloud(quiet, n) {
-    n.body = state().body_name || n.body; if (!t.due({ quiet, setting }) || asking) return; const up = n.zone === 'Space', words = may() && t.ask(about(n)), q = words && up ? words + Orbit.ask : words;
-    if (q) { asking = true; try { const s = await sample(); if (s) { plan(); t.keep(await s.json(`${q}\n\nWHAT YOU KNOW NOW\n${JSON.stringify({ ...(up ? { her_genes: p.genes, in_orbit: call({ op: 'look', world: world().index }).in_orbit } : told()), about: about(n) })}`, { cache: false }), about(n)) } } catch { } asking = false }
+    n.body = state().body_name || n.body; if (!t.due({ quiet, setting }) || asking) return; const up = n.zone === 'Space', words = may() && t.ask(about(n)), own = words && stories().her_stories.held.length ? words.replace('\nReply with', ' One of the four grows out of what you hold in her_stories, without naming the book.\nReply with') : words, q = own && up ? own + Orbit.ask : own;
+    if (q) { asking = true; try { const s = await sample(); if (s) { plan(); t.keep(await s.json(`${q}\n\nWHAT YOU KNOW NOW\n${JSON.stringify({ ...(up ? { ...stories(), her_genes: p.genes, in_orbit: call({ op: 'look', world: world().index }).in_orbit } : told()), about: about(n) })}`, { cache: false }), about(n)) } } catch { } asking = false }
     const text = t.next(about(n)); if (text) think(text);
   }
   // When her long-term memory is full she chooses what to give up. Without an answer in 20 seconds a rule does.
@@ -67,14 +67,14 @@ window.Mind = ({ call, world, state, sample, plan, may, show, think, where, land
     const q = m.question(state().time); if (!q || !may()) return; const s = await sample().catch(() => null); if (!s) return;
     try { plan(); for (const e of m.answer(await s.json(q.text, { cache: false }), state().time)) fire(e) } catch { }
   }
-  const told = () => ({ her_memory: m.prompt(state().time), her_genes: p.genes });
+  const told = () => ({ her_memory: m.prompt(state().time), her_genes: p.genes, ...stories() });
   // What her model or her companion asks her to remember or to forget.
   function asked(a) {
     for (const x of [].concat(a?.remember || []).slice(0, 4)) { const name = String(x?.name || x || '').slice(0, 60); if (name) keep({ what: ['creature', 'source', 'item', 'place', 'event'].includes(x.what) ? x.what : 'companion', name, note: x.note, asked: true }) }
     for (const n of [].concat(a?.forget || []).slice(0, 4)) for (const x of m.find(n)) m.forget(x.id);
   }
   function read(genes, mind) {
-    const g = genes && JSON.parse(genes), k = mind && JSON.parse(mind); if (g) { p = PROGRESS.make(data, g); settled = true } if (k) { m = MEMORY.make(WORLD.daughter.memory, k.m); t = THOUGHTS.make(WORLD.daughter.thoughts, LINES, k.t); setting = k.setting || setting; for (const x of k.marks || []) marks.add(x) }
+    const g = genes && JSON.parse(genes), k = mind && JSON.parse(mind); if (g) { p = PROGRESS.make(data, g); settled = true; if (g.genes?.includes('Tide Eye') || g.counts?.['Tide Eye']?.n >= 60) p.give('Learn to Swim', { time: state()?.time ?? null }) } if (k) { m = MEMORY.make(WORLD.daughter.memory, k.m); t = THOUGHTS.make(WORLD.daughter.thoughts, LINES, k.t); setting = k.setting || setting; for (const x of k.marks || []) marks.add(x) }
     given = ''; logWas = ''; give();
   }
   return {

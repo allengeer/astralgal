@@ -122,8 +122,21 @@
     'Ghost root': { plan: 'roots', ...leaf, slow: 1.8, of: { r: 'rock_earth', t: 'rock_earth' }, roots: [[36, 92, 7, 'b'], [164, 98, 7, 'b'], [84, 118, 8, 'b'], [54, 138, 11, 'a'], [146, 128, 10, 'a'], [122, 146, 11, 'a'], [100, 160, 13, 'a'], [70, 86, 6, 'c'], [134, 84, 6, 'c']], colors: { a: '#f0ece2', b: '#c9d8b0', c: '#b5b09c', r: '#5e594d', t: '#46423a' } },
     'Iron bloom': { plan: 'rust', made_of: 'metal', slow: 2, of: { r: 'rock_earth', t: 'rock_earth' }, blooms: [[78, 118, 48], [140, 82, 32], [140, 150, 27]], colors: { a: '#b4512d', b: '#e59a5c', d: '#5b2a1e', r: '#6b6470', t: '#544e5a' } },
     'Cinder rose': { plan: 'rose', ...leaf, slow: 2, of: { f: 'fire_light', y: 'fire_light', r: 'rock_earth' }, colors: { a: '#8a8292', b: '#645d6c', f: '#ff5a3c', y: '#fff0d0', r: '#2b2830' } },
+    // Twelve more, all real
+    'Goblin shark': { plan: 'fish', slow: 1.8, scale: .96, long: 122, high: 48, bend: 12, shape: [.3, .66, .92, 1, .9, .7, .46, .26, .14], blade: 54, sling: 32, tail: { long: 42, wide: 44, upper: .7 }, dorsal: [{ at: .46, long: 13, wide: 20 }, { at: .7, long: 11, wide: 17 }], anal: 13, pectoral: { at: .36, long: 22, wide: 22 }, gill: 4, eye: 3, eyeat: 1.2, made_of: 'flesh_cold', colors: { a: '#d9a5a8', b: '#8f6a78', c: '#f3dcd8', d: '#a97f8a', m: '#c46a74' } },
+    'Whip spider': { plan: 'whip', slow: 1.5, made_of: 'flesh_cold', colors: { a: '#5a463a', b: '#3b2f2a', c: '#c9b08a', l: '#a88560', m: '#7d6048' } },
+    'Vampire squid': { plan: 'cloak', slow: 2, made_of: 'flesh_cold', body: 34, of: { e: 'glass_crystal' }, colors: { a: '#a8324a', b: '#7a1d30', c: '#5a1220', e: '#7fc4ff', t: '#f0b8b4' } },
+    'Yeti crab': { plan: 'crab', slow: 1.6, scale: .9, wide: 70, high: 50, big: .95, waves: 26, fur: '#d8c58a', made_of: 'bone_shell', colors: { a: '#f3efe4', b: '#b9aa9a', c: '#e6d9b4' } },
+    'Cave cricket': { plan: 'cricket', made_of: 'flesh_cold', colors: { a: '#b9803f', b: '#7a4d26', c: '#ecc98a', l: '#9a683a', m: '#6b4423' } },
+    Oilbird: { plan: 'bird', body: 48, head: 17, neck: 11, throat: .66, up: 40, leg: 12, stand: 26, wing: 82, wingc: 'b', tips: 'g', spots: 'c', eye: 5.6, iris: '#4a6fa0', beak: { long: 14, w: 12, hook: true, c: 'k', d: 'k' }, tail: { long: 42, wide: 28 }, of: { k: 'bone_shell' }, colors: { a: '#8a5a3a', b: '#6d442a', c: '#f2e6d0', d: '#583622', g: '#46291a', k: '#d8b48a', legs: '#c99a7a' } },
+    Sunflower: { plan: 'sunflower', ...leaf, slow: 2.4, heads: [[42, 88, .62], [160, 98, .66], [100, 128, 1.02]], colors: { a: '#f6c12f', b: '#6b3f1d', c: '#d99a1c', l: '#5c8a3a', m: '#44702c', n: '#3f2411' } },
+    Saguaro: { plan: 'cactus', ...leaf, slow: 2.4, scale: .97, of: { r: 'rock_earth' }, colors: { a: '#4f8a4b', b: '#2f5a36', c: '#7fb06c', f: '#fff3e0', y: '#f2c14a', r: '#c9935a' } },
+    Mangrove: { plan: 'mangrove', ...leaf, slow: 2, of: { w: 'wood', v: 'wood', e: 'water', g: 'water' }, colors: { a: '#3f7a4a', b: '#2a5a38', c: '#9fb77a', w: '#8a6248', v: '#6e4a35', e: '#4f97a8', g: '#b7e0e0' } },
+    Cottongrass: { plan: 'cotton', ...leaf, slow: 1.8, stems: [[34, 96], [62, 124], [84, 88], [108, 134], [132, 102], [156, 120], [174, 78]], of: { r: 'ice' }, colors: { a: '#fbfaf5', b: '#dcdccf', l: '#a9b98a', m: '#6f7f5a', r: '#eef6fb' } },
+    Seagrass: { plan: 'ribbons', ...leaf, slow: 2.2, blades: [[52, 122, 'b'], [84, 150, 'b'], [118, 138, 'b'], [150, 116, 'b'], [38, 100, 'a'], [66, 138, 'a'], [98, 120, 'c'], [108, 156, 'a'], [134, 128, 'a'], [164, 96, 'c']], of: { r: 'rock_earth', f: 'flesh_cold' }, colors: { a: '#5fae6a', b: '#2f7a5a', c: '#c7e08a', r: '#e2cc98', f: '#f3b65f' } },
+    'Spanish moss': { plan: 'beard', ...leaf, slow: 2.4, strands: [[24, 96, 'b'], [52, 128, 'b'], [86, 146, 'b'], [122, 122, 'b'], [158, 138, 'b'], [36, 118, 'a'], [70, 142, 'a'], [104, 112, 'a'], [140, 148, 'a'], [176, 100, 'a']], of: { w: 'wood', v: 'wood', e: 'water' }, colors: { a: '#a9b8a0', b: '#7d8f78', c: '#dfe6d2', w: '#7a5a42', v: '#543c2b', e: '#bfe6ee' } },
     // Her
-    Daughter: { plan: 'girl', of: { a: 'cloth_paper', b: 'cloth_paper' }, colors: { a: '#e3262e', b: '#b8161f', e: '#f0b48c', f: '#dd9b72', h: '#3a1c12' } },
+    Daughter: { plan: 'girl', swimmer: true, of: { a: 'cloth_paper', b: 'cloth_paper', u: 'water' }, colors: { u: '#bfe6ee', a: '#e3262e', b: '#b8161f', e: '#f0b48c', f: '#dd9b72', h: '#3a1c12' } },
   };
   for (const n in A) S.add(n, A[n]);
 })(typeof SPRITES !== 'undefined' ? SPRITES : require('./sprites.js'));

@@ -50,6 +50,7 @@ fn swimming_up_fills_her_lungs_and_scuba_needs_none() {
     s.worlds[0].her.p = p;
     s.step(0, 64 * 30);
     assert!(s.worlds[0].her.spent > 25.0);
+    s.worlds[0].her.bred.swims = true;
     s.worlds[0].her.drive = [0.0, 0.0, -1.0];
     s.step(0, 64 * 40);
     assert!(s.worlds[0].her.spent == 0.0 && s.worlds[0].her.gasped == 0.0, "{} {:?}", s.worlds[0].her.spent, s.worlds[0].her.p);
@@ -112,4 +113,92 @@ fn whales_come_up_and_nobody_drowns_by_itself() {
     })).collect();
     let drowned: usize = all.into_iter().map(|t| t.join().unwrap()).sum();
     assert!(drowned <= 2, "{drowned}");
+}
+
+#[test]
+fn without_the_gene_she_walks_on_the_floor() {
+    let mut s = sim(0, 0);
+    let w = &mut s.worlds[0];
+    let all: Vec<usize> = (20 * N * N..21 * N * N).filter(|&c| w.deep(c) && !w.holdable(c)).collect();
+    let p = center(all[all.len() / 2]);
+    w.her.p = p;
+    w.her.drive = [0.0, 0.0, -1.0];
+    s.step(0, 64 * 4);
+    assert!(s.worlds[0].her.p[2] > p[2] + 1.0, "she went up: {p:?} {:?}", s.worlds[0].her.p);
+    // On land she keeps out of deep water, and is told why there is no way.
+    let mut s = sim(0, 0);
+    let seen = astralgal::daughter::reached(&s.worlds[0], &s.rules, false);
+    let deep_ones = |s: &Sim, seen: &[bool]| (0..seen.len()).filter(|&c| seen[c] && s.worlds[0].deep(c)).count();
+    assert_eq!(deep_ones(&s, &seen), 0);
+    assert!(seen.iter().filter(|x| **x).count() > 2000);
+    s.worlds[0].her.bred.swims = true;
+    let seen = astralgal::daughter::reached(&s.worlds[0], &s.rules, false);
+    assert!(deep_ones(&s, &seen) > 500);
+}
+#[test]
+fn she_floats_crosses_and_dives_for_one_breath() {
+    let mut s = sim(0, 0);
+    let p = deep(&s);
+    let w = &mut s.worlds[0];
+    (w.her.p, w.her.bred.swims) = (p, true);
+    s.step(0, 64 * 12);
+    let q = s.worlds[0].her.p;
+    assert!(!s.worlds[0].under(q, 1) && s.worlds[0].watery(cell(q)) && s.worlds[0].her.spent == 0.0, "{p:?} {q:?}");
+    s.step(0, 64 * 20);
+    assert_eq!(s.worlds[0].her.p, q);
+    // Along the surface, at 0.7 of her walk.
+    let go = |s: &mut Sim, d: P| { let a = s.worlds[0].her.p; s.worlds[0].her.drive = d; s.step(0, 64); line(a, s.worlds[0].her.p) };
+    let far = [[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0]].map(|d| go(&mut s, d)).into_iter().fold(0.0, f32::max);
+    let walk = s.worlds[0].her.going(s.worlds[0].time()) * s.rules.guess("her_cells_per_speed");
+    assert!((far / walk - 0.7).abs() < 0.1, "{far} {walk}");
+    // Held down she stays; let go under water she comes up in time by herself, and never runs out.
+    s.worlds[0].her.drive = [0.0, 0.0, 1.0];
+    s.step(0, 64 * 8);
+    assert!(s.worlds[0].her.spent > 3.0);
+    s.worlds[0].her.drive = [0.01, 0.0, 0.0]; // hardly anything, so that she is not idle
+    let mut turned = false;
+    for _ in 0..70 { s.step(0, 64); turned |= s.worlds[0].her.for_air }
+    assert!(turned && s.worlds[0].her.gasped == 0.0, "{}", s.worlds[0].her.spent);
+}
+#[test]
+fn a_swimmer_dives_for_something_and_is_refused_what_is_too_deep() {
+    let mut s = sim(0, 0);
+    s.step(0, 32);
+    let p = deep(&s);
+    let w = &mut s.worlds[0];
+    w.her.bred.swims = true;
+    let f = [p[0], p[1], 23.5];
+    s.call(&json!({"op": "plan", "world": 0, "steps": [{"do": "move", "x": f[0].floor(), "y": f[1].floor(), "depth": f[2].floor()}]})).unwrap();
+    let mut near = f32::INFINITY;
+    for _ in 0..200 { s.step(0, 64); near = near.min(line(s.worlds[0].her.p, f)); if !s.worlds[0].her.results.is_empty() { break } }
+    let w = &s.worlds[0];
+    assert!(near < 0.5 && w.her.gasped == 0.0, "{near} {f:?} {:?} {:?}", w.her.p, w.her.results);
+    s.call(&json!({"op": "plan", "world": 0, "steps": [{"do": "move", "x": f[0].floor(), "y": f[1].floor(), "depth": 31}]})).unwrap();
+    s.step(0, 64);
+    assert!(s.worlds[0].her.results.last().unwrap()["text"].as_str().unwrap().contains("one breath"));
+}
+#[test]
+fn she_can_climb_out_of_the_sea() {
+    // The sides of the sea are steep. With air for it she walks along the floor and climbs out.
+    let mut out = 0;
+    for n in 0..4 {
+        let mut s = sim(n, n as u8);
+        s.step(0, 32);
+        let w = &s.worlds[0];
+        let floor: Vec<usize> = ((D - 1) * N * N..w.grid.len()).filter(|&c| w.grid[c] < ROCK && w.deep(c)).collect();
+        let Some(&c) = floor.iter().min_by(|&&a, &&b| line(center(a), w.her.p).total_cmp(&line(center(b), w.her.p))) else { continue };
+        s.worlds[0].her.p = center(c);
+        let seen = astralgal::daughter::reached(&s.worlds[0], &s.rules, false);
+        out += (0..seen.len()).any(|c| seen[c] && !s.worlds[0].watery(c)) as u32;
+    }
+    assert!(out >= 2, "{out}");
+    let mut s = sim(0, 0);
+    let dry = s.worlds[0].her.p;
+    let w = &mut s.worlds[0];
+    let c = ((D - 1) * N * N..w.grid.len()).filter(|&c| w.deep(c)).min_by(|&a, &b| line(center(a), dry).total_cmp(&line(center(b), dry))).unwrap();
+    w.her.p = center(c);
+    s.rules.breath.hers.seconds = 1e9;
+    s.call(&json!({"op": "plan", "world": 0, "steps": [{"do": "move", "x": dry[0].floor(), "y": dry[1].floor(), "depth": dry[2].floor()}]})).unwrap();
+    for _ in 0..200 { s.step(0, 64); if !s.worlds[0].her.results.is_empty() { break } }
+    assert!(line(s.worlds[0].her.p, dry) < 1.0, "{dry:?} {:?} {:?}", s.worlds[0].her.p, s.worlds[0].her.results);
 }

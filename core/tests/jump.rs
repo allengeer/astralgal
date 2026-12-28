@@ -62,9 +62,10 @@ fn when_she_cannot() {
     assert!(jump(&mut s, json!({"do": "jump"})).0["text"].as_str().unwrap().contains("too weak"));
     // In water it is a stroke upward.
     let mut s = floor();
+    s.worlds[0].her.bred.swims = true;
     for d in 12..17 { s.worlds[0].grid[at(20, 20, d)] = 6 }
     let (_, top) = jump(&mut s, json!({"do": "jump"}));
-    assert!((top - 15.5).abs() < 0.05 && s.worlds[0].her.p[2] > top, "a stroke up, and then she sinks: {top}");
+    assert!(top < 15.55 && s.worlds[0].her.p[2] <= top + 0.05, "a stroke up, and then she floats up: {top}");
 }
 /// Branches over her do not catch her: she comes down again. Who jumps in a tree stays in it.
 #[test]

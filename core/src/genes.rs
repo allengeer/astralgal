@@ -23,9 +23,10 @@ pub struct Bred {
     pub portals: bool,       // heard from anywhere on the map
     pub spared: bool,        // the first blow against each body
     pub door: f32,           // how much farther she hears doors
+    pub swims: bool,
 }
 impl Default for Bred {
-    fn default() -> Self { Bred { add: [0.0; 6], hands: 0.0, light: 0.0, pack: (0.0, 0.0), rest: 1.0, send: 1.0, gather: 1.0, look: false, thrust: 1.0, wakes: None, portals: false, spared: false, door: 1.0 } }
+    fn default() -> Self { Bred { add: [0.0; 6], hands: 0.0, light: 0.0, pack: (0.0, 0.0), rest: 1.0, send: 1.0, gather: 1.0, look: false, thrust: 1.0, wakes: None, portals: false, spared: false, door: 1.0, swims: false } }
 }
 impl Bred {
     /// From the effects in progress.json. What only the page can do (memory, sight, music) is left to it.
@@ -46,6 +47,7 @@ impl Bred {
                 "empty_wakes_here" => b.wakes = Some(n("store_fraction", 0.5) as f32),
                 "portals_always_seen" => b.portals = true,
                 "first_blow_spared" => b.spared = true,
+                "swims" => b.swims = true,
                 "door_reach_factor" => b.door *= n("factor", 1.0) as f32,
                 _ => {}
             }
