@@ -16,6 +16,8 @@ pub mod goal;
 pub mod high;
 pub mod log;
 pub mod life;
+pub mod living;
+pub mod ecology;
 pub mod world;
 pub mod energy;
 pub mod eyes;
@@ -31,6 +33,7 @@ pub mod notice;
 pub mod planet;
 pub mod save;
 pub mod sound;
+pub mod orbits;
 pub mod route;
 pub mod system;
 pub mod craft;
@@ -91,6 +94,14 @@ impl Sim {
     /// She has crossed to another body, or through a door. The clock there starts, or goes on, from now.
     fn travel(&mut self, w: usize, go: daughter::Travel) {
         let to = match go.section { Some(s) => self.open_at((go.to.0, go.to.1, go.to.2, s)), None => self.open(go.to) };
+        // What went on there while she was elsewhere.
+        let lived = self.worlds[w].her.lived;
+        if to != w {
+            let (seen, same) = (self.worlds[to].seen, { let (a, b) = (self.worlds[to].at_place(), self.worlds[w].at_place()); (a.0, a.1, a.2) == (b.0, b.1, b.2) });
+            if same { let b = self.worlds[w].book.take(); if b.is_some() { self.worlds[to].book = b } }
+            if seen > 0.0 { self.worlds[to].catch_up(&self.rules, lived - seen) } else if same { self.worlds[to].move_in(&self.rules) }
+            self.worlds[w].seen = lived;
+        }
         // One planet has one clock for its sun, though its other sections stand still.
         let (same, sun) = (self.worlds[to].at_place().0 == self.worlds[w].number && self.worlds[to].star == self.worlds[w].star && self.worlds[to].body == self.worlds[w].body, self.worlds[w].planet_time());
         let mut her = std::mem::replace(&mut self.worlds[w].her, daughter::Daughter::new(&self.rules));
@@ -139,7 +150,7 @@ impl Sim {
             let Some(sp) = self.worlds[w].at(id).map(|i| self.worlds[w].all[i].sp as usize) else { continue };
             let x = &self.worlds[to];
             // Nobody without a suit goes to a moon, and those of a moon stay there.
-            if to == w || x.count[sp] >= r.max_per || (r.home[sp] != 0 && (x.airless != self.worlds[w].airless || !x.firm)) { continue }
+            if to == w || x.count[sp] >= r.living.lives[sp].room || (r.home[sp] != 0 && (x.airless != self.worlds[w].airless || !x.firm)) { continue }
             let at = if r.home[sp] == 0 { [x.star as f32, x.body as f32, if above { p[2] } else { 8.0 }] } else {
                 let near = if above { x.shore } else { p };
                 center((0..x.grid.len()).filter(|&c| x.grid[c] == r.home[sp]).min_by(|a, b| line(center(*a), near).total_cmp(&line(center(*b), near))).unwrap())
@@ -204,7 +215,9 @@ impl Sim {
                     + (c.fuel.mouth - t > meal - 1.5) as u8 as f32 * 2.0
                     + c.hunting as u8 as f32 * 4.0
                     + w.signals.iter().any(|s| s.by == c.id && t - s.t < 1.4) as u8 as f32 * 8.0
-                    + (!c.hers && c.landed(r)) as u8 as f32 * 16.0,
+                    + (!c.hers && c.landed(r)) as u8 as f32 * 16.0
+                    // Young 32, carrying young 64.
+                    + !w.grown(c) as u8 as f32 * 32.0 + c.carry.is_some() as u8 as f32 * 64.0,
             ]);
         }
         w.all.len()
@@ -396,7 +409,7 @@ fn orbit(w: &World, r: &Rules) -> Value {
     }
     let [_, body, h] = w.her.p;
     if let Some(x) = w.her.trip { return json!({"on_her_way": true, "from": x.from, "to": x.to, "part": x.part(w.time()), "seconds_left": (x.there - w.time()).max(0.0).ceil(), "ship": system::ship(w, r).map(|s| s.1), "bodies": r.bodies}) }
-    json!({"body": body, "height": h, "speed": w.her.orbit, "steady_speed": if h > 0.0 { steady(h) } else { 0.0 }, "bodies": r.bodies, "giant": !w.firm})
+    json!({"body": body, "height": h, "speed": w.her.orbit, "steady_speed": if h > 0.0 { steady(h) } else { 0.0 }, "bodies": r.bodies, "giant": !w.firm, "turned": w.her.turned, "sky": orbits::shown(w, r)})
 }
 fn liminal(w: &World, r: &Rules) -> Value {
     let Realm::Liminal(s) = w.her.realm else { return Value::Null };
@@ -407,17 +420,17 @@ fn liminal(w: &World, r: &Rules) -> Value {
 }
 
 /// A body's energy, for people and for the model.
-fn energy(f: &energy::Fuel, d: &energy::Diet, eats: &[u8], r: &Rules, t: f64) -> Value {
+fn energy(f: &energy::Fuel, d: &energy::Diet, eats: &[u8], r: &Rules, t: f64, [rest, light]: [f32; 2]) -> Value {
     let e = &r.energy;
     let part = f.energy / d.store;
     json!({"now": (f.energy * 10.0).round() / 10.0, "full": d.store, "digesting": f.coming.round(),
         "level": if f.energy <= 0.0 { "empty" } else if part < e.weak { "weak" } else if part < e.hungry { "hungry" } else { "well fed" },
-        "rest_per_minute": (d.rest * 600.0).round() / 10.0, "makes_energy_from_light": d.light > 0.0,
+        "rest_per_minute": (rest * 100.0).round() / 100.0, "makes_energy_from_light": light > 0.0,
         "eats": d.foods.iter().map(|&k| &e.foods[k as usize].name).chain(eats.iter().map(|&k| &r.species[k as usize].name)).collect::<Vec<_>>(),
         "effects": f.fx.iter().filter(|x| t < x.1).map(|x| json!({"from": e.effects[x.0 as usize].from, "seconds_left": (x.1 - t).ceil()})).collect::<Vec<_>>()})
 }
 fn her_energy(w: &World, r: &Rules) -> Value {
-    energy(&w.her.fuel, &r.energy.her, &[], r, w.time())
+    energy(&w.her.fuel, &r.energy.her, &[], r, w.time(), [r.energy.her.rest * 60.0, 0.0])
 }
 
 /// The portals she can hear.
@@ -463,6 +476,8 @@ fn state(w: &World, r: &Rules, after: u64) -> Value {
             "busy": h.busy(), "doing": h.doing(), "results": h.results, "path": h.path(), "left": h.plan.len()},
         "customs": w.things.iter().filter_map(|(x, _)| x.custom.as_ref().map(|c| json!({"id": x.id, "name": x.name, "what": x.what, "image": c.image}))).collect::<Vec<_>>(),
         "things": w.things.iter().map(|(x, p)| json!([x.id, if x.custom.is_some() { 3000 } else if x.book > 0 { 999 + x.book as u32 } else { x.first().unwrap_or(0) as u32 }, x.made, p.space, p.p])).collect::<Vec<_>>(),
+        "sources": w.sources.iter().map(|s| json!([s.lava, s.cells])).collect::<Vec<_>>(), "seeds": w.seeds.iter().filter(|s| r.home[s.sp as usize] != 0).map(|s| json!([s.sp, s.p.map(|x| (x * 10.0).round() / 10.0)])).collect::<Vec<_>>(),
+        "rooms": r.living.lives.iter().map(|l| l.room).collect::<Vec<_>>(), "day_seconds": w.day(),
         "patches": w.patches.iter().map(|p| json!([p.cell, p.m, p.left])).collect::<Vec<_>>(),
         "blocks": w.blocks.iter().map(|(c, b)| json!([c, b.m, b.blows])).collect::<Vec<_>>(),
         "spots": w.spots.iter().filter(|s| !s.1.space).map(|s| json!([s.0 as u8, s.1.p, s.2])).collect::<Vec<_>>(),
@@ -497,6 +512,7 @@ fn look(w: &World, r: &Rules) -> Value {
         }
         for (name, (_, p)) in best { near.insert(name.to_string(), json!({"at": daughter::place(p), "say_where": speech::from_start(w, p)})); }
     }
+    let up = h.realm == Realm::Space; // there she speaks of what is up there, not of the ground
     let body = h.body.and_then(|b| w.at(b)).map(|i| {
         let mut v = inspect(w, r, i);
         let g = w.all[i].g;
@@ -508,18 +524,19 @@ fn look(w: &World, r: &Rules) -> Value {
         v
     });
     json!({
-        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": h.at().map(|a| w.called(r, a)), "weight": {"pull_here": hundredth(w.pull.g), "jump_cells_high": hundredth(w.pull.leap)}, "breath": breath::show(w, r), "orbit": orbit(w, r), "liminal": liminal(w, r),
+        "time": t, "wearing": coil::worn(w), "companion_genomes_on_this_map": coil::show(w, r), "world": w.number, "star": w.star, "planet": w.body, "place": her_place(w, r), "say_where_she_is": speech::here(w), "zone": h.at().map(|a| w.called(r, a)), "weight": {"pull_here": hundredth(w.pull.g), "jump_cells_high": hundredth(w.pull.leap)}, "breath": breath::show(w, r), "orbit": orbit(w, r), "in_orbit": orbits::told(w, r), "liminal": liminal(w, r),
         "animals_at_work": jobs::show(w, r), "materials_lying_about": jobs::piles(w, r),
         "names_of_this_place": matter::names_here(w, r), "materials": matter::show(w, r), "can_gather_here": origin::show(w, r), "astral_spirit_mother_gene": h.mother.is_some(), "linked_with_companion": h.bonded && h.linked,
         "attributes": attributes(w), "working_for_her": boosts(w), "in_her_hand": high::show(w, r), "carries": things::told(w, r), "things_in_reach": reach_list(w, r), "task": h.task.map(|f| &r.kinds.base[f as usize].name),
-        "things_known": w.things.iter().filter(|x| h.found.contains(&x.0.id)).map(|(x, p)| json!({"id": x.id, "name": x.title(&r.kinds), "at": daughter::place(*p), "say_where": speech::from_start(w, *p)})).collect::<Vec<_>>(),
+        "things_known": w.things.iter().filter(|x| h.found.contains(&x.0.id) && (x.1.space || !up)).map(|(x, p)| json!({"id": x.id, "name": x.title(&r.kinds), "at": daughter::place(*p), "say_where": speech::from_start(w, *p)})).collect::<Vec<_>>(),
         "her_own_energy": her_energy(w, r), "her_eyes": waves::show(h, r),
         "reach_in_cells": reach,
         "body": body,
         "patterns_learned": (0..16u8).filter(|p| h.learned & (1 << p) != 0).map(|p| r.pattern_name(p)).collect::<Vec<_>>(),
         "nearest_cell_of_each_zone": near, "portals_heard": heard(w, r),
+        "lava_and_springs_near": h.at().filter(|a| !a.space).map(|a| w.sources.iter().filter_map(|s| { let p = s.cells.iter().map(|&c| center(c)).min_by(|x, y| line(*x, a.p).total_cmp(&line(*y, a.p)))?; let at = At { space: false, p }; (line(p, a.p) <= 16.0).then(|| json!({"what": if s.lava { "lava" } else { "chemical spring" }, "at": daughter::place(at), "say_where": speech::from_start(w, at)})) }).collect::<Vec<_>>()),
         "sky": planet::told(w, r), "star_system": system::sketch(w, r),
-        "creatures_sensed": h.known.iter().rev().filter(|(id, k)| t - k.1 < 300.0 && w.at(**id).is_some()).take(30).map(|(id, (p, k))|
+        "creatures_sensed": h.known.iter().rev().filter(|(id, k)| t - k.1 < 300.0 && w.at(**id).is_some() && (k.0.space || !up)).take(30).map(|(id, (p, k))|
             json!({"id": id, "species": r.species[w.all[w.at(*id).unwrap()].sp as usize].name, "at": daughter::place(*p), "say_where": speech::from_start(w, *p), "seconds_ago": (t - k).round()})).collect::<Vec<_>>(),
     })
 }
@@ -531,7 +548,7 @@ fn inspect(w: &World, r: &Rules, i: usize) -> Value {
     json!({
         "id": c.id, "species": s.name, "sex": if s.repro != Repro::Sexual { "" } else if c.male { "male" } else { "female" },
         "at": daughter::place(c.at()), "zone": w.called(r, c.at()),
-        "energy": energy(&c.fuel, &r.energy.diets[c.sp as usize], &r.eats[c.sp as usize], r, w.time()),
+        "energy": energy(&c.fuel, &r.energy.diets[c.sp as usize], &r.eats[c.sp as usize], r, w.time(), r.living.lives[c.sp as usize].minute(w.day())), "life": w.told_life(r, i),
         "iron": c.iron, "iron_full": s.iron, "age": w.time() - c.born, "generation": c.generation, "parents": c.parents,
         "verbs": g.verb[..g.nv as usize].iter().map(|&v| &r.verbs[v as usize]).collect::<Vec<_>>(),
         "senses": (0..g.ns as usize).map(|k| json!({"sense": r.sense_name(g.sense[k]), "hz": g.rate_of(k)})).collect::<Vec<_>>(),
@@ -553,7 +570,7 @@ fn guide(r: &Rules) -> Value {
             "senses": (0..g.ns as usize).map(|k| r.sense_name(g.sense[k])).collect::<Vec<_>>(),
             "can_be_programmed": jobs::can(r, i), "can_move": g.moves(), "native_pattern": r.pattern_name(s.native_pair), "crystal_beat_seconds": 64.0 / g.rate_of(0) as f32,
             "reproduction": format!("{:?}", s.repro).to_lowercase(), "offspring": s.offspring, "accepts_companion": s.companion.is_some(),
-            "mind": r.minds.of[i].as_ref().and_then(|m| r.minds.get(m)).map_or("Unitary mind", |m| &m.name), "energy_store": r.energy.diets[i].store, "makes_energy_from_light": r.energy.diets[i].light > 0.0,
+            "mind": r.minds.of[i].as_ref().and_then(|m| r.minds.get(m)).map_or("Unitary mind", |m| &m.name), "energy_store": r.energy.diets[i].store, "makes_energy_from_light": r.living.lives[i].minute(1200.0)[1] > 0.0, "life": r.living.lives[i].told(),
             "eats": r.energy.diets[i].foods.iter().map(|&k| &r.energy.foods[k as usize].name).chain(r.eats[i].iter().map(|&e| &r.species[e as usize].name)).collect::<Vec<_>>()})
     }).collect()
 }

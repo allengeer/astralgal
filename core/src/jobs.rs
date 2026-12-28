@@ -16,6 +16,7 @@ const MOST_STEPS: usize = 6;
 const LOW: f32 = 0.35; // of its store: it stops work to eat
 const FED: f32 = 0.7; // and goes back to work
 const WAITS: f64 = 600.0; // seconds it waits for missing parts
+const SPREAD: f32 = REACH + 1.0; // what others brought may lie in a few heaps round the place of work
 const BLOCK: (f64, f32) = (4.0, 1.0); // seconds and energy to place one block
 const JOIN: (f64, f32) = (10.0, 3.0); // the same to join an object
 const SITE: f32 = 12.0; // it fetches parts from this near
@@ -90,7 +91,7 @@ pub struct Job {
     rounds: u16, // 0: until it is stopped
     start: P,
     found: Option<P>,
-    tired: bool,
+    pub(crate) tired: bool,
     #[serde(default)]
     worked: bool, // some job of this round came to something
     #[serde(default)]
@@ -359,7 +360,7 @@ fn walk(w: &World, r: &Rules, i: usize, j: &mut Job, t: f64) -> Option<P> {
     let c = &w.all[i];
     if !goes(r, c.sp, w.zone(c.at())) { return Some(c.left) } // back into its own zone first
     if r.flies[c.sp as usize] { while j.now.path.last().is_some_and(|&n| line(center(n as usize), c.p) < 0.35) { j.now.path.pop(); } }
-    else if let Some(k) = j.now.path.iter().position(|&n| { let q = center(n as usize); (q[0] - c.p[0]).hypot(q[1] - c.p[1]) < 0.35 && (q[2] - c.p[2]).abs() < 1.0 }) { j.now.path.truncate(k) }
+    else if let Some(k) = j.now.path.iter().position(|&n| { let q = center(n as usize); (q[0] - c.p[0]).hypot(q[1] - c.p[1]) < 0.35 && (q[2] - c.p[2]).abs() < 1.05 }) { j.now.path.truncate(k) }
     if line(j.now.stuck.0, c.p) > 0.3 { j.now.stuck = (c.p, t) }
     if t > j.now.stuck.1 + 8.0 { j.now.path.clear(); j.now.stuck.1 = t; return Some(c.p) } // something is in the way: it works out a new one
     j.now.path.last().map(|&n| center(n as usize))
@@ -752,7 +753,9 @@ fn roam(w: &World, r: &Rules, i: usize, j: &mut Job, toward: Option<[f32; 2]>, t
     if let Some(a) = j.now.aim { if j.now.been >> part(a) & 1 == 0 { if let Some(g) = go(w, r, i, j, a, 1.0, t) { return Some(g) } } j.now.been |= 1 << part(a); j.now.aim = None }
     j.now.path.clear();
     let (been, s) = (j.now.been, j.start);
-    let good = |c: usize| { let q = center(c); let d = [q[0] - s[0], q[1] - s[1]]; been >> part(q) & 1 == 0
+    // From the surface nobody goes down into the caves to look round.
+    let deep = |p: P| crate::living::cave(w.airless, &w.grid, cell(p));
+    let good = |c: usize| { let q = center(c); let d = [q[0] - s[0], q[1] - s[1]]; been >> part(q) & 1 == 0 && (deep(p) || !deep(q))
         && (q[0] % PATCH as f32 - 4.0).abs() < 2.0 && (q[1] % PATCH as f32 - 4.0).abs() < 2.0 // well inside it
         && toward.is_none_or(|v| (d[0] * v[0] + d[1] * v[1]) >= 0.64 * d[0].hypot(d[1])) };
     let (path, _) = way(w, r, i, &good, None)?;
@@ -831,12 +834,12 @@ fn back(w: &mut World, r: &Rules, i: usize, j: &mut Job, to: &Aim, t: f64) -> Th
 // ---- making ----
 /// Parts of a material it has with it or within its reach.
 fn at_hand(w: &World, j: &Job, m: u8, at: At) -> u16 {
-    j.has(m) + w.piles.iter().filter(|p| p.m == m && dist(p.at, at) <= REACH).map(|p| p.n).sum::<u16>()
+    j.has(m) + w.piles.iter().filter(|p| p.m == m && dist(p.at, at) <= SPREAD).map(|p| p.n).sum::<u16>()
 }
 fn use_up(w: &mut World, j: &mut Job, m: u8, mut n: u16, at: At) {
     if let Some(x) = j.stuff.iter_mut().find(|x| x.0 == m) { let k = n.min(x.1); x.1 -= k; n -= k }
     j.stuff.retain(|x| x.1 > 0);
-    for p in w.piles.iter_mut().filter(|p| p.m == m && dist(p.at, at) <= REACH) { let k = n.min(p.n); p.n -= k; n -= k }
+    for p in w.piles.iter_mut().filter(|p| p.m == m && dist(p.at, at) <= SPREAD) { let k = n.min(p.n); p.n -= k; n -= k }
     w.piles.retain(|p| p.n > 0);
 }
 /// It keeps what it made if it can carry it, and puts it down if not.

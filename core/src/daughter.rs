@@ -27,9 +27,12 @@ pub struct Travel {
 pub struct Daughter {
     #[serde(skip)]
     pub here: bool, // she is in this world; every other world keeps an empty place for her
+    pub lived: f64, // seconds of her life, wherever she was
     pub realm: Realm,
     pub p: P,       // x, y, depth on the map; star, body, orbit height in Space
     pub orbit: f32, // her speed around the body, in Space
+    #[serde(default)]
+    pub turned: f64, // how far she has gone round the body, in radians
     pub over: P,    // the last place on the map, for coming back down
     pub v: Vec<f32>, // her address in a Liminal space
     pub back: Option<(Realm, P, f32)>, // where she went in
@@ -176,7 +179,8 @@ pub enum Doing {
 impl Daughter {
     pub fn new(r: &Rules) -> Self {
         Daughter {
-            here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
+            lived: 0.0,
+            here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], turned: 0.0, orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
             fall: 0.0, spent: 0.0, dry: None, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
@@ -815,6 +819,7 @@ fn fall(w: &mut World, r: &Rules) {
         return;
     }
     let h = w.her.p[2];
+    w.her.turned = (w.her.turned + w.her.orbit as f64 / 200.0 / TICKS as f64) % std::f64::consts::TAU;
     let mut up = h + (w.her.orbit - steady(h)) * r.guess("climb_per_speed") / TICKS as f32;
     // Over a gas giant there is nothing to stand on, and without a suit she does not go down to a moon.
     let least = if !w.firm { 4.0 } else if w.airless && !crate::system::suited(w, r) { 2.0 } else { 0.0 };
@@ -1563,7 +1568,7 @@ pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
     let who = w.her.body.and_then(|b| w.at(b));
     let legs = w.legs(r, who);
     let from = cell(w.her.p);
-    let ok = |c: usize| c == from || who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c]));
+    let ok = |c: usize| c == from || (!w.hot(c) && who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c])));
     let (mut seen, mut q, mut next) = (vec![false; w.grid.len()], vec![from], vec![]);
     seen[from] = true;
     while let Some(c) = q.pop() {
@@ -1578,7 +1583,7 @@ fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
     let who = w.her.body.and_then(|b| w.at(b));
     let legs = w.legs(r, who);
     let (from, to) = (cell(w.her.p), cell(end));
-    let ok = |c: usize| c == from || who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c]));
+    let ok = |c: usize| c == from || (!w.hot(c) && who.map_or(w.grid[c] < ROCK || (w.her.law.rock && w.grid[c] == ROCK), |i| w.may_be_in(r, &w.all[i], w.grid[c])));
     if !ok(to) {
         return None;
     }

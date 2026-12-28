@@ -75,7 +75,7 @@ fn a_caribou_a_crow_and_a_honeybee_make_canvas_together() {
     // The bee has no way to where the caribou walks, so the caribou fills a store and the crow brings it over.
     ok(tell_all(&mut s, crow, json!({"repeat": "until stopped", "steps": [{"job": "collect", "item": "Resin", "count": 1}, {"job": "transfer", "to": bee}, {"job": "transfer", "item": "Fiber", "count": 3, "from": "the store", "to": bee}]})));
     let mut all = vec![];
-    for _ in 0..4 {
+    for _ in 0..2 {
         let (_, said) = wait(&mut s, bee, 900);
         all.extend(said);
         if piled(&s, "Canvas") > 0 { break }

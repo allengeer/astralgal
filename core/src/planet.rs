@@ -97,6 +97,7 @@ impl Planets {
         Ok(Planets { kinds, awake, drifters: species.iter().enumerate().filter(|x| x.1.name == "Dandelion seed").map(|x| x.0 as u8).collect(),
             marks: p["landmark_kinds"].as_array().into_iter().flatten().filter_map(|x| x.as_str().map(String::from)).collect() })
     }
+    pub fn never_sleeps(&self, sp: u8) -> bool { self.awake[sp as usize] == DAY | NIGHT | EDGES }
     pub fn kind(&self, name: &str) -> Option<u8> { self.kinds.iter().position(|k| k.name.eq_ignore_ascii_case(name)).map(|i| i as u8) }
 }
 
@@ -217,7 +218,7 @@ impl World {
     pub fn planet_time(&self) -> f64 { self.time() + self.ahead }
     pub fn at_place(&self) -> (u32, u8, u8, u8) { (self.number, self.star, self.body, self.section) }
     /// Whether the weather reaches there: the air, the ground, the shore and the top of the sea.
-    pub fn outside(&self, p: P) -> bool { let (c, k) = (cell(p), cell(p) / N / N); if self.airless { matches!(self.grid[c], 1 | 4) && k <= self.open } else { matches!(self.grid[c], 2..=5) || (self.grid[c] == 6 && k == 17) } }
+    pub fn outside(&self, p: P) -> bool { let (c, k) = (cell(p), cell(p) / N / N); if self.airless { matches!(self.grid[c], 1 | 4) && k <= self.open } else if crate::living::cave(false, &self.grid, c) { false } else { matches!(self.grid[c], 2..=5) || (self.grid[c] == 6 && k == 17) } }
     pub fn near_mark(&self, r: &Rules, name: &str, p: P, within: f32) -> bool {
         self.mark.is_some_and(|(k, at)| r.planets.marks[k as usize] == name && (at[0] - p[0]).hypot(at[1] - p[1]) <= within && (at[2] - p[2]).abs() <= within.max(3.0))
     }
@@ -341,7 +342,7 @@ fn strike(w: &mut World, r: &Rules, t: f64) {
 pub fn told(w: &World, r: &Rules) -> Value {
     if !w.her.at().is_some_and(|a| !a.space) { return Value::Null }
     let s = &w.sky.spell;
-    json!({"part_of_the_day": w.sun_now(w.her.p).2, "weather": r.planets.kinds[s.kind as usize].name, "this_land": lands(w.section).unwrap_or("the land where we began".into()),
+    json!({"part_of_the_day": w.sun_now(w.her.p).2, "a_day_here_lasts_minutes": (w.sky.spin.day / 60.0).round(), "weather": r.planets.kinds[s.kind as usize].name, "this_land": lands(w.section).unwrap_or("the land where we began".into()),
         "over_each_edge": SIDES.iter().zip(beside(w.section)).map(|(n, s)| (n.to_string(), json!(if w.ways >> s & 1 == 1 { "a land she can cross into" } else { "nobody knows yet; go near and it is found" }))).collect::<serde_json::Map<_, _>>()})
 }
 /// The sky as the page shows it.

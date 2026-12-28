@@ -1,5 +1,5 @@
 {
- "version": "2026-12-27, 99 species: 75 animals, plants and microbes, 16 aliens and 8 robots",
+ "version": "2026-12-27, 105 species: 75 animals, plants and microbes, 16 aliens, 8 robots and 6 plants of the dark",
  "letters": "A=0 C=1 G=2 T=3",
  "verbs": {
   "AAA": "Match",
@@ -182,12 +182,15 @@
     "AGACAC",
     "AAACCT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT",
-   "strand_male": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTT",
-   "with_iron": "FeFe-AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTTTTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTGTAAACGTAAACGTAAAGTTTTTTTTTTTTTTTTTT",
+   "strand_male": "AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFe-AAAAATTGGCGAAAGCGAAGGCGTAAGCGATCGCGACGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAAGAAGACACAAACCTAAAACTGTAAACGTAAACGTAAAGTTTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     63
@@ -237,6 +240,21 @@
    "leaves": {
     "Shell": 1,
     "Amino acid": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 12,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -304,13 +322,20 @@
     "AGACTC",
     "AAAAAA",
     "AAAAAA",
+    "GTAACC",
+    "GTAAGC",
+    "GTACCT",
+    "GTAAAC",
+    "GTAAAA",
+    "GTAGGC",
+    "GTAACA",
     "TGTGCT",
     "CTTTTT",
     "GGGGGG"
    ],
-   "strand": "AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG",
+   "strand": "AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAAGTAACCGTAAGCGTACCTGTAAACGTAAAAGTAGGCGTAACATGTGCTCTTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAATGTGCTCTTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-AACCCGGAGCGGAAGCGGACGCGCAGGCGATTAGAGTAAGACTCAAAAAAAAAAAAGTAACCGTAAGCGTACCTGTAAACGTAAAAGTAGGCGTAACATGTGCTCTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     22,
     41
@@ -345,6 +370,40 @@
    "leaves": {
     "Shell": 2,
     "Cell": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 10,
+    "seeds_every_days": 6,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 24,
+     "germinates_days": 2,
+     "biome": "Sea",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAACC",
+     "GTAAGC",
+     "GTACCT",
+     "GTAAAC",
+     "GTAAAA",
+     "GTAGGC",
+     "GTAACA"
+    ]
    }
   },
   {
@@ -420,12 +479,15 @@
     "AGAGTT",
     "AAAATT",
     "AAAAAT",
+    "GTAAAT",
+    "GTAACA",
+    "GTAACC",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATGTAAATGTAACAGTAACCAAAAAATTTTTTTTTTTT",
+   "strand_male": "AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATGTAAATGTAACAGTAACCTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTCCAGCGCAAGCGTACGCGCATGCGACAGCGATTGCGCCTGCGTTGGCGTTTAGAGAGAGAGTTAAAATTAAAAATGTAAATGTAACAGTAACCAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     21
@@ -467,6 +529,21 @@
    "leaves": {
     "Bone": 4,
     "Data": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 160.0,
+    "breeds_after_full_days": 4,
+    "gestation_days": 5,
+    "adult_after_days": 6,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAT",
+     "GTAACA",
+     "GTAACC"
+    ]
    }
   },
   {
@@ -546,12 +623,15 @@
     "AGACCG",
     "AAAACT",
     "AAAAAT",
+    "GTAACA",
+    "GTAACG",
+    "GTAACT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATGTAACAGTAACGGTAACTAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATGTAACAGTAACGGTAACTTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCAAACCTGCGACCGCGCCAGCGTCGGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAGCGAGACCGAAAACTAAAAATGTAACAGTAACGGTAACTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     24
@@ -596,6 +676,21 @@
    "leaves": {
     "Bone": 4,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 160.0,
+    "breeds_after_full_days": 5,
+    "gestation_days": 7,
+    "adult_after_days": 8,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAACA",
+     "GTAACG",
+     "GTAACT"
+    ]
    }
   },
   {
@@ -673,13 +768,16 @@
     "AGAGAG",
     "AAAATT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "TGTGCT",
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT",
-   "strand_male": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTGTAAACGTAAACGTAAAGTGTGCTAAAACATTTTTTTTTTTT",
+   "strand_male": "CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTGTAAACGTAAACGTAAAGTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-CCCCCTTAGCGCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTGTAAACGTAAACGTAAAGTGTGCTAAAACATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     61
@@ -733,6 +831,21 @@
    "leaves": {
     "Bone": 2,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 4,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -794,12 +907,19 @@
     "AGATAT",
     "AAAAAA",
     "AAAAAA",
+    "GTAACT",
+    "GTAAGT",
+    "GTAACT",
+    "GTAAAG",
+    "GTAAAT",
+    "GTAGCG",
+    "GTAGCC",
     "ATTTTT",
     "GGGGGG"
    ],
-   "strand": "CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAATTTTTGGGGGG",
+   "strand": "CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAGTAACTGTAAGTGTAACTGTAAAGGTAAATGTAGCGGTAGCCATTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAATTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-CCGGGCCAGCGGCAGCGCCCGCGGCCAGACGCAGATATAAAAAAAAAAAAGTAACTGTAAGTGTAACTGTAAAGGTAAATGTAGCGGTAGCCATTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     43,
     21
@@ -831,6 +951,40 @@
     "Wood": 4,
     "Resin": 1,
     "Seed": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 12,
+    "seeds_every_days": 8,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 8,
+     "germinates_days": 3,
+     "biome": "Land",
+     "temperature_c": [
+      -16,
+      48
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAACT",
+     "GTAAGT",
+     "GTAACT",
+     "GTAAAG",
+     "GTAAAT",
+     "GTAGCG",
+     "GTAGCC"
+    ]
    }
   },
   {
@@ -907,13 +1061,16 @@
     "AGAAGA",
     "AAATTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "TGTGCT",
     "ATTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT",
-   "strand_male": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFe-GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTTGTGCTATTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTGTAAAAGTAAAAGTAAAATGTGCTATTTTTTTTTTTTTTTTT",
+   "strand_male": "GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTGTAAAAGTAAAAGTAAAATGTGCTTTTTTT",
+   "with_iron": "FeFe-GGCCCAATGCGCGAGCGCGGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGAACCAGAAGAAAATTTAAAATTGTAAAAGTAAAAGTAAAATGTGCTATTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     4
@@ -953,6 +1110,21 @@
    },
    "leaves": {
     "Pollen": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 10,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -1015,12 +1187,19 @@
     "AGAGTA",
     "AAAAAC",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAGCT",
+    "GTAAAA",
+    "GTAACC",
+    "GTAGCG",
+    "GTAGCC",
     "AAGCCC",
     "AAAAAA"
    ],
-   "strand": "GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTAAGCCCAAAAAA",
+   "strand": "GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTGTAAACGTAAACGTAGCTGTAAAAGTAACCGTAGCGGTAGCCAAGCCCAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFe-GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTAAGCCCAAAAAA-FeFeFe",
+   "with_iron": "FeFeFe-GGGGGTTCGCGGGCGCGTAGGCGTGCAGACGTAGAGTAAAAAACAAAACTGTAAACGTAAACGTAGCTGTAAAAGTAACCGTAGCGGTAGCCAAGCCCAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     43,
     62
@@ -1050,6 +1229,40 @@
    },
    "leaves": {
     "Seed": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 2,
+    "seeds_every_days": 2,
+    "seeds": 4,
+    "room_on_a_map": 56,
+    "seed": {
+     "spread_cells": 40,
+     "germinates_days": 1,
+     "biome": "Air",
+     "temperature_c": [
+      -16,
+      48
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAGCT",
+     "GTAAAA",
+     "GTAACC",
+     "GTAGCG",
+     "GTAGCC"
+    ]
    }
   },
   {
@@ -1126,12 +1339,15 @@
     "AGAAAG",
     "AAAAAT",
     "AAAGTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTGTAAAAGTAAAAGTAAACAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGTTTAACGCGTGAGCGTACGCGCGCGCGATCGCGACAGCGCCTGCGGTTGCGTTTAGATGGAGAAAGAAAAATAAAGTTGTAAAAGTAAAAGTAAACAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     2
@@ -1185,6 +1401,21 @@
    },
    "leaves": {
     "Wing": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 2,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -1246,13 +1477,20 @@
     "AGACTC",
     "AAAAAA",
     "AAAAAA",
+    "GTAAAT",
+    "GTAACA",
+    "GTACCT",
+    "GTAAAC",
+    "GTAACT",
+    "GTACTT",
+    "GTAAAA",
     "TGTGCT",
     "AAAACT",
     "AAAAAA"
    ],
-   "strand": "TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAATGTGCTAAAACTAAAAAA",
+   "strand": "TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAAGTAAATGTAACAGTACCTGTAAACGTAACTGTACTTGTAAAATGTGCTAAAACTAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFeFe-TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAATGTGCTAAAACTAAAAAA-FeFeFeFe",
+   "with_iron": "FeFeFeFe-TTCCCGGTGCGGTGGCGCTAGCGCTGAGACGTAGACTCAAAAAAAAAAAAGTAAATGTAACAGTACCTGTAAACGTAACTGTACTTGTAAAATGTGCTAAAACTAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     44
@@ -1282,6 +1520,37 @@
    },
    "leaves": {
     "Regolith": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 5,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 56,
+    "seed": {
+     "spread_cells": 24,
+     "germinates_days": 2,
+     "biome": "Space",
+     "temperature_c": null,
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 0,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACA",
+     "GTACCT",
+     "GTAAAC",
+     "GTAACT",
+     "GTACTT",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -1343,12 +1612,15 @@
     "AGACGT",
     "AAAAAT",
     "AAAAAA",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAAAGC",
     "AAAAAA"
    ],
-   "strand": "TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAAAAAGCAAAAAA",
+   "strand": "TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAGTAAAAGTAAAAGTAAAAAAAAGCAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFeFe-TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAAAAAGCAAAAAA-FeFeFeFe",
+   "with_iron": "FeFeFeFe-TTGGGAATGCGGTCGCGGTAGCGCTAAGAGGCAGACGTAAAAATAAAAAAGTAAAAGTAAAAGTAAAAAAAAGCAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     4
@@ -1381,6 +1653,21 @@
    },
    "leaves": {
     "Amino acid": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 5,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -1450,12 +1737,15 @@
     "AGAATG",
     "AAAAAC",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAG",
     "GGGGGG"
    ],
-   "strand": "TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG",
+   "strand": "TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTGTAAAGGTAAAGGTAAATAAAAAGGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFeFeFeFe-TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTAAAAAGGGGGGG-FeFeFeFeFe",
+   "with_iron": "FeFeFeFeFe-TTTTTAAGGCGTTAGCGATAGCGTTCGCGCATGCGCCTGCGTTTAGATTAAGAATGAAAAACAAAACTGTAAAGGTAAAGGTAAATAAAAAGGGGGGG-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     3
@@ -1490,6 +1780,22 @@
    "leaves": {
     "Light": 2,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "light",
+    "use_per_day": 100.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 3,
+    "room_on_a_map": 24,
+    "light_per_day": 150.0,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -1564,12 +1870,15 @@
     "AGAATA",
     "AAACTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AATACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT",
-   "strand_male": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFeFe-CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTAATACTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTGTAAAAGTAAAAGTAAAAAATACTTTTTTTTTTTTT",
+   "strand_male": "CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFeFe-CGAAAGGTGCGGGTGCGTGAGCGAGTGCGATCGCGACAGCGCCTGCGTTTAGACCGAGAATAAAACTTAAACTTGTAAAAGTAAAAGTAAAAAATACTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     44
@@ -1608,6 +1917,21 @@
    },
    "leaves": {
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 9,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -1675,13 +1999,16 @@
     "AGAGTT",
     "AAAACT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "TGTGCT",
     "ACAGGT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT",
-   "strand_male": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTTTTTTT",
-   "with_iron": "FeFeFe-CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTTGTGCTACAGGTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTGTAAAAGTAAAAGTAAACTGTGCTACAGGTTTTTTTTTTTTT",
+   "strand_male": "CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTGTAAAAGTAAAAGTAAACTGTGCTTTTTTT",
+   "with_iron": "FeFeFe-CAGGGAACGCGGATGCGTAAGCGTATGCGATCGCGGTTAGATCCAGAGTTAAAACTAAAACTGTAAAAGTAAAAGTAAACTGTGCTACAGGTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     43,
     2
@@ -1716,6 +2043,21 @@
    },
    "leaves": {
     "Cell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 9,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -1787,12 +2129,15 @@
     "AGAGGC",
     "AAACTT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFe-ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTATTGCTTTTTTTTTTTTT-FeFe",
+   "strand": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTGTAAAAGTAAAAGTAAACATTGCTTTTTTTTTTTTT",
+   "strand_male": "ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFe-ACTTTGGAGCGTATGCGTCTGCGGCGGCGCATGCGCCTGCGTTTAGAAAAAGAGGCAAACTTAAAACTGTAAAAGTAAAAGTAAACATTGCTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     41
@@ -1828,6 +2173,21 @@
    },
    "leaves": {
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 10,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -1893,12 +2253,15 @@
     "AGAAGA",
     "AAACTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFe-AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTCTTATTTTTTTTTTTTTT-FeFe",
+   "strand": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTGTAAAAGTAAAAGTAAACCTTATTTTTTTTTTTTTT",
+   "strand_male": "AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFe-AAAAAGGCGCGAGCGCGGCGGCGCCGGCGGTTAGAAACAGAAGAAAACTTAAACTTGTAAAAGTAAAAGTAAACCTTATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     42
@@ -1935,6 +2298,21 @@
    },
    "leaves": {
     "Shell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 11,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -1998,12 +2376,19 @@
     "AGAATT",
     "AAAAAA",
     "AAAAAA",
+    "GTAAAT",
+    "GTAACC",
+    "GTAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAGAC",
+    "GTAACA",
     "TTTTTT",
     "GGGGGG"
    ],
-   "strand": "AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAATTTTTTGGGGGG",
+   "strand": "AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAAGTAAATGTAACCGTAATTGTAAAAGTAAAAGTAGACGTAACATTTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-AAGGGCCTGCGGAGGCGCAGGCGTAGAGAGTAAGAATTAAAAAAAAAAAAGTAAATGTAACCGTAATTGTAAAAGTAAAAGTAGACGTAACATTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     43,
     24
@@ -2034,6 +2419,40 @@
    "leaves": {
     "Fiber": 4,
     "Mana": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 6,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 16,
+     "germinates_days": 1,
+     "biome": "Sea",
+     "temperature_c": [
+      -8,
+      24
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACC",
+     "GTAATT",
+     "GTAAAA",
+     "GTAAAA",
+     "GTAGAC",
+     "GTAACA"
+    ]
    }
   },
   {
@@ -2110,12 +2529,15 @@
     "AGACCG",
     "AAAATT",
     "AAAAAT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCTTTCCGGCGTCAGCGCGCGCGTAAGCGATCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGAACAAGACCGAAAATTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     23
@@ -2159,6 +2581,21 @@
    "leaves": {
     "Bone": 3,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 100.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 1,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -2224,12 +2661,19 @@
     "AGACTG",
     "AAAAAA",
     "AAAAAA",
+    "GTAACA",
+    "GTAACT",
+    "GTAAGT",
+    "GTAAAA",
+    "GTAAAT",
+    "GTAGCG",
+    "GTACAC",
     "TTTTTT",
     "GGGGGG"
    ],
-   "strand": "CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG",
+   "strand": "CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAAGTAACAGTAACTGTAAGTGTAAAAGTAAATGTAGCGGTACACTTTTTTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFe-CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAATTTTTTGGGGGG-FeFe",
+   "with_iron": "FeFe-CCCCCTTGGCGCCCGCGCTGGCGCGTGCGATTAGACGCAGACTGAAAAAAAAAAAAGTAACAGTAACTGTAAGTGTAAAAGTAAATGTAGCGGTACACTTTTTTGGGGGG-FeFe",
    "biofield_channels_hz": [
     22,
     63
@@ -2265,6 +2709,40 @@
    "leaves": {
     "Neuron": 2,
     "Spore": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "chemical",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 8,
+    "seeds_every_days": 5,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 12,
+     "germinates_days": 1,
+     "biome": "Land",
+     "temperature_c": [
+      -16,
+      48
+     ],
+     "air": {
+      "oxygen": 1,
+      "carbon_dioxide": 0,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAACA",
+     "GTAACT",
+     "GTAAGT",
+     "GTAAAA",
+     "GTAAAT",
+     "GTAGCG",
+     "GTACAC"
+    ]
    }
   },
   {
@@ -2338,12 +2816,15 @@
     "AGAGGC",
     "AAATTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAC",
+    "GTAAAC",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTGTAAAAGTAAACGTAAACAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTGTAAAAGTAAACGTAAACTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGAAATTCGCGCTTGCGTGAGCGAGGGCGATCGCGACAGCGCCTGCGGTTAGAGACAGAGGCAAATTTAAACTTGTAAAAGTAAACGTAAACAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     62
@@ -2390,6 +2871,21 @@
    "leaves": {
     "Bone": 1,
     "Whisper": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 2,
+    "adult_after_days": 2,
+    "young_that_live": 1,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAC",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -2467,12 +2963,15 @@
     "AGAGAA",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
-   "strand_male": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFe-GGCCCAAGGCGACCGCGCTCGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAAAGAGAGAAAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     3
@@ -2489,7 +2988,8 @@
     "makes_from_light": false,
     "light_per_second": 0,
     "eats_food": [
-     "Remains"
+     "Remains",
+     "Litter"
     ],
     "eats_creatures": [
      "Moth",
@@ -2517,6 +3017,21 @@
    "leaves": {
     "Wing": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -2580,12 +3095,19 @@
     "AGATTT",
     "AAAAAA",
     "AAAAAC",
+    "GTAACC",
+    "GTAACC",
+    "GTACTT",
+    "GTAAAG",
+    "GTAACT",
+    "GTACTT",
+    "GTAAAA",
     "AAAAGT",
     "GGGGGG"
    ],
-   "strand": "TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACAAAAGTGGGGGG",
+   "strand": "TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACGTAACCGTAACCGTACTTGTAAAGGTAACTGTACTTGTAAAAAAAAGTGGGGGG",
    "strand_male": null,
-   "with_iron": "FeFeFeFe-TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACAAAAGTGGGGGG-FeFeFeFe",
+   "with_iron": "FeFeFeFe-TTAAACCGGCGATAGCGCTCGCGGGGAGAATGAGATTTAAAAAAAAAAACGTAACCGTAACCGTACTTGTAAAGGTAACTGTACTTGTAAAAAAAAGTGGGGGG-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     23
@@ -2616,6 +3138,37 @@
    "leaves": {
     "Attention": 1,
     "Seed": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "light",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 6,
+    "seeds_every_days": 6,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 32,
+     "germinates_days": 3,
+     "biome": "Space",
+     "temperature_c": null,
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 0,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAACC",
+     "GTAACC",
+     "GTACTT",
+     "GTAAAG",
+     "GTAACT",
+     "GTACTT",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -2677,12 +3230,19 @@
     "AGATAT",
     "AAAAAA",
     "AAAAAA",
+    "GTAAAC",
+    "GTAAAG",
+    "GTAATT",
+    "GTAAAA",
+    "GTAACT",
+    "GTACTT",
+    "GTAAAA",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAAAAAACAAAAAA",
+   "strand": "TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAGTAAACGTAAAGGTAATTGTAAAAGTAACTGTACTTGTAAAAAAAAACAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFeFeFe-TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAAAAAACAAAAAA-FeFeFeFeFe",
+   "with_iron": "FeFeFeFeFe-TTGGGTTAGCGGATGCGGTAGCGTAGAGACTCAGATATAAAAAAAAAAAAGTAAACGTAAAGGTAATTGTAAAAGTAACTGTACTTGTAAAAAAAAACAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     61
@@ -2715,6 +3275,37 @@
    },
    "leaves": {
     "Spore": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "chemical",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 3,
+    "seeds_every_days": 2,
+    "seeds": 3,
+    "room_on_a_map": 56,
+    "seed": {
+     "spread_cells": 16,
+     "germinates_days": 1,
+     "biome": "Space",
+     "temperature_c": null,
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 0,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAC",
+     "GTAAAG",
+     "GTAATT",
+     "GTAAAA",
+     "GTAACT",
+     "GTACTT",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -2786,12 +3377,15 @@
     "AGATGA",
     "AAAACT",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT",
-   "strand_male": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATAAAACATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATGTAAAAGTAAAAGTAAACAAAACATTTTTTTTTTTT",
+   "strand_male": "GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFe-GTTTTGGCGCGTGTGCGCGCGCGTGCGCGACAGCGGTTGCGTTGAGAGTGAGATGAAAAACTAAAAATGTAAAAGTAAAAGTAAACAAAACATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     42
@@ -2830,6 +3424,21 @@
    "leaves": {
     "Wing": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -2898,12 +3507,15 @@
     "AGAATA",
     "AAAACT",
     "AAAAAT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAATTT",
     "AAAAAA"
    ],
-   "strand": "ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA",
+   "strand": "ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATGTAAACGTAAACGTAAAGAAATTTAAAAAA",
    "strand_male": null,
-   "with_iron": "FeFeFeFe-ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATAAATTTAAAAAA-FeFeFeFe",
+   "with_iron": "FeFeFeFe-ATCCCATTGCGCTGGCGTAGGCGCTCGCGATTGCGGTTAGAGGTAGAATAAAAACTAAAAATGTAAACGTAAACGTAAAGAAATTTAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     16
@@ -2922,7 +3534,9 @@
     "eats_food": [
      "Plankton"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Sulfur mat"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -2941,6 +3555,21 @@
    "leaves": {
     "Light": 1,
     "Cell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 7,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -3021,13 +3650,16 @@
     "AGAGTG",
     "AAATTT",
     "AAAACT",
+    "GTAAAT",
+    "GTAACC",
+    "GTAACG",
     "TGTGCT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT",
-   "strand_male": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTGTAAATGTAACCGTAACGTGTGCTAAAAAATTTTTTTTTTTT",
+   "strand_male": "AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTGTAAATGTAACCGTAACGTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFeFe-AACCCTAAGCGCCAGCGACAGCGTAAGCGATCGCGACGGCGATTGCGCCTGCGGTTGCGTTGGCGTTTAGAGAGAGAGTGAAATTTAAAACTGTAAATGTAACCGTAACGTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     22,
     49
@@ -3082,6 +3714,21 @@
    "leaves": {
     "Bone": 4,
     "Data": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 96.0,
+    "breeds_after_full_days": 4,
+    "gestation_days": 6,
+    "adult_after_days": 7,
+    "young_that_live": 1,
+    "room_on_a_map": 8,
+    "blocks": [
+     "GTAAAT",
+     "GTAACC",
+     "GTAACG"
+    ]
    }
   },
   {
@@ -3152,12 +3799,15 @@
     "AGACCG",
     "AAACTT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT",
-   "strand_male": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTAAAACTTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTGTAAAGGTAAAGGTAAATAAAACTTTTTTTTTTTTT",
+   "strand_male": "AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTAGGGCGTAAGCGATCGCGTACGCGACGGCGGTTGCGTTGAGATCCAGACCGAAACTTAAAACTGTAAAGGTAAAGGTAAATAAAACTTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     11
@@ -3207,6 +3857,21 @@
    },
    "leaves": {
     "Blade": 3
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 5,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -3275,12 +3940,15 @@
     "AGAGGC",
     "AAAATT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTATTGCTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTGTAAACGTAAACGTAAAGATTGCTTTTTTTTTTTTT",
+   "strand_male": "AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-AAAAACTTGCGACGGCGCAGGCGTAAGCGATCGCGGTTAGACCCAGAGGCAAAATTAAAACTGTAAACGTAAACGTAAAGATTGCTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     32
@@ -3326,6 +3994,21 @@
    },
    "leaves": {
     "Bone": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 10,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -3397,12 +4080,15 @@
     "AGAGTT",
     "AAAGTT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTTTTTTT",
-   "with_iron": "FeFeFe-AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTCTTATTTTTTTTTTTTTT-FeFeFe",
+   "strand": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTGTAAACGTAAACGTAAAGCTTATTTTTTTTTTTTTT",
+   "strand_male": "AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFe-AATTTACCGCGTAAGCGAGCGCGCACGCGACGGCGGTTGCGTTGAGAAAGAGAGTTAAAGTTAAAATTGTAAACGTAAACGTAAAGCTTATTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     6
@@ -3447,6 +4133,21 @@
    "leaves": {
     "Blade": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 11,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -3519,12 +4220,15 @@
     "AGAGGC",
     "AAAAAT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACGA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT",
-   "strand_male": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTTTTTTT",
-   "with_iron": "FeFeFe-AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTAAACGATTTTTTTTTTTT-FeFeFe",
+   "strand": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAACGATTTTTTTTTTTT",
+   "strand_male": "AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-AAGGGATTGCGGCTGCGAAGGCGTAAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGGCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAACGATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     43,
     16
@@ -3564,6 +4268,21 @@
    },
    "leaves": {
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -3636,12 +4355,15 @@
     "AGAGCA",
     "AAAAAT",
     "AAAAAT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT",
-   "strand_male": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATCTTATTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATGTAAACGTAAACGTAAAGCTTATTTTTTTTTTTTTT",
+   "strand_male": "AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-AAGGGACCGCGGCTGCGAGTGCGTATGCGATCGCGCATGCGCCTGCGTTTAGACACAGAGCAAAAAATAAAAATGTAAACGTAAACGTAAAGCTTATTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     6
@@ -3661,7 +4383,9 @@
      "Remains",
      "Plankton"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Chimney fern"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -3681,6 +4405,21 @@
    },
    "leaves": {
     "Shell": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 11,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -3751,12 +4490,15 @@
     "AGAAAA",
     "AAAAAC",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAC",
+    "GTAACA",
     "AACGAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT",
-   "strand_male": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTAACGATTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTGTAAAGGTAAACGTAACAAACGATTTTTTTTTTTTT",
+   "strand_male": "AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTGTAAAGGTAAACGTAACATTTTTT",
+   "with_iron": "FeFeFeFeFe-AATTTGAAGCGTAAGCGGGAGCGATAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAAACAAAATTGTAAAGGTAAACGTAACAAACGATTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     33
@@ -3795,6 +4537,21 @@
    "leaves": {
     "Shell": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 2,
+    "adult_after_days": 5,
+    "young_that_live": 8,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAC",
+     "GTAACA"
+    ]
    }
   },
   {
@@ -3867,12 +4624,15 @@
     "AGAGAA",
     "AAAACT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAT",
+    "GTAACA",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT",
-   "strand_male": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTGTAAAGGTAAATGTAACAAAAAAATTTTTTTTTTTT",
+   "strand_male": "AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTGTAAAGGTAAATGTAACATTTTTT",
+   "with_iron": "FeFeFeFeFe-AAGGGCTTGCGGTAGCGTAGGCGCCAGCGACAGCGCATGCGCCTGCGTTTAGAGGCAGAGAAAAAACTAAAACTGTAAAGGTAAATGTAACAAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     32
@@ -3913,6 +4673,21 @@
    },
    "leaves": {
     "Bone": 3
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 100.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 4,
+    "adult_after_days": 5,
+    "young_that_live": 1,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAT",
+     "GTAACA"
+    ]
    }
   },
   {
@@ -3981,12 +4756,15 @@
     "AGAGGC",
     "AAAAAC",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT",
-   "strand_male": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTT",
-   "with_iron": "FeFe-AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATTTTTTTTTTTTTTTTTTT-FeFe",
+   "strand": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATGTAAAAGTAAAAGTAAAATTTTTTTTTTTTTTTTTT",
+   "strand_male": "AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-AAGGGCAAGCGCTAGCGAAGGCGTATGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAAAACAAAAATGTAAAAGTAAAAGTAAAATTTTTTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     43,
     17
@@ -4006,7 +4784,8 @@
      "Plankton"
     ],
     "eats_creatures": [
-     "Giant kelp"
+     "Giant kelp",
+     "Sulfur mat"
     ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
@@ -4026,6 +4805,21 @@
    },
    "leaves": {
     "Shell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 12,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -4096,12 +4890,15 @@
     "AGACAC",
     "AAACTT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "CTTATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT",
-   "strand_male": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFe-AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTCTTATTTTTTTTTTTTTT-FeFe",
+   "strand": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTGTAAAAGTAAAAGTAAACCTTATTTTTTTTTTTTTT",
+   "strand_male": "AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFe-AACCCGTTGCGCACGCGGGTGCGTAAGCGCATGCGCCTGCGTTTAGAAACAGACACAAACTTAAAACTGTAAAAGTAAAAGTAAACCTTATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     48
@@ -4142,6 +4939,21 @@
    "leaves": {
     "Bone": 1,
     "Sand": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 11,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -4218,12 +5030,15 @@
     "AGAGAG",
     "AAACTT",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCAAAGTTGCGACGGCGTCTGCGTAAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAATGAGAGAGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     48
@@ -4274,6 +5089,21 @@
    "leaves": {
     "Bone": 3,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 3,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -4353,12 +5183,15 @@
     "AGAGGC",
     "AAAATT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAC",
+    "GTAAAT",
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT",
-   "strand_male": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTGTAAAGGTAAACGTAAATAAAAACTTTTTTTTTTTT",
+   "strand_male": "CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTGTAAAGGTAAACGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCGGGTAAGCGGTCGCGGCGGCGTCCGCGATCGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGGCAAAATTAAAACTGTAAAGGTAAACGTAAATAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     49
@@ -4412,6 +5245,21 @@
    "leaves": {
     "Bone": 3,
     "Fiber": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 2,
+    "adult_after_days": 4,
+    "young_that_live": 2,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAC",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -4492,13 +5340,16 @@
     "AGATGG",
     "AAACTT",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "TGTGCT",
     "AAAACA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT",
-   "strand_male": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTTTTTTT",
-   "with_iron": "FeFeFe-CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATTGTGCTAAAACATTTTTTTTTTTT-FeFeFe",
+   "strand": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATGTAAAAGTAAAAGTAAACTGTGCTAAAACATTTTTTTTTTTT",
+   "strand_male": "CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATGTAAAAGTAAAAGTAAACTGTGCTTTTTTT",
+   "with_iron": "FeFeFe-CCAAATGGGCGACTGCGGCCGCGTCAGCGATCGCGACGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGACAGATGGAAACTTAAAAATGTAAAAGTAAAAGTAAACTGTGCTAAAACATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     59
@@ -4544,6 +5395,21 @@
    "leaves": {
     "Bone": 1,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -4621,12 +5487,15 @@
     "AGAGAC",
     "AAACTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAC",
+    "GTAAAA",
     "AAAACT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT",
-   "strand_male": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFeFe-CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTAAAACTTTTTTTTTTTTT-FeFeFe",
+   "strand": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTGTAAAAGTAAACGTAAAAAAAACTTTTTTTTTTTTT",
+   "strand_male": "CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTGTAAAAGTAAACGTAAAATTTTTT",
+   "with_iron": "FeFeFe-CCTTTCAAGCGTCAGCGAGGGCGCGAGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTTAGACCCAGAGACAAACTTAAACTTGTAAAAGTAAACGTAAAAAAAACTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     17
@@ -4642,7 +5511,9 @@
     "rest_per_second": 0.0595,
     "makes_from_light": false,
     "light_per_second": 0,
-    "eats_food": [],
+    "eats_food": [
+     "Remains"
+    ],
     "eats_creatures": [
      "Hare",
      "Flying squirrel"
@@ -4668,6 +5539,21 @@
    },
    "leaves": {
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 2,
+    "adult_after_days": 1,
+    "young_that_live": 5,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAC",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -4745,12 +5631,15 @@
     "AGAGAG",
     "AAAACT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT",
-   "strand_male": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTAAAAACTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTGTAAACGTAAACGTAAAGAAAAACTTTTTTTTTTTT",
+   "strand_male": "CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-CCCCCATAGCGCCAGCGACAGCGTCAGCGATCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAACTAAAATTGTAAACGTAAACGTAAAGAAAAACTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     13
@@ -4793,6 +5682,21 @@
    },
    "leaves": {
     "Bone": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 2,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -4865,12 +5769,15 @@
     "AGAGCC",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAACTC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT",
-   "strand_male": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTAAACTCTTTTTTTTTTTT-FeFe",
+   "strand": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAACTCTTTTTTTTTTTT",
+   "strand_male": "CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-CCGGGTCCGCGGCGGCGCCCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGACCGAGAGCCAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAACTCTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     43,
     54
@@ -4890,7 +5797,10 @@
      "Remains",
      "Litter"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Ember cap",
+     "Ghost root"
+    ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
    },
@@ -4910,6 +5820,21 @@
    },
    "leaves": {
     "Shell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 6,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -4978,12 +5903,15 @@
     "AGAGCA",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT",
-   "strand_male": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTAAAAATTTTTTTTTTTTT-FeFe",
+   "strand": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAAAATTTTTTTTTTTTT",
+   "strand_male": "CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-CCTTTAGAGCGTCAGCGTCTGCGAGGGCGCATGCGCCTGCGTTTAGAGAAAGAGCAAAACTTAAAATTGTAAAAGTAAAAGTAAAAAAAAATTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     9
@@ -5002,7 +5930,9 @@
     "eats_food": [
      "Grass and leaves"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Ghost root"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -5022,6 +5952,21 @@
    "leaves": {
     "Bone": 1,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 4,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -5091,12 +6036,15 @@
     "AGATAT",
     "AAAAAT",
     "AAAAAA",
+    "GTAAAG",
+    "GTAAAC",
+    "GTAACC",
     "AAAAGC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT",
-   "strand_male": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAATTTTTT",
-   "with_iron": "FeFeFeFeFe-CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAAAAAGCTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAGTAAAGGTAAACGTAACCAAAAGCTTTTTTTTTTTT",
+   "strand_male": "CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAGTAAAGGTAAACGTAACCTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCGGGATAGCGGTAGCGGCCGCGTCCGCGCATGCGCCTGCGTTTAGAAAAAGATATAAAAATAAAAAAGTAAAGGTAAACGTAACCAAAAGCTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     13
@@ -5137,6 +6085,21 @@
    "leaves": {
     "Shell": 2,
     "Experience": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 2,
+    "adult_after_days": 6,
+    "young_that_live": 5,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAC",
+     "GTAACC"
+    ]
    }
   },
   {
@@ -5214,12 +6177,15 @@
     "AGAGCG",
     "AAAACT",
     "AAAAAT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFeFe-CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-CCCCCTGGGCGCCGGCGGTGGCGTCAGCGACAGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGCGAAAACTAAAAATGTAAAGGTAAAGGTAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     22,
     59
@@ -5261,6 +6227,21 @@
    "leaves": {
     "Bone": 3,
     "Fiber": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 100.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 1,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -5336,13 +6317,16 @@
     "AGAAAA",
     "AAAATT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAA",
+    "GTAAAT",
     "TGTGCT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT",
-   "strand_male": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTGTAAACGTAAAAGTAAATTGTGCTAAAAAATTTTTTTTTTTT",
+   "strand_male": "CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTGTAAACGTAAAAGTAAATTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-CCTTTCGGGCGTCTGCGTCGGCGCAGGCGACAGCGCATGCGCCTGCGGTTGCGTTTAGAGAAAGAAAAAAAATTAAAATTGTAAACGTAAAAGTAAATTGTGCTAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     27
@@ -5383,6 +6367,21 @@
    "leaves": {
     "Bone": 2,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 1,
+    "adult_after_days": 4,
+    "young_that_live": 1,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAA",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -5463,12 +6462,15 @@
     "AGAACG",
     "AAATTT",
     "AAACTT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTGTAAACGTAAACGTAAAGAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFeFe-GGAAAGTGGCGAGAGCGTACGCGGGAGCGATCGCGACGGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAAAGAGAACGAAATTTAAACTTGTAAACGTAAACGTAAAGAAAAACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     47
@@ -5530,6 +6532,21 @@
    "leaves": {
     "Wing": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 2,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -5603,12 +6620,15 @@
     "AGAATG",
     "AAATTT",
     "AAACTT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTGTAAACGTAAACGTAAAGAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-GGAAATGTGCGATCGCGAGTGCGTGCGCGACGGCGCCTGCGGTTGCGTTTAGAGACAGAATGAAATTTAAACTTGTAAACGTAAACGTAAAGAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     60
@@ -5668,6 +6688,21 @@
    "leaves": {
     "Wing": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 3,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -5743,12 +6778,15 @@
     "AGAGTT",
     "AAATTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT",
-   "strand_male": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTAAAAATTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT",
+   "strand_male": "GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFe-GGTTTGAGGCGTACGCGAGCGCGTGAGCGATCGCGACAGCGCCTGCGGTTGCGTTGAGAAAGAGAGTTAAATTTAAACTTGTAAAAGTAAAAGTAAACAAAAATTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     35
@@ -5798,6 +6836,21 @@
    "leaves": {
     "Wing": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -5873,12 +6926,15 @@
     "AGAAGA",
     "AAATTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "ACTTAT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT",
-   "strand_male": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTTTTTTT",
-   "with_iron": "FeFe-GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTACTTATTTTTTTTTTTTT-FeFe",
+   "strand": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTGTAAAAGTAAAAGTAAAAACTTATTTTTTTTTTTTT",
+   "strand_male": "GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-GGAAATCCGCGAGCGCGTGGGCGTGAGCGATCGCGACAGCGATTGCGCCTGCGGTTAGAAAAAGAAGAAAATTTAAACTTGTAAAAGTAAAAGTAAAAACTTATTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     54
@@ -5922,6 +6978,21 @@
    },
    "leaves": {
     "Wing": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 12.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 10,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -5997,12 +7068,15 @@
     "AGAGTG",
     "AAACTT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTGTAAACGTAAACGTAAAGAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-GGTTTACAGCGTGCGCGAGAGCGCCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAACTGTAAACGTAAACGTAAAGAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     64,
     5
@@ -6044,6 +7118,21 @@
    "leaves": {
     "Wing": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -6119,12 +7208,15 @@
     "AGATAA",
     "AAAATT",
     "AAAAAT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATGTAAACGTAAACGTAAAGAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-GGGGGTATGCGGGAGCGTATGCGAATGCGATCGCGACGGCGCATGCGCCTGCGTTTAGAAAAAGATAAAAAATTAAAAATGTAAACGTAAACGTAAAGAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     52
@@ -6166,6 +7258,21 @@
    "leaves": {
     "Wing": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 3,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -6241,12 +7348,15 @@
     "AGAAAC",
     "AAATTT",
     "AAATTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAAAAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT",
-   "strand_male": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTTTTTTT",
-   "with_iron": "FeFe-GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTAAAAACTTTTTTTTTTTT-FeFe",
+   "strand": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTGTAAAAGTAAAAGTAAAAAAAAACTTTTTTTTTTTT",
+   "strand_male": "GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-GGTTTGCCGCGTGGGCGCGGGCGGTCGCGCATGCGCCTGCGGTTGCGTTGGCGTTTAGAACCAGAAACAAATTTAAATTTGTAAAAGTAAAAGTAAAAAAAAACTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     38
@@ -6286,6 +7396,21 @@
    },
    "leaves": {
     "Wing": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 2,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -6352,12 +7477,15 @@
     "AGACAC",
     "AAAAAC",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "ACGATT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT",
-   "strand_male": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTTTTTTT",
-   "with_iron": "FeFe-GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTACGATTTTTTTTTTTTTT-FeFe",
+   "strand": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTGTAAAAGTAAAAGTAAAAACGATTTTTTTTTTTTTT",
+   "strand_male": "GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-GGTTTCACGCGTGAGCGATAGCGCGCGCGATCAGATGGAGACACAAAAACAAAACTGTAAAAGTAAAAGTAAAAACGATTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     18
@@ -6393,6 +7521,21 @@
    },
    "leaves": {
     "Pollen": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 9,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -6465,12 +7608,15 @@
     "AGACCG",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAC",
+    "GTAAAC",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFe-GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFe",
+   "strand": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTGTAAAAGTAAACGTAAACAAAAAATTTTTTTTTTTT",
+   "strand_male": "GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTGTAAAAGTAAACGTAAACTTTTTT",
+   "with_iron": "FeFeFe-GGCCCGTGGCGCGGGCGGGCGCGTGAGCGATCGCGCATGCGCCTGCGTTTAGAATGAGACCGAAACTTAAAATTGTAAAAGTAAACGTAAACAAAAAATTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     22,
     47
@@ -6510,6 +7656,21 @@
    "leaves": {
     "Bone": 1,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 2,
+    "adult_after_days": 2,
+    "young_that_live": 1,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAC",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -6584,13 +7745,16 @@
     "AGAGAA",
     "AAACTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "TGTGCT",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTTTTTTT",
-   "with_iron": "FeFeFeFe-GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTTGTGCTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTGTAAAAGTAAAAGTAAACTGTGCTAAAAAGTTTTTTTTTTTT",
+   "strand_male": "GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTGTAAAAGTAAAAGTAAACTGTGCTTTTTTT",
+   "with_iron": "FeFeFeFe-GGCCCTATGCGCCAGCGAACGCGTGAGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGAAAAACTTAAACTTGTAAAAGTAAAAGTAAACTGTGCTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     52
@@ -6633,6 +7797,21 @@
    "leaves": {
     "Wing": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 3,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -6712,12 +7891,15 @@
     "AGATTG",
     "AAAAAT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTGTAAAGGTAAAGGTAAATAAAAAGTTTTTTTTTTTT",
+   "strand_male": "TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-TTTTTCGCGCGTTCGCGCCAGCGGTGGCGATCGCGACGGCGACAGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGATTGAAAAATAAAACTGTAAAGGTAAAGGTAAATAAAAAGTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     26
@@ -6765,6 +7947,21 @@
    "leaves": {
     "Stardust": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 3,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -6836,11 +8033,14 @@
     "AGATTA",
     "AAAATT",
     "AAAAAC",
+    "GTAAAT",
+    "GTAACA",
+    "GTAACC",
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACGTAAATGTAACAGTAACCAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-TTAAACTCGCGACGGCGCTCGCGTTAGCGATCGCGATTGCGGTTGCGTTGAGAATGAGATTAAAAATTAAAAACGTAAATGTAACAGTAACCAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     1,
     30
@@ -6882,6 +8082,21 @@
    },
    "leaves": {
     "Shadow": 4
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 96.0,
+    "breeds_after_full_days": 4,
+    "gestation_days": 5,
+    "adult_after_days": 6,
+    "young_that_live": 1,
+    "room_on_a_map": 8,
+    "blocks": [
+     "GTAAAT",
+     "GTAACA",
+     "GTAACC"
+    ]
    }
   },
   {
@@ -6954,12 +8169,15 @@
     "AGATTT",
     "AAAATT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT",
-   "strand_male": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFe-TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTAAAGCTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTGTAAACGTAAACGTAAAGAAAGCTTTTTTTTTTTTT",
+   "strand_male": "TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-TTAAATCTGCGACTGCGCTCGCGTTCGCGATCGCGACGGCGACAGCGGTTAGATCCAGATTTAAAATTAAAACTGTAAACGTAAACGTAAAGAAAGCTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     56
@@ -7000,6 +8218,21 @@
    },
    "leaves": {
     "Stardust": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 7,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -7075,11 +8308,14 @@
     "AGATCC",
     "AAAATT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAATGT",
     "AAAAAA"
    ],
-   "strand": "TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA",
-   "with_iron": "FeFeFe-TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTAAATGTAAAAAA-FeFeFe",
+   "strand": "TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTGTAAAAGTAAAAGTAAACAAATGTAAAAAA",
+   "with_iron": "FeFeFe-TTGGGACAGCGGAAGCGAATGCGTAGGCGATTGCGCATGCGCCTGCGGTTGCGTTTAGAGCGAGATCCAAAATTAAACTTGTAAAAGTAAAAGTAAACAAATGTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     43,
     5
@@ -7120,6 +8356,21 @@
    },
    "leaves": {
     "Thread": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 7,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -7191,11 +8442,14 @@
     "AGAGGC",
     "AAAAAT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACAT",
     "AAAAAA"
    ],
-   "strand": "TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA",
-   "with_iron": "FeFeFe-TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTAAACATAAAAAA-FeFeFe",
+   "strand": "TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAACATAAAAAA",
+   "with_iron": "FeFeFe-TTGGGCTCGCGGACGCGCTAGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGGCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAACATAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     43,
     30
@@ -7233,6 +8487,21 @@
    },
    "leaves": {
     "Regolith": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -7304,11 +8573,14 @@
     "AGATAC",
     "AAAAAC",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACTC",
     "AAAAAA"
    ],
-   "strand": "TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA",
-   "with_iron": "FeFeFeFe-TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATAAACTCAAAAAA-FeFeFeFe",
+   "strand": "TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATGTAAAAGTAAAAGTAAACAAACTCAAAAAA",
+   "with_iron": "FeFeFeFe-TTCCCAGGGCGCTAGCGGACGCGTAGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAAACAAAAATGTAAAAGTAAAAGTAAACAAACTCAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     11
@@ -7346,6 +8618,21 @@
    },
    "leaves": {
     "Iron ore": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -7411,12 +8698,15 @@
     "AGATTA",
     "AAAACT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAACC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT",
-   "strand_male": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFe-TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTAAAACCTTTTTTTTTTTT-FeFeFe",
+   "strand": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTGTAAAAGTAAAAGTAAACAAAACCTTTTTTTTTTTT",
+   "strand_male": "TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFe-TTTTTGCGGCGTCTGCGCGCGCGGTAGCGATCAGAGCAAGATTAAAAACTAAAACTGTAAAAGTAAAAGTAAACAAAACCTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     64,
     39
@@ -7452,6 +8742,21 @@
    },
    "leaves": {
     "Regolith": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 4,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -7514,11 +8819,14 @@
     "AGAGGC",
     "AAAAAA",
     "AAAAAC",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAAAGT",
     "AAAAAA"
    ],
-   "strand": "TTGGGCACGCGGTGGCGATGGCGTAGAGACTCAGAGGCAAAAAAAAAAACAAAAGTAAAAAA",
-   "with_iron": "FeFeFeFe-TTGGGCACGCGGTGGCGATGGCGTAGAGACTCAGAGGCAAAAAAAAAAACAAAAGTAAAAAA-FeFeFeFe",
+   "strand": "TTGGGCACGCGGTGGCGATGGCGTAGAGACTCAGAGGCAAAAAAAAAAACGTAAAAGTAAAAGTAAAAAAAAGTAAAAAA",
+   "with_iron": "FeFeFeFe-TTGGGCACGCGGTGGCGATGGCGTAGAGACTCAGAGGCAAAAAAAAAAACGTAAAAGTAAAAGTAAAAAAAAGTAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     43,
     18
@@ -7552,6 +8860,21 @@
    },
    "leaves": {
     "Regolith": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 5,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -7621,11 +8944,14 @@
     "AGATAT",
     "AAAATT",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AAAGCT",
     "AAAAAA"
    ],
-   "strand": "TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA",
-   "with_iron": "FeFeFe-TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATAAAGCTAAAAAA-FeFeFe",
+   "strand": "TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATGTAAAAGTAAAAGTAAAAAAAGCTAAAAAA",
+   "with_iron": "FeFeFe-TTAAACGGGCGAAAGCGGCTGCGTAGGCGCATGCGCCTGCGTTTAGAACAAGATATAAAATTAAAAATGTAAAAGTAAAAGTAAAAAAAGCTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     1,
     27
@@ -7663,6 +8989,21 @@
    },
    "leaves": {
     "Light": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 7,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -7729,12 +9070,15 @@
     "AGATGA",
     "AAAAAT",
     "AAAAAC",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "TGTGCT",
     "AACGAT",
     "AAAAAA"
    ],
-   "strand": "TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA",
-   "with_iron": "FeFeFe-TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACTGTGCTAACGATAAAAAA-FeFeFe",
+   "strand": "TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACGTAAACGTAAACGTAAAGTGTGCTAACGATAAAAAA",
+   "with_iron": "FeFeFe-TTCCCTGTGCGCTGGCGGGGGCGTAGGCGATTAGAATAAGATGAAAAAATAAAAACGTAAACGTAAACGTAAAGTGTGCTAACGATAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     22,
     60
@@ -7770,6 +9114,21 @@
    },
    "leaves": {
     "Light": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 8,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -7841,12 +9200,15 @@
     "AGAGTT",
     "AAAATT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAC",
+    "GTAACA",
     "AAATAC",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT",
-   "strand_male": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTTTTTTT",
-   "with_iron": "FeFeFeFeFe-ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTAAATACTTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTGTAAAGGTAAACGTAACAAAATACTTTTTTTTTTTT",
+   "strand_male": "ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTGTAAAGGTAAACGTAACATTTTTT",
+   "with_iron": "FeFeFeFeFe-ACGGGTCTGCGGTAGCGCCGGCGTATGCGACGGCGCCTGCGGTTGCGTTGAGAGCCAGAGTTAAAATTAAAACTGTAAAGGTAAACGTAACAAAATACTTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     43,
     56
@@ -7907,6 +9269,21 @@
    "leaves": {
     "Bone": 3,
     "Blade": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 2,
+    "adult_after_days": 5,
+    "young_that_live": 7,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAC",
+     "GTAACA"
+    ]
    }
   },
   {
@@ -7977,12 +9354,15 @@
     "AGAGGC",
     "AAAATT",
     "AAACTT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "TTTTTT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT",
-   "strand_male": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTT",
-   "with_iron": "FeFeFeFe-ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTTTTTTTTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTGTAAAGGTAAAGGTAAATTTTTTTTTTTTTTTTTTT",
+   "strand_male": "ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTGTAAAGGTAAAGGTAAATTTTTTT",
+   "with_iron": "FeFeFeFe-ATAAATTTGCGATCGCGAAGGCGTAAGCGACGGCGCCTGCGGTTAGAATGAGAGGCAAAATTAAACTTGTAAAGGTAAAGGTAAATTTTTTTTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     64
@@ -8033,6 +9413,21 @@
    "leaves": {
     "Shadow": 1,
     "Blade": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 12,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -8105,12 +9500,15 @@
     "AGAGAG",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFe-CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFe-CGAAAGCCGCGAGTGCGTCCGCGTCTGCGATCGCGACGGCGCCTGCGGTTAGAATCAGAGAGAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     1,
     38
@@ -8159,6 +9557,21 @@
    "leaves": {
     "Bone": 1,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 3,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -8225,12 +9638,15 @@
     "AGAATC",
     "AAAACT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT",
-   "strand_male": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTTTTTTT",
-   "with_iron": "FeFeFe-ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTATTGCTTTTTTTTTTTTT-FeFeFe",
+   "strand": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTGTAAACGTAAACGTAAAGATTGCTTTTTTTTTTTTT",
+   "strand_male": "ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTGTAAACGTAAACGTAAAGTTTTTT",
+   "with_iron": "FeFeFe-ATAAACGCGCGAGCGCGCTCGCGTAGGCGATTGCGGTTAGAGTCAGAATCAAAACTAAAACTGTAAACGTAAACGTAAAGATTGCTTTTTTTTTTTTT-FeFeFe",
    "biofield_channels_hz": [
     1,
     26
@@ -8274,6 +9690,21 @@
    "leaves": {
     "Light": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 10,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -8344,12 +9775,15 @@
     "AGAAAA",
     "AAAATT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "ATTGCT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT",
-   "strand_male": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTTTTTTT",
-   "with_iron": "FeFe-CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTATTGCTTTTTTTTTTTTT-FeFe",
+   "strand": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTGTAAAAGTAAAAGTAAAAATTGCTTTTTTTTTTTTT",
+   "strand_male": "CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-CAAAAGCGGCGAGGGCGGCGGCGTCAGCGATCGCGCATGCGCCTGCGTTTAGAGCAAGAAAAAAAATTAAACTTGTAAAAGTAAAAGTAAAAATTGCTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     1,
     39
@@ -8389,6 +9823,21 @@
    },
    "leaves": {
     "Shell": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 10,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -8464,12 +9913,15 @@
     "AGAGTG",
     "AAACTT",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAC",
+    "GTAAAT",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT",
-   "strand_male": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFeFeFeFe-GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
+   "strand": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTGTAAAGGTAAACGTAAATAAAAAATTTTTTTTTTTT",
+   "strand_male": "GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTGTAAAGGTAAACGTAAATTTTTTT",
+   "with_iron": "FeFeFeFeFe-GTTTTAAAGCGTGTGCGAGAGCGTGCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAAAGAGAGTGAAACTTAAAATTGTAAAGGTAAACGTAAATAAAAAATTTTTTTTTTTT-FeFeFeFeFe",
    "biofield_channels_hz": [
     64,
     1
@@ -8511,6 +9963,21 @@
    "leaves": {
     "Wing": 2,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 2,
+    "adult_after_days": 4,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAC",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -8581,12 +10048,15 @@
     "AGACAC",
     "AAAAAC",
     "AAAAAT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATTTTTTT",
-   "with_iron": "FeFeFeFe-CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATAAAAAGTTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFeFeFe-CACCCGAAGCGCGCGCGGCTGCGTACGCGCATGCGCCTGCGTTTAGATATAGACACAAAAACAAAAATGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     33
@@ -8624,6 +10094,21 @@
    },
    "leaves": {
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 3,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -8693,12 +10178,15 @@
     "AGACCC",
     "AAAAAC",
     "AAAAAC",
+    "GTAAAC",
+    "GTAAAG",
+    "GTAAAG",
     "AAAAAA",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT",
-   "strand_male": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACTTTTTT",
-   "with_iron": "FeFeFeFe-CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACAAAAAATTTTTTTTTTTT-FeFeFeFe",
+   "strand": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACGTAAACGTAAAGGTAAAGAAAAAATTTTTTTTTTTT",
+   "strand_male": "CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACGTAAACGTAAAGGTAAAGTTTTTT",
+   "with_iron": "FeFeFeFe-CGCCCAGAGCGCTAGCGCAGGCGTCCGCGCATGCGCCTGCGTTTAGAGGCAGACCCAAAAACAAAAACGTAAACGTAAAGGTAAAGAAAAAATTTTTTTTTTTT-FeFeFeFe",
    "biofield_channels_hz": [
     22,
     9
@@ -8738,6 +10226,21 @@
    "leaves": {
     "Bone": 2,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 3,
+    "adult_after_days": 3,
+    "young_that_live": 1,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAG",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -8807,12 +10310,15 @@
     "AGAGGC",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAG",
     "TTTTTTTTTTTT"
    ],
-   "strand": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT",
-   "strand_male": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTTTTTTT",
-   "with_iron": "FeFe-CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTAAAAAGTTTTTTTTTTTT-FeFe",
+   "strand": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT",
+   "strand_male": "CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTGTAAAAGTAAAAGTAAACTTTTTT",
+   "with_iron": "FeFe-CGTTTCCCGCGTGCGCGCAGGCGTCTGCGATCGCGCATGCGCCTGCGTTTAGAATAAGAGGCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAAGTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     64,
     22
@@ -8852,6 +10358,21 @@
    "leaves": {
     "Bone": 1,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 3,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -8927,12 +10448,15 @@
     "AGAACC",
     "AAACTT",
     "AAACTT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "ACAGGT",
     "TTTTTTTTTTTT"
    ],
-   "strand": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT",
-   "strand_male": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTTTTTTT",
-   "with_iron": "FeFe-GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTACAGGTTTTTTTTTTTTT-FeFe",
+   "strand": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTGTAAAAGTAAAAGTAAAAACAGGTTTTTTTTTTTTT",
+   "strand_male": "GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTGTAAAAGTAAAAGTAAAATTTTTT",
+   "with_iron": "FeFe-GTCCCGAGGCGCGGGCGATGGCGTGAGCGATCGCGCATGCGCCTGCGGTTGCGTTTAGATCCAGAACCAAACTTAAACTTGTAAAAGTAAAAGTAAAAACAGGTTTTTTTTTTTTT-FeFe",
    "biofield_channels_hz": [
     22,
     35
@@ -8974,6 +10498,21 @@
    },
    "leaves": {
     "Pollen": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 9,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -9048,11 +10587,14 @@
     "AGAATG",
     "AAACTT",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTAAAAACAAAAAA-FeFeFeFeFe",
+   "strand": "CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCCCTAAAGCGAGAGCGTCTGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGAGCGAGAATGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     24,
     1
@@ -9113,6 +10655,21 @@
    "leaves": {
     "Blade": 2,
     "Crystal": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 2,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -9181,11 +10738,14 @@
     "AGAGGC",
     "AAACTT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAACC",
     "AAAAAA"
    ],
-   "strand": "CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTAAAACCAAAAAA",
-   "with_iron": "FeFeFeFe-CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTAAAACCAAAAAA-FeFeFeFe",
+   "strand": "CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTGTAAACGTAAACGTAAAGAAAACCAAAAAA",
+   "with_iron": "FeFeFeFe-CCCCGTTTGCGGCGGCGTCAGCGAGGGCGATCGCGATTGCGGTTAGAGCCAGAGGCAAACTTAAAATTGTAAACGTAAACGTAAAGAAAACCAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     23,
     64
@@ -9240,6 +10800,21 @@
    },
    "leaves": {
     "Fiber": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 4,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -9313,11 +10888,14 @@
     "AGAAAA",
     "AAAACT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTGTAAACGTAAACGTAAAGAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAATGGGGCGATGGCGTCAGCGGCCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGATGGAGAAAAAAAACTAAAATTGTAAACGTAAACGTAAAGAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     4,
     43
@@ -9369,6 +10947,21 @@
    "leaves": {
     "Copper ore": 1,
     "Data": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -9441,11 +11034,14 @@
     "AGATAA",
     "AAAATT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAGT",
     "AAAAAA"
    ],
-   "strand": "CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTAAAAGTAAAAAA",
-   "with_iron": "FeFeFe-CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTAAAAGTAAAAAA-FeFeFe",
+   "strand": "CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTGTAAACGTAAACGTAAAGAAAAGTAAAAAA",
+   "with_iron": "FeFeFe-CCAAGTTTGCGTCAGCGTAGGCGGTGGCGACAGCGCATGCGCCTGCGTTTAGAGCAAGATAAAAAATTAAAACTGTAAACGTAAACGTAAAGAAAAGTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     3,
     64
@@ -9494,6 +11090,21 @@
    },
    "leaves": {
     "Regolith": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 5,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -9565,11 +11176,14 @@
     "AGAGCC",
     "AAAACT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAG",
     "AAAAAA"
    ],
-   "strand": "CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTAAAAAGAAAAAA",
-   "with_iron": "FeFeFeFe-CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTAAAAAGAAAAAA-FeFeFeFe",
+   "strand": "CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTGTAAAAGTAAAAGTAAACAAAAAGAAAAAA",
+   "with_iron": "FeFeFeFe-CCAAGCCCGCGTCGGCGCTCGCGGCGGCGATCGCGCATGCGCCTGCGTTTAGACTCAGAGCCAAAACTAAAACTGTAAAAGTAAAAGTAAACAAAAAGAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     3,
     22
@@ -9619,6 +11233,21 @@
    "leaves": {
     "Copper ore": 1,
     "Light": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 3,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -9689,11 +11318,14 @@
     "AGATTT",
     "AAAAAT",
     "AAAAAC",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACAT",
     "AAAAAA"
    ],
-   "strand": "CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACAAACATAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACAAACATAAAAAA-FeFeFeFeFe",
+   "strand": "CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACGTAAAAGTAAAAGTAAACAAACATAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAACGGGGCGGTAGCGTCCGCGCTTGCGCATGCGCCTGCGTTTAGAGGCAGATTTAAAAATAAAAACGTAAAAGTAAAAGTAAACAAACATAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     2,
     43
@@ -9712,7 +11344,9 @@
     "eats_food": [
      "Warm ooze"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Cinder rose"
+    ],
     "bite_energy_if_eaten": 8.0,
     "dormant_when_empty": false
    },
@@ -9741,6 +11375,21 @@
    },
    "leaves": {
     "Crystal": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -9813,11 +11462,14 @@
     "AGAGCG",
     "AAAATT",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTAAAAACAAAAAA-FeFeFeFeFe",
+   "strand": "CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCCCTGGGGCGGCGGCGGTAGCGTCAGCGATCGCGACGGCGGTTGCGTTGAGATAGAGAGCGAAAATTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     24,
     43
@@ -9878,6 +11530,21 @@
    "leaves": {
     "Ash": 2,
     "Brimstone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 2,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -9953,11 +11620,14 @@
     "AGAAAG",
     "AAACTT",
     "AAACTT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTAAAAACAAAAAA-FeFeFeFeFe",
+   "strand": "CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTGTAAACGTAAACGTAAAGAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAATCCCGCGCCGGCGCTCGCGTCAGCGATCGCGACAGCGATTGCGGTTGCGTTGAGATCGAGAAAGAAACTTAAACTTGTAAACGTAAACGTAAAGAAAAACAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     4,
     22
@@ -10015,6 +11685,21 @@
    "leaves": {
     "Shield": 1,
     "Copper ore": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 2,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -10085,11 +11770,14 @@
     "AGATAC",
     "AAAACT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACTC",
     "AAAAAA"
    ],
-   "strand": "CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTAAACTCAAAAAA",
-   "with_iron": "FeFeFeFe-CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTAAACTCAAAAAA-FeFeFeFe",
+   "strand": "CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTGTAAAAGTAAAAGTAAACAAACTCAAAAAA",
+   "with_iron": "FeFeFeFe-CCTTAGGGGCGGCTGCGTCCGCGGACGCGATCGCGCATGCGCCTGCGTTTAGACTCAGATACAAAACTAAAACTGTAAAAGTAAAAGTAAACAAACTCAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     61,
     43
@@ -10139,6 +11827,21 @@
    },
    "leaves": {
     "Iron ore": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -10213,11 +11916,14 @@
     "AGAGCA",
     "AAAACT",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAT",
     "AAAAAA"
    ],
-   "strand": "CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTAAAAATAAAAAA",
-   "with_iron": "FeFeFeFe-CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTAAAAATAAAAAA-FeFeFeFe",
+   "strand": "CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTGTAAACGTAAACGTAAAGAAAAATAAAAAA",
+   "with_iron": "FeFeFeFe-CCAACTTTGCGTCTGCGTCCGCGCGCGCGACAGCGCATGCGCCTGCGTTGGCGTTTAGACACAGAGCAAAAACTAAAACTGTAAACGTAAACGTAAAGAAAAATAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     2,
     64
@@ -10268,6 +11974,21 @@
    "leaves": {
     "Brimstone": 1,
     "Bone": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 4,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -10339,11 +12060,14 @@
     "AGAGGC",
     "AAAACT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "AATACT",
     "AAAAAA"
    ],
-   "strand": "CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTAATACTAAAAAA",
-   "with_iron": "FeFeFe-CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTAATACTAAAAAA-FeFeFe",
+   "strand": "CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTGTAAAAGTAAAAGTAAAAAATACTAAAAAA",
+   "with_iron": "FeFeFe-CCGGTCCCGCGCTGGCGTCCGCGCCCGCGACAGCGCATGCGCCTGCGTTTAGATGCAGAGGCAAAACTAAAATTGTAAAAGTAAAAGTAAAAAATACTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     44,
     22
@@ -10362,7 +12086,9 @@
     "eats_food": [
      "Ore crumbs"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Iron bloom"
+    ],
     "bite_energy_if_eaten": 6.7,
     "dormant_when_empty": false
    },
@@ -10392,6 +12118,21 @@
    },
    "leaves": {
     "Copper ore": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 9,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -10462,11 +12203,14 @@
     "AGATCC",
     "AAAAAT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAATG",
     "AAAAAA"
    ],
-   "strand": "CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTAAAATGAAAAAA",
-   "with_iron": "FeFeFeFe-CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTAAAATGAAAAAA-FeFeFeFe",
+   "strand": "CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAAATGAAAAAA",
+   "with_iron": "FeFeFeFe-CCGGTAAAGCGATAGCGTCCGCGAAGGCGCATGCGCCTGCGTTTAGATGGAGATCCAAAAATAAAACTGTAAAAGTAAAAGTAAACAAAATGAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     44,
     1
@@ -10485,7 +12229,9 @@
     "eats_food": [
      "Warm ooze"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Cinder rose"
+    ],
     "bite_energy_if_eaten": 10.0,
     "dormant_when_empty": false
    },
@@ -10514,6 +12260,21 @@
    },
    "leaves": {
     "Iron ore": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -10587,11 +12348,14 @@
     "AGATTA",
     "AAAATT",
     "AAAAAC",
+    "GTAAAT",
+    "GTAACA",
+    "GTAACC",
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACGTAAATGTAACAGTAACCAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCGGACCCGCGCCAGCGTAAGCGCTTGCGATCGCGACAGCGGTTGCGTTGAGAGAGAGATTAAAAATTAAAAACGTAAATGTAACAGTAACCAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     41,
     22
@@ -10648,6 +12412,21 @@
    "leaves": {
     "Bone": 4,
     "Whisper": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 96.0,
+    "breeds_after_full_days": 4,
+    "gestation_days": 5,
+    "adult_after_days": 6,
+    "young_that_live": 1,
+    "room_on_a_map": 8,
+    "blocks": [
+     "GTAAAT",
+     "GTAACA",
+     "GTAACC"
+    ]
    }
   },
   {
@@ -10722,11 +12501,14 @@
     "AGATAC",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAGCT",
     "AAAAAA"
    ],
-   "strand": "CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTAAAGCTAAAAAA",
-   "with_iron": "FeFeFe-CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTAAAGCTAAAAAA-FeFeFe",
+   "strand": "CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAGCTAAAAAA",
+   "with_iron": "FeFeFe-CCCCATTTGCGTCCGCGAGGGCGAATGCGATCGCGACGGCGATTGCGCCTGCGGTTAGAGCGAGATACAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAGCTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     21,
     64
@@ -10780,6 +12562,21 @@
    },
    "leaves": {
     "Thread": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 21.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 7,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -10853,11 +12650,14 @@
     "AGACTC",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFe-CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTAAAAACAAAAAA-FeFeFeFe",
+   "strand": "CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAACAAAAAA",
+   "with_iron": "FeFeFeFe-CCTTCAAAGCGAGAGCGTAAGCGACCGCGATCGCGACAGCGCATGCGCCTGCGTTTAGAGAGAGACTCAAACTTAAAATTGTAAAAGTAAAAGTAAACAAAAACAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     62,
     1
@@ -10909,6 +12709,21 @@
    "leaves": {
     "Copper ore": 1,
     "Data": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 2,
+    "room_on_a_map": 20,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -10977,11 +12792,14 @@
     "AGAATA",
     "AAACTT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAACGA",
     "AAAAAA"
    ],
-   "strand": "CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTAAACGAAAAAAA",
-   "with_iron": "FeFe-CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTAAACGAAAAAAA-FeFe",
+   "strand": "CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTGTAAAAGTAAAAGTAAACAAACGAAAAAAA",
+   "with_iron": "FeFe-CCGGCTTTGCGTCTGCGCGCGCGCAGGCGCATGCGCCTGCGTTTAGAGCAAGAATAAAACTTAAAACTGTAAAAGTAAAAGTAAACAAACGAAAAAAA-FeFe",
    "biofield_channels_hz": [
     42,
     64
@@ -11029,6 +12847,21 @@
    },
    "leaves": {
     "Breath": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 6,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -11101,11 +12934,14 @@
     "AGAGCC",
     "AAAAAC",
     "AAAACT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTAAAAACAAAAAA-FeFeFeFeFe",
+   "strand": "CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTGTAAACGTAAACGTAAAGAAAAACAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCTTCGGGGCGGCGGCGATGGCGTCCGCGATCGCGCATGCGCCTGCGTTTAGATTCAGAGCCAAAAACAAAACTGTAAACGTAAACGTAAAGAAAAACAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     62,
     43
@@ -11155,6 +12991,21 @@
    "leaves": {
     "Copper ore": 1,
     "Living water": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 2,
+    "room_on_a_map": 32,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -11225,11 +13076,14 @@
     "AGAATA",
     "AAAACT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AACATT",
     "AAAAAA"
    ],
-   "strand": "CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTAACATTAAAAAA",
-   "with_iron": "FeFe-CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTAACATTAAAAAA-FeFe",
+   "strand": "CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTGTAAAAGTAAAAGTAAACAACATTAAAAAA",
+   "with_iron": "FeFe-CCTTGCCCGCGCTGGCGTAGGCGCTCGCGATTGCGCATGCGCCTGCGTTTAGATACAGAATAAAAACTAAAACTGTAAAAGTAAAAGTAAACAACATTAAAAAA-FeFe",
    "biofield_channels_hz": [
     63,
     22
@@ -11248,7 +13102,9 @@
     "eats_food": [
      "Warm ooze"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Cinder rose"
+    ],
     "bite_energy_if_eaten": 20.0,
     "dormant_when_empty": false
    },
@@ -11278,6 +13134,21 @@
    },
    "leaves": {
     "Light": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 7,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -11352,11 +13223,14 @@
     "AGAGTG",
     "AAACTT",
     "AAAATT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAC",
     "AAAAAA"
    ],
-   "strand": "CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTAAAAACAAAAAA",
-   "with_iron": "FeFeFeFe-CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTAAAAACAAAAAA-FeFeFeFe",
+   "strand": "CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA",
+   "with_iron": "FeFeFeFe-CCGGATTTGCGTGCGCGTGTGCGAGAGCGATCGCGACGGCGACAGCGGTTGCGTTGAGAATGAGAGTGAAACTTAAAATTGTAAAGGTAAAGGTAAATAAAAACAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     41,
     64
@@ -11418,6 +13292,21 @@
    "leaves": {
     "Haze": 2,
     "Fiber": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 2,
+    "room_on_a_map": 12,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
    }
   },
   {
@@ -11488,11 +13377,14 @@
     "AGATAC",
     "AAACTT",
     "AAAATT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAGA",
     "AAAAAA"
    ],
-   "strand": "CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTAAAAGAAAAAAA",
-   "with_iron": "FeFeFeFe-CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTAAAAGAAAAAAA-FeFeFeFe",
+   "strand": "CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTGTAAACGTAAACGTAAAGAAAAGAAAAAAA",
+   "with_iron": "FeFeFeFe-CCCCGAAAGCGAAGGCGTCCGCGAGTGCGACGGCGATTGCGGTTAGAGGCAGATACAAACTTAAAATTGTAAACGTAAACGTAAAGAAAAGAAAAAAA-FeFeFeFe",
    "biofield_channels_hz": [
     23,
     1
@@ -11547,6 +13439,21 @@
    },
    "leaves": {
     "Shell": 2
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 36.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 5,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -11620,11 +13527,14 @@
     "AGATGG",
     "AAAACT",
     "AAAAAT",
+    "GTAAAC",
+    "GTAAAC",
+    "GTAAAG",
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATGTAAACGTAAACGTAAAGAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCGTTCCCGCGTCGGCGGCGGCGCCGGCGATCGCGCATGCGCCTGCGTTTAGACCCAGATGGAAAACTAAAAATGTAAACGTAAACGTAAAGAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     48,
     22
@@ -11675,6 +13585,21 @@
    "leaves": {
     "Copper ore": 1,
     "Resin": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 60.0,
+    "breeds_after_full_days": 2,
+    "gestation_days": 2,
+    "adult_after_days": 3,
+    "young_that_live": 1,
+    "room_on_a_map": 16,
+    "blocks": [
+     "GTAAAC",
+     "GTAAAC",
+     "GTAAAG"
+    ]
    }
   },
   {
@@ -11745,11 +13670,14 @@
     "AGAAGA",
     "AAACTT",
     "AAAATT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAC",
     "AAATGT",
     "AAAAAA"
    ],
-   "strand": "CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTAAATGTAAAAAA",
-   "with_iron": "FeFe-CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTAAATGTAAAAAA-FeFe",
+   "strand": "CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTGTAAAAGTAAAAGTAAACAAATGTAAAAAA",
+   "with_iron": "FeFe-CCCGGTTTGCGTGCGCGCGAGCGTAGGCGCATGCGCCTGCGTTTAGAGCCAGAAGAAAACTTAAAATTGTAAAAGTAAAAGTAAACAAATGTAAAAAA-FeFe",
    "biofield_channels_hz": [
     27,
     64
@@ -11797,6 +13725,21 @@
    },
    "leaves": {
     "Crystal": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 35.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 2,
+    "young_that_live": 7,
+    "room_on_a_map": 40,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAC"
+    ]
    }
   },
   {
@@ -11868,11 +13811,14 @@
     "AGACGC",
     "AAAAAT",
     "AAAACT",
+    "GTAAAA",
+    "GTAAAA",
+    "GTAAAA",
     "ACAGGT",
     "AAAAAA"
    ],
-   "strand": "CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTACAGGTAAAAAA",
-   "with_iron": "FeFeFe-CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTACAGGTAAAAAA-FeFeFe",
+   "strand": "CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTGTAAAAGTAAAAGTAAAAACAGGTAAAAAA",
+   "with_iron": "FeFeFe-CCCCAGGGGCGGACGCGTCCGCGGGTGCGCATGCGCCTGCGTTTAGACACAGACGCAAAAATAAAACTGTAAAAGTAAAAGTAAAAACAGGTAAAAAA-FeFeFe",
    "biofield_channels_hz": [
     21,
     43
@@ -11891,7 +13837,9 @@
     "eats_food": [
      "Ore crumbs"
     ],
-    "eats_creatures": [],
+    "eats_creatures": [
+     "Iron bloom"
+    ],
     "bite_energy_if_eaten": 6.7,
     "dormant_when_empty": false
    },
@@ -11920,6 +13868,21 @@
    },
    "leaves": {
     "Amino acid": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 20.0,
+    "breeds_after_full_days": 1,
+    "gestation_days": 1,
+    "adult_after_days": 1,
+    "young_that_live": 9,
+    "room_on_a_map": 48,
+    "blocks": [
+     "GTAAAA",
+     "GTAAAA",
+     "GTAAAA"
+    ]
    }
   },
   {
@@ -11990,11 +13953,14 @@
     "AGAGCG",
     "AAAACT",
     "AAAACT",
+    "GTAAAG",
+    "GTAAAG",
+    "GTAAAT",
     "AAAAAA",
     "AAAAAA"
    ],
-   "strand": "CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTAAAAAAAAAAAA",
-   "with_iron": "FeFeFeFeFe-CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTAAAAAAAAAAAA-FeFeFeFeFe",
+   "strand": "CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTGTAAAGGTAAAGGTAAATAAAAAAAAAAAA",
+   "with_iron": "FeFeFeFeFe-CCAGGCCCGCGGAAGCGTCCGCGCCGGCGCATGCGCCTGCGTTTAGATAAAGAGCGAAAACTAAAACTGTAAAGGTAAAGGTAAATAAAAAAAAAAAA-FeFeFeFeFe",
    "biofield_channels_hz": [
     11,
     22
@@ -12043,6 +14009,900 @@
    "leaves": {
     "Copper ore": 2,
     "Token": 1
+   },
+   "life": {
+    "kind": "animal",
+    "energy_source": "food",
+    "use_per_day": 100.0,
+    "breeds_after_full_days": 3,
+    "gestation_days": 3,
+    "adult_after_days": 4,
+    "young_that_live": 1,
+    "room_on_a_map": 24,
+    "blocks": [
+     "GTAAAG",
+     "GTAAAG",
+     "GTAAAT"
+    ]
+   }
+  },
+  {
+   "name": "Chimney fern",
+   "invented": true,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark, from Sea",
+   "species_code": "ATTGGG",
+   "klass": "Grower",
+   "skill": "Warm feet: stand where the sea boils and stay green",
+   "blind_letter": "C",
+   "blind_spot": "wilts a few steps from the fire",
+   "verbs": [
+    "Root",
+    "Filter",
+    "Endure"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 2
+    },
+    {
+     "sense": "Flow",
+     "focus": "wide",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 2048,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rest",
+    "pair": "GT",
+    "acts_on": "Endure",
+    "kind": "verb",
+    "methylated_block": "GCG(GT)A",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit",
+    "Change"
+   ],
+   "blocks": [
+    "AT",
+    "ATTGGG",
+    "GCGGCA",
+    "GCGGAC",
+    "GCGGTA",
+    "AGATAC",
+    "AGAGTA",
+    "AAAAAC",
+    "AAAAAA",
+    "GTAAAT",
+    "GTAACC",
+    "GTAATC",
+    "GTAAAC",
+    "GTAAAC",
+    "GTATGC",
+    "GTAACA",
+    "CTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACCGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG",
+   "with_iron": "FeFeFe-ATATTGGGGCGGCAGCGGACGCGGTAAGATACAGAGTAAAAAACAAAAAAGTAAATGTAACCGTAATCGTAAACGTAAACGTATGCGTAACACTTTTTGGGGGG-FeFeFe",
+   "biofield_channels_hz": [
+    16,
+    43
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    12,
+    7.5
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 26.7,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "sea",
+   "lives_on": "planets with air",
+   "looks": "A dark red fern, as tall as she is, with a glowing orange line down each frond. It stands in rings round lava on the floor of the deep, and sways in the warm water.",
+   "body": "fern",
+   "colors": [
+    "#7a1f2b",
+    "#ff8a4c",
+    "#2a0f1a"
+   ],
+   "commands": [],
+   "commands_why": "A plant.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 2,
+    "Ash": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "heat",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 6,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 24,
+    "seed": {
+     "spread_cells": 14,
+     "germinates_days": 2,
+     "biome": "Deep dark",
+     "temperature_c": [
+      40,
+      72
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACC",
+     "GTAATC",
+     "GTAAAC",
+     "GTAAAC",
+     "GTATGC",
+     "GTAACA"
+    ]
+   }
+  },
+  {
+   "name": "Sulfur mat",
+   "invented": false,
+   "zone": "Liminal",
+   "zone_code": "AT",
+   "crossing": "deep dark, from Sea",
+   "species_code": "TGGCCC",
+   "klass": "Weaver",
+   "skill": "White meadow: make food out of what smells of eggs",
+   "blind_letter": "A",
+   "blind_spot": "cannot live on clean water",
+   "verbs": [
+    "Merge",
+    "Share",
+    "Cling"
+   ],
+   "senses": [
+    {
+     "sense": "Taste",
+     "focus": "close",
+     "hz": 1
+    },
+    {
+     "sense": "Flow",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 64,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Drift",
+    "pair": "TG",
+    "acts_on": "Merge",
+    "kind": "verb",
+    "methylated_block": "GCGC(TG)",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "AT",
+    "TGGCCC",
+    "GCGCTG",
+    "GCGCCC",
+    "GCGCTA",
+    "AGACAC",
+    "AGAGTT",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAC",
+    "GTAAAT",
+    "GTAATT",
+    "GTAAAA",
+    "GTAAAC",
+    "GTAGGC",
+    "GTAACA",
+    "AAATTT",
+    "AAAAAA"
+   ],
+   "strand": "ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAAATGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA",
+   "with_iron": "FeFe-ATTGGCCCGCGCTGGCGCCCGCGCTAAGACACAGAGTTAAAAAAAAAAAAGTAAACGTAAATGTAATTGTAAAAGTAAACGTAGGCGTAACAAAATTTAAAAAA-FeFe",
+   "biofield_channels_hz": [
+    59,
+    22
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    5.4,
+    8.8
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "sea",
+   "lives_on": "planets with air",
+   "looks": "A soft white carpet of threads finer than hair, with yellow grains in it. It lies round chemical springs and moves like grass in wind.",
+   "body": "mat",
+   "colors": [
+    "#f4f1e4",
+    "#e6cf5a",
+    "#b9c9c4"
+   ],
+   "commands": [],
+   "commands_why": "It only grows.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Brimstone": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "chemical",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 4,
+    "seeds_every_days": 2,
+    "seeds": 3,
+    "room_on_a_map": 40,
+    "seed": {
+     "spread_cells": 16,
+     "germinates_days": 1,
+     "biome": "Deep dark",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAC",
+     "GTAAAT",
+     "GTAATT",
+     "GTAAAA",
+     "GTAAAC",
+     "GTAGGC",
+     "GTAACA"
+    ]
+   }
+  },
+  {
+   "name": "Ember cap",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GGCAAA",
+   "klass": "Seer",
+   "skill": "Night light: keep a little of the fire for later",
+   "blind_letter": "T",
+   "blind_spot": "goes grey in the cold",
+   "verbs": [
+    "Signal",
+    "Root",
+    "Store"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "close",
+     "hz": 2
+    },
+    {
+     "sense": "Moisture",
+     "focus": "wide",
+     "hz": 1
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 4096,
+   "iron_per_end": 2,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Branch",
+    "pair": "CC",
+    "acts_on": "Store",
+    "kind": "verb",
+    "methylated_block": "GCGG(CC)",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Edge",
+    "Spiral"
+   ],
+   "blocks": [
+    "CC",
+    "GGCAAA",
+    "GCGCTC",
+    "GCGGCA",
+    "GCGGCC",
+    "AGATAC",
+    "AGACGA",
+    "AAAAAC",
+    "AAAAAA",
+    "GTAAAG",
+    "GTAACG",
+    "GTAAGT",
+    "GTAAAA",
+    "GTAAGT",
+    "GTATGC",
+    "GTAGAC",
+    "TTTTTT",
+    "GGGGGG"
+   ],
+   "strand": "CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAACGGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG",
+   "with_iron": "FeFe-CCGGCAAAGCGCTCGCGGCAGCGGCCAGATACAGACGAAAAAACAAAAAAGTAAAGGTAACGGTAAGTGTAAAAGTAAGTGTATGCGTAGACTTTTTTGGGGGG-FeFe",
+   "biofield_channels_hz": [
+    42,
+    1
+   ],
+   "biofield_amplitude": 8,
+   "biofield_radius_cells": [
+    1.8,
+    11.8
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "lives_on": "planets with air",
+   "looks": "A short mushroom with a black cap, cracked like cooled lava, and light in the cracks. Groups of them glow on cave floors beside the melt, brighter when somebody walks past.",
+   "body": "mushroom",
+   "colors": [
+    "#2b2326",
+    "#ff7a2f",
+    "#ffd27a"
+   ],
+   "commands": [],
+   "commands_why": "A mushroom.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Spore": 1,
+    "Light": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "heat",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 7,
+    "seeds_every_days": 3,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 12,
+     "germinates_days": 1,
+     "biome": "Cave",
+     "temperature_c": [
+      40,
+      72
+     ],
+     "air": {
+      "oxygen": 2,
+      "carbon_dioxide": 0,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAAAG",
+     "GTAACG",
+     "GTAAGT",
+     "GTAAAA",
+     "GTAAGT",
+     "GTATGC",
+     "GTAGAC"
+    ]
+   }
+  },
+  {
+   "name": "Ghost root",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "GAACCC",
+   "klass": "Weaver",
+   "skill": "Slow map: feel along every wall until it knows the cave",
+   "blind_letter": "T",
+   "blind_spot": "has never had a leaf",
+   "verbs": [
+    "Root",
+    "Probe",
+    "Share"
+   ],
+   "senses": [
+    {
+     "sense": "Minerals",
+     "focus": "far",
+     "hz": 1
+    },
+    {
+     "sense": "Vibration",
+     "focus": "change",
+     "hz": 2
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 24,
+   "iron_per_end": 3,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Rhythm",
+    "pair": "AA",
+    "acts_on": "Probe",
+    "kind": "verb",
+    "methylated_block": "GCG(AA)G",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Drift"
+   ],
+   "blocks": [
+    "CC",
+    "GAACCC",
+    "GCGGCA",
+    "GCGAAG",
+    "GCGCCC",
+    "AGACTG",
+    "AGAGCT",
+    "AAAAAA",
+    "AAAAAC",
+    "GTAACA",
+    "GTAAGA",
+    "GTAAGT",
+    "GTAAAC",
+    "GTAAGT",
+    "GTAGGC",
+    "GTAACC",
+    "AAACCT",
+    "AAAAAA"
+   ],
+   "strand": "CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAAGAGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA",
+   "with_iron": "FeFeFe-CCGAACCCGCGGCAGCGAAGGCGCCCAGACTGAGAGCTAAAAAAAAAAACGTAACAGTAAGAGTAAGTGTAAACGTAAGTGTAGGCGTAACCAAACCTAAAAAA-FeFeFe",
+   "biofield_channels_hz": [
+    33,
+    22
+   ],
+   "biofield_amplitude": 12,
+   "biofield_radius_cells": [
+    2.4,
+    3.0
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 26.7,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "land",
+   "lives_on": "planets with air",
+   "looks": "White roots with no plant above them. They hang from cave roofs like hair, thicken where a spring seeps through, and curl slowly toward footsteps.",
+   "body": "hanging roots",
+   "colors": [
+    "#f0ece2",
+    "#c9d8b0",
+    "#8f8a7a"
+   ],
+   "commands": [],
+   "commands_why": "Roots.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 2
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "chemical",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 9,
+    "seeds_every_days": 5,
+    "seeds": 3,
+    "room_on_a_map": 24,
+    "seed": {
+     "spread_cells": 12,
+     "germinates_days": 2,
+     "biome": "Cave",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 1,
+      "water": 1
+     }
+    },
+    "blocks": [
+     "GTAACA",
+     "GTAAGA",
+     "GTAAGT",
+     "GTAAAC",
+     "GTAAGT",
+     "GTAGGC",
+     "GTAACC"
+    ]
+   }
+  },
+  {
+   "name": "Iron bloom",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "ACCGGG",
+   "klass": "Grower",
+   "skill": "Rust garden: turn bad water into petals",
+   "blind_letter": "T",
+   "blind_spot": "cannot grow where nothing seeps",
+   "verbs": [
+    "Build",
+    "Weather",
+    "Store"
+   ],
+   "senses": [
+    {
+     "sense": "Minerals",
+     "focus": "close",
+     "hz": 1
+    },
+    {
+     "sense": "Magnetic",
+     "focus": "change",
+     "hz": 1
+    }
+   ],
+   "reproduction": "asexual",
+   "offspring": 32,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Spiral",
+    "pair": "GA",
+    "acts_on": "Build",
+    "kind": "verb",
+    "methylated_block": "GCG(GA)A",
+    "seconds_between_writes": 64.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Flock",
+    "Spiral",
+    "Rest",
+    "Drift"
+   ],
+   "blocks": [
+    "CC",
+    "ACCGGG",
+    "GCGGAA",
+    "GCGGTG",
+    "GCGGCC",
+    "AGACTC",
+    "AGATGT",
+    "AAAAAA",
+    "AAAAAA",
+    "GTAAAT",
+    "GTAACG",
+    "GTAATT",
+    "GTAAAC",
+    "GTAAGC",
+    "GTAGGC",
+    "GTAAAA",
+    "AAACTT",
+    "AAAAAA"
+   ],
+   "strand": "CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAACGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA",
+   "with_iron": "FeFeFeFe-CCACCGGGGCGGAAGCGGTGGCGGCCAGACTCAGATGTAAAAAAAAAAAAGTAAATGTAACGGTAATTGTAAACGTAAGCGTAGGCGTAAAAAAACTTAAAAAA-FeFeFeFe",
+   "biofield_channels_hz": [
+    6,
+    43
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    6.4,
+    2.4
+   ],
+   "energy": {
+    "size": "Small",
+    "store": 50,
+    "rest_per_second": 0.0595,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 10.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "under",
+   "lives_on": "moons",
+   "looks": "Thin rust-red plates that grow in spirals, like roses made of old metal. They stand on cave walls wherever something seeps through, and ring when touched.",
+   "body": "crust",
+   "colors": [
+    "#b4512d",
+    "#e59a5c",
+    "#5b2a1e"
+   ],
+   "commands": [],
+   "commands_why": "It only grows.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Iron ore": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "chemical",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 7,
+    "seeds_every_days": 4,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 16,
+     "germinates_days": 2,
+     "biome": "Subsurface",
+     "temperature_c": [
+      8,
+      40
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 0,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAAAT",
+     "GTAACG",
+     "GTAATT",
+     "GTAAAC",
+     "GTAAGC",
+     "GTAGGC",
+     "GTAAAA"
+    ]
+   }
+  },
+  {
+   "name": "Cinder rose",
+   "invented": true,
+   "zone": "Land",
+   "zone_code": "CC",
+   "crossing": null,
+   "species_code": "TTGAAA",
+   "klass": "Seer",
+   "skill": "Open late: flower where there is no morning",
+   "blind_letter": "C",
+   "blind_spot": "closes at the first cold",
+   "verbs": [
+    "Bloom",
+    "Shelter",
+    "Endure"
+   ],
+   "senses": [
+    {
+     "sense": "Warmth",
+     "focus": "far",
+     "hz": 2
+    },
+    {
+     "sense": "Vibration",
+     "focus": "close",
+     "hz": 2
+    }
+   ],
+   "reproduction": "information",
+   "offspring": 512,
+   "iron_per_end": 4,
+   "accepts_companion": false,
+   "companion_permissions": null,
+   "time_crystal": {
+    "status": "proposal",
+    "pattern": "Edge",
+    "pair": "CA",
+    "acts_on": "Shelter",
+    "kind": "verb",
+    "methylated_block": "GCG(CA)G",
+    "seconds_between_writes": 32.0
+   },
+   "can_host": [
+    "Rhythm",
+    "Ring",
+    "Branch",
+    "Edge",
+    "Spiral",
+    "Rest",
+    "Drift",
+    "Orbit"
+   ],
+   "blocks": [
+    "CC",
+    "TTGAAA",
+    "GCGGGG",
+    "GCGCAG",
+    "GCGGTA",
+    "AGATAG",
+    "AGAGCC",
+    "AAAAAC",
+    "AAAAAC",
+    "GTAACA",
+    "GTAACG",
+    "GTAATT",
+    "GTAAAC",
+    "GTAAGG",
+    "GTATGC",
+    "GTAAAA",
+    "ACTTTT",
+    "GGGGGG"
+   ],
+   "strand": "CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAACGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG",
+   "with_iron": "FeFeFeFe-CCTTGAAAGCGGGGGCGCAGGCGGTAAGATAGAGAGCCAAAAACAAAAACGTAACAGTAACGGTAATTGTAAACGTAAGGGTATGCGTAAAAACTTTTGGGGGG-FeFeFeFe",
+   "biofield_channels_hz": [
+    63,
+    1
+   ],
+   "biofield_amplitude": 16,
+   "biofield_radius_cells": [
+    2.0,
+    12
+   ],
+   "energy": {
+    "size": "Medium",
+    "store": 100,
+    "rest_per_second": 0.1,
+    "makes_from_light": false,
+    "light_per_second": 0,
+    "eats_food": [],
+    "eats_creatures": [],
+    "bite_energy_if_eaten": 20.0,
+    "dormant_when_empty": false
+   },
+   "role": "foundation",
+   "realm": "deep",
+   "lives_on": "moons",
+   "looks": "A flower as wide as her arms, with petals like flakes of ash and a white-hot heart. It opens over vents in the deepest halls, and small things sleep inside it.",
+   "body": "flower",
+   "colors": [
+    "#4a4550",
+    "#ff5a3c",
+    "#fff0d0"
+   ],
+   "commands": [],
+   "commands_why": "Rooted by its fire.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Ash": 2,
+    "Light": 1
+   },
+   "life": {
+    "kind": "plant",
+    "energy_source": "heat",
+    "energy_per_minute": 1,
+    "dark_per_minute": 0.5,
+    "empty_days": 5,
+    "telomere_every_days": 7,
+    "seeds_every_days": 5,
+    "seeds": 3,
+    "room_on_a_map": 32,
+    "seed": {
+     "spread_cells": 16,
+     "germinates_days": 2,
+     "biome": "Deep",
+     "temperature_c": [
+      40,
+      72
+     ],
+     "air": {
+      "oxygen": 0,
+      "carbon_dioxide": 0,
+      "water": 0
+     }
+    },
+    "blocks": [
+     "GTAACA",
+     "GTAACG",
+     "GTAATT",
+     "GTAAAC",
+     "GTAAGG",
+     "GTATGC",
+     "GTAAAA"
+    ]
    }
   }
  ],
@@ -12640,7 +15500,48 @@
    "Giant kelp",
    "Fungal network",
    "Star lily",
-   "Deinococcus"
+   "Deinococcus",
+   "Chimney fern",
+   "Sulfur mat",
+   "Ember cap",
+   "Ghost root",
+   "Iron bloom",
+   "Cinder rose"
   ]
+ },
+ "life_marker": {
+  "marker": "GTA",
+  "animal": [
+   "breeds_after_full_days",
+   "gestation_days",
+   "adult_after_days"
+  ],
+  "plant": [
+   "seeds_every_days",
+   "telomere_every_days",
+   "spread_cells",
+   "germinates_days",
+   "biome",
+   "temperature",
+   "air"
+  ],
+  "number": "three letters read in base 4, plus 1",
+  "biomes": [
+   "Sea",
+   "Deep dark",
+   "Shore",
+   "Land",
+   "Treetops",
+   "Air",
+   "Thin air",
+   "Space",
+   "Surface",
+   "Subsurface",
+   "Deep",
+   "Cave"
+  ],
+  "biome": "three letters read in base 4 = place in 'biomes'",
+  "temperature": "first two letters read in base 4 = v, middle = 8 * (v - 7) degrees C; third letter = degrees either side: A 8, C 16, G 32, T any",
+  "air": "one letter each for oxygen, carbon dioxide and water, the least it needs: A none, C a little, G as at home, T a lot"
  }
 }

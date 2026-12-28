@@ -101,6 +101,7 @@ pub struct Species {
     pub iron: u8,
     pub companion: Option<u8>,
     pub base: Genome,
+    pub life: Vec<u8>, // how it lives and breeds, as living::Life reads it. These blocks do not mutate
     pub native_pair: u8,
     pub native_slot: Slot,
     pub native_at: u8,
@@ -295,6 +296,7 @@ pub fn write(sp: &Species, g: &Genome, marks: &[Mark], male: bool, iron: u8) -> 
         out.push(show(Slot::Rate(i), "AAA"));
         ctc(&mut out, g.rate_p[i as usize]);
     }
+    for &l in &sp.life { out.push(format!("GTA{}", letters(l as usize, 3))) }
     if let Some(c) = sp.companion {
         out.push(format!("TGT{}", letters(c as usize, 3)));
     }
@@ -322,6 +324,7 @@ pub struct Read {
     pub genome: Genome,
     pub marks: Vec<Mark>,
     pub companion: Option<u8>,
+    pub life: Vec<u8>,
     pub offspring: u32,
     pub repro: Repro,
     pub male: bool,
@@ -367,6 +370,7 @@ pub fn read(text: &str) -> Result<Read, String> {
     let offspring = if male { 0 } else { num(blocks[n - tail]) as u32 + 1 };
     let mut g = Genome::default();
     let (mut marks, mut companion) = (vec![], None);
+    let mut life = vec![];
     let mut last = Slot::Code;
     let mut place = vec![(2usize, Slot::Code)]; // where markable letters start
     for (k, b) in blocks[..n - tail].iter().enumerate() {
@@ -387,6 +391,7 @@ pub fn read(text: &str) -> Result<Read, String> {
             "AAA" => add(&mut g.nr, &mut g.rate, Slot::Rate)?,
             "CTC" => *g.bits(last) |= 1 << (d >> 2),
             "TGT" => companion = Some(d),
+            "GTA" => life.push(d),
             m => return Err(format!("{m} is not a marker")),
         }
     }
@@ -395,7 +400,7 @@ pub fn read(text: &str) -> Result<Read, String> {
         let (s, slot) = ok.ok_or("a methylated pair is outside a species code or descriptor")?;
         marks.push(Mark { slot: *slot, at: (o - s) as u8, pair: l[o] * 4 + l[o + 1] });
     }
-    Ok(Read { zone_code: [l[0], l[1]], code: l[2..8].try_into().unwrap(), genome: g, marks, companion, offspring, repro, male, iron })
+    Ok(Read { zone_code: [l[0], l[1]], code: l[2..8].try_into().unwrap(), genome: g, marks, companion, life, offspring, repro, male, iron })
 }
 
 pub fn load(v: &Value) -> Result<Vec<Species>, String> {
@@ -425,7 +430,7 @@ pub fn load(v: &Value) -> Result<Vec<Species>, String> {
             realm: crate::life::REALMS.iter().position(|x| s["realm"] == *x).ok_or(format!("{name} has no realm"))? as u8,
             iron: s["iron_per_end"].as_u64().unwrap_or(1) as u8,
             name, zone_code: r.zone_code, code: r.code, repro: r.repro, offspring: r.offspring,
-            companion: r.companion, base: r.genome,
+            companion: r.companion, base: r.genome, life: r.life,
         })
     }).collect()
 }

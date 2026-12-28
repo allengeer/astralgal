@@ -2,6 +2,7 @@
 //! lit if her signal on the chosen channel reaches it, and is brighter the
 //! stronger the signal is there. Creatures also shine with their own biofields.
 use crate::genetics::Rng;
+use crate::orbits::{beside, gap, of_creature, of_thing};
 use crate::smooth::{Ground, Met};
 use crate::world::*;
 
@@ -40,7 +41,7 @@ impl Eyes {
         let loud = w.her.amplitude(t).ln();
         let lamp = if w.her.has("light", t) { w.her.boosts.iter().filter(|b| b.what == "light").map(|b| b.add).fold(0.0, f32::max) } else { 0.0 };
         // Night is dark but never black: her own signal still lights a little.
-        let day = if at.space { 1.0 } else { w.daylight(at.p).powf(0.45) };
+        let day = if at.space { 1.0 } else if crate::living::cave(w.airless, &w.grid, cell(at.p)) { 0.4 } else { w.daylight(at.p).powf(0.45) };
         let (sy, cy, sp, cp) = (yaw.sin(), yaw.cos(), pitch.sin(), pitch.cos());
         let (front, right, up) = ([cy * cp, sy * cp, sp], [-sy, cy, 0.0], [-cy * sp, -sy * sp, cp]);
         self.ground.fit(&w.grid);
@@ -53,31 +54,29 @@ impl Eyes {
             let (light, far) = if at.space { orbit_ray(w, r, g, d, loud, hz) } else { map_ray(w, r, g, at.p, d, loud, hz, lamp) };
             ([light * if far > lamp { day } else { 1.0 }], far)
         }, |i, [light]| self.light[i] = light);
+        // In Space `dist` knows only heights. What is truly far away there is darker by the way between.
+        let (size, round) = (r.guess("body_radius_seen"), (w.her.turned, at.p[2]));
+        let dark = |to: P, d: f32| if at.space { (gap(to) - d).max(0.0) / r.fade(0, hz) } else { 0.0 };
         for c in w.all.iter().filter(|c| c.iron > 0 && !c.hers && dist(c.at(), at) < 64.0) {
+            let to = if at.space { beside(size, round, of_creature(c.id), c.p[2], t) } else { [c.p[0] - at.p[0], c.p[1] - at.p[1], at.p[2] - c.p[2]] };
+            let less = dark(to, dist(c.at(), at));
             let way = w.way(r, at, c.at(), hz);
             let glow = r.species[c.sp as usize].channels.iter().map(|&h| w.bio(r, c, at, h)).fold(0.0, f32::max);
-            let light = bright(loud + way.gain.ln() - way.loss).max(bright(glow.max(1e-9).ln()));
+            let light = bright(loud + way.gain.ln() - way.loss - less).max(bright(glow.max(1e-9).ln() - less));
             if light <= 0.0 {
                 continue;
             }
-            let to = if at.space {
-                // Only height is a real position in orbit, so the side it is on is for show.
-                let a = c.id as f32 * 2.399;
-                [a.cos() * 5.0, a.sin() * 5.0, c.p[2] - at.p[2]]
-            } else {
-                [c.p[0] - at.p[0], c.p[1] - at.p[1], at.p[2] - c.p[2]]
-            };
             self.seen.extend([c.id as f32, c.sp as f32, to[0], to[1], to[2], light]);
         }
         // Things hum, so they shine a little too. Their kind is a number from 1000 on, by their first fundamental.
         for (x, p) in w.things.iter().filter(|x| x.1.space == at.space && dist(x.1, at) < 64.0) {
             let f = x.first().unwrap_or(0);
+            let to = if at.space { beside(size, round, of_thing(x.id), p.p[2], t) } else { [p.p[0] - at.p[0], p.p[1] - at.p[1], at.p[2] - p.p[2]] };
+            let less = dark(to, dist(*p, at));
             let hum = if x.book > 0 || x.custom.is_some() { 0.0 } else { w.sent(r, *p, at, r.kinds.amp, r.kinds.base[f as usize].hz) };
             let way = w.way(r, at, *p, hz);
-            let light = bright(loud + way.gain.ln() - way.loss).max(bright(hum.max(1e-9).ln())).max(if dist(*p, at) <= lamp { 0.85 } else { 0.0 });
+            let light = bright(loud + way.gain.ln() - way.loss - less).max(bright(hum.max(1e-9).ln() - less)).max(if dist(*p, at) + if at.space { gap(to) } else { 0.0 } <= lamp { 0.85 } else { 0.0 });
             if light > 0.0 {
-                let a = x.id as f32 * 2.399;
-                let to = if at.space { [a.cos() * 5.0, a.sin() * 5.0, p.p[2] - at.p[2]] } else { [p.p[0] - at.p[0], p.p[1] - at.p[1], at.p[2] - p.p[2]] };
                 self.seen.extend([x.id as f32, if x.custom.is_some() { 4000.0 } else if x.book > 0 { 1999.0 + x.book as f32 } else { 1000.0 + x.made.map_or(f as f32, |m| 100.0 + m as f32) }, to[0], to[1], to[2], light]);
             }
         }
@@ -196,6 +195,8 @@ fn map_ray(w: &World, r: &Rules, g: &Ground, eye: P, look: [f32; 3], loud: f32, 
                 } else {
                     lit * shape * (0.55 + 0.75 * high) + wave
                 };
+                // Lava glows by itself.
+                let v = if c >= N * N && w.hot(c - N * N) { v.max(0.72 + 0.2 * (g.soft([p[0] * 1.5, p[1] * 1.5, w.time() as f32 * 0.3]) - 0.5)) } else { v };
                 light += through * v;
                 far = t;
                 return false;
@@ -229,7 +230,7 @@ pub(crate) fn orbit_ray(w: &World, r: &Rules, g: &Ground, d: [f32; 3], loud: f32
     let lit = bright(loud - t / r.fade(0, hz));
     // Turn the point into latitude and longitude on the body.
     let p = [d[0] * t / size, d[1] * t / size, (up + d[2] * t) / size];
-    let turn = w.time() as f32 * w.her.orbit / 200.0;
+    let turn = w.her.turned as f32;
     let turns = 72.0; // squares around the body
     let one = turns / std::f32::consts::TAU;
     let (lat, lon) = (p[1].asin() * one, (p[0].atan2(p[2]) + turn) * one);

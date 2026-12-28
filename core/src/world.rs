@@ -102,10 +102,7 @@ pub struct Rules {
     pub bio_max: f32,
     pub still: (u8, f32),
     pub mutation: f32,
-    pub max_per: usize,
-    pub start_per: usize,
-    pub start_eaten: usize,   // for species that something eats
-    pub start_role: [usize; 5], // for each role of a planet's cast
+    pub living: crate::living::Living,
     pub scraps: f32, // the part of its store that an eaten creature leaves behind
     pub casts: std::sync::Mutex<BTreeMap<u32, Vec<[[u8; 6]; 2]>>>, // of each world, once it is asked for
     pub start_apart: [f32; 2], // how far eaters start from their prey, least and most
@@ -196,6 +193,7 @@ impl Rules {
         let systems = crate::system::Systems::load(&world["space"], find)?;
         let crafts = crate::craft::Crafts::load(entities, &kinds, &matter)?;
         Ok(Rules {
+            living: crate::living::Living::load(species, world, guesses, &sp, &fuel.foods)?,
             breath: crate::breath::Breath::load(species, world, guesses, &kinds, &matter)?,
             crafts,
             flies: crate::weight::fliers(&guesses["gravity"], &sp, &names(&species["verbs"], 3, 64)),
@@ -232,10 +230,6 @@ impl Rules {
             bio_max: f(&bio["max_cells"], 12.0),
             still: (f(&bio["nonliving"]["channel_hz"], 1.0) as u8, f(&bio["nonliving"]["amplitude"], 2.0)),
             mutation: f(&world["genetics"]["mutation_per_letter"], 0.001),
-            max_per: f(&world["genetics"]["max_per_species"], 64.0) as usize,
-            start_per: f(&world["genetics"]["start_per_species"], 4.0) as usize,
-            start_eaten: 16.0 as usize,
-            start_role: crate::life::ROLES.map(|k| f(&roles[k], 4.0) as usize),
             scraps: 0.2,
             casts: Default::default(),
             start_apart: [f(&roles["eaters_start_cells_from_prey"][0], 0.0), f(&roles["eaters_start_cells_from_prey"][1], 0.0)],
@@ -329,6 +323,20 @@ pub struct Creature {
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub order: Option<(Order, f64)>,
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub grows: f64,        // young until
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub full: u8,          // days in a row it began with a full store
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub dawn: f64,         // when its last day began, in days of the planet
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub slept: bool,
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub aged: f64,         // a plant loses iron from age at
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub lit: bool,         // a plant is fed where it stands
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carry: Option<Box<crate::living::Carry>>, // its young, before they are born
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub calm: f64,         // hunts nothing until
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub dull: f64,         // cannot see until
@@ -359,6 +367,8 @@ impl Creature {
             *x += d;
         }
         if let Some(o) = &mut self.order { o.1 += d }
+        for x in [&mut self.grows, &mut self.aged] { if *x != 0.0 { *x += d } }
+        if let Some(c) = &mut self.carry { c.due += d }
         if let Some(s) = &mut self.psyche { s.shift(d) }
         for j in [&mut self.job, &mut self.errand].into_iter().flatten() { j.shift(d) }
         self.leg.until += d;
@@ -489,6 +499,12 @@ pub struct World {
     pub lost: [u64; 5], // iron lost to blows, meals, traps, hunger and prey that strikes back
     pub lost_by: Vec<[u64; 5]>, // the same, by species
     pub larder: Larder,
+    pub sources: Vec<crate::living::Source>, // lava and chemical springs
+    pub lava: Vec<usize>,
+    pub seeds: Vec<crate::living::Seed>,
+    pub sown: [u64; 6], // seeds that lay their time, and of these: in the wrong place, climate, far from a source, no room; and those that came up
+    pub book: Option<crate::ecology::Book>,
+    pub seen: f64, // how long she had lived when she was last here, or 0
     pub deaths: u64,
     pub count: Vec<usize>, // living, by species
 }
@@ -503,10 +519,13 @@ impl World {
         let larder = Larder::new(r, &grid, airless);
         let mut w = World {
             cast: vec![], airless, firm, pull: crate::weight::Pull::new(r, star, body), open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], fading: BTreeMap::new(), refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
+            sources: vec![], lava: vec![], seeds: vec![], sown: [0; 6], book: None, seen: 0.0,
             events: VecDeque::new(), event_no: 0, made: 0, joined: 0, lost: [0; 5], lost_by: vec![[0; 5]; r.species.len()], deaths: 0, count: vec![0; r.species.len()],
         };
         // Each species of this planet starts as one small group, so that partners can meet.
         w.cast = crate::life::cast(r, (number, star, body));
+        w.sources = crate::living::sources(&w, r);
+        w.lava = w.sources.iter().filter(|s| s.lava).flat_map(|s| s.cells.clone()).collect();
         let cast = w.cast.clone();
         let mut start: Vec<P> = (0..r.species.len()).map(|s| {
             if !cast.contains(&(s as u8)) { return [0.0; 3] }
@@ -514,6 +533,7 @@ impl World {
                 return [star as f32, body as f32, if r.species[s].base.moves() { 8.0 } else { 0.0 }];
             }
             let cells: Vec<usize> = (0..w.grid.len()).filter(|&c| w.is_home(r, s as u8, c)).collect();
+            if cells.is_empty() { return [0.0; 3] }
             center(cells[w.rng.below(cells.len())])
         }).collect();
         let mut order = cast.clone();
@@ -532,9 +552,12 @@ impl World {
                     start[s] = [prey[0], prey[1], prey[2] + least];
                 }
             }
-            let many = crate::life::many(r, &cast, sp);
-            let many = w.land.as_ref().map_or(many, |l| l.many(&r.species[s].name, many));
-            w.arrive_some(r, sp, start[s], many);
+            let many = crate::life::many(r, sp);
+            let many = w.land.as_ref().map_or(many, |l| l.many(&r.species[s].name, many)).min(r.living.lives[s].room);
+            if r.living.lives[s].plant && r.home[s] != 0 {
+                // Plants stand where their seeds could have come up.
+                if w.suits(r, sp) { let beds = w.beds(r, sp); w.plant(r, sp, &beds, many) }
+            } else if r.home[s] == 0 || start[s] != [0.0; 3] { w.arrive_some(r, sp, start[s], many) }
         }
         // She starts on the shore, where the zones meet.
         // On a moon that is open ground near the middle.
@@ -554,7 +577,7 @@ impl World {
     }
     /// Whether a creature of this species starts out in this cell. On a moon some live on the surface and some in the caves.
     pub fn is_home(&self, r: &Rules, s: u8, c: usize) -> bool {
-        self.grid[c] == r.home[s as usize] && match r.species[s as usize].realm { 4 => c / N / N < 19, 5 => c / N / N >= 19, _ => true }
+        self.grid[c] == r.home[s as usize] && !self.hot(c) && match r.species[s as usize].realm { 4 => c / N / N < 19, 5 => c / N / N >= 19, _ => crate::living::cave(self.airless, &self.grid, c) == (r.living.lives[s as usize].biome == crate::living::Biome::Cave) }
     }
     pub fn time(&self) -> f64 {
         self.ticks as f64 / TICKS as f64
@@ -565,7 +588,7 @@ impl World {
     /// The name of the place: on a moon that of its layer.
     pub fn called(&self, r: &Rules, a: At) -> &'static str {
         let z = self.zone(a);
-        match r.systems.style(self.star, self.body).filter(|_| self.airless && !a.space) { Some(s) => s.layer(z, a.p[2] as usize), None => ZONES[z as usize] }
+        match r.systems.style(self.star, self.body).filter(|_| self.airless && !a.space) { Some(s) => s.layer(z, a.p[2] as usize), None if !a.space && crate::living::cave(self.airless, &self.grid, cell(a.p)) => "Cave", None => ZONES[z as usize] }
     }
     pub fn at(&self, id: u32) -> Option<usize> {
         self.all.binary_search_by_key(&id, |c| c.id).ok() // ids only ever grow
@@ -600,12 +623,11 @@ impl World {
         self.next += 1;
         self.count[sp as usize] += 1;
         let t = self.time();
-        let gap = r.guess("reproduce_every_seconds") as f64 * (0.75 + 0.5 * self.rng.f() as f64);
         let part = if parents.is_empty() { r.energy.start } else { r.energy.young };
         let fuel = Fuel::new(r.energy.diets[sp as usize].store * part, p);
         self.all.push(Creature {
             id, sp, male, space: r.home[sp as usize] == 0, p, v: [0.0; 3], g, marks: vec![], iron: r.species[sp as usize].iron, born: t, generation, parents,
-            ready: t + gap, fuel, left: p, spent: 0.0, fall: 0.0, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
+            ready: t, grows: 0.0, full: 0, dawn: 0.0, slept: false, aged: 0.0, lit: false, carry: None, fuel, left: p, spent: 0.0, fall: 0.0, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
         });
         id
     }
@@ -621,6 +643,7 @@ impl World {
         (c.id, c.p, c.left, c.v, c.order, c.leg) = (self.next, p, p, [0.0; 3], None, Default::default());
         c.shift(d);
         c.fuel.last = p;
+        (c.dawn, c.slept) = (0.0, false);
         self.next += 1;
         self.count[c.sp as usize] += 1;
         self.all.push(c);
@@ -693,6 +716,7 @@ impl World {
         if self.ticks % TICKS as u64 == 0 { crate::planet::turn(self, r) }
         let (t, dt) = (self.time(), 1.0 / TICKS as f32);
         if self.her.here && self.ticks % (crate::high::EVERY as u64 * TICKS) == 0 { crate::high::record(self) }
+        if self.her.here { self.her.lived += dt as f64 }
         crate::daughter::step(self, r);
         self.deliver(r, t);
         self.take_turns(r, t);
@@ -731,7 +755,7 @@ impl World {
                 // On legs it goes along the ground, and hops up a ledge that is not too high for it.
                 let p = [p[0], p[1], c.p[2]];
                 let (from, to) = (cell(c.p), cell(p));
-                if !inside(p) { self.all[i].v = [0.0; 3] }
+                if !inside(p) || (from != to && !self.bearable(r, c.sp, self.land(to, legs.trees))) { self.all[i].v = [0.0; 3] }
                 else if self.grid[to] < ROCK && self.may_be_in(r, c, self.grid[self.land(to, legs.trees)]) {
                     if self.grid[to] == r.home[c.sp as usize] { self.all[i].left = p }
                     self.all[i].p = p;
@@ -741,7 +765,7 @@ impl World {
                         None => self.all[i].v = [0.0; 3],
                     }
                 }
-            } else if inside(p) && (self.may_be_in(r, c, self.grid[cell(p)]) || (c.spent > 0.0 && self.grid[cell(p)] < ROCK)) {
+            } else if inside(p) && self.bearable(r, c.sp, cell(p)) && (self.may_be_in(r, c, self.grid[cell(p)]) || (c.spent > 0.0 && self.grid[cell(p)] < ROCK)) {
                 if self.grid[cell(p)] == r.home[c.sp as usize] {
                     self.all[i].left = p;
                 }
@@ -753,8 +777,7 @@ impl World {
         self.larder.remains.retain(|x| t < x.gone);
         self.spots.retain(|x| t < x.3);
         crate::origin::renew(self, r, t);
-        self.newcomers(r);
-        if self.ticks % TICKS as u64 == 1 { self.settle(); self.fade(r) }
+        if self.ticks % TICKS as u64 == 1 { self.settle(); self.fade(r); self.sprout(r); crate::living::scald(self, r); self.new_day(r) }
         self.dead.retain(|x| t - x.0 <= 60.0);
         if self.all.iter().any(|c| c.iron == 0) {
             self.all.retain(|c| c.iron > 0);
@@ -969,7 +992,7 @@ impl World {
         let (id, left, hers, sp) = (c.id, c.iron, c.hers, c.sp as usize);
         let name = &r.species[sp].name;
         if cause < DROWNED { self.lost[cause] += 1; self.lost_by[sp][cause] += 1 }
-        let how = ["took a blow", "was fed on", "was trapped", "went hungry", "was struck by its food", "ran out of breath"][cause];
+        let how = ["took a blow", "was fed on", "was trapped", "went hungry", "was struck by its food", "ran out of breath", "grew old", "burned in lava"][cause];
         if left == 0 {
             crate::jobs::over(self, r, i);
             self.left_by(r, i);
@@ -982,7 +1005,7 @@ impl World {
                 self.larder.remains.push(Remains { at: c.at(), left: r.energy.diets[sp].store * if cause == 1 { r.scraps } else { 0.5 }, gone });
             }
             self.say("death", format!("{name} {id} {how}. No iron left, so it died."), id);
-        } else {
+        } else if hers || !r.living.lives[sp].plant {
             self.say("iron", format!("{name} {id} {how}. {left} Fe left on each end."), id);
         }
         if left == 0 && hers && cause != DROWNED {
@@ -1019,10 +1042,11 @@ impl World {
         }
         // Accidents. Forms that never move cannot be made immobile.
         let held = t < self.all[i].held || (hers && self.her.airborne());
-        if !held && self.rng.chance(dt / r.guess("blow_every_seconds")) {
+        let often = |k: &str| match r.guess(k) { x if x > 0.0 => dt / x, _ => 0.0 }; // 0 is never
+        if !held && self.rng.chance(often("blow_every_seconds")) {
             self.hurt(r, i, 0);
         }
-        if moves && !held && t >= self.all[i].trapped && self.rng.chance(dt / r.guess("trapped_every_seconds")) {
+        if moves && !held && t >= self.all[i].trapped && self.rng.chance(often("trapped_every_seconds")) {
             self.all[i].trapped = t + r.guess("trapped_for_seconds") as f64;
             self.hurt(r, i, 2);
         }
@@ -1052,7 +1076,7 @@ impl World {
                 let calm = t < self.all[i].calm || (asleep && self.all[i].fuel.energy >= 0.5 * r.energy.diets[sp].store);
                 let pal = crate::jam::pal(self, id, t); // it does not strike who it has played with
                 let prey = (0..if calm { 0 } else { self.all.len() })
-                    .filter(|&j| r.eats[sp].contains(&self.all[j].sp) && !(pal && self.all[j].hers) && !crate::jobs::spares(self, i, j) && self.huntable(r, &self.all[j]))
+                    .filter(|&j| r.eats[sp].contains(&self.all[j].sp) && !(pal && self.all[j].hers) && !crate::jobs::spares(self, i, j) && self.huntable(r, &self.all[j]) && self.worth(r, i, &self.all[j]))
                     .map(|j| (j, dist(self.all[j].at(), at)))
                     .map(|(j, d)| (j, if self.all[j].hers { d / if was { self.her.stat("chase_length").0 } else { self.her.stat("noticed_from").0 } } else { d }))
                     .filter(|&(j, _)| !self.too_deep(r, i, self.all[j].at()))
@@ -1083,10 +1107,9 @@ impl World {
         if self.all[i].iron == 0 { return }
         // One with a program does its next bit of work; its own wishes wait.
         let task = if working { crate::jobs::work(self, r, i, t) } else { None };
-        if t >= self.all[i].ready {
-            if let Some(g) = self.reproduce(r, i, t) {
-                goal = goal.or(Some(g));
-            }
+        if let Some(g) = self.reproduce(r, i, t) {
+            // A pair that is ready to breed meets, unless one is really hungry.
+            if self.all[i].fuel.energy >= 0.5 * r.energy.diets[sp].store { (goal, stop) = (Some(g), 0.8) } else { goal = goal.or(Some(g)) }
         }
         if hers || !moves {
             return;
@@ -1128,92 +1151,6 @@ impl World {
         }
         let hunting = self.all[i].hunting;
         self.get_about(r, i, t, goal, stop, speed, hungry, asleep, hunting);
-    }
-
-    /// Try to reproduce. Returns where to go if a partner must be reached first.
-    fn reproduce(&mut self, r: &Rules, i: usize, t: f64) -> Option<At> {
-        let living = self.count[self.all[i].sp as usize];
-        if living >= r.max_per {
-            return None; // no place for young
-        }
-        let fit = |c: &Creature| c.fuel.energy >= r.energy.breed_needs * r.energy.diets[c.sp as usize].store;
-        if !fit(&self.all[i]) {
-            return None;
-        }
-        let me = &self.all[i];
-        let (sp, id, at) = (me.sp, me.id, me.at());
-        let s = &r.species[sp as usize];
-        let partners: Vec<usize> = match s.repro {
-            Repro::Asexual => vec![],
-            Repro::Sexual => {
-                let m = (0..self.all.len())
-                    .filter(|&j| { let c = &self.all[j]; c.sp == sp && c.iron > 0 && c.male != me.male && t >= c.ready && fit(c) })
-                    .min_by(|&a, &b| dist(self.all[a].at(), at).total_cmp(&dist(self.all[b].at(), at)))?;
-                // They meet when one is inside the other's biofield.
-                let other = &self.all[m];
-                if !self.felt(r, other, at, 64) && !self.felt(r, me, other.at(), 64) {
-                    return Some(other.at());
-                }
-                vec![m]
-            }
-            Repro::Information => {
-                let mut o: Vec<usize> = (0..self.all.len()).filter(|&j| j != i && self.all[j].sp == sp && self.all[j].iron > 0).collect();
-                let k = (1 + self.rng.below(r.guess("information_partners_max") as usize)).min(o.len());
-                for a in 0..k {
-                    let b = a + self.rng.below(o.len() - a);
-                    o.swap(a, b);
-                }
-                o.truncate(k);
-                o
-            }
-        };
-        let mut ids = vec![i];
-        ids.extend(&partners);
-        let parents: Vec<(Genome, Vec<Mark>)> = ids.iter().map(|&j| (self.all[j].g, self.all[j].marks.clone())).collect();
-        let parents: Vec<(Genome, &[Mark])> = parents.iter().map(|(g, m)| (*g, m.as_slice())).collect();
-        // Every offspring is made; the ones that find a place are picked at random.
-        let room = (r.max_per - living).min(s.offspring as usize);
-        let had: u32 = parents.iter().map(|p| p.0.integrated()).max().unwrap_or(0);
-        let mut kept: Vec<Genome> = Vec::with_capacity(room);
-        let mut joined = 0u64;
-        let hers = ids.iter().any(|&j| self.all[j].hers);
-        let (sure, stronger) = (self.her.law.pass_on, if hers { self.her.law.children } else { 0 });
-        let mutation = r.mutation * if self.all[i].hers { self.her.boost("mutation_chance", t).0 * self.her.stat("mutation").0 } else { 1.0 };
-        for n in 0..s.offspring as usize {
-            let g = offspring_with(&parents, mutation, sure, &mut self.rng);
-            joined += (g.integrated() > had) as u64;
-            if kept.len() < room {
-                kept.push(g);
-            } else {
-                let k = self.rng.below(n + 1);
-                if k < room {
-                    kept[k] = g;
-                }
-            }
-        }
-        self.made += s.offspring as u64;
-        self.joined += joined;
-        let gap = r.guess("reproduce_every_seconds") as f64;
-        for &j in &ids {
-            if s.repro != Repro::Information || j == i {
-                if !(self.all[j].hers && self.her.law.no_loss) { self.all[j].fuel.energy -= r.energy.breed_pays * r.energy.diets[sp as usize].store }
-                self.all[j].ready = t + gap * (0.75 + 0.5 * self.rng.f() as f64);
-            }
-        }
-        // Young are born beside the mother, or beside the one that started it.
-        let mother = *ids.iter().find(|&&j| s.repro == Repro::Sexual && !self.all[j].male).unwrap_or(&i);
-        let (mp, gen) = (self.all[mother].p, ids.iter().map(|&j| self.all[j].generation).max().unwrap() + 1);
-        let pids: Vec<u32> = ids.iter().map(|&j| self.all[j].id).collect();
-        let n = kept.len();
-        for g in kept {
-            let p = self.near(mp, r.home[sp as usize], r.guess("born_within_cells"));
-            let male = s.repro == Repro::Sexual && self.rng.next() & 1 == 1;
-            let id = self.add(r, sp, p, g, male, gen, pids.clone());
-            if stronger > 0 { self.get(id).unwrap().iron += stronger }
-        }
-        let note = if joined > 0 { format!(" A pattern joined the genome of {joined}.") } else { String::new() };
-        self.say("birth", format!("{} {id}: {} offspring, {n} found a place.{note}", s.name, s.offspring), id);
-        None
     }
 
     /// Fill `out` with the summed amplitude of one channel across one depth level.
@@ -1279,6 +1216,7 @@ pub fn ground(star: u8, body: u8, seed: u64, land: Option<&crate::planet::Land>,
         let mut place = Rng::new(seed.wrapping_add(k) ^ 0x90A7);
         (raise(&mut grid, &mut place, r, hills) || land.is_some()).then(|| {
             let p = open_portals(&mut grid, &mut place, r, star);
+            crate::living::dig(&mut grid, seed);
             (rng, grid, p)
         })
     }).unwrap()

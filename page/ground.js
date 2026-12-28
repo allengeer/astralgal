@@ -35,6 +35,6 @@ window.Ground = (() => {
   }
   const NAMES = ['Space', 'thin air', 'air', 'treetops', 'land', 'shore', 'sea', 'deep dark', 'rock', 'a portal in the rock', 'a placed block', 'ice'];
   const layer = (star, body, d) => { const l = styleOf(star, body)?.layers; return !l ? null : d <= l.Surface[1] ? 'surface' : d < l.Deep[0] ? 'subsurface' : 'deep' };
-  const name = (star, body, z, d) => z === 11 ? styleOf(star, body)?.pool?.of || 'ice' : !dry(star, body) || z > 7 ? NAMES[z] : z === 1 ? 'open sky' : z === 7 && styleOf(star, body).frozen_ocean ? 'dark water under the ice' : layer(star, body, d);
+  const name = (star, body, z, d) => z === 4 && d > 18 && !dry(star, body) ? 'cave' : z === 11 ? styleOf(star, body)?.pool?.of || 'ice' : !dry(star, body) || z > 7 ? NAMES[z] : z === 1 ? 'open sky' : z === 7 && styleOf(star, body).frozen_ocean ? 'dark water under the ice' : layer(star, body, d);
   return { of, styleOf, gas, dry, colors, hues, layer, name };
 })();

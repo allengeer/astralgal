@@ -842,25 +842,25 @@ fn effect(w: &mut World, r: &Rules, e: &Value, s: &Value, t: f64, me: u32) -> Ou
         "breed_now" => {
             let v = around(w, radius);
             let pair = v.iter().find_map(|&a| v.iter().find(|&&b| a != b && w.all[a].sp == w.all[b].sp && (r.species[w.all[a].sp as usize].repro != Repro::Sexual || w.all[a].male != w.all[b].male)).map(|&b| (a, b))).ok_or("no two of one species that could breed are near enough")?;
-            for i in [pair.0, pair.1] { w.all[i].ready = t }
-            ok(format!("{} and {} will breed now, if they have the energy.", name(w, pair.0), name(w, pair.1)))
+            for i in [pair.0, pair.1] { let c = &mut w.all[i]; (c.ready, c.full, c.grows) = (t, c.full.max(r.living.lives[c.sp as usize].full), c.grows.min(t)) }
+            ok(format!("{} and {} will breed now, as soon as they are next to each other.", name(w, pair.0), name(w, pair.1)))
         }
         "rebirth" => {
             let at = w.her.at().ok_or("it does nothing in a Liminal space")?;
             let k = w.dead.iter().rposition(|d| t - d.0 <= e["within_seconds"].as_f64().unwrap_or(60.0) && dist(d.1.at(), at) <= radius).ok_or(format!("nothing has died within {radius:.0} cells in the last minute"))?;
             let c = w.dead.remove(k).1;
-            if w.count[c.sp as usize] >= r.max_per { return Err("there is no place left for that species".into()) }
+            if w.count[c.sp as usize] >= r.living.lives[c.sp as usize].room { return Err("there is no place left for that species".into()) }
             let id = w.add(r, c.sp, c.p, c.g, c.male, c.generation, vec![]);
             ok(format!("{} was born again, as number {id}.", r.species[c.sp as usize].name))
         }
         "new_creature" => {
             let at = w.her.at().ok_or("nothing lives here")?;
             let z = w.zone(at);
-            let can: Vec<usize> = (0..r.species.len()).filter(|&k| w.lives(k as u8) && r.home[k] == z && w.count[k] < r.max_per).collect();
+            let can: Vec<usize> = (0..r.species.len()).filter(|&k| w.lives(k as u8) && r.home[k] == z && w.count[k] < r.living.lives[k].room).collect();
             let many = (e["count"].as_u64().unwrap_or(1) as usize).max(1);
             let sp = match species() { Some(k) if can.contains(&k) => k, Some(k) => return Err(format!("{} cannot be born in {}", r.species[k].name, ZONES[z as usize])), None if can.is_empty() => return Err(format!("no species lives in {}", ZONES[z as usize])), None => can[w.rng.below(can.len())] };
             let mut ids = vec![];
-            for _ in 0..many.min(r.max_per - w.count[sp]) {
+            for _ in 0..many.min(r.living.lives[sp].room - w.count[sp]) {
                 let male = r.species[sp].repro == Repro::Sexual && (ids.len() % 2 == 1 || (many == 1 && w.rng.next() & 1 == 1));
                 let id = w.add(r, sp as u8, at.p, r.species[sp].base, male, 0, vec![]);
                 w.her.known.insert(id, (at, t));

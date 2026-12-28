@@ -233,7 +233,9 @@ impl World {
     fn treads(&self, home: u8, p: P, q: P) -> bool {
         if !inside(q) { return false }
         let to = cell(q);
-        let on = |c: usize| self.grid[self.land(c, home == 3)] == home;
+        let below = |c: usize| crate::living::cave(self.airless, &self.grid, c);
+        let deep = below(cell(p)); // one that walks on the surface does not stray down the stairs of a cave
+        let on = |c: usize| { let c = self.land(c, home == 3); self.grid[c] == home && (deep || !below(c)) };
         if self.grid[to] < ROCK { on(to) } else { (1..=self.pull.leap as usize).take_while(|k| p[2] as usize >= TOP + k).find(|k| self.grid[to - k * N * N] < ROCK).is_some_and(|k| on(to - k * N * N)) }
     }
 

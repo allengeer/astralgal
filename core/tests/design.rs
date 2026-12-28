@@ -59,7 +59,7 @@ fn the_wolf_example() {
     let mut g = w.base;
     g.verb_p[0] = 1 << 5;
     let daughter = write(w, &g, &[], false, 0).concat();
-    assert_eq!(daughter, "CCCCCTTAGCGCCACTCCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTTGTGCTAAAACATTTTTTTTTTTT");
+    assert_eq!(daughter, "CCCCCTTAGCGCCACTCCCAGCGACAGCGTCAGCGATCGCGACGGCGCCTGCGGTTGCGTTGGCGTTTAGACCGAGAGAGAAAATTAAAATTGTAAACGTAAACGTAAAGTGTGCTAAAACATTTTTTTTTTTT");
     assert_eq!(read(&daughter).unwrap().genome, g);
 }
 
@@ -521,29 +521,32 @@ fn resting_costs_and_an_empty_body_loses_iron() {
     s.worlds[0].all[0].trapped = 1e9; // it stays still
     s.step(0, 64 * 100);
     let e = s.worlds[0].all[0].fuel.energy;
-    assert!((e - 65.0).abs() < 0.1, "75 less 100 s at 0.1: {e}");
+    assert!(e < 74.5 && e > 73.0, "it rests, and still spends a little: {e}");
     s.worlds[0].all[0].fuel.energy = 0.0;
-    s.step(0, 64 * 130);
-    assert_eq!((s.worlds[0].all[0].iron, s.worlds[0].lost[3]), (2, 2));
-    s.step(0, 64 * 120);
+    s.step(0, 64);
+    let c = &s.worlds[0].all[0];
+    assert_eq!((c.iron, s.worlds[0].lost[3]), (3, 1));
+    assert!(c.fuel.energy > 99.0, "an iron fills it up again: {}", c.fuel.energy);
+    let c = &mut s.worlds[0].all[0];
+    (c.iron, c.fuel.energy) = (1, 0.0);
+    s.step(0, 64);
     assert!(s.worlds[0].all.is_empty());
     let left: f32 = s.worlds[0].larder.remains.iter().map(|x| x.left).sum();
     assert_eq!(left, 50.0, "remains hold half its store");
-    // A tardigrade dries out and waits.
+    // So does a tardigrade.
     let mut s = alone("Tardigrade");
     s.worlds[0].all[0].fuel.energy = 0.0;
     s.step(0, 64 * 600);
-    assert_eq!(s.worlds[0].all[0].iron, 4);
+    assert_eq!(s.worlds[0].all[0].iron, 3);
 }
 
 #[test]
 fn light_feeds_plants_and_fades_in_the_sea() {
     let mut s = alone("Oak");
     s.worlds[0].all[0].fuel.energy = 100.0;
-    let mut sun = 0.0; // the morning sun gives more than the average of a whole day
-    for _ in 0..100 { s.step(0, 64); sun += s.worlds[0].growth(&s.rules, s.worlds[0].all[0].p) / 100.0 }
+    s.step(0, 64 * 120);
     let e = s.worlds[0].all[0].fuel.energy;
-    assert!((e - (100.0 + 100.0 * (0.8485 * sun - 0.2828))).abs() < 2.0, "{e} {sun}");
+    assert!((e - 102.0).abs() < 0.1, "one a minute in the light: {e}");
     let w = &s.worlds[0];
     let sea = |z: usize| (0..N * N).map(|i| z * N * N + i).find(|&c| w.grid[c] == 6).map(|c| w.light(At { space: false, p: center(c) })).unwrap();
     assert_eq!((sea(17), sea(21), sea(25)), (1.0, 0.5, 0.25));
@@ -551,7 +554,7 @@ fn light_feeds_plants_and_fades_in_the_sea() {
 
 #[test]
 fn food_fills_and_has_its_effects() {
-    // An elephant bites an oak: 80 energy over a minute, and one iron from the oak.
+    // An elephant bites an oak: 4 energy over a minute, and the oak has 10 less.
     let mut s = sim();
     s.rules.g["blow_every_seconds"] = json!(1e12);
     s.rules.g["trapped_every_seconds"] = json!(1e12);
@@ -563,6 +566,7 @@ fn food_fills_and_has_its_effects() {
     w.all.retain(|c| c.sp == el || c.sp == oak);
     let o = w.all.iter().position(|c| c.sp == oak).unwrap();
     let (keep, p) = (w.all[o].id, w.all[o].p);
+    let before = w.all[o].fuel.energy;
     let e = w.all.iter().find(|c| c.sp == el).unwrap().id;
     w.all.retain(|c| c.id == keep || c.id == e);
     for c in &mut w.all { c.p = p; c.ready = 1e9 }
@@ -571,8 +575,9 @@ fn food_fills_and_has_its_effects() {
     let r = &s.rules;
     assert_eq!(s.worlds[0].mouthful(r, Some(i), 0.0).as_deref(), Some("Oak"));
     let c = &s.worlds[0].all[i];
-    assert_eq!((c.fuel.energy, c.fuel.coming), (100.0, 80.0));
-    assert_eq!(s.worlds[0].all[s.worlds[0].at(keep).unwrap()].iron, 1);
+    assert_eq!((c.fuel.energy, c.fuel.coming), (100.0, 4.0));
+    let o = &s.worlds[0].all[s.worlds[0].at(keep).unwrap()];
+    assert_eq!((o.iron, o.fuel.energy), (2, before - 10.0));
     assert!(s.worlds[0].mouthful(r, Some(i), 1.0).is_none(), "one mouthful every two seconds");
     // Nectar makes a bee a quarter faster, for 30 seconds.
     let mut s = alone("Honeybee");
@@ -619,7 +624,7 @@ fn hunters_leave_home_to_eat_and_come_back() {
     s.step(0, 64 * 6);
     let w = &s.worlds[0];
     assert_eq!(w.zone(w.all[0].at()), 2);
-    // Prey cannot be hunted once 12 or fewer are left.
+    // Prey cannot be hunted once 4 or fewer are left.
     let mut s = sim();
     s.call(&json!({"op": "new_world", "seed": 1})).unwrap();
     let sp = kind(&s, "Mudskipper");
@@ -628,7 +633,7 @@ fn hunters_leave_home_to_eat_and_come_back() {
     let i = w.all.iter().position(|c| c.sp == sp).unwrap();
     assert_eq!(w.count[sp as usize], 16);
     assert!(w.huntable(&s.rules, &w.all[i]));
-    w.count[sp as usize] = 12;
+    w.count[sp as usize] = 4;
     assert!(!w.huntable(&s.rules, &w.all[i]));
 }
 fn kind_of(r: &Rules, n: &str) -> u8 {

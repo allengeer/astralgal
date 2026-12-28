@@ -12,7 +12,6 @@ pub struct Diet {
     pub sunlit: bool, // always in full light, whatever its depth
     pub foods: Vec<u8>, // places in `Energy::foods`
     pub bite: f32,   // energy its eater gets from one bite of it
-    pub dormant: bool, // loses no iron when empty
 }
 /// Food that is not a creature.
 pub struct Food {
@@ -59,9 +58,6 @@ pub struct Energy {
     pub start: f32,
     pub weak: f32,
     pub weak_speed: f32,
-    pub starve: f64,
-    pub breed_needs: f32,
-    pub breed_pays: f32,
     pub young: f32,
     pub move_cost: f32, // seconds of rest for each cell
     pub send_cost: f32, // for each letter and each unit of ln(amplitude)
@@ -104,7 +100,7 @@ impl Energy {
             Ok(Diet {
                 store: need(&v["store"], &s.name)?, rest: need(&v["rest_per_second"], &s.name)?, light: need(&v["light_per_second"], &s.name)?,
                 sunlit: e["light"][&s.name].as_str().is_some_and(|x| x.starts_with("always 1")),
-                foods: eats(&v["eats_food"]), bite: need(&v["bite_energy_if_eaten"], &s.name)?, dormant: v["dormant_when_empty"] == true,
+                foods: eats(&v["eats_food"]), bite: need(&v["bite_energy_if_eaten"], &s.name)?,
             })
         }).collect::<Result<Vec<_>, String>>()?;
         let effects = e["effects"].as_object().ok_or("no effects")?.iter().map(|(name, v)| {
@@ -120,16 +116,14 @@ impl Energy {
         let d = &e["daughter"];
         let hunt = &e["hunting"];
         Ok(Energy {
-            her: Diet { store: need(&d["store"], "store for Daughter")?, rest: need(&d["rest_per_second"], "rest for Daughter")?, light: 0.0, sunlit: false, foods: eats(&d["eats_food"]), bite: 0.0, dormant: false },
+            her: Diet { store: need(&d["store"], "store for Daughter")?, rest: need(&d["rest_per_second"], "rest for Daughter")?, light: 0.0, sunlit: false, foods: eats(&d["eats_food"]), bite: 0.0 },
             hungry: need(&e["hungry_below"], "hungry level")?, start: need(&e["start_fraction"], "starting level")?,
             weak: need(&e["weak_below"]["fraction"], "weak level")?, weak_speed: need(&e["weak_below"]["speed_factor"], "weak speed")?,
-            starve: 60.0, // written out in the rules' text only: one iron from each end a minute
-            breed_needs: need(&e["breeding"]["needs_fraction"], "breeding need")?, breed_pays: need(&e["breeding"]["each_parent_pays_fraction"], "breeding cost")?,
             young: need(&e["breeding"]["young_start_fraction"], "young start")?, move_cost: need(&e["move_cost_per_cell"], "move cost")?,
             send_cost: need(&e["send_cost"], "send cost")?, write_cost: need(&e["write_pattern_cost"], "write cost")?,
             remains_last: need(&e["foods"]["Remains"]["fades_after_seconds"], "time for remains")? as f64,
             notice: need(&hunt["prey_found_within_cells"], "hunting range")?, chase: need(&hunt["chase_speed_factor"], "chase speed")?,
-            hides: need(&hunt["prey_hides_at_population"], "number at which prey hides")? as usize,
+            hides: need(&world["ecology"]["rules"]["hidden"], "number at which prey hides")? as usize,
             leaves: hunt["leaves_home_zone_to_eat"].as_str().is_some_and(|x| x.starts_with("yes")),
             diets, foods, effects,
         })
@@ -181,12 +175,13 @@ impl Fuel {
         self.factor(r, t, |e| e.speed) * if self.energy < r.energy.weak * d.store { r.energy.weak_speed } else { 1.0 }
     }
     /// Pay for `dt` seconds of living and the way it has come since the last time.
-    fn live(&mut self, r: &Rules, d: &Diet, at: P, light: f32, dt: f32, t: f64, [thrift, rest, walk]: [f32; 3]) {
+    /// `gain` and `uses` are for a second, `walk` for a cell.
+    pub fn live(&mut self, r: &Rules, store: f32, at: P, [gain, uses, walk]: [f32; 3], dt: f32, t: f64) {
         let gone = ((at[0] - self.last[0]).powi(2) + (at[1] - self.last[1]).powi(2) + (at[2] - self.last[2]).powi(2)).sqrt();
         self.last = at;
-        let mut take = d.light * light * dt;
+        let mut take = gain * dt;
         if self.energy > 0.0 {
-            take -= thrift * d.rest * (dt * self.factor(r, t, |e| e.rest) * rest + gone * r.energy.move_cost * walk);
+            take -= uses * dt * self.factor(r, t, |e| e.rest) + gone * walk;
         }
         if self.coming > 0.0 {
             let span = r.energy.effects.iter().filter(|e| e.slow).map(|e| e.seconds).fold(1.0, f64::max) as f32;
@@ -196,7 +191,7 @@ impl Fuel {
             self.coming -= part;
             take += part;
         }
-        self.energy = (self.energy + take).clamp(0.0, d.store);
+        self.energy = (self.energy + take).clamp(0.0, store);
         self.fx.retain(|x| t < x.1);
     }
 }
@@ -231,7 +226,7 @@ impl Larder {
                 l.near.push(vec![]);
                 continue;
             }
-            let here = |c: usize| if airless { match grid[c] { 4 => f.layers[(c / N / N > 18) as usize] && grid.get(c + N * N).is_some_and(|&z| z == ROCK), 7 => f.layers[2], _ => false } } else { f.zones[grid[c] as usize] || f.levels.contains(&(grid[c], c / N / N)) };
+            let here = |c: usize| if airless { match grid[c] { 4 => f.layers[(c / N / N > 18) as usize] && grid.get(c + N * N).is_some_and(|&z| z == ROCK), 7 => f.layers[2], _ => false } } else if crate::living::cave(false, grid, c) { false } else { f.zones[grid[c] as usize] || f.levels.contains(&(grid[c], c / N / N)) };
             let ripe: Vec<f32> = (0..grid.len()).map(|c| if here(c) { 0.0 } else { f32::INFINITY }).collect();
             let mut near = vec![u32::MAX; grid.len()];
             let mut q: VecDeque<usize> = (0..grid.len()).filter(|&c| ripe[c] == 0.0).collect();
@@ -281,6 +276,8 @@ impl Larder {
     }
     /// The closest place to a point where this food grows, ripe or not.
     pub fn nearest(&self, f: u8, p: P) -> Option<P> { self.near[f as usize].get(cell(p)).filter(|&&c| c != u32::MAX).map(|&c| center(c as usize)) }
+    /// In how many cells it grows.
+    pub fn cells(&self, f: usize) -> f32 { self.ripe[f].iter().filter(|x| x.is_finite()).count() as f32 }
     /// Does this food grow in this cell?
     pub fn grows(&self, f: u8, c: usize) -> bool {
         self.ripe[f as usize].get(c).is_some_and(|x| x.is_finite())
@@ -313,6 +310,13 @@ impl World {
     pub fn huntable(&self, r: &Rules, c: &Creature) -> bool {
         c.iron > 0 && !(c.hers && (self.her.law.safe || self.her.has("hidden", self.time()))) && self.count[c.sp as usize] > r.energy.hides
     }
+    /// An animal does not take a bite of meat that it has no room for, unless it is really hungry.
+    pub fn worth(&self, r: &Rules, i: usize, prey: &Creature) -> bool {
+        let (c, k) = (&self.all[i], prey.sp as usize);
+        let store = r.energy.diets[c.sp as usize].store;
+        let bite = if r.living.lives[k].plant { r.living.gives[0] } else { r.energy.diets[k].bite };
+        store - c.fuel.energy >= bite || c.fuel.energy < 0.5 * store || c.hers
+    }
     /// Whether a species looks for food in a zone that is not its own.
     pub fn feeds_in(&self, r: &Rules, sp: u8, zone: u8) -> bool {
         let home = r.home[sp as usize];
@@ -321,7 +325,10 @@ impl World {
                 || r.energy.diets[sp as usize].foods.iter().any(|&f| r.energy.foods[f as usize].zones[zone as usize]))
     }
     pub fn hungry(&self, r: &Rules, c: &Creature) -> bool {
-        c.fuel.energy < c.psyche.as_ref().and_then(|s| s.now.eats).unwrap_or(r.energy.hungry) * r.energy.diets[c.sp as usize].store
+        // With nothing else to do it fills itself up. One that has work or a task waits until it is hungry.
+        let busy = c.job.as_ref().is_some_and(|j| !j.tired) || c.psyche.as_ref().is_some_and(|s| s.now.eats.is_some() || s.now.goal.is_some() || s.now.still);
+        let below = c.psyche.as_ref().and_then(|s| s.now.eats).unwrap_or(r.energy.hungry);
+        c.fuel.energy < if busy { below } else { below.max(r.living.looks) } * r.energy.diets[c.sp as usize].store
     }
     /// A creature lives in one zone. It may be elsewhere only to eat, or on its way back.
     pub fn may_be_in(&self, r: &Rules, c: &Creature, zone: u8) -> bool {
@@ -351,32 +358,7 @@ impl World {
     pub fn light(&self, a: At) -> f32 {
         if !a.space && matches!(self.grid[cell(a.p)], 6 | 7) { 0.5f32.powf((a.p[2].floor() - 17.0) / 4.0) } else { 1.0 }
     }
-    /// One creature lives for `dt` seconds. False if it has nothing left to act with.
-    pub fn burn(&mut self, r: &Rules, i: usize, dt: f32, t: f64) -> bool {
-        let d = &r.energy.diets[self.all[i].sp as usize];
-        let here = self.all[i].at();
-        // The sun feeds a light-eater by day. In the dark it rests at a quarter of the cost.
-        let sun = if d.sunlit || d.light == 0.0 || here.space { 1.0 } else { self.growth(r, here.p) };
-        let light = if d.sunlit || d.light == 0.0 { 1.0 } else { self.light(here) * sun };
-        let rest = self.resting(r, here) * if sun < 0.1 { 0.25 } else { 1.0 } * if crate::jam::plays(self, self.all[i].id) || (self.all[i].hers && self.her.jam.is_some()) { 0.0 } else { 1.0 };
-        let c = &mut self.all[i];
-        let at = c.p;
-        let thrift = if c.hers { self.her.costs(t) } else { [1.0; 3] };
-        let thrift = [thrift[0], thrift[1] * rest, thrift[2]];
-        c.fuel.live(r, d, at, light, dt, t, thrift);
-        if c.fuel.energy > 0.0 {
-            c.fuel.starve = f64::INFINITY;
-            return true;
-        }
-        if c.fuel.starve.is_infinite() {
-            c.fuel.starve = t + r.energy.starve;
-        } else if t >= c.fuel.starve && !d.dormant {
-            c.fuel.starve = t + r.energy.starve;
-            if !(self.all[i].hers && self.her.law.children > 0) { self.hurt(r, i, 3); }
-        }
-        false
-    }
-    /// The same for Daughter as herself, once a tick.
+    /// Daughter as herself lives for a tick.
     pub fn burn_her(&mut self, r: &Rules, t: f64) {
         let (at, dt) = (self.her.p, 1.0 / TICKS as f32);
         let near = self.her.at().is_some_and(|a| dist(a, At { space: a.space, p: self.her.fuel.last }) < 2.0);
@@ -384,8 +366,8 @@ impl World {
             self.her.fuel.last = at; // she came through a door or another gate
         }
         let thrift = self.her.costs(t);
-        let thrift = [thrift[0], thrift[1] * if self.her.jam.is_some() { 0.0 } else { self.her.at().map_or(1.0, |a| self.resting(r, a)) }, thrift[2]];
-        self.her.fuel.live(r, &r.energy.her, at, 0.0, dt, t, thrift);
+        let (still, uses) = (if self.her.jam.is_some() { 0.0 } else { self.her.at().map_or(1.0, |a| self.resting(r, a)) }, thrift[0] * r.energy.her.rest);
+        self.her.fuel.live(r, r.energy.her.store, at, [0.0, uses * thrift[1] * still, uses * thrift[2] * r.energy.move_cost], dt, t);
         self.her.fuel.energy -= (crate::waves::cost(&self.her) * self.her.thrift(t) * dt).min(self.her.fuel.energy);
         if self.her.bred.light > 0.0 {
             if let Some(a) = self.her.at() {
@@ -412,6 +394,7 @@ impl World {
             return None;
         }
         let (what, gain) = match self.in_reach(r, who, at, d, fuel, t)? {
+            Meal::Prey(j) if r.living.lives[self.all[j].sp as usize].plant && !self.all[j].hers => (r.species[self.all[j].sp as usize].name.clone(), self.graze(r, j)),
             Meal::Prey(j) => {
                 let sp = self.all[j].sp as usize;
                 let back = self.all[j].hers && self.her.law.back && who.is_some();
@@ -428,7 +411,9 @@ impl World {
                 let food = &e.foods[f as usize];
                 if self.larder.ripe[f as usize][c] <= t as f32 {
                     let sooner = self.land.as_ref().map_or(1.0, |l| l.food(&food.name)) * if self.outside(center(c)) { self.sky.air.regrow } else { 1.0 };
-                    self.larder.ripe[f as usize][c] = t as f32 + food.regrow / sooner;
+                    let (minutes, by_light) = r.living.regrow[f as usize];
+                    let back = if by_light { self.lit_for(center(c), minutes / sooner) as f32 } else { minutes * 60.0 / sooner };
+                    self.larder.ripe[f as usize][c] = t as f32 + back;
                 } else if let Some(k) = self.larder.extra.iter().position(|x| (x.0, x.1) == (f, c)) {
                     self.larder.extra[k].2 -= 1;
                     self.larder.extra.retain(|x| x.2 > 0);
@@ -487,7 +472,7 @@ impl World {
         if let Some(i) = who {
             let eats = &r.eats[self.all[i].sp as usize];
             if !eats.is_empty() && t >= self.all[i].calm {
-                let prey = self.all.iter().enumerate().filter(|(_, c)| eats.contains(&c.sp) && self.huntable(r, c))
+                let prey = self.all.iter().enumerate().filter(|(_, c)| eats.contains(&c.sp) && self.huntable(r, c) && self.worth(r, i, c))
                     .map(|(j, c)| (j, dist(c.at(), at))).filter(|x| x.1 <= touch).min_by(|a, b| a.1.total_cmp(&b.1));
                 if let Some((j, _)) = prey {
                     return Some(Meal::Prey(j));

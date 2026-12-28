@@ -111,13 +111,15 @@ impl World {
         let at = |a: i32, b: i32| self.side(c, (a, b));
         let afloat = legs.flies || self.watery(c) || self.grid[c] >= ROCK;
         let may = |n: usize| if legs.flies || self.grid[n] >= ROCK { ok(n) } else { ok(self.land(n, legs.trees)) };
-        let walks = afloat || self.rests(c, legs.trees) || self.face(c) || (!self.solid(c + UP) && self.face(c + UP));
+        // One that cannot climb gets no higher along a rock face than it can jump, and falls into what is deeper.
+        let reach = |c: usize| legs.climbs || (self.land(c, legs.trees) - c) / UP <= self.pull.leap.round() as usize;
+        let walks = afloat || self.rests(c, legs.trees) || ((self.face(c) || (!self.solid(c + UP) && self.face(c + UP))) && reach(c));
         if walks { out.extend(SIDES.iter().filter_map(|&(a, b)| at(a, b)).filter(|&n| may(n))) }
         // Down is always open; up only for one that flies, swims, or has something to climb.
         if c >= (TOP + 1) * UP {
             let n = c - UP;
             let up = legs.flies || (afloat && (self.watery(n) || self.grid[n] >= ROCK)) || (legs.climbs && (self.face(c) || self.trunk(c)))
-                || SIDES.iter().any(|&s| self.side(c, s).is_some_and(|x| self.ledge(c, x).is_some()));
+                || (SIDES.iter().any(|&s| self.side(c, s).is_some_and(|x| self.ledge(c, x).is_some())) && reach(n));
             if up && (if legs.flies || self.grid[n] >= ROCK { ok(n) } else { true }) { out.push(n) }
         }
         if c + UP < self.grid.len() && (if afloat { may(c + UP) } else { !self.solid(c + UP) || ok(c + UP) }) { out.push(c + UP) }

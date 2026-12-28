@@ -36,7 +36,7 @@ pub struct Style {
     craters: usize,
     spires: usize,
     canyons: usize,
-    vents: usize,
+    pub vents: usize,
     caves: f32,
     pool: f32, // the share of the surface under a frozen pool
     ocean: bool, // dark water under the ice
@@ -95,7 +95,7 @@ impl Systems {
     /// Ground without air, where she needs her suit.
     pub fn airless(&self, star: u8, body: u8) -> bool { self.body(star, body).sort == Sort::Moon }
     pub fn turned(&self, b: &Body, time: f64) -> f64 { (b.angle / 360.0 + time / b.period).rem_euclid(1.0) }
-    fn place(&self, star: u8, body: u8, time: f64) -> [f64; 2] {
+    pub fn place(&self, star: u8, body: u8, time: f64) -> [f64; 2] {
         let b = self.body(star, body);
         let a = self.turned(b, time) * std::f64::consts::TAU;
         let [x, y] = b.orbits.map_or([0.0; 2], |p| self.place(star, p, time));

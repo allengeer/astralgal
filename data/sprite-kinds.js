@@ -115,6 +115,13 @@
     'Pool skater': { plan: 'strider', ...cold, slow: 1.6, legs: 4, leg: 44, span: 128, knee: 14, w: 5, blades: true, long: 92, high: 24, step: 15, tail: 26, feelers: 24, shine: true, eye: 4, of: { c: 'ice' }, colors: { a: '#b7a4f0', b: '#5c4a9e', c: '#f7e9ff', l: '#8f7bd0', m: '#5c4a9e' } },
     'Tholin grub': { plan: 'crawler', ...cold, slow: 1.8, scale: .86, legs: 5, long: 130, high: 70, leg: 10, w: 8, rolls: true, folds: 6, foldc: 'f', ring: 24, jaws: 'f', colors: { a: '#b5532e', b: '#8a3a1c', c: '#e8a077', f: '#5e2616' } },
     'Deep keeper': { plan: 'robot', slow: 1.8, long: 124, high: 56, base: { kind: 'legs', n: 10, high: 44, thick: 5, wide: .7, step: 12 }, body: 'dome', window: 17, windowc: 'y', moss: ['m', 'n'], eye: 'two', eyesize: 13, scale: .9, made_of: 'metal', of: { y: 'fire_light', m: 'leaf', n: 'leaf' }, colors: { a: '#50606b', b: '#38454e', c: '#8a9ba6', d: '#262e34', y: '#ff9f5a', m: '#86b38a', n: '#5f8f66' } },
+    // Plants of the dark
+    'Chimney fern': { plan: 'fern', scale: .82, ...leaf, slow: 1.8, of: { g: 'fire_light', r: 'rock_earth', t: 'rock_earth' }, fronds: [[-34, 124, 1], [30, 128, 1], [-88, 112], [84, 116], [-52, 138], [50, 134], [-4, 146]], colors: { a: '#8f2433', d: '#5a1622', g: '#ff8a4c', r: '#2a0f1a' } },
+    'Sulfur mat': { plan: 'mat', ...germ, slow: 1.6, of: { y: 'rock_earth', r: 'rock_earth' }, colors: { a: '#f4f1e4', c: '#b9c9c4', y: '#e6cf5a', r: '#5d6b70' } },
+    'Ember cap': { plan: 'ember', ...germ, slow: 1.6, of: { f: 'fire_light', y: 'fire_light', r: 'rock_earth' }, caps: [[140, 62, 34], [58, 48, 29], [98, 30, 25]], colors: { a: '#2b2326', f: '#ff7a2f', y: '#ffd27a', n: '#8d7a74', r: '#4a3a3a' } },
+    'Ghost root': { plan: 'roots', ...leaf, slow: 1.8, of: { r: 'rock_earth', t: 'rock_earth' }, roots: [[36, 92, 7, 'b'], [164, 98, 7, 'b'], [84, 118, 8, 'b'], [54, 138, 11, 'a'], [146, 128, 10, 'a'], [122, 146, 11, 'a'], [100, 160, 13, 'a'], [70, 86, 6, 'c'], [134, 84, 6, 'c']], colors: { a: '#f0ece2', b: '#c9d8b0', c: '#b5b09c', r: '#5e594d', t: '#46423a' } },
+    'Iron bloom': { plan: 'rust', made_of: 'metal', slow: 2, of: { r: 'rock_earth', t: 'rock_earth' }, blooms: [[78, 118, 48], [140, 82, 32], [140, 150, 27]], colors: { a: '#b4512d', b: '#e59a5c', d: '#5b2a1e', r: '#6b6470', t: '#544e5a' } },
+    'Cinder rose': { plan: 'rose', ...leaf, slow: 2, of: { f: 'fire_light', y: 'fire_light', r: 'rock_earth' }, colors: { a: '#8a8292', b: '#645d6c', f: '#ff5a3c', y: '#fff0d0', r: '#2b2830' } },
     // Her
     Daughter: { plan: 'girl', of: { a: 'cloth_paper', b: 'cloth_paper' }, colors: { a: '#e3262e', b: '#b8161f', e: '#f0b48c', f: '#dd9b72', h: '#3a1c12' } },
   };

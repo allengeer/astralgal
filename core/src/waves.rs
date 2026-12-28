@@ -142,12 +142,12 @@ impl Eyes {
             let mut out = [0.0f32; 3];
             let far = if at.space {
                 let (v, far) = orbit_ray(w, r, g, d, 12.0, 8);
-                for (k, b) in bands.iter().enumerate() { out[k] = if far < 1e8 { 1.5 * v * b.shade[ROCKS] * if b.lamp == Lamp::Eyes { 0.1 } else { 1.0 } } else { star(d, 1.0) } }
+                for (k, b) in bands.iter().enumerate() { out[k] = if far < 1e8 { 1.5 * v * b.shade[ROCKS] * if b.lamp == Lamp::Eyes { 0.1 } else { 1.0 } } else { 0.0 } }
                 far
             } else { ray(w, r, g, &bands, at.p, d, lamp, day, &mut out) };
             (out.map(|x| x.min(1.0)), far)
         }, |i, l| self.light3[i * 3..i * 3 + 3].copy_from_slice(&l));
-        let side = |id: u32, h: f32| { let a = id as f32 * 2.399; [a.cos() * 5.0, a.sin() * 5.0, h - at.p[2]] };
+        let side = |id: u32, h: f32, alive: bool| crate::orbits::beside(r.guess("body_radius_seen"), (w.her.turned, at.p[2]), if alive { crate::orbits::of_creature(id) } else { crate::orbits::of_thing(id) }, h, t);
         let list = w.all.iter().filter(|c| c.iron > 0 && !c.hers).map(|c| (c.id, c.sp as f32, c.at(), c.iron as f32 / r.species[c.sp as usize].iron.max(1) as f32))
             .chain(w.things.iter().map(|(x, p)| (x.id, if x.custom.is_some() { 4000.0 } else if x.book > 0 { 1999.0 + x.book as f32 } else { 1000.0 + x.made.map_or(x.first().unwrap_or(0) as f32, |m| 100.0 + m as f32) }, *p, 1.0)));
         for (id, kind, p, iron) in list.filter(|x| x.2.space == at.space && dist(x.2, at) < 64.0) {
@@ -157,7 +157,7 @@ impl Eyes {
             let own = |b: &Band| match b.lamp { Lamp::Eyes => 0.4 + 0.6 * iron.min(1.0), Lamp::Hum if sent => 4.0, _ => 1.0 };
             let one: [f32; 3] = std::array::from_fn(|k| bands.get(k).map_or(BACK, |b| if at.space { 1.0 } else { let s = between(w, r, b, at.p, p.p); if s < 0.03 { BACK } else { s * lit(w, r, b, p.p, far, lamp, matches!(w.grid[cell(p.p)], 6 | 7)) * own(b) } }));
             if one.iter().all(|x| *x < 0.02) { continue }
-            let to = if at.space { side(id, p.p[2]) } else { [p.p[0] - at.p[0], p.p[1] - at.p[1], at.p[2] - p.p[2]] };
+            let to = if at.space { side(id, p.p[2], kind < 1000.0) } else { [p.p[0] - at.p[0], p.p[1] - at.p[1], at.p[2] - p.p[2]] };
             self.seen.extend([id as f32, kind, to[0], to[1], to[2], one.iter().fold(0.0, |a: f32, b| a.max(*b))]);
             self.lit3.extend(one);
         }

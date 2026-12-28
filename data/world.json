@@ -612,7 +612,7 @@
     "asked_for": "a way to collect items from the animals and trees; she had no native action for it",
     "hers": "she always has it, as herself and in any body; it is not a verb in a strand and needs no letters",
     "works_on": [
-     "any of the 99 species: entities.json, origins.from_species",
+     "any of the 105 species: entities.json, origins.from_species",
      "trees and other plants on the map: Treetops cells, grass, nectar, plankton",
      "every other source in entities.json: 'origin' with way 'collected', and the patches of random materials"
     ],
@@ -1044,7 +1044,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 40,
+ "version": 43,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -1165,7 +1165,7 @@
    "first_ship": "Star ship: Fallen star, on Land, and Goal, in Thin air. Both are on every planet with air"
   },
   "journey": {
-   "seconds": "distance between the two bodies when she leaves, times 20, divided by the ship's speed; at least 5",
+   "seconds": "the time of the curved route the ship takes, divided by its speed; at least 5. core/src/route.rs works it out: each leg is the curve the star's pull allows, with up to two swing-bys past planets, aimed at where the target will be on arrival; from or to a moon she spirals round its planet. The way with the least time and fuel together is taken",
    "ship_speeds": {
     "Star ship": 1,
     "Sun sailer": 2,
@@ -1176,12 +1176,12 @@
    "first_ship": {
     "to the home moon": 20,
     "to another planet with air": [
-     38,
-     384
+     41,
+     377
     ],
-    "to the farthest body": [
-     494,
-     863
+    "to the giants and far moons": [
+     102,
+     778
     ]
    },
    "last_ship": {
@@ -1190,15 +1190,18 @@
      5,
      24
     ],
-    "to the farthest body": [
-     31,
-     54
+    "to the giants and far moons": [
+     6,
+     49
     ]
    },
    "from_place": "home, over the years",
    "start": "as before: at 1.4 times the steady speed she leaves her orbit, and arrives in orbit at the other body",
    "on_the_way": "she is in neither orbit. She can talk, think, make things and look things up, and spends only resting energy. She cannot turn round",
-   "by_magic": "items that take her to another body at once still do; they wear out, except the legendary ones"
+   "by_magic": "items that take her to another body at once still do; they wear out, except the legendary ones",
+   "asked_for": "AG, 2026-12-27: ships travel with gravity, not in a direct line of sight, with gravitational assists",
+   "live": "since 2026-12-28",
+   "on_the_map": "the flown part of the way is solid, the rest dashed, a dotted ring shows where the target will be; she sees the way to a chosen body before she leaves"
   },
   "styles": {
    "code": "/mnt/project-files/game/planet/styles.js; node planet/styles.test.js checks it",
@@ -4886,7 +4889,7 @@
   "each_star_has_its_own_set": true,
   "one_star": "a world has one star, so it has one set of the six spaces, the set of that star. The eight sets stay in use, each for the worlds of its star",
   "rooms": {
-   "status": "built as a patch, not live yet; it follows the starship release",
+   "status": "live since 2026-12-27 08:38 UTC",
    "data": "/mnt/project-files/liminal-halls/liminal.json (512 words) and README.md beside it: those two are the source, this is a summary",
    "words": "each number picks one word from one of eight lists, in turn: place, light, surface, thing, sign, wrong, sound, trace. Words a short address lacks are fixed by the space",
    "themes": "0-15 dream mall, 16-31 back rooms, 32-47 gambling house, 48-63 dead space",
@@ -7162,6 +7165,48 @@
      ],
      "with": "bells of soft glass"
     },
+    "Chimney fern": {
+     "plays": [
+      "Trombone",
+      "Harmony voice"
+     ],
+     "with": "warm water rising through its fronds"
+    },
+    "Sulfur mat": {
+     "plays": [
+      "Harmony voice",
+      "Flute"
+     ],
+     "with": "bubbles let go in turn"
+    },
+    "Ember cap": {
+     "plays": [
+      "Hand drum",
+      "Electric guitar"
+     ],
+     "with": "sparks that crack in its cap"
+    },
+    "Ghost root": {
+     "plays": [
+      "Upright bass",
+      "Acoustic guitar"
+     ],
+     "with": "roots as long as the cave"
+    },
+    "Iron bloom": {
+     "plays": [
+      "Drum kit",
+      "Trumpet"
+     ],
+     "with": "thin plates that ring"
+    },
+    "Cinder rose": {
+     "plays": [
+      "Lead voice",
+      "Saxophone"
+     ],
+     "with": "hot air between its petals"
+    },
     "Haze ray": {
      "plays": [
       "Saxophone",
@@ -7225,7 +7270,7 @@
  "life": {
   "asked_for": "10 more animals in each zone; on each planet one alpha predator, one beta predator, one scavenger and three herbivores",
   "read_as": "species, not single creatures: each of the six is a population that breeds. Unconfirmed",
-  "species": 99,
+  "species": 105,
   "animals_by_zone": {
    "Sea": 13,
    "Land": 13,
@@ -7288,7 +7333,7 @@
    "kept": "names, places, items, genes, memory, sections and fog do not change"
   },
   "tested": "in a copy of the simulator with these start numbers, scraps and newcomers: 10 planets with their orbits, 4 worlds each, one hour. Every species was alive at the end. Newcomers were needed most by Andean condor, Griffon vulture, Marabou stork, Stoat, Hagfish and Peregrine falcon",
-  "band": "all 99 can play (jam/jam.json). On about 1 planet or moon in 40 no animal sings, so there she is the singer or the band plays without one",
+  "band": "all 105 can play (jam/jam.json). With the plants of the dark there is a singer for every planet and moon",
   "aliens_and_robots": {
    "count": {
     "aliens": 16,
@@ -7308,7 +7353,7 @@
  },
  "breath": {
   "asked_for": "animals breathe under water or not and have a breath count; death leaves behind the items they had or are made of; she sinks in water; SCUBA gives her unlimited time; out of breath under water she goes back to where she started",
-  "status": "these numbers are proposals; the rules are being built",
+  "status": "live since 2026-12-28; the numbers are proposals",
   "about": "breaths count down in the wrong place: under water for one that breathes air, out of it for one that breathes water; species.json has 'breath' for each",
   "seconds_per_breath": 5,
   "her_breaths": 12,
@@ -7333,8 +7378,296 @@
   "carried_things": "stay until somebody takes them",
   "food": "the energy left in a body, for scavengers, stays as it was: life, scraps"
  },
+ "sources": {
+  "Lava": {
+   "energy_source": "heat",
+   "what": "Rock so hot that it runs. It glows, and it feeds what lives in the dark round it.",
+   "color": "#ff5a1f",
+   "where": [
+    {
+     "on": "planets with air",
+     "biome": "Deep dark",
+     "levels": [
+      28,
+      31
+     ],
+     "per_map": 3
+    },
+    {
+     "on": "planets with air",
+     "biome": "caves inside a mountain",
+     "levels": [
+      14,
+      27
+     ],
+     "per_map": 2
+    },
+    {
+     "on": "moons",
+     "biome": "Subsurface and Deep",
+     "levels": [
+      19,
+      31
+     ],
+     "per_map": "the vents of the style, styles.js ground.vents; Sulfur fires also has its lakes on the surface"
+    }
+   ],
+   "cells_each": [
+    4,
+    9
+   ],
+   "reach_cells": 8,
+   "warmth_c": 56,
+   "energy_per_minute": 1,
+   "light": "a glow of 0.3 within 6 cells, for eyes, not for plants that need the sun",
+   "touch": "one iron for each second in it, and never to the Cinder wyrm; Daughter as herself jumps back out and loses 10 energy",
+   "cooled": "Basalt lies round it",
+   "is_not": "food or an item: she cannot pick it up"
+  },
+  "Chemical spring": {
+   "energy_source": "chemical",
+   "what": "Warm water or gas that seeps out of the rock and tastes of iron and eggs.",
+   "color": "#c8d86a",
+   "where": [
+    {
+     "on": "planets with air",
+     "biome": "Sea and Deep dark, on the bottom",
+     "levels": [
+      20,
+      31
+     ],
+     "per_map": 4
+    },
+    {
+     "on": "planets with air",
+     "biome": "caves inside a mountain",
+     "levels": [
+      14,
+      27
+     ],
+     "per_map": 2
+    },
+    {
+     "on": "moons",
+     "biome": "Subsurface and Deep",
+     "levels": [
+      19,
+      31
+     ],
+     "per_map": 4
+    }
+   ],
+   "cells_each": [
+    1,
+    3
+   ],
+   "reach_cells": 8,
+   "warmth_c": 24,
+   "energy_per_minute": 1,
+   "touch": "harmless",
+   "also": "fallen leaves and the dead count as a chemical source for a Fungal network within 3 cells, dust in Space for a Deinococcus"
+  }
+ },
+ "living": {
+  "asked_for": "animals die of hunger, a telomere fills the energy up again, no telomeres is death; plants live on light, or on heat or chemicals in the dark; they seed at an age their genes give, and lose a telomere with age; animals breed after starting a number of days full, carry their young, and the young grow up; what happened while she was away is worked out from large numbers",
+  "status": "these numbers are proposals; the rules are being built",
+  "days": "days of the planet the creature is on, so they depend on how fast it turns (AG, 2026-12-27). On a moon or in an orbit, the days of that body",
+  "per_species": "species.json, life; the genome blocks are named in life_marker there",
+  "animal": {
+   "uses": "use_per_day, spread over the day of its planet, so a slow planet does not starve it",
+   "awake_and_asleep": "asleep it uses a quarter, so that a night does not empty it",
+   "eats": "whenever it is not full, and it looks for food under 0.9 of a full store",
+   "hunger": "at 0 energy it loses one telomere from each end and is full again; with none left it dies",
+   "starts_full": "at the start of its waking hours it has at least 0.8 of its store; one day that starts lower sets the count back to 0",
+   "breeds": "after breeds_after_full_days such days in a row. With two sexes both must meet this and be next to each other; the female then carries for gestation_days",
+   "young": "young_that_live are born, of the offspring in the genome: all of up to four, and up to 12 of thousands of eggs",
+   "grown": "after adult_after_days; until then it is small, uses half, and does not breed",
+   "age": "animals do not die of age",
+   "room": "room_on_a_map is how many of its kind find a territory on one map; the more there are, the fewer young, and none when it is full. This is Claude's addition: without it a map fills up"
+  },
+  "plant": {
+   "light": "1 energy a minute while it is lit, and 0.5 less a minute in the dark; lit means Planet.daylight above 0.25, and in water not deeper than level 24. Giant kelp reaches the surface and counts as in the open",
+   "heat_and_chemical": "1 energy a minute, day and night, within reach of a source",
+   "empty": "5 days without energy cost one telomere and fill it up again",
+   "age": "one telomere every telomere_every_days",
+   "seeds": "each time seeds_every_days have passed, 'seeds' of them fly up to spread_cells away",
+   "germinates": "after germinates_days, if the place is its biome, the temperature is in its range, the air holds at least what it needs, no plant of its kind is within 2 cells and there is room; 4 of 10 that land well come up",
+   "eaten": "a bite takes 10 energy from the plant and gives 8, or 4 for wood and fungus; only an empty plant loses a telomere to a bite"
+  },
+  "ground_food": {
+   "why": "grass, nectar and plankton are small plants, so they grow in light too",
+   "light": [
+    "Grass and leaves",
+    "Nectar",
+    "Plankton"
+   ],
+   "portion_minutes_of_light": 10,
+   "others_minutes": {
+    "Litter": 20,
+    "Rime": 20,
+    "Ore crumbs": 20,
+    "Warm ooze": 20,
+    "Scrap": 40
+   },
+   "dust": "as before"
+  },
+  "dark_plants": {
+   "asked_for": "AG, 2026-12-27: plants underground and underwater live on a chemical source nearby or a heat source such as lava",
+   "which": [
+    "Chimney fern",
+    "Sulfur mat",
+    "Ember cap",
+    "Ghost root",
+    "Iron bloom",
+    "Cinder rose"
+   ],
+   "start": "16 of each on a map, within reach_cells of a source of their kind in their own biome",
+   "where": "species.json, lives_on (planets with air or moons) and life.seed.biome. Cave is the open space inside a mountain, levels 14 to 27",
+   "warmth": "a seed there is judged by warmth_c of the source, not by the climate; the air is that of the planet",
+   "seeds": "one that lands out of reach of a source of its kind does not come up",
+   "light": "Ember cap and Cinder rose glow, 0.2 within 3 cells"
+  },
+  "climate": "planet/ecology.js, CLIMATE: temperature and air of each of the 12 styles; the rows near the poles are 15 degrees colder, and the warmth of a section adds up to 10 either way",
+  "wander": "3 in 100 grown animals cross to a neighbouring section each day, and spores and animals of Space drift between the orbits of a star the same way. A section she has never seen is taken to hold the usual numbers",
+  "away": {
+   "code": "planet/ecology.js",
+   "how": "when she comes back, one step for each day that has passed, on counts of grown and young of each species in each section; then the map is filled to those counts. After 200 days it stops counting: by then a planet has found its balance",
+   "tested": "planet/ecology.test.js"
+  },
+  "replaces": [
+   "newcomers: 4 of a species appearing every 600 seconds",
+   "breeding at three quarters of a store with a wait of 120 seconds",
+   "a random blow every 1200 seconds and a trap every 1800 as causes of death",
+   "losing one iron every 60 seconds while empty, without getting energy back",
+   "plants losing iron to every bite",
+   "food growing back in 60 seconds, day and night",
+   "no time passing in sections and worlds she has left",
+   "Coral, Oak and the other plants living on every planet, whatever its climate"
+  ],
+  "foods_changed": "the Crow now eats Litter too, and the Stoat Remains: alone, their food was too scarce"
+ },
+ "ecology": {
+  "climate": {
+   "Green shores": {
+    "temperature_c": 15,
+    "air": [
+     2,
+     1,
+     2
+    ]
+   },
+   "Amber dunes": {
+    "temperature_c": 34,
+    "air": [
+     2,
+     1,
+     1
+    ]
+   },
+   "Drowned forest": {
+    "temperature_c": 27,
+    "air": [
+     3,
+     2,
+     3
+    ]
+   },
+   "White taiga": {
+    "temperature_c": -8,
+    "air": [
+     2,
+     1,
+     1
+    ]
+   },
+   "Grey craters": {
+    "temperature_c": -20,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   },
+   "Rust canyons": {
+    "temperature_c": -60,
+    "air": [
+     0,
+     1,
+     0
+    ]
+   },
+   "Sulfur fires": {
+    "temperature_c": -110,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   },
+   "Iron shards": {
+    "temperature_c": -110,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   },
+   "Cracked ice": {
+    "temperature_c": -160,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   },
+   "Ice geysers": {
+    "temperature_c": -190,
+    "air": [
+     0,
+     0,
+     1
+    ]
+   },
+   "Methane haze": {
+    "temperature_c": -180,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   },
+   "Nitrogen plains": {
+    "temperature_c": -235,
+    "air": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "rules": {
+   "cell_holds": 10,
+   "reach": 0.5,
+   "finds": 0.97,
+   "hidden": 4,
+   "half": 5,
+   "leaves": 0.03,
+   "germinates": 0.4,
+   "by_a_source": 0.5,
+   "eaten_left": 0.2,
+   "dead_left": 0.5,
+   "digests": 0.8
+  },
+  "start": {
+   "alpha": 4,
+   "beta": 6,
+   "scavenger": 6,
+   "herbivore": 16,
+   "foundation": 16
+  }
+ },
  "automata": {
-  "version": 3,
+  "version": 4,
   "status": "AG approved the list on 2026-12-26, if each planet has a pack animal and one that refines and collects",
   "asked_for": "program the appropriate animals to collect a type of item, scout, refine into an item, build something, follow something, look for something, and return to a location after; then: add transfer too",
   "jobs": {
@@ -9386,6 +9719,84 @@
     "pack": false,
     "cells_per_second": 0.5,
     "why": "Builds walls round its fire."
+   },
+   {
+    "name": "Chimney fern",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Rooted by its fire."
+   },
+   {
+    "name": "Sulfur mat",
+    "zone": "Liminal",
+    "realm": "sea",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It only grows."
+   },
+   {
+    "name": "Ember cap",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "A mushroom."
+   },
+   {
+    "name": "Ghost root",
+    "zone": "Land",
+    "realm": "land",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It knows the cave, and tells nobody."
+   },
+   {
+    "name": "Iron bloom",
+    "zone": "Land",
+    "realm": "under",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 0.5,
+    "why": "It only grows."
+   },
+   {
+    "name": "Cinder rose",
+    "zone": "Land",
+    "realm": "deep",
+    "role": "foundation",
+    "kind": "none",
+    "jobs": [],
+    "refines": [],
+    "load": 0,
+    "pack": false,
+    "cells_per_second": 1.0,
+    "why": "Rooted by its fire."
    }
   ]
  },

@@ -84,7 +84,7 @@ fn main() {
                 let of = |f: &dyn Fn(&Life) -> bool| rows.iter().map(|x| &x[i]).filter(|x| f(x)).count();
                 let gone = of(&|x| x.alive == 0);
                 let mean = |f: &dyn Fn(&Life) -> f64, k: usize| if k == 0 { "-".to_string() } else { format!("{:.0}", rows.iter().map(|x| f(&x[i])).sum::<f64>() / k as f64) };
-                print!("{:18} {:8} {:>8} {:8} {:>7} {:>8}", sp.name, gone, mean(&|x| if x.alive == 0 { x.minutes } else { 0.0 }, gone), of(&|x| x.alive >= r.max_per),
+                print!("{:18} {:8} {:>8} {:8} {:>7} {:>8}", sp.name, gone, mean(&|x| if x.alive == 0 { x.minutes } else { 0.0 }, gone), of(&|x| x.alive >= 40),
                     mean(&|x| x.alive as f64, n), mean(&|x| 100.0 * x.energy as f64, n - gone));
                 for c in 0..5 { print!(" {:>6}", mean(&|x| x.lost[c] as f64, n)) }
                 println!();

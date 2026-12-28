@@ -35,11 +35,17 @@ struct Map {
     #[serde(default)]
     spell: crate::planet::Spell,
     #[serde(default)]
-    life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes
+    life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes, 3 since plants live on light, heat and chemicals
     #[serde(default)]
     styled: bool,
     #[serde(default)]
     fading: Vec<(u32, f64)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    seeds: Vec<crate::living::Seed>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    book: Option<crate::ecology::Book>,
+    #[serde(default)]
+    seen: f64,
     seed: u64,
     ticks: u64,
     came: Option<P>,
@@ -70,7 +76,7 @@ pub fn map(w: &World) -> String {
     let mut genes: Vec<Genome> = vec![];
     let all = w.all.iter().map(|c| (genes.iter().rposition(|g| *g == c.g).unwrap_or_else(|| { genes.push(c.g); genes.len() - 1 }) as u32, c.clone())).collect();
     serde_json::to_string(&Map {
-        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 2, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
+        v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 3, seeds: w.seeds.clone(), book: w.book.clone(), seen: w.seen, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
         patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.iter().map(|x| (*x.0, *x.1)).collect(), ground: w.ground.iter().map(|x| (*x.0, *x.1)).collect(),
         blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), fading: w.fading.iter().map(|x| (*x.0, *x.1)).collect(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
         food: w.larder.stock(w.time() as f32),
@@ -98,6 +104,9 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     if before { crate::origin::since_ships(&mut w, r) }
     w.piles = m.piles.into_iter().filter(|p| (p.m as usize) < r.matter.all.len()).collect();
     w.fading = m.fading.into_iter().collect();
+    w.seen = m.seen;
+    w.seeds = m.seeds.into_iter().filter(|s| (s.sp as usize) < r.species.len() && inside_or_space(r, s.sp, s.p)).collect();
+    w.book = m.book.filter(|b| b.fits(r));
     (w.made, w.joined, w.deaths, w.lost, w.lost_by) = (m.made, m.joined, m.deaths, m.lost, m.lost_by);
     w.lost_by.resize(r.species.len(), [0; 5]);
     if old {
@@ -138,8 +147,10 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     (w.ahead, w.laid, w.sky) = (m.ahead, m.laid, Default::default());
     w.sky.spell = m.spell;
     crate::planet::turn(&mut w, r);
+    if m.life < 3 { w.since_life(r) }
     Some(w)
 }
+fn inside_or_space(r: &Rules, sp: u8, p: P) -> bool { r.home[sp as usize] == 0 || inside(p) }
 /// Whether a thing is one that this version of the game knows.
 fn fits(x: &Thing, k: &Kinds) -> bool {
     if x.book > 0 { return x.book <= 100 && x.parts.is_empty() && x.inner.is_empty() && x.made.is_none() }

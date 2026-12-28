@@ -214,7 +214,7 @@ fn put(s: &mut Sim, name: &str, beside: f32) -> u32 {
     let sp = s.rules.species.iter().position(|x| x.name == name).unwrap();
     let (w, r) = (&mut s.worlds[0], &s.rules);
     // The middle of the widest stretch of its zone.
-    let free = |c: usize| w.grid[c] == r.home[sp];
+    let free = |c: usize| w.is_home(r, sp as u8, c);
     let c = (0..w.grid.len()).filter(|&c| free(c)).max_by_key(|&c| (1..14).take_while(|k| [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)].iter().all(|d| {
         let (x, y) = ((c % N) as i32 + d.0 * k, (c / N % N) as i32 + d.1 * k);
         x >= 0 && y >= 0 && x < N as i32 && y < N as i32 && free(c / N / N * N * N + y as usize * N + x as usize)
@@ -302,6 +302,8 @@ fn a_snare_costs_iron_and_a_gift_costs_energy() {
     }
     let e = |s: &Sim, id| s.worlds[0].all[s.worlds[0].at(id).unwrap()].fuel.energy;
     s.worlds[0].get(a).unwrap().calm = 0.0;
+    s.worlds[0].get(a).unwrap().fuel.energy = 45.0; // it is night: only a hungry one hunts
+    for x in [a, b] { s.worlds[0].get(x).unwrap().fuel.mouth = 1e9 } // but they do not bite
     s.step(0, 64);
     let after: u32 = deer.iter().map(|d| s.worlds[0].all[s.worlds[0].at(*d).unwrap()].iron as u32).sum();
     assert_eq!(after, before - 1);

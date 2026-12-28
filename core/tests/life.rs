@@ -14,7 +14,12 @@ fn the_same_cast_as_the_design() {
             let n = names.as_array().unwrap().len();
             let got: Vec<&str> = c[..n].iter().map(|&x| s.rules.species[x as usize].name.as_str()).collect();
             assert_eq!(json!(got), *names, "world {n}, planet {k}");
-            assert_eq!(c.len(), n + if k % 20 < 4 { 8 } else { 3 }, "the kinds the rest live on");
+            // The kinds the rest live on: three in every orbit, and on the ground those that its climate and air suit.
+            let (rest, moon) = (&c[n..], k % 20 >= 8);
+            assert!(rest.iter().all(|&x| s.rules.species[x as usize].role == 0));
+            let ground = rest.iter().filter(|&&x| s.rules.home[x as usize] != 0).count();
+            assert_eq!(rest.len() - ground, 3);
+            assert!(if moon { ground == 2 } else if k % 20 < 4 { (6..=9).contains(&ground) } else { ground == 0 }, "{k} {ground}");
         }
     }
 }

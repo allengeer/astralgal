@@ -7,8 +7,6 @@ use crate::world::*;
 pub const ROLES: [&str; 5] = ["foundation", "alpha", "beta", "scavenger", "herbivore"];
 pub const REALMS: [&str; 7] = ["space", "sea", "land", "air", "surface", "under", "deep"]; // the last three on moons
 const HOME: [&str; 6] = ["Wolf", "Bat", "Crow", "Humpback whale", "Caribou", "Honeybee"]; // the same in every world
-const EVERY: u64 = 600; // seconds between newcomers
-const COME: usize = 4;
 
 struct Dice(u32);
 impl Dice {
@@ -94,26 +92,12 @@ pub fn cast(r: &Rules, (number, star, body): (u32, u8, u8)) -> Vec<u8> {
     let two = known[&number][if b.sort == Sort::Moon { r.stars as usize * planets + star as usize * moons + body as usize - planets } else { star as usize * planets + body as usize }];
     // On a moon live the six of its landscape; round a gas giant there is only the life in its orbits.
     let six: &[u8] = match b.sort { Sort::Rocky => &two[0], Sort::Gas => &[], Sort::Moon => &r.systems.style(star, body).unwrap().cast };
-    six.iter().copied().chain(two[1]).chain((0..r.species.len() as u8).filter(|&s| r.species[s as usize].role == 0 && (b.sort == Sort::Rocky || r.home[s as usize] == 0))).collect()
+    six.iter().copied().chain(two[1]).chain((0..r.species.len() as u8).filter(|&s| r.species[s as usize].role == 0 && (r.home[s as usize] == 0 || (b.sort != Sort::Gas && r.grows(s, star, body, r.climate(star, body).map_or(15.0, |c| c.warmth)))))).collect()
 }
 /// How many of a species a new map starts with.
-pub fn many(r: &Rules, cast: &[u8], s: u8) -> usize {
-    match r.species[s as usize].role {
-        0 if cast.iter().any(|&e| r.eats[e as usize].contains(&s)) => r.start_eaten,
-        0 => r.start_per,
-        k => r.start_role[k as usize],
-    }
-}
+pub fn many(r: &Rules, s: u8) -> usize { r.living.start[r.species[s as usize].role as usize] }
 impl World {
     pub fn lives(&self, s: u8) -> bool { self.cast.contains(&s) }
-    /// Now and then a few arrive, so that a planet never stays without one of its kinds.
-    pub fn newcomers(&mut self, r: &Rules) {
-        if self.ticks == 0 || self.ticks % (EVERY * TICKS) != 0 { return }
-        for s in self.cast.clone() {
-            if self.count[s as usize] >= 2 { continue }
-            self.bring(r, s, COME);
-        }
-    }
     /// A group of one species, somewhere in its own zone.
     pub fn bring(&mut self, r: &Rules, s: u8, many: usize) {
         let home = r.home[s as usize];
@@ -130,9 +114,9 @@ impl World {
             let p = self.near(at, r.home[s as usize], 3.0);
             let male = r.species[s as usize].repro == crate::genetics::Repro::Sexual && i % 2 == 1;
             let id = self.add(r, s, p, r.species[s as usize].base, male, 0, vec![]);
-            let wait = r.guess("reproduce_every_seconds") as f64 * self.rng.f() as f64;
-            let t = self.time();
-            self.get(id).unwrap().ready = t + wait;
+            // Not all of them breed on the same day.
+            let full = self.rng.below(r.living.lives[s as usize].full as usize + 1) as u8;
+            self.get(id).unwrap().full = full;
         }
     }
 }

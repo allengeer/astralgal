@@ -1,8 +1,11 @@
 {
  "status": "Claude's guesses for what the design leaves open. Change any value and rebuild; no code changes needed.",
- "blow_every_seconds": 1200,
- "trapped_every_seconds": 1800,
+ "blow_every_seconds": 0,
+ "trapped_every_seconds": 0,
  "trapped_for_seconds": 20,
+ "living": {
+  "regrow_minutes": { "Grass and leaves": [10, "of light"], "Nectar": [10, "of light"], "Plankton": [10, "of light"], "Litter": [20, "always"], "Rime": [20, "always"], "Ore crumbs": [20, "always"], "Warm ooze": [20, "always"], "Scrap": [40, "always"] }
+ },
  "reproduce_every_seconds": 120,
  "information_partners_max": 63,
  "touch_cells": 1.5,

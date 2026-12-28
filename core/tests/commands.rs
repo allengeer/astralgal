@@ -103,6 +103,7 @@ fn it_follows_charges_and_attacks_whom_it_was_told_to() {
         s.worlds[0].count = { let mut n = vec![0; s.rules.species.len()]; n[sp(&s, a)] = 1; n[sp(&s, b)] = 1; n };
         let iron = of(&s, b).iron;
         assert!(until(&mut s, &[a, b], 120, |s| show(s, a)["doing"]["move"] == what), "{what}: {}", show(&mut s, a));
+        if what == "Trap" { beside(&mut s, b, a, 2.0) } // it lies still, and the other comes by
         assert!(until(&mut s, &[a, b], 90, |s| {
             let Some(j) = s.worlds[0].at(b) else { return what == "Attack" };
             let (c, t) = (&s.worlds[0].all[j], s.worlds[0].time());
