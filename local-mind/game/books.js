@@ -3,6 +3,8 @@
    const b = BOOKS.make(books, entities.book_type, saved)     books is books.json
    b.lies(seed)            where all 100 lie in the world with that seed, always the same for one seed:
                            { 'B-001': { star, body, where: 'Shore' } } on a map, or { star, space: 'Sleep' } in a Liminal space
+                           Books lie on planets 0 to 3 and moons 8 to 19, which have ground. A world begun before 2026-12-28 has them on bodies 0 to 7:
+                           give lies, on and within { old: true } as their last value for such a world, and all stays where it was.
    b.on(seed, star, body)  the books of one map: [{ code, where }]        b.within(seed, star, space) the same for a Liminal space
    b.cell(seed, code, cells)   one of the cells you list for its 'where', always the same one for one seed. cells must be in a fixed order.
    b.taken(code, world, false)    she took the first copy in that world, so do not lay it there again. b.isTaken(code, world)
@@ -18,13 +20,13 @@
 const BOOKS = (() => {
   // A small fixed random source, so that a world always has its books in the same places.
   const random = (...seed) => { let h = 1779033703; for (const c of seed.join('/')) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19 } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h = (h ^ h >>> 16) + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
-  const LIMINAL = new Set(['Sleep', 'Dreams']), HOME = 8, STARS = 8, BODIES = 8;
+  const LIMINAL = new Set(['Sleep', 'Dreams']), HOME = 8, STARS = 8, BODIES = 8, PLANETS = [0, 1, 2, 3], MOONS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], ON_MOONS = new Set(['Land', 'Mountain', 'Portal', 'Space']); // a moon has no sea, trees or air
 
   function make(data, rules, saved) {
     const list = data.books || data, by = new Map(list.map(b => [b.code, b])), s = saved ? JSON.parse(JSON.stringify(saved)) : { read: {}, done: [], wrote: [], took: {} }, cache = new Map();
     const own = rules.only_one_book_has, HERS = own.book, most = own.pages_at_most, words = own.action.effects[0].words_at_most;
-    function lies(seed) {
-      if (cache.has(seed)) return cache.get(seed);
+    function lies(seed, { old = false } = {}) {
+      const key = (old ? 'old ' : 'new ') + seed; if (cache.has(key)) return cache.get(key);
       const r = random('books', seed), pick = l => l[Math.floor(r() * l.length)], out = {}, maps = b => b.origin.places.filter(p => !LIMINAL.has(p)), series = {};
       const order = list.map(b => [r(), b]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       const free = (b, k) => !b.series || !(series[b.series.name] ||= []).includes(k), put = (b, v, k) => { out[b.code] = v; if (b.series) (series[b.series.name] ||= []).push(k) };
@@ -32,15 +34,15 @@ const BOOKS = (() => {
       for (const b of order) while (!out[b.code]) {
         const star = Math.floor(r() * STARS), where = pick(b.origin.places);
         if (LIMINAL.has(where)) { if (free(b, star + where)) put(b, { star, space: where }, star + where); continue }
-        const body = Math.floor(r() * BODIES), k = star + '-' + body; if (k !== '0-0' && free(b, k)) put(b, { star, body, where }, k);
+        const body = old ? Math.floor(r() * BODIES) : pick(ON_MOONS.has(where) ? [...PLANETS, ...MOONS] : PLANETS), k = star + '-' + body; if (k !== '0-0' && free(b, k)) put(b, { star, body, where }, k);
       }
-      cache.set(seed, out); return out;
+      cache.set(key, out); return out;
     }
     const pages = code => { const p = by.get(code).pages; return code === HERS ? [...p.slice(0, -1), ...s.wrote.map((text, i) => ({ title: `Her page ${i + 1}`, text, hers: true })), p.at(-1)] : p };
     const reached = code => Math.min(s.read[code] || 0, pages(code).length);
     return {
-      lies, on: (seed, star, body) => Object.entries(lies(seed)).filter(([, p]) => p.star === star && p.body === body).map(([code, p]) => ({ code, where: p.where })),
-      within: (seed, star, space) => Object.entries(lies(seed)).filter(([, p]) => p.star === star && p.space === space).map(([code]) => ({ code })),
+      lies, on: (seed, star, body, options) => Object.entries(lies(seed, options)).filter(([, p]) => p.star === star && p.body === body).map(([code, p]) => ({ code, where: p.where })),
+      within: (seed, star, space, options) => Object.entries(lies(seed, options)).filter(([, p]) => p.star === star && p.space === space).map(([code]) => ({ code })),
       cell: (seed, code, cells) => cells.length ? cells[Math.floor(random('cell', seed, code)() * cells.length)] : null,
       taken(code, world, put) { const l = s.took[world] ||= []; if (put) s.took[world] = l.filter(c => c !== code); else if (!l.includes(code)) l.push(code) }, isTaken: (code, world) => !!s.took[world]?.includes(code),
       get: code => by.get(code), pages, reached, again: code => { s.read[code] = 0 },

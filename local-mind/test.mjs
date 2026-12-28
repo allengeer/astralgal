@@ -30,7 +30,7 @@ try {
   assert.equal(land.tries, 2, 'the refused one is asked again'); assert.equal(land.recipe.sea, 0.7); assert.deepEqual(land.recipe.many, ['Wolf', 'Oak']); assert.deepEqual(land.recipe.few, ['Bat']); assert.equal(land.recipe.food.Litter, 1.5); assert.equal(land.sea.length, 1024);
   assert(asked.at(-1).messages[0].content.includes('a quiet lake')); assert(asked.every(a => a.options.num_ctx >= 8192));
   // Every planet has species of its own, and a land may name only those.
-  await post('lands/make', { planet: '3-3-2', land: 7 }); const there = asked.at(-1); assert(there.messages[0].content.includes('Green sea turtle')); assert(/The whole planet is Drowned forest/.test(there.messages[0].content)); assert(!there.messages[0].content.includes('Wolf'));
+  await post('lands/make', { planet: '3-3-2', land: 7 }); const there = asked.at(-1); assert(there.messages[0].content.includes(createRequire(import.meta.url)('./game/lives.json')['3-3-2'][0])); assert(/The whole planet is Drowned forest/.test(there.messages[0].content)); assert(!there.messages[0].content.includes('Wolf'));
   assert(!there.format.properties.many.items.enum.includes('Wolf')); assert((await (await fetch(me + '/api/lands?planet=3-3-2')).json()).lands[7].recipe.many.every(n => n !== 'Wolf'));
   // The coast meets the first land's coast.
   const L = await import('./lands.mjs'), home = (await (await fetch(me + '/api/lands?planet=0-0-0')).json()).home; assert.deepEqual(L.P.edge(L.unpack(land.sea), 'west'), L.P.edge(L.unpack(home), 'east'));

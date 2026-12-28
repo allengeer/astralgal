@@ -1,7 +1,7 @@
 // Daughter, drawn solid from joints and seen from any side, so that she turns when she turns.
 //   const her = Girl({ still })             still() is true where motion is to be kept low
 //   her.tick(now, yaw, p, realm)            once a frame: now in ms, the way she faces, where she is, and which map p is on
-//   her.draw(ctx, x, y, size, suit)         she stands in a field 26 high, with (x, y) 14 below its top. suit: in her space suit
+//   her.draw(ctx, x, y, size, suit, water)  water: 'float' with her head out, 'swim' or 'sink' under water, or nothing. She stands in a field 26 high, with (x, y) 14 below its top. suit: in her space suit
 //   Girl.paint(ctx, facing, walk, suit)     one pose at 0, 0. facing is an angle on the map: 0 right, a quarter turn towards the viewer
 //                                           walk is { phase, amount, along, across }: the step, 0 to 1, and the way she goes, seen from her
 const Girl = (() => {
@@ -97,7 +97,21 @@ const Girl = (() => {
         const on = !still() && now - moved < 200; walk.amount += ((on ? 1 : 0) - walk.amount) * min(1, dt * 9); if (!on && walk.amount < .02) walk.amount = 0;
         walk.phase = (walk.phase + dt * 1.5) % 1; walk.breath = still() ? 0 : sin(now / 1000 * 2.4);
       },
-      draw(g, x, y, size, suit) { g.save(); g.translate(x, y); g.scale(size, size); paint(g, facing ?? TAU / 4, walk, suit); g.restore() },
+      draw(g, x, y, size, suit, water) {
+        const f = facing ?? TAU / 4, t = wasAt / 1000, slow = still() ? 0 : 1; g.save(); g.translate(x, y); g.scale(size, size);
+        if (water === 'float') {
+          const top = 1.5; g.translate(0, sin(t * 1.9) * .6 * slow);
+          const half = (a, y0, h) => { g.save(); g.globalAlpha *= a; g.beginPath(); g.rect(-20, y0, 40, h); g.clip(); paint(g, f, { ...walk, amount: max(.35 * slow, walk.amount) }, suit); g.restore() };
+          half(.28, top, 20); half(1, -30, 30 + top);
+          g.lineWidth = .9; for (const k of [0, 1]) { const u = slow ? (t * .45 + k / 2) % 1 : .3 + k * .4; g.strokeStyle = `rgba(255,255,255,${.95 * (1 - u)})`; g.beginPath(); g.ellipse(0, top, 5.5 + 7 * u, 1.7 + 2 * u, 0, 0, TAU); g.stroke() }
+        } else if (water) {
+          // Swimming she leans the way she goes; without it she only walks on the floor.
+          if (water === 'swim') { g.rotate(cos(f) * 1.05 * walk.amount); g.translate(0, sin(t * 1.9) * .5 * slow) }
+          paint(g, f, water === 'swim' ? { ...walk, amount: max(.3 * slow, walk.amount) } : walk, suit);
+          g.lineWidth = .7; g.strokeStyle = '#ffffffd0'; for (const k of [0, 1, 2]) { const u = slow ? (t * .5 + k / 3) % 1 : k / 3; g.globalAlpha = 1 - u; g.beginPath(); g.arc(4 + sin(u * 7 + k) * 1.4, -14 - 9 * u, .8 + .5 * k, 0, TAU); g.stroke() }
+        } else paint(g, f, walk, suit);
+        g.restore();
+      },
     };
   }
   return Object.assign(make, { paint });

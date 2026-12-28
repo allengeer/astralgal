@@ -1,17 +1,22 @@
 /* Daughter, her attributes and her genes, drawn from live values. No dependencies.
    const v = DAUGHTER.view(element, state, options); v.update(state) redraws only what changed; v.remove().
-   state   { attributes: {projection, speed, channels, skill, retina, vision},
-             genes: DAUGHTER.genes(world.daughter, attributes, {list, have, counts, copies}),
+   state   { attributes: {projection, speed, channels, skill, retina, vision, stories},   stories, the rooms for books, may be left out
+             genes: DAUGHTER.genes(world.daughter, attributes, {list, have, counts, copies, stories}),
                                            list is progress.json's genes; have, the names she holds; counts, {name: how far she is}; copies, {name: 1 to 5},
-                                           for the genes that can have copies, and that is her level
+                                           for the genes that can have copies, and that is her level;
+                                           stories, the books she took to heart: [{code, name, belief, letters}], letters from STORIES.block(code)
              firsts: {item: [n, 436], action: [n, 401], gene: [n, 28], discovery: [n, 3]},   optional, her achievements so far
              memory: {short: [item], long: [item], short_places: 8, long_places: 32, stays: 600},   optional
                                            item {name, what, where, how_many, count, note, importance, left}; what is creature, source,
                                            item, place, event or companion; left is the seconds until a short-term item moves on
+             stories: {rules: stories.json, held: ['B-011'], taken: {'B-011': 3}, done: ['The full store'], work: 'The first village', hold: 9},   optional, draws her shelf; load stories.js first.
+                                           held, in the order she took them; taken, the day of each; done, the great works she has completed; work, the one
+                                           she is in; hold, the days it has held. All but rules and held may be left out
              energy: {now, full},          optional, draws a bar
              companion: true }             draws the third strand
    A gene  { id, name, letters, have, value, attr, does, how, count, of }   have false draws an empty place; letters may be ''
    options { edit: (attribute, value) => {}   adds a slider to each attribute
+             shelve: code => {}               adds a list of books to take to heart, and a button to let one go
              pick: gene => {},                called when a gene is chosen
              give: gene => {} }               adds a button that gives or takes away a gene */
 const DAUGHTER = (() => {
@@ -24,15 +29,17 @@ const DAUGHTER = (() => {
     channels: ['Channels', 64, v => `${v} signal${v === 1 ? '' : 's'} at once`, 'How many channels she can use at the same time.'],
     skill: ['Skill', 10, v => `A wolf follows her ${Math.round(v / (v + 4) * 100)}% of the time`, 'How likely a creature is to follow her.'],
     retina: ['Retina', 64, v => `${v * 8} by ${v * 8} dots`, 'How fine her picture of the world is.'],
+    stories: ['Stories', 24, v => `Room for ${v} books that shape how she sees the world`, 'How many books she can take to heart.', 2],
   };
   const cells = n => `${n} cell${n === 1 ? '' : 's'}`;
   const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const letters = v => [16, 4, 1].map(p => 'ACGT'[Math.floor((v - 1) / p) % 4]).join('');
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 
-  function genes(d, attributes, { list = [], have = [], counts = {}, copies = {} } = {}) {
+  function genes(d, attributes, { list = [], have = [], counts = {}, copies = {}, stories = [] } = {}) {
     const out = (d.attributes_order || Object.keys(attributes)).map(k => ({ id: k, attr: k, name: ATTR[k]?.[0] || cap(k), letters: 'GAC' + letters(attributes[k]), value: attributes[k], have: true, does: ATTR[k]?.[3] || '', how: 'She starts with it.' }));
     for (const g of [...list].sort((a, b) => a.number - b.number)) out.push({ id: g.code, name: g.name, letters: g.code, have: have.includes(g.name), what: g.what, does: g.does, how: g.how, count: Math.min(counts[g.name] || 0, g.test?.count || 1), of: g.test?.count || 1, unit: { seconds_in_body: ' seconds', cells_travelled: ' cells' }[g.test?.event] || '', effect: g.effect, most: g.effect?.copies || 1, copies: have.includes(g.name) ? copies[g.name] || 1 : 0 });
+    stories.forEach((s, i) => out.push({ id: s.code, story: i + 1, name: s.name, letters: s.letters, have: true, does: s.belief ? `She holds that: “${s.belief}”` : 'She wrote this book, and its belief is her own.', how: 'She read it to the last page and took it to heart.' }));
     if (d.companion?.accepts) out.push({ id: 'companion', name: 'Companion', letters: d.companion.accepts, have: true, what: '', does: 'Lets her hold a companion, whose strand winds around hers.', how: 'She starts with it.' });
     return out;
   }
@@ -57,6 +64,10 @@ const DAUGHTER = (() => {
 .dv-say{min-height:96px;background:#f3eef6;border-radius:6px;padding:14px 16px;max-width:760px}.dv-say h4{margin:0 0 6px;font-size:19px}.dv-say p{margin:0 0 4px}.dv-say p b{color:#8a4fd0}.dv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dv-wave{transform-box:fill-box;transform-origin:center;animation:dv 3.6s linear infinite}@keyframes dv{from{transform:scale(.05);opacity:.9}to{transform:scale(1);opacity:0}}@media (prefers-reduced-motion:reduce){.dv-wave{animation:none;opacity:0}}
 @container (max-width:520px){.dv-map text{font-size:27px}.dv-low{padding:20px 10px}.dv .dv-g{width:33.333%}.dv-g svg{width:100%;height:auto}.dv-l{gap:1px}.dv-l b{width:14px}.dv-g span{font-size:13px}}
+.dv-card:nth-child(7){grid-column:1/-1}
+.dv-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:14px 0;margin:14px 0 18px}.dv .dv-book{all:unset;box-sizing:border-box;height:176px;padding:0 3px;border-bottom:6px solid #6b4a2f;display:grid;align-items:end}.dv .dv-book span{box-sizing:border-box;height:158px;writing-mode:vertical-rl;padding:10px 4px;border-radius:3px 3px 0 0;background:var(--k);color:#fffdf8;font-weight:700;font-size:14px;line-height:1.1;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}.dv button.dv-book{cursor:pointer}.dv button.dv-book:hover span,.dv .dv-book.on span{height:170px}.dv .dv-book.on span{box-shadow:inset 0 0 0 3px #fff}.dv .dv-book:focus-visible{outline:3px solid #fff}.dv .dv-book.free::before{content:"";height:158px;border-radius:3px 3px 0 0;border:1px dashed #b5a5c4;border-bottom:0}
+.dv-two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}.dv-two ul{margin:6px 0 0;padding-left:20px}.dv-hold{font-weight:700;margin-top:10px}.dv-hold i{display:block;height:8px;border-radius:4px;background:#e3dbe9;margin-top:6px;overflow:hidden}.dv-hold b{display:block;height:100%;background:#c4601c}@container (min-width:820px){.dv-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dv-add{display:grid;gap:6px;max-width:420px;font-weight:700}.dv-add select{font:inherit;font-weight:400;min-height:44px;width:100%;min-width:0;padding:0 10px;border-radius:4px;border:1px solid #8a6fae;background:#f3eef6;color:#231834}.dv-ax{display:grid;gap:8px;margin-top:10px;max-width:760px}.dv-ax div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:center;font-size:15px;line-height:1.2}.dv-ax span:first-child{text-align:right}.dv-ax i{height:10px;border-radius:5px;background:linear-gradient(90deg,transparent calc(50% - 1px),#66597a calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)) #e3dbe9;position:relative;overflow:hidden}.dv-ax u{position:absolute;top:0;bottom:0}
 .dv-say.up{position:sticky;bottom:8px;box-shadow:0 0 0 1px #b5a5c4,0 8px 24px #0008}
 @container (min-width:820px){.dv-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}`;
 
@@ -80,6 +91,7 @@ const DAUGHTER = (() => {
   }
 
   const ICON = {
+    stories: v => Array.from({ length: 24 }, (_, i) => { const x = i % 12, h = 24 + (i * 7) % 9; return `<rect x="${1 + x * 7.6}" y="${(i < 12 ? 34 : 70) - h}" width="6" height="${h}" rx="1" fill="#c4601c" opacity="${i < v ? 1 : .2}"/>` }).join(''),
     projection: v => [1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M${8 + i * 9} ${36 - i * 4}A${i * 9} ${i * 9} 0 0 1 ${8 + i * 9} ${36 + i * 4}" fill="none" stroke="#8a4fd0" stroke-width="4" stroke-linecap="round" opacity="${v > (i - 1) * 8 ? 1 : .2}"/>`).join('') + '<circle cx="8" cy="36" r="6" fill="#fff"/>',
     vision: v => { let s = ''; const e = 14 + v / 64 * 72; for (let x = 14; x < 88;) { const q = x < e ? 4 : x < e + (e - 14) ? 8 : 16, h = (x - 8) * .4; for (let y = -Math.floor(h / q) * q; y < h; y += q) s += `<rect x="${x}" y="${36 + y - q / 2}" width="${q - 1}" height="${q - 1}" fill="#d19a00" opacity="${q === 4 ? 1 : q === 8 ? .5 : .28}"/>`; x += q } return s + '<circle cx="8" cy="36" r="6" fill="#fff"/>' },
     speed: v => Array.from({ length: 8 }, (_, i) => `<ellipse cx="${8 + i * 11}" cy="${i % 2 ? 46 : 28}" rx="6" ry="9" transform="rotate(${i % 2 ? 100 : 80} ${8 + i * 11} ${i % 2 ? 46 : 28})" fill="#0b857a" opacity="${i < v ? 1 : .2}"/>`).join(''),
@@ -87,7 +99,9 @@ const DAUGHTER = (() => {
     skill: v => Array.from({ length: 10 }, (_, i) => { const x = 11 + i % 5 * 17.5, y = i < 5 ? 20 : 54; return `<g fill="#d0488a" opacity="${i < v ? 1 : .2}"><ellipse cx="${x}" cy="${y + 4}" rx="5.4" ry="4.6"/>${[-5, 0, 5].map(d => `<circle cx="${x + d}" cy="${y - 4 - (d ? 0 : 2)}" r="2.3"/>`).join('')}</g>` }).join(''),
     retina: v => { const p = [[], [], [], []], q = 64 / v; for (let y = 0; y < v; y++) for (let x = 0; x < v; x++) { const X = (x + .5) * q - 32, Y = (y + .5) * q - 32, r = Math.hypot(X, Y); if (r > 33) continue; const i = Math.hypot(X + 9, Y + 10) < 6 ? 3 : r < 13 ? 0 : (Math.sin(Math.atan2(Y, X) * 9) + r / 14) % 2 > 1 ? 2 : 1; p[i].push(`M${(14 + x * q).toFixed(1)} ${(4 + y * q).toFixed(1)}h${(q * .94).toFixed(2)}v${(q * .94).toFixed(2)}h${(-q * .94).toFixed(2)}z`) } return `<path d="M-4 36C16 -10 76 -10 96 36C76 82 16 82 -4 36Z" fill="#231834"/>` + p.map((d, i) => `<path d="${d.join('')}" fill="${['#f3eef6', '#7a3fd0', '#b07bff', '#fff'][i]}"/>`).join('') },
   };
-  const TONE = { projection: '#8a4fd0', vision: '#d19a00', speed: '#0b857a', channels: '#3f8f35', skill: '#d0488a', retina: '#b07bff' };
+  const TONE = { projection: '#8a4fd0', vision: '#d19a00', speed: '#0b857a', channels: '#3f8f35', skill: '#d0488a', retina: '#b07bff', stories: '#c4601c' };
+  const AXIS = { bold: '#ff7a68', company: '#c4601c', patience: '#3f8f35', trust: '#2b78b8', wonder: '#8a4fd0', play: '#d19a00' };
+  const mark = l => Object.entries(l.colors).reduce((a, b) => Math.abs(b[1]) > Math.abs(a[1]) ? b : a, ['', 0])[0]; // what a book colors most gives its spine a color
 
   // one gene is one full turn, so neighbours always join up
   function turn(g, companion) {
@@ -97,13 +111,13 @@ const DAUGHTER = (() => {
     const rungs = Array.from({ length: 6 }, (_, i) => { const x = (i + .5) * 116 / 6, y1 = at(x, 0), y2 = at(x, Math.PI), l = g.letters[i]; return g.have && l ? `<path d="M${x} ${y1}V48" stroke="${HUE[l]}" stroke-width="8"/><path d="M${x} 48V${y2}" stroke="${HUE[PAIR[l]]}" stroke-width="8" opacity=".6"/>` : `<path d="M${x} ${y1}V${y2}" stroke="#8a6fae" stroke-width="2" stroke-dasharray="3 4"/>` }).join('');
     return `<svg viewBox="0 0 116 96" aria-hidden="true">${c[0] + a[0] + b[0]}${rungs}${a[1] + b[1] + c[1]}</svg>`;
   }
-  const button = (g, on, companion) => `<button type="button" class="dv-g${g.have ? '' : ' no'}${on ? ' on' : ''}" aria-pressed="${on}" data-gene="${esc(g.id)}">${turn(g, companion)}<div class="dv-l" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<b style="--h:${HUE[g.letters[i]] || 'none'}">${esc(g.letters[i] || '·')}</b>`).join('')}</div><span>${esc(g.name)}</span><em>${g.have ? g.value != null ? `Value ${esc(g.value)}` : g.most > 1 ? `Level ${g.copies} of ${g.most}` : 'She has it' : `${g.count} of ${g.of}${g.unit}`}</em>${g.most > 1 ? `<s aria-hidden="true">${Array.from({ length: g.most }, (_, i) => `<q${i < g.copies ? ' class="on"' : ''}></q>`).join('')}</s>` : g.have ? '' : `<i><u style="width:${g.count / g.of * 100}%"></u></i>`}</button>`;
+  const button = (g, on, companion) => `<button type="button" class="dv-g${g.have ? '' : ' no'}${on ? ' on' : ''}" aria-pressed="${on}" data-gene="${esc(g.id)}">${turn(g, companion)}<div class="dv-l" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<b style="--h:${HUE[g.letters[i]] || 'none'}">${esc(g.letters[i] || '·')}</b>`).join('')}</div><span>${esc(g.name)}</span><em>${g.have ? g.value != null ? `Value ${esc(g.value)}` : g.story ? `Story ${g.story}` : g.most > 1 ? `Level ${g.copies} of ${g.most}` : 'She has it' : `${g.count} of ${g.of}${g.unit}`}</em>${g.most > 1 ? `<s aria-hidden="true">${Array.from({ length: g.most }, (_, i) => `<q${i < g.copies ? ' class="on"' : ''}></q>`).join('')}</s>` : g.have ? '' : `<i><u style="width:${g.count / g.of * 100}%"></u></i>`}</button>`;
 
   function view(el, state, options = {}) {
     if (!document.getElementById('dv-css')) { const s = document.createElement('style'); s.id = 'dv-css'; s.textContent = CSS; document.head.append(s) }
     const box = document.createElement('div'); box.style.containerType = 'inline-size'; el.replaceChildren(box);
-    box.innerHTML = `<div class="dv"><div class="dv-top"><div class="dv-map"></div><div class="dv-cards">${Object.entries(ATTR).map(([k, [n, max]]) => `<div class="dv-card" data-card="${k}" style="--c:${TONE[k]}"><svg viewBox="0 0 92 72" aria-hidden="true"></svg><div><strong>${n}<span></span></strong><small></small></div>${options.edit ? `<input type="range" min="1" max="${max}" data-dv="${k}" aria-label="${n}">` : ''}</div>`).join('')}</div></div><div class="dv-low"><h3>Her genes</h3><p class="dv-sum" style="margin:0"></p><div class="dv-hel"></div><div class="dv-say" aria-live="polite"></div><div class="dv-first"></div></div><div class="dv-mem"></div></div>`;
-    const q = s => box.querySelector(s), was = {}; let now = state, chosen = '', recalled = '', wide = 600;
+    box.innerHTML = `<div class="dv"><div class="dv-top"><div class="dv-map"></div><div class="dv-cards">${Object.entries(ATTR).filter(([k]) => state.attributes[k] != null).map(([k, [n, max, , , min = 1]]) => `<div class="dv-card" data-card="${k}" style="--c:${TONE[k]}"><svg viewBox="0 0 92 72" aria-hidden="true"></svg><div><strong>${n}<span></span></strong><small></small></div>${options.edit ? `<input type="range" min="${min}" max="${max}" data-dv="${k}" aria-label="${n}">` : ''}</div>`).join('')}</div></div><div class="dv-low"><h3>Her genes</h3><p class="dv-sum" style="margin:0"></p><div class="dv-hel"></div><div class="dv-say" aria-live="polite"></div><div class="dv-first"></div></div><div class="dv-mem dv-sto"></div><div class="dv-mem dv-rem"></div></div>`;
+    const q = s => box.querySelector(s), was = {}; let now = state, chosen = '', recalled = '', opened = '', wide = 600;
     const changed = (k, v) => { const j = JSON.stringify(v); if (was[k] === j) return false; was[k] = j; return true };
     function draw() {
       const a = now.attributes, gs = now.genes || [];
@@ -121,16 +135,30 @@ const DAUGHTER = (() => {
       if (m && changed('memory', [m.short, m.long, m.short_places, m.long_places, recalled])) {
         const s = m.short || [], l = m.long || [], S = Math.max(m.short_places || 8, s.length), T = Math.max(m.long_places || 32, l.length), stays = m.stays || 600, ring = (f, c) => `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="31" fill="none" stroke="#cfc3da" stroke-width="${f == null ? 2 : 6}"${f == null ? ' stroke-dasharray="5 6"' : ''}/>${f ? `<circle cx="36" cy="36" r="31" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${f * 100} 100" transform="rotate(-90 36 36)"/>` : ''}</svg>`;
         const held = box.contains(document.activeElement) && document.activeElement.dataset.mem, seen = recalled && (recalled[0] === 's' ? s : l)[+recalled.slice(1)];
-        q('.dv-mem').innerHTML = `<h3>Her memory</h3><p>What she notices stays ${Math.round(stays / 60)} minutes in short-term memory. Then it moves to long-term memory, or she lets it go.</p>
+        q('.dv-rem').innerHTML = `<h3>Her memory</h3><p>What she notices stays ${Math.round(stays / 60)} minutes in short-term memory. Then it moves to long-term memory, or she lets it go.</p>
           <h4>Short-term: ${s.length} of ${S}</h4><div class="dv-st">${Array.from({ length: S }, (_, i) => s[i] ? `<button type="button" class="dv-m${recalled === 's' + i ? ' on' : ''}" data-mem="s${i}"><span class="ring">${ring(Math.max(0, Math.min(1, s[i].left / stays)), KIND[s[i].what] || '#231834')}${glyph(s[i])}</span><b>${esc(s[i].name)}</b><em>${clock(s[i].left)} left</em></button>` : `<div class="dv-m"><span class="ring">${ring()}</span><em>Free</em></div>`).join('')}</div>
           <h4>Long-term: ${l.length} of ${T}</h4><div class="dv-lt">${Array.from({ length: T }, (_, i) => l[i] ? `<button type="button" class="dv-m${recalled === 'l' + i ? ' on' : ''}" data-mem="l${i}" aria-label="${esc(l[i].name)}" title="${esc(l[i].name)}">${glyph(l[i])}</button>` : '<div class="dv-m free"></div>').join('')}</div>${seen ? `<div class="dv-say" style="margin-top:16px;min-height:0"><h4 style="margin-top:0">${esc(seen.name)}</h4>${seen.note ? `<p>${esc(seen.note)}</p>` : ''}${seen.where ? `<p><b>Where:</b> ${esc(seen.where)}</p>` : ''}${seen.count ?? seen.how_many ? `<p><b>How many:</b> ${esc(seen.count ?? seen.how_many)}</p>` : ''}${seen.importance ? `<p><b>How much it matters to her:</b> ${esc(seen.importance)} of 5</p>` : ''}</div>` : ''}`;
         if (held) box.querySelector(`[data-mem="${held}"]`)?.focus({ preventScroll: true });
       }
+      if (now.stories && typeof STORIES !== 'undefined' && changed('stories', [now.stories.held, now.stories.taken, now.stories.done, now.stories.work, now.stories.hold, a.stories, opened])) shelf();
       if (now.firsts && changed('firsts', now.firsts)) q('.dv-first').innerHTML = Object.entries({ item: 'First items', action: 'First actions', gene: 'New genes', discovery: 'Discoveries' }).filter(([k]) => k !== 'discovery' || now.firsts[k]).map(([k, t]) => { const [n, of] = now.firsts[k] || [0, 1]; return `<div>${t}: ${n} of ${of}<i><b style="width:${n / of * 100}%"></b></i></div>` }).join('');
+    }
+    function shelf() {
+      const { rules: R, held, taken = {}, done = [], work, hold = 0 } = now.stories, rooms = Math.max(now.attributes.stories || R.rooms.start, held.length), t = STORIES.temperament(R, held), axis = id => R.axes.find(x => x.id === id);
+      const step = R.rooms.steps.find(s => s.rooms === rooms + 1), now_in = step && R.works.find(w => w.name === work), choice = step ? STORIES.next(R, { rooms, held, done, hold }).open : [], some = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, year = step && ['first', 'second', 'third', 'fourth'][step.year - 1];
+      const open = held.includes(opened) && R.lenses[opened], focus = box.contains(document.activeElement) && (document.activeElement.dataset.book || document.activeElement.className);
+      q('.dv-sto').innerHTML = `<h3>Books she took to heart</h3><p>${held.length ? `${held.length} of ${rooms}. ${rooms > 1 ? 'The two on the left count twice.' : ''}` : `None yet, with room for ${rooms}. She is ${esc(R.temperament.none.split(': ').pop())}.`}</p>
+        <div class="dv-shelf">${Array.from({ length: rooms }, (_, i) => { const l = R.lenses[held[i]]; return l ? `<button type="button" class="dv-book${held[i] === opened ? ' on' : ''}" aria-pressed="${held[i] === opened}" data-book="${esc(held[i])}" style="--k:${AXIS[mark(l)] || '#66597a'}"><span>${esc(l.name)}</span></button>` : '<div class="dv-book free"></div>' }).join('')}</div>
+        ${open ? `<div class="dv-say" aria-live="polite" style="min-height:0;margin-bottom:16px"><h4>${esc(open.name)}</h4><p style="font-size:19px">${open.belief ? `“${esc(open.belief)}”` : 'She wrote this book, and its belief is her own.'}</p><p><b>Draws her to:</b> ${esc(open.drawn_to.map(d => R.drawn_to[d]).join('; '))}</p>${taken[opened] != null ? `<p><b>Taken to heart:</b> day ${esc(taken[opened])}</p>` : ''}${options.shelve ? '<button type="button" class="dv-give dv-back">Let go of it</button>' : ''}</div>` : held.length ? '<p style="margin-bottom:16px">Choose a book to read what it left in her.</p>' : ''}
+        ${options.shelve && held.length < rooms ? `<label class="dv-add">Let her take a book to heart<select><option value="">Choose a book</option>${Object.entries(R.lenses).filter(([c]) => !held.includes(c)).map(([c, l]) => `<option value="${esc(c)}">${esc(l.name)}</option>`).join('')}</select></label>` : ''}
+        <div class="dv-two"><div>${held.length ? `<h4>How she is</h4><p>${t.words.length ? esc(cap(t.words.join(', '))) : 'No strong leaning yet'}.</p><div class="dv-ax">${R.axes.map(x => { const v = Math.max(-1, Math.min(1, t.scores[x.id] / 1.5)); return `<div><span>${esc(cap(x.minus))}</span><i><u style="left:${50 + Math.min(0, v) * 50}%;width:${Math.abs(v) * 50}%;background:${AXIS[x.id]}"></u></i><span>${esc(cap(x.plus))}</span></div>` }).join('')}</div>` : ''}</div><div>${held.length ? `<h4>What draws her</h4><p>${esc(cap(t.drawn_to.map(d => R.drawn_to[d]).join('; ')))}.</p>${t.pull ? `<h4>What pulls her both ways</h4><p>${esc(t.pull.between.map(c => R.lenses[c].name).join(' and '))}: one makes her ${esc(axis(t.pull.on).plus)}, the other ${esc(axis(t.pull.on).minus)}.</p>` : ''}` : ''}
+        <h4>More room</h4><p>Great works will open it, up to 24. They are not in the game yet.</p></div></div>`;
+      if (focus) (box.querySelector(`[data-book="${CSS_escape(focus)}"]`) || (/dv-back/.test(focus) ? q('.dv-add select') : null))?.focus({ preventScroll: true });
     }
     const chosenGene = () => now.genes.find(g => g.id === chosen);
     const CSS_escape = s => self.CSS?.escape ? self.CSS.escape(s) : s;
-    box.addEventListener('click', ev => { if (ev.target.closest('.dv-give')) { options.give(chosenGene()); q('.dv-give')?.focus(); return } const r = ev.target.closest('[data-mem]'); if (r) { recalled = recalled === r.dataset.mem ? '' : r.dataset.mem; draw(); return } const b = ev.target.closest('[data-gene]'); if (!b) return; chosen = b.dataset.gene; q('.dv-say').classList.add('up'); draw(); options.pick?.(chosenGene()) });
+    box.addEventListener('change', ev => { if (ev.target.closest('.dv-add') && ev.target.value) { opened = ev.target.value; options.shelve(opened); box.querySelector(`[data-book="${opened}"]`)?.focus({ preventScroll: true }) } });
+    box.addEventListener('click', ev => { if (ev.target.closest('.dv-back')) { const c = opened; opened = ''; options.shelve(c); q('.dv-add select')?.focus({ preventScroll: true }); return } const k = ev.target.closest('[data-book]'); if (k) { opened = opened === k.dataset.book ? '' : k.dataset.book; draw(); return } if (ev.target.closest('.dv-give')) { options.give(chosenGene()); q('.dv-give')?.focus(); return } const r = ev.target.closest('[data-mem]'); if (r) { recalled = recalled === r.dataset.mem ? '' : r.dataset.mem; draw(); return } const b = ev.target.closest('[data-gene]'); if (!b) return; chosen = b.dataset.gene; q('.dv-say').classList.add('up'); draw(); options.pick?.(chosenGene()) });
     box.addEventListener('input', ev => { const k = ev.target.dataset.dv; if (k) options.edit(k, +ev.target.value) });
     const fit = () => { const w = box.clientWidth, n = w ? Math.round(600 * w / Math.min(w, 560) / 20) * 20 : 600; if (n !== wide) { wide = n; draw() } };
     const watch = self.ResizeObserver && new ResizeObserver(fit); watch?.observe(box);
