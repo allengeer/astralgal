@@ -36,6 +36,7 @@ speed: v => `<h4>To cross the map on foot, 64 cells</h4>${[...new Set([1, 2, 4, 
 
   // ---- the genome: what she has as turns of the helix, what she can find in groups ----
   const KIND = { GCG: 'an action', AGA: 'a sense', AAA: 'a sampling rate', CTC: 'a pattern, joined for good', TGT: 'accepts a companion' };
+  const LIFE = { 3: ['days in a row begun well fed before it breeds', 'days the young are carried', 'days until the young are grown'], 7: ['days between its seeds', 'days until it loses iron from age', 'how many cells its seeds spread', 'days until a seed comes up', 'the land its seeds need', 'the warmth its seeds need', 'the air its seeds need'] };
   let chosen = '';
   const level = g => g.most > 1 && g.have ? `<p><strong>Level ${g.copies} of ${g.most}</strong>, one for each copy in her genome.</p>` : '';
   function genome(T) {
@@ -58,8 +59,8 @@ speed: v => `<h4>To cross the map on foot, 64 cells</h4>${[...new Set([1, 2, 4, 
     }
     let c = null; if (T.her.body) try { c = T.call({ op: 'inspect', world: T.hers, id: T.her.body }) } catch { }
     $('bodybox').hidden = !c; if (c && changed('body', [c.id, c.strand, c.iron])) {
-      let v = 0, s = 0, r = 0; const dna = c.strand.filter(b => !b.includes('Fe')), end = c.sex === 'male' ? 1 : 2, senses = c.senses;
-      const say = (b, i) => { const p = b.replace(/[()]/g, ''), k = p.slice(0, 3); return i === 0 ? 'its zone' : i === 1 ? `its species, ${c.species.toLowerCase()}` : i >= dna.length - end ? (i === dna.length - 1 ? 'how it reproduces' : 'how many offspring') : k === 'GCG' ? `an action, ${c.verbs[v++]}` : k === 'AGA' ? `a sense, ${senses[s++]?.sense.toLowerCase()}` : k === 'AAA' ? `how fast that sense samples, ${senses[r++]?.hz} Hz` : KIND[k] || 'part of its strand' };
+      let v = 0, s = 0, r = 0, l = 0; const dna = c.strand.filter(b => !b.includes('Fe')), end = c.sex === 'male' ? 1 : 2, senses = c.senses;
+      const say = (b, i) => { const p = b.replace(/[()]/g, ''), k = p.slice(0, 3); return i === 0 ? 'its zone' : i === 1 ? `its species, ${c.species.toLowerCase()}` : i >= dna.length - end ? (i === dna.length - 1 ? 'how it reproduces' : 'how many offspring') : k === 'GCG' ? `an action, ${c.verbs[v++]}` : k === 'AGA' ? `a sense, ${senses[s++]?.sense.toLowerCase()}` : k === 'AAA' ? `how fast that sense samples, ${senses[r++]?.hz} Hz` : k === 'GTA' ? LIFE[c.strand.filter(x => x.startsWith('GTA')).length]?.[l++] || 'how it lives' : KIND[k] || 'part of its strand' };
       $('bodyname').textContent = `The ${c.species.toLowerCase()} she is in`; $('bodysay').textContent = `${c.iron} of ${c.iron_full} iron left on each end. Its genome is its own; hers goes with her.`;
       $('bodyrows').innerHTML = dna.map((b, i) => `<div><code>${esc(b)}</code><span>${esc(cap(say(b, i)))}${b.includes('(') ? '. The pair in brackets carries a pattern' : ''}</span></div>`).join('');
     }

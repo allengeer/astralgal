@@ -116,6 +116,12 @@ const frameBox = () => {
   const k = cellAtZoom(cam.z); if (!curved()) return box = [wide / 2 - cam.x * k, tallest / 2 - cam.y * k, k];
   const [lon, lat] = corner(); box = [0, 0, cellAtZoom(1)]; curve.set({ w: wide, h: tallest, z: cam.z, k, lon: lon + cam.x * DEG, lat: lat - cam.y * DEG });
 };
+// The way to the chosen body with her ship, asked again every few seconds.
+let way = null, wayAt = 0;
+function wayTo(n) {
+  if (n === null || n === undefined || shown !== hers || !sys.data || sys.data.ship || sys.body(n)?.here) return null;
+  if (way?.to !== n || way.from !== st.body || performance.now() - wayAt > 5000) { wayAt = performance.now(); try { way = { ...call({ op: 'route', world: hers, to: n }), from: st.body, to: n } } catch { way = { from: st.body, to: n } } } return way.route ? way : null;
+}
 // A point of the screen on the map as it is drawn: the same point while it is flat, the point of the sheet when it is bent, or null off this land.
 const cellUnder = (x, y) => { if (!curved()) return [(x - box[0]) / box[2], (y - box[1]) / box[2]]; const at = curve.under(x, y), [lon, lat] = corner(); return at && [((at[0] - lon + 150) % 360 + 360) % 360 / DEG - 150 / DEG, (lat - at[1]) / DEG] };
 const flat = (x, y) => { if (!curved()) return [x, y]; if (deep()) return null; const c = cellUnder(x, y); return c && c.every(v => v >= 0 && v < N) ? c.map(v => v * box[2]) : null };
@@ -233,17 +239,19 @@ function drawMap() {
   if (trailOf === picked && trail.length > 1) for (let i = 1; i < trail.length; i++) { g.globalAlpha = i / trail.length * .8; g.strokeStyle = '#1b0d0a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(trail[i - 1][0]), Y(trail[i - 1][1])); g.lineTo(X(trail[i][0]), Y(trail[i][1])); g.stroke() }
   g.globalAlpha = 1;
   gates(g, w, d, k); if (shown === hers && onMap(hst.her)) sight.onMap(g, d, X, Y, k, w, tall);
+  underfoot(g, w, d, k);
   each(c => {
     if (c[11] || misty(c[2], c[3], d)) return;
     const off = Math.abs(Math.floor(c[4]) - d), mine = c[0] === picked, lit = kind === c[1]; if (off > 3 && !mine && !lit) return;
     const x = X(c[2]), y = Y(c[3]), on = off === 0, col = klass(c[1])[1], name = SPECIES.species[c[1]].name; if (x < -k * 12 || y < -k * 12 || x > w + k * 12 || y > tall + k * 12) return;
     g.globalAlpha = kind !== null && !lit && !mine ? .13 : on || lit || mine ? 1 : .22;
     if (on || mine) { g.fillStyle = mine ? '#ffffff55' : '#ffffff12'; g.beginPath(); g.arc(x, y, c[7] * k, 0, 7); g.fill(); if (mine) ring(g, x, y, c[7] * k, '#ffffff', 2) }
-    const s = on || lit || mine ? Math.max(3.2, Math.min(7, k * .42)) : Math.max(2, Math.min(5, k * .25)), p = close && SPRITES.has(name), q = on ? k * 1.5 : k, b = beast(c, clockNow);
+    const s = on || lit || mine ? Math.max(3.2, Math.min(7, k * .42)) : Math.max(2, Math.min(5, k * .25)), p = close && SPRITES.has(name), q = (on ? k * 1.5 : k) * (c[13] & 32 ? .62 : 1), b = beast(c, clockNow);
     if (p) { const once = !SPRITES.motions[b.motion].repeats; sprites.draw(g, name, b.motion, calm.matches ? 0 : once ? (clockNow - b.since) / 1000 : speed ? tick2 : 0, x, y, q, { left: b.left, seed: c[0] }) }
     else { g.fillStyle = col; g.strokeStyle = '#1b0d0a'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.stroke() }
     const edge = p ? q / 2 : s;
     if (c[9]) ring(g, x, y, edge + 3, '#e3262e', 2);
+    if (on && c[13] & 64) { g.fillStyle = '#ffb3c7'; g.strokeStyle = '#1b0d0a'; g.lineWidth = 1; g.beginPath(); g.arc(x + edge * .7, y - edge * .7, Math.max(2, k * .14), 0, 7); g.fill(); g.stroke() }
     if (mine) ring(g, x, y, edge + 6, '#231834', 2);
     g.globalAlpha = 1; hits.push([x, y, c[0], c[1], edge]);
     if (mine && !on) tag(g, `${name}, ${off} ${off === 1 ? 'level' : 'levels'} ${Math.floor(c[4]) > d ? 'down' : 'up'}`, x + edge + 10, y + 4, w);
@@ -290,8 +298,9 @@ function drawMap() {
 // Only the height of each is a real position. Its path is a circle at that height, leaning its own way, so that together they surround the ball.
 let aloft = [], named2 = [], labels = [];
 const herOrbit = () => { const o = st.her.here && st.her.orbit; return !!o && !o.on_her_way && o.body === st.body };
+const part = x => Math.abs(Math.sin(x)) * 43758.5453 % 1, roundAt = (id, time) => id * 2.399 + time * (.05 + .1 * part(id * 78.233)); // the same sums as in the simulator's orbits.rs
 function path(q, id, height, a, lean = 1) { // a point of the path on the screen, and how near to the eye it is
-  const R = q.r * (1.13 + .5 * Math.sqrt(Math.max(0, height) / 64)), i = Math.asin(Math.abs(Math.sin(id * 12.9898) * 43758.5453) % 1 * 2 - 1) * lean, n = id * 2.399, c = Math.cos(a) * R, s = Math.sin(a) * R, up = s * Math.sin(i), e = s * Math.cos(i), across = c * Math.cos(n) - e * Math.sin(n), near = c * Math.sin(n) + e * Math.cos(n), tall = Math.sqrt(1 - q.flat * q.flat);
+  const R = q.r * (1.13 + .5 * Math.sqrt(Math.max(0, height) / 64)), i = Math.asin(part(id * 12.9898) * 2 - 1) * lean, n = id * 2.399, c = Math.cos(a) * R, s = Math.sin(a) * R, up = s * Math.sin(i), e = s * Math.cos(i), across = c * Math.cos(n) - e * Math.sin(n), near = c * Math.sin(n) + e * Math.cos(n), tall = Math.sqrt(1 - q.flat * q.flat);
   return [q.x + across, q.y + near * q.flat - up * tall, near * tall + up * q.flat];
 }
 function trackOf(g, q, id, height, lean, color, width, dash) { // the half of a path on this side, or the other
@@ -301,9 +310,15 @@ function trackOf(g, q, id, height, lean, color, width, dash) { // the half of a 
 function around(g, q) {
   if (!q.front) { aloft = []; named2 = []; labels = [] } const seen = Math.max(0, Math.min(1, (q.r - 75) / 30)); if (!seen) return;
   const now = performance.now() / 1000, big = Math.max(16, Math.min(34, q.r * .12)), small = big * .36, mine = [], hidden = p => p[2] < 0 && Math.hypot(p[0] - q.x, p[1] - q.y) < q.r, add = (p, id, sp, size, name, draw) => { if (p[2] >= 0 !== q.front) return; mine.push([p, () => { draw(p[0], p[1]); if (!hidden(p)) aloft.push([p[0], p[1], id, sp, size, name]) }]) };
+  // What is at her own height flies beside her.
+  const o = herOrbit() && st.her.orbit, own = o && path(q, 0, o.height, Math.PI / 2 + (o.turned || 0), 0), beside = (at, id, height) => {
+    const t = own ? Math.max(0, Math.min(1, 1 - (Math.abs(height - o.height) - 1) / 3)) : 0; if (!t) return at;
+    const mid = [q.x, q.y, 0], p = at.map((v, i) => v - mid[i]), s = t * t * (3 - 2 * t), b = id * 2.399 + st.time * .03, w = own.map((v, i) => v - mid[i] + [Math.cos(b), Math.sin(b), 0][i] * big * 1.4), l = Math.hypot(...p), m = Math.hypot(...w), turn = Math.acos(Math.max(-.9999, Math.min(.9999, (p[0] * w[0] + p[1] * w[1] + p[2] * w[2]) / l / m)));
+    const r = l + (m - l) * s; return p.map((v, i) => (v / l * Math.sin((1 - s) * turn) + w[i] / m * Math.sin(s * turn)) / Math.sin(turn) * r + mid[i]); // round the planet, not through it
+  };
   g.save(); g.globalAlpha = seen;
   each(c => {
-    if (!c[11] || c[2] !== st.star || c[3] !== st.body) return; const v = c[4] ? 64 / Math.sqrt(Math.max(1, c[4])) : 0, name = SPECIES.species[c[1]].name, a = c[0] * 2.399 + st.time * v / 200, p = path(q, c[0], c[4], a);
+    if (!c[11] || c[2] !== st.star || c[3] !== st.body) return; const name = SPECIES.species[c[1]].name, a = roundAt(c[0], st.time), p = beside(path(q, c[0], c[4], a), c[0], c[4]);
     if (c[0] === picked) trackOf(g, q, c[0], c[4], 1, '#ffffff80', 1.5, []);
     add(p, c[0], c[1], big / 2, name, (x, y) => {
       g.globalAlpha = seen * (q.front ? 1 : .55) * (kind !== null && kind !== c[1] ? .2 : 1); if (SPRITES.has(name)) sprites.draw(g, name, SPRITES.pick({ eating: c[13] & 2, calling: c[13] & 8, asleep: c[13] & 1, moving: !(c[13] & 1) }), now, x, y, big, { left: path(q, c[0], c[4], a + .02)[0] < x, seed: c[0] }); else { g.fillStyle = klass(c[1])[1]; g.strokeStyle = '#1b0d0a'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.stroke() } g.globalAlpha = seen;
@@ -311,12 +326,12 @@ function around(g, q) {
     });
   });
   for (const t of st.things) if (t[3]) {
-    const e = kindOf(t), a = t[0] * 2.399 + st.time * .01; if (thing === t[0]) trackOf(g, q, t[0] + .5, t[4][2], 1, '#ffffff80', 1.5, []);
-    add(path(q, t[0] + .5, t[4][2], a), 't' + t[0], -1, small, e.name, (x, y) => { badge(g, e, x, y, small, thing === t[0]); if (thing === t[0]) tag(g, e.name, x + small + 5, y + 4, wide) });
+    const e = kindOf(t), a = roundAt(t[0] + .5, st.time); if (thing === t[0]) trackOf(g, q, t[0] + .5, t[4][2], 1, '#ffffff80', 1.5, []);
+    add(beside(path(q, t[0] + .5, t[4][2], a), t[0] + .5, t[4][2]), 't' + t[0], -1, small, e.name, (x, y) => { badge(g, e, x, y, small, thing === t[0]); if (thing === t[0]) tag(g, e.name, x + small + 5, y + 4, wide) });
   }
   const hole = portalsHere().find(p => !p.cells.length); if (hole) add(path(q, .7, 1, st.time * .02, .3), 'gate', -1, small, `Portal, ${hole.size.join(' by ')}, open at height 1`, (x, y) => { for (let i = 0; i < 3; i++) ring(g, x, y, small * (.3 + i * .35), '#d9b3ff', 2) });
   if (herOrbit()) {
-    const o = st.her.orbit, a = Math.PI / 2 + st.time * o.speed / 200, p = path(q, 0, o.height, a, 0), on = path(q, 0, o.height, a + .02, 0); trackOf(g, q, 0, o.height, 0, '#ff8d7e', 2, [8, 5]);
+    const o = st.her.orbit, a = Math.PI / 2 + (o.turned || 0), p = path(q, 0, o.height, a, 0), on = path(q, 0, o.height, a + .02, 0); trackOf(g, q, 0, o.height, 0, '#ff8d7e', 2, [8, 5]);
     add(p, 'her', -1, big / 2, 'Daughter', (x, y) => { ring(g, x, y, big * .55 + 4, '#ffd23f', 2.5); girl(g, x, y, big / 26, Math.atan2(on[1] - y, on[0] - x)) });
     if (q.front) mine.push([[0, 0, 1e9], () => tag(g, `height ${o.height.toFixed(1)}, speed ${o.speed.toFixed(0)}, steady ${o.steady_speed.toFixed(0)}`, p[0] + big * .55 + 9, p[1] + 4, wide)]); // over everything, also while she is behind the planet
   }
@@ -329,7 +344,7 @@ function pickAloft(h) {
 // The sheet bent into the sphere, with Daughter and the labels over it.
 function planetView([g, w, tall], fresh) {
   if (inSystem()) {
-    sys.draw(g, { w, h: tall, z: cam.z, z0: planetZ(), time: st.time, still: calm.matches, mouse, close: herOrbit(), around, ball(g, x, y, r, light, dusk) {
+    sys.draw(g, { w, h: tall, z: cam.z, z0: planetZ(), time: st.time, still: calm.matches, mouse, close: herOrbit(), around, plan: wayTo(sys.chosen), ball(g, x, y, r, light, dusk) {
       const [left, top] = corner(), lon = left + cam.x * DEG, lat = top - cam.y * DEG, far = light(lon, lat), near = globe.sun(placeOf()) || far, sun = near.map((v, i) => v + (far[i] - v) * dusk), l = Math.hypot(...sun) || 1, whole = r > 60;
       curve.ball(g, { x, y, r, lon, lat, tex: globe.texture(placeOf()), sheet: fresh ? plate : null, keep: whole, box: corner(), sun: sun.map(v => v / l), dusk });
     } });
@@ -375,6 +390,25 @@ function icon(e) {
 const STUFF = ENTITIES.materials, STUFF_BY = Object.fromEntries(STUFF.map(m => [m.name, m]));
 const blockAt = (x, y, d) => st.blocks.find(b => b[0] === (d * N + y) * N + x), patchAt = (x, y, d) => st.patches.find(b => b[0] === (d * N + y) * N + x);
 const drawn = (g, m, c, k) => { const i = icon(m); if (i.complete && i.naturalWidth) g.drawImage(i, X(c % N) + k * .08, Y(Math.floor(c / N) % N) + k * .08, k * .84, k * .84) };
+// Lava, chemical springs and the seeds that wait in the ground.
+function underfoot(g, w, d, k) {
+  const now = calm.matches ? 0 : performance.now() / 900;
+  for (const [lava, cells] of st.sources) for (const c of cells) {
+    const off = Math.floor(c / N / N) - d; if (off && !(k > 7 && Math.abs(off) < 2)) continue; const cx = c % N, cy = Math.floor(c / N) % N, x = X(cx), y = Y(cy); if (x < -k || y < -k || x > w || y > w || misty(cx, cy, d + off)) continue;
+    const beat = .5 + .5 * Math.sin(now + cx * 1.7 + cy * 2.3); g.globalAlpha = off ? .3 : 1; g.fillStyle = lava ? `hsl(${14 + beat * 16} 96% ${46 + beat * 9}%)` : `hsl(${165 - beat * 20} 60% ${52 + beat * 10}%)`; g.beginPath(); g.roundRect(x + k * .04, y + k * .04, k * .92, k * .92, k * .28); g.fill();
+    if (k > 7 && !off) { g.fillStyle = lava ? '#ffe08a' : '#e9fff4'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + k * (.25 + .25 * i), y + k * (.3 + .4 * ((i * .37 + now * .12 + cx * .31) % 1)), k * (lava ? .09 : .07), 0, 7); g.fill() } }
+  }
+  g.globalAlpha = 1;
+  if (k > 7) for (const [sp, p] of st.seeds) if (Math.floor(p[2]) === d && !misty(p[0], p[1], d) && (kind === null || kind === sp)) { const x = X(p[0]), y = Y(p[1]); if (x < 0 || y < 0 || x > w || y > w) continue; g.fillStyle = '#6b4a1f'; g.strokeStyle = '#fff6df'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, k * .13, k * .08, .7, 0, 7); g.fill(); g.stroke() }
+}
+const sourceAt = (x, y, d) => { const c = (d * N + y) * N + x; return st.sources.find(s => s[1].includes(c)) }, seedsAt = (x, y, d) => st.seeds.filter(([, p]) => Math.floor(p[0]) === x && Math.floor(p[1]) === y && Math.floor(p[2]) === d);
+// How it lives, in words: food and light, breeding, seeds and age. Days are those of the planet it is on.
+const days = n => `${+(+n).toFixed(1)} ${+(+n).toFixed(1) === 1 ? 'day' : 'days'}`;
+function lifeSay(l) {
+  if (l.plant) return `It lives on ${l.lives_on}, and ${l.fed_now ? 'it is fed where it stands' : 'it gets none now'}. ${l.empty_for_days === null ? '' : `It has been without energy for ${days(l.empty_for_days)}; after 5 it loses iron. `}Its next seeds come ${l.seeds_in_days < .05 ? 'soon' : 'in ' + days(l.seeds_in_days)}, and it loses iron from age in ${days(l.loses_iron_in_days)}.`;
+  if (!l.adult) return `It is young, and grown in ${days(l.adult_in_days)}.`;
+  return l.carries_young ? `It carries young, which are born in ${days(l.born_in_days)}.` : l.full_days >= l.breeds_after_full_days ? 'It has begun enough days well fed and is ready to breed.' : `It has begun ${l.full_days} of the ${l.breeds_after_full_days} days in a row well fed that it needs to breed.`;
+}
 // Blocks, patches of materials and named spots at this depth.
 function blocks(g, w, d, k) {
   for (const [list, wall] of [[st.patches, false], [st.blocks, true]]) for (const [c, m] of list) if (Math.floor(c / N / N) === d) {
@@ -572,6 +606,7 @@ function blur(far, vision, light, of = 1) {
   }
 }
 
+let lowP = 0;
 function drawEyes() {
   const [g, w, tall] = canvas('eyes'), now = performance.now(), dt = Math.min(.1, (now - eyesAt) / 1000), h = hst.her, size = document.body.classList.contains('eyes') ? Math.max(w, tall) : Math.min(w, tall), left = (w - size) / 2, over = (tall - size) / 2;
   if (now - eyesAt < Math.max(30, eyeCost * 2)) return; eyesAt = now; retina(8 * h.attributes.retina); // a fine retina is redrawn less often
@@ -582,7 +617,9 @@ function drawEyes() {
     const dx = p[0] - lastP[0], dy = p[1] - lastP[1];
     if (Math.hypot(dx, dy) > 1e-3 && Math.hypot(dx, dy) < 4) { let a = Math.atan2(dy, dx) - yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); yaw += a * Math.min(1, dt * 4); turned = true }
   }
-  if (!lastP || lastP[3] !== realm) { pitch = { M: -.12, S: -.42, L: 0 }[realm]; turned = true }
+  if (!lastP || lastP[3] !== realm) { pitch = { M: -.12, S: 0, L: 0 }[realm]; if (realm === 'S') yaw = lowP = 0; turned = true }
+  // In orbit she looks the way she flies, with the edge of the planet below. Higher up that edge is lower.
+  if (realm === 'S') { const low = .3 - Math.acos(30 / (31 + p[2])); if (Math.abs(low - lowP) > .01) { pitch = Math.max(-1.5, Math.min(1.5, pitch + low - lowP)); lowP = low; turned = true } }
   lastP = [...p, realm];
   if (hall.ready(h.liminal) && hall.eyes(g, left, over, size, { p, yaw, pitch, L: h.liminal, still: calm.matches })) { eyeHits = []; return }
   // In a body she sees only as often as that body samples.
@@ -593,6 +630,7 @@ function drawEyes() {
     const n = tuned.length ? core.see_waves(hers, yaw, pitch, HALF) : core.see(hers, yaw, pitch, HALF, chan), far = new Float32Array(core.memory.buffer, core.far_ptr(), W * W), seen = new Float32Array(core.memory.buffer, core.seen_ptr(), n * 6);
     light.set(new Float32Array(core.memory.buffer, core.light_ptr(), W * W));
     const lit3 = tuned.length && new Float32Array(core.memory.buffer, core.lit3_ptr(), n * 3); if (lit3) light3.set(new Float32Array(core.memory.buffer, core.light3_ptr(), W * W * 3));
+    if (h.orbit?.sky) Orbit.sky({ W, half: HALF, yaw, pitch, far, light, light3, bands: tuned.length, turned: h.orbit.turned, bodies: h.orbit.sky });
     const all = []; for (let i = 0; i < n; i++) { const c = [...seen.subarray(i * 6, i * 6 + 6)]; if (lit3) c[5] = lit3.slice(i * 3, i * 3 + 3); all.push(c) }
     all.sort((a, b) => Math.hypot(b[2], b[3], b[4]) - Math.hypot(a[2], a[3], a[4]));
     for (const c of all) {
@@ -686,7 +724,7 @@ function setView(v) {
   $('zoom').hidden = v !== 'Map'; $('main').style.touchAction = $('main').style.cursor = ''; drop = pan = null; fingers.clear();
   view = v; for (const b of $('views').children) if (b.dataset.v) b.setAttribute('aria-pressed', b.dataset.v === v);
   $('side').hidden = $('mapctl').hidden = $('fieldl').hidden = v !== 'Map'; $('bars').hidden = v !== 'Liminal';
-  $('caption').textContent = v === 'Map' ? 'The pale glow around creatures is how far their biofields reach. The thin red ring is how far Daughter can project on this channel. Faded creatures are up to three levels away. Seers are yellow, Wanderers white, Weavers pink and Growers green. Dark circles are things she can take. A command spreads as a red band and an answer as a white one. Below, the same world from the side: drag along it to change depth. To zoom, use the buttons, pinch, or click the grid and scroll. Zoom out to see the whole planet with what orbits it, and further out its star, planets and moons. Zoom out to see the whole planet with what orbits it, and further out its star and the other planets. In orbit, W and E speed Daughter up so that she rises, and S and Q slow her down so that she sinks. Drag to move around, and drag Daughter to send her somewhere or to a creature. With the keyboard, arrows choose a cell, Enter picks the creature there, + and - zoom, and Page Up and Page Down change depth.'
+  $('caption').textContent = v === 'Map' ? 'The pale glow around creatures is how far their biofields reach. The thin red ring is how far Daughter can project on this channel. Faded creatures are up to three levels away. Seers are yellow, Wanderers white, Weavers pink and Growers green. Dark circles are things she can take. A command spreads as a red band and an answer as a white one. Below, the same world from the side: drag along it to change depth. To zoom, use the buttons, pinch, or click the grid and scroll. Zoom out to see the whole planet with what orbits it, and further out its star, planets and moons. In orbit, W and E speed Daughter up so that she rises, and S and Q slow her down so that she sinks. Drag to move around. Double-click a place, a creature or a thing and she goes there; dragging Daughter does the same. With the keyboard, arrows choose a cell, Enter picks the creature there, + and - zoom, and Page Up and Page Down change depth.'
     : 'A Liminal space is a building made of words. Each number of its address picks one word, and eight numbers make a room. Walk with W A S D, or click a spot or a gate to send her there. Choose a word and hold Q or E to turn its number: the room changes with it. A gate draws her numbers to its own while she stands at it, and then it opens.';
 }
 const clock = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = x => String(x).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}` };
@@ -728,9 +766,9 @@ function refresh() {
     $('fuel').replaceChildren(...(inner ? [meter(inner, `Energy of the ${b.toLowerCase()}`)] : []), meter(h.energy, inner ? 'Her own energy, waiting' : 'Energy'));
   } else $('where').textContent = `She is at ${placeName(worlds[hers])}. The grid shows another place.`;
   $('depthv').textContent = $('depth').value; $('chanv').textContent = $('chan').value + ' Hz'; $('eyev').textContent = $('eyechan').value + ' Hz';
-  const casts = shownCast(); st.population.forEach((n, i) => { const d = $('pops').children[i]; d.hidden = !n && !casts.has(i); d.children[1].textContent = n; d.children[2].style.width = n / 64 * 100 + '%' });
+  const casts = shownCast(); st.population.forEach((n, i) => { const d = $('pops').children[i]; d.hidden = !n && !casts.has(i); d.children[1].textContent = n; d.children[2].style.width = n / st.rooms[i] * 100 + '%' });
   const L = st.iron_lost;
-  $('totals').textContent = `${st.alive} alive, ${st.deaths} have died, ${st.offspring_made.toLocaleString()} offspring made. Patterns joined a genome ${st.patterns_joined} times. Iron lost: ${L[0]} to blows, ${L[1]} to being eaten, ${L[2]} to traps, ${L[3]} to hunger, ${L[4]} to prey that struck back.`;
+  $('totals').textContent = `${st.alive} alive, ${st.deaths} have died, ${st.offspring_made.toLocaleString()} offspring made. Patterns joined a genome ${st.patterns_joined} times. ${st.seeds.length} seeds lie waiting. A day here lasts ${Math.round(st.day_seconds / 60)} minutes. Iron lost: ${L[0]} to blows, ${L[1]} to being eaten, ${L[2]} to traps, ${L[3]} to hunger, ${L[4]} to prey that struck back.`;
   blows(); for (const e of st.events) { lastEvent = e.n; $('events').prepend(el('div', `${clock(e.t)}  ${e.text}`)) }
   while ($('events').children.length > 80) $('events').lastChild.remove();
   if (picked) inspect();
@@ -740,9 +778,9 @@ function refresh() {
   hall.ready(hst.her.liminal); hall.card(hst.her.liminal);
   globe.tick(hst.her, worlds[hers], herPlace()); globe.scouts(hst.jobs); weatherSound(); drawSky(); actions(); deeds(); gathering(); bag(); naming(); keep(); blocksBack(); drawHer(); catalog(); coils(); CALM.tick({ far: inSystem(), round: view === 'Map' && curved() && (deep() || !curve.under(130, 70)), mind, her: hst.her, st, away: shown !== hers, view, speed, setSpeed, page, bonded, call, core, hers, onMap: onMap(hst.her), klass, choose, own: k => +$('a-' + k).value, tune: hz => { $('chan').value = hz }, creatures: () => { const n = shown === hers ? packN : core.view(hers), a = shown === hers ? pack : new Float32Array(core.memory.buffer, core.view_ptr(), n * STRIDE).slice(), out = []; for (let i = 0; i < n; i++) { const c = a.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11]) out.push({ id: c[0], sp: c[1], x: c[2], y: c[3], z: c[4], ring: c[7] }) } return out }, where: $('where').textContent }); if (!!h.mother !== motherShown && hst.her) { motherShown = !!hst.her.mother; genome() }
 }
-const where = z => ({ Shore: 'on the shore', Treetops: 'in the treetops', Land: 'on land', 'Deep dark': 'in the deep dark', Sea: 'in the sea', Sky: 'above the ground, without air', Surface: 'on the bare surface', Subsurface: 'in the caves', Deep: 'in the deep', Ice: 'on the ice' })[z] || 'in ' + z.toLowerCase();
+const where = z => ({ Shore: 'on the shore', Treetops: 'in the treetops', Land: 'on land', 'Deep dark': 'in the deep dark', Sea: 'in the sea', Sky: 'above the ground, without air', Cave: 'in a cave', Surface: 'on the bare surface', Subsurface: 'in the caves', Deep: 'in the deep', Ice: 'on the ice' })[z] || 'in ' + z.toLowerCase();
 const guideOf = id => { try { return call({ op: 'inspect', world: hers, id }).species } catch { return null } };
-const COL = { GCG: '#d9572b', AGA: '#0b8c96', AAA: '#c79a1e', CTC: '#e3262e', TGT: '#8b5fbf', GAC: '#0b6b73', ATG: '#b05cff' };
+const COL = { GCG: '#d9572b', AGA: '#0b8c96', AAA: '#c79a1e', CTC: '#e3262e', TGT: '#8b5fbf', GTA: '#3f8f3a', GAC: '#0b6b73', ATG: '#b05cff' };
 // How full a body is, and what its last meals are doing to it.
 function meter(e, whose) {
   const d = el('div', `${whose}: ${Math.round(e.now)} of ${e.full}, ${e.level}.`, 'meter' + (e.level === 'weak' || e.level === 'empty' ? ' low' : ''));
@@ -756,7 +794,7 @@ const button = (text, f, off) => { const b = el('button', text); b.onclick = f; 
 function bodyCard(b, busyNow) {
   const near = hst.number === st.number && worlds[hers].star === st.star, gas = b.kind === 'gas', able = near && !b.here && !sys.data.ship && (hst.her.orbit || b.trip) && b.trip !== null, far = b.trip ? `${b.trip < 90 ? Math.round(b.trip) + ' seconds' : Math.round(b.trip / 60) + ' minutes'} away` : '';
   const out = [button('See it closer', () => { gaze(b.n); want.z = planetZ(); sys.choose(null) })]; if (near && !b.here && !gas) out.push(button('Go there', () => direct([{ do: 'move', body: b.n }]), busyNow || !able)); out.push(button('Clear', clear));
-  const facts = [b.style || (gas ? 'a gas giant' : ''), gas ? 'no ground to land on, only on its moons' : b.air === false ? 'no air, she needs a space suit' : b.air ? 'air she can breathe' : '', b.pull ? `gravity ${b.pull.g.toFixed(2)}, she jumps ${b.pull.jump.toFixed(1)} cells high` : '', b.here ? 'Daughter is here' : b.visited || gas ? '' : 'not visited', b.here || gas ? '' : far].filter(Boolean).join(', ');
+  const facts = [b.style || (gas ? 'a gas giant' : ''), gas ? 'no ground to land on, only on its moons' : b.air === false ? 'no air, she needs a space suit' : b.air ? 'air she can breathe' : '', b.pull ? `gravity ${b.pull.g.toFixed(2)}, she jumps ${b.pull.jump.toFixed(1)} cells high` : '', b.here ? 'Daughter is here' : b.visited || gas ? '' : 'not visited', b.here ? '' : far, b.here ? '' : (s => s?.length ? `the way swings past ${s.map(x => sys.name(x.body)).join(' and ')}` : '')(wayTo(b.n)?.swings)].filter(Boolean).join(', ');
   $('selname').textContent = `${sys.name(b.n)}${b.orbits !== null && b.orbits !== undefined ? `, moon of ${sys.name(b.orbits)}` : ''}${facts ? ': ' + facts : ''}`;
   $('sel').classList.remove('none'); $('acts').replaceChildren(...out); CALM.acts(out.length);
 }
@@ -877,7 +915,7 @@ function goTo(id, become) {
   if (become && st.her.body) steps.push({ do: 'return' });
   if (c[12] < 2) steps.push(c[11] ? { do: 'move', body: c[3], height: Math.round(c[4]) } : { do: 'move', x: Math.floor(c[2]), y: Math.floor(c[3]), depth: Math.floor(c[4]) }, { do: 'sense', channels: q.biofield_hz });
   steps.push({ do: 'move', to: id }); if (become) steps.push({ do: 'become', id });
-  direct(steps);
+  return direct(steps);
 }
 let thing = null; // a thing chosen on the grid
 function choose(id) {
@@ -893,16 +931,16 @@ function showThing() {
 }
 function goThing(id) {
   const c = call({ op: 'thing', world: hers, id }), p = c.p, o = hst.her.orbit;
-  direct([o ? { do: 'move', height: +p[2].toFixed(1) } : { do: 'move', x: Math.floor(p[0]), y: Math.floor(p[1]), depth: Math.floor(p[2]) }, { do: 'take', item: id }]);
+  return direct([o ? { do: 'move', height: +p[2].toFixed(1) } : { do: 'move', x: Math.floor(p[0]), y: Math.floor(p[1]), depth: Math.floor(p[2]) }, { do: 'take', item: id }]);
 }
 const MARKS = { ...WORLD.planet.landmarks, 'black pool': 'it cannot be looked into yet' };
 function chooseCell(x, y) {
   if (misty(x, y, +$('depth').value)) { picked = track = thing = null; spot = [x, y, +$('depth').value]; $('iname').textContent = 'Mist'; $('ibody').replaceChildren(el('p', 'She has not been near here yet, so nobody knows what is there. It clears when she comes close.')); return actions() }
   const d = +$('depth').value, z = grid()[(d * N + y) * N + x]; picked = track = thing = null; spot = [x, y, d];
-  const food = Object.entries(WORLD.energy.foods).filter(([, f]) => Array.isArray(f.where) && (f.where.includes(ZONES[z]) || (ZONES[z] === 'Air' && f.where.includes('Air level ' + d)))).map(f => f[0].toLowerCase());
-  const p = gateAt(x, y, d), b = blockAt(x, y, d), m = patchAt(x, y, d);
+  const food = Object.entries(WORLD.energy.foods).filter(([, f]) => zoneName(z, d) !== 'cave' && Array.isArray(f.where) && (f.where.includes(ZONES[z]) || (ZONES[z] === 'Air' && f.where.includes('Air level ' + d)))).map(f => f[0].toLowerCase());
+  const p = gateAt(x, y, d), b = blockAt(x, y, d), m = patchAt(x, y, d), src = sourceAt(x, y, d), seeds = seedsAt(x, y, d);
   $('iname').textContent = `x ${x}, y ${y}, depth ${d}: ${zoneName(z, d)}`;
-  $('ibody').replaceChildren(el('p', b ? `A block of ${STUFF[b[1]].name.toLowerCase()}. ${STUFF[b[1]].what} It breaks after ${b[2]} more ${b[2] === 1 ? 'blow' : 'blows'}.` : m ? `A patch of ${STUFF[m[1]].name.toLowerCase()} with ${m[2]} ${m[2] === 1 ? 'portion' : 'portions'} left. She can grind it from 1.5 cells away.` : p ? `A portal, ${p.size.join(' by ')} cells. It always opens at the same address in ${p.to}, a Liminal space of star ${st.star}. Only Daughter can go through, as herself.` : food.length ? `Food that grows here: ${food.join(', ')}.` : 'No food grows here.'));
+  $('ibody').replaceChildren(el('p', b ? `A block of ${STUFF[b[1]].name.toLowerCase()}. ${STUFF[b[1]].what} It breaks after ${b[2]} more ${b[2] === 1 ? 'blow' : 'blows'}.` : m ? `A patch of ${STUFF[m[1]].name.toLowerCase()} with ${m[2]} ${m[2] === 1 ? 'portion' : 'portions'} left. She can grind it from 1.5 cells away.` : p ? `A portal, ${p.size.join(' by ')} cells. It always opens at the same address in ${p.to}, a Liminal space of star ${st.star}. Only Daughter can go through, as herself.` : src ? src[0] ? 'Lava. It feeds the plants of the dark within 8 cells, and burns whoever steps into it.' : 'A chemical spring. It feeds plants of the dark within 8 cells, and does no harm.' : food.length ? `Food that grows here: ${food.join(', ')}.` : 'No food grows here.'), ...(seeds.length ? [el('p', `Here ${seeds.length === 1 ? 'lies a seed' : `lie ${seeds.length} seeds`} of ${[...new Set(seeds.map(s => SPECIES.species[s[0]].name.toLowerCase()))].join(' and ')}.`)] : []));
   actions();
 }
 // An animal's mind: which part of it leads, what it is doing, and what was said in it.
@@ -927,7 +965,8 @@ function inspect() {
   const say = [`${c.iron} of ${c.iron_full} Fe left on each end. Generation ${c.generation}, ${clock(c.age)} old, at ${c.at}${c.zone === 'Space' ? '' : ', ' + where(c.zone)}.`,
     `It can ${c.verbs.join(', ')}. It senses ${c.senses.map(x => `${x.sense} at ${x.hz} Hz`).join('; ')}, so it hears channels up to ${c.hears_up_to_hz} Hz. Its biofield is on ${c.biofield_hz.join(' and ')} Hz.`,
     `Its time crystal writes ${c.native_pattern} once every ${+c.crystal_beat_seconds.toFixed(1)} seconds.${c.marks.length ? ` Written on it now: ${c.marks.join(', ')}.` : ''}${c.joined.length ? ` In its genome for good: ${c.joined.join(', ')}.` : ''}`];
-  say.splice(1, 0, `${c.energy.makes_energy_from_light ? 'It makes energy from light' : ''}${c.energy.makes_energy_from_light && c.energy.eats.length ? ' and eats ' : c.energy.eats.length ? 'It eats ' : ''}${c.energy.eats.map(x => x.toLowerCase()).join(', ')}. Resting costs it ${+c.energy.rest_per_minute.toFixed(1)} energy a minute.`);
+  say.splice(1, 0, c.life.plant ? `When it gets none, it uses ${+c.energy.rest_per_minute.toFixed(2)} energy a minute.` : `${c.energy.makes_energy_from_light ? 'It makes energy from light' : ''}${c.energy.makes_energy_from_light && c.energy.eats.length ? ' and eats ' : c.energy.eats.length ? 'It eats ' : ''}${c.energy.eats.map(x => x.toLowerCase()).join(', ')}. It uses ${c.energy.rest_per_minute < .095 ? +c.energy.rest_per_minute.toFixed(2) : +c.energy.rest_per_minute.toFixed(1)} energy a minute.`, lifeSay(c.life));
+  if (c.life.plant) say.splice(1, 2, say[2], say[1]);
   $('ibody').replaceChildren(s, meter(c.energy, 'Energy'), ...say.map(t => el('p', t)), ...mindView(c.psyche));
 }
 
@@ -1162,20 +1201,24 @@ Reply with only one JSON object: {"say": string, "steps": [step, ...], "done": b
 The steps you may use:
 {"do":"sense"} listens on every channel, a few at a time, one second for each group of "channels". {"do":"sense","channels":[22,61]} listens only there and is faster. It finds creatures only when you are inside their biofield, 12 cells at most.
 {"do":"move","x":10,"y":20,"depth":17} walks on the map. x and y are 0 to 63. depth is 8 (top) to 31 (bottom). {"do":"move","to":ID} follows a creature you have sensed until you touch it.
-Weight: you walk on the ground, swim in water, climb trees and rock faces, and fall when nothing holds you; a fall does no harm. Only a body that flies stays up in the air. A move to a place in the air ends on the ground under it. Thin air can be reached from the top of a mountain, where a jump takes you into it. Every planet and moon pulls with its own strength: LOOK gives it under "weight", 1 on Green shores, and how many cells high you jump there; the weaker the pull, the higher the jump. What floats above you within a jump counts as within reach, and an animal that flies must come down to you first (command it to come).
+Water: you swim along a planned way, but as soon as you stop you sink to the bottom. Under water your breaths count down: LOOK gives "breath" with how many are left, one for each 5 seconds, 12 as yourself; an animal's body has its own count, or breathes water. They fill again with your head over the surface. When they run out you are put back where you went into the water, with all you carry and your plan ended; an animal's body dies of it. So keep dives short, end them on the shore, and count about 2 cells a second. SCUBA (${parts(ENTITIES.gear.find(e => e.scuba).needs)}, {"do":"build","name":"SCUBA"}) gives you air under water for as long as you like, as yourself. A Space suit does so only on moons.
+Life: every "day" is a day of the planet you are on; LOOK gives its length under "sky". An animal uses a set amount of energy a day, and hungry ones look for food. Those that begin enough days in a row well fed can breed: male and female must stand next to each other, the female carries the young for some days, and the young need days to grow up. Plants live on light: 1 energy a minute in the light, and they lose 1 every 2 minutes in the dark. They lose iron with age, and after 5 days without energy. They drop seeds that come up where land, warmth and air suit them. Plants of the deep sea and of caves live within 8 cells of lava or of a chemical spring. LOOK gives those near you in "lava_and_springs_near". Lava burns: never plan to stand in it; you would jump out and lose 10 energy. GUIDE gives "life" for each species and LOOK gives it for the body you are in. While you are away a planet's life goes on.
+What dies leaves what it was made of, such as bone or fiber, and all it carried. It lies where it died; what it was made of fades after 10 minutes.
+Weight: you walk on the ground, climb trees and rock faces, and fall when nothing holds you; a fall does no harm. Only a body that flies stays up in the air. A move to a place in the air ends on the ground under it. Thin air can be reached from the top of a mountain, where a jump takes you into it. Every planet and moon pulls with its own strength: LOOK gives it under "weight", 1 on Green shores, and how many cells high you jump there; the weaker the pull, the higher the jump. What floats above you within a jump counts as within reach, and an animal that flies must come down to you first (command it to come).
 {"do":"cross","toward":"east"} walks to the west, east, north or south edge of this map and over it, into the next land of the planet. LOOK gives "over_each_edge" in "sky". A land nobody knows is found while she comes near its edge, so crossing works even then; it may take some seconds.
 {"do":"come down","section":7} lands from a low orbit (height 4 or less) on any known land of a planet or moon.
+In orbit: "in_orbit" in LOOK tells who flies beside you at your own height, who passes you and in how many seconds, whether the sun and the moons stand in your sky or behind the planet, and how long one turn takes. While you are up there, speak of that and of how the planet looks from above, not of walking, weather or places on the ground, unless your companion asks about them.
 Day, night and weather: LOOK gives "sky". Night is dark for your eyes; some creatures sleep by day and some by night. {"do":"set weather","weather":"rain"} works only while you carry a Weather machine or a Weather station, and lasts 300 seconds.
 {"do":"wait","seconds":5}
 {"do":"say","text":"..."} speaks to the person out loud in the middle of a plan. It works anywhere, asleep and in Liminal spaces too. Use it only when something is worth saying before the plan ends.
 {"do":"eat"} eats what is within touch until the body is full or nothing is left. As yourself you eat nectar (treetops, or air at depth 15), plankton (sea, deep dark, shore) and grass (land). In a body you eat what that body eats; LOOK lists it under "energy". Prey must be within touch, so move to it first.
-Energy: resting, moving, commands and writing cost energy. Below a quarter a body moves at half speed. An empty body cannot move and loses iron each minute. If your own energy runs out you fall asleep and wake in the Sleep space. Food can have effects, such as making its eater slower for a while.
+Energy: resting, moving, commands and writing cost energy. Below a quarter a body moves at half speed. An animal that runs out of energy loses one iron from each end and is full again; with no iron left it dies. If your own energy runs out you fall asleep and wake in the Sleep space. Food can have effects, such as making its eater slower for a while.
 {"do":"command","verb":"Call","channel":8} asks every creature that hears it; add "to":ID or "species":"Wolf" to ask only some. A creature hears only channels up to its hears_up_to_hz, follows only verbs in its strand, and says yes with chance skill/(skill+iron). Signals take time: a command is 6 letters and an answer 3, sent at one letter per cycle, so 1 Hz takes at least 9 seconds and 64 Hz a fraction of one; travel adds a little more. Low channels carry further but are slow. Rock halves a signal, the sea's surface quarters it, and the shore and treetops let it through. When several creatures answer together on one channel, she understands only one that is at least twice as loud as the rest, so after a call to many each creature waits a random time before it answers, up to 96 letters long, and most answers are still lost. Expect a few from a crowd, and about 30 to 45 seconds of listening. A command with "to" is answered at once. Travel verbs bring it to you, Grow verbs keep it still, Attune verbs make it tell you what it senses, Connect verbs make it count its kind. Nine verbs are commands and do what they say instead: Collect, Seek (search), Take, Put, Stalk, Track (follow), Trap, Charge and Attack. Add "aim" to say whom or what: a species, an item, a material, a zone, a named place or "daughter", as in {"do":"command","verb":"Collect","channel":8,"to":ID,"aim":"Wood"}. Without an aim it takes what is usual, follows you, and brings you what it carries. Seek without an aim makes it tell you what it senses. Its answer says whether it found something to do.
 {"do":"become","id":ID} enters a creature you are touching, with the same chance as a command. A refusal can be tried again; move to it again first. A body stays in its own zone, except that a hungry one may go where its food lives, and only a body with a Travel verb can move.
 {"do":"act","verb":"Dive"} uses a verb of the body she is in. Attune verbs tell her what is near, Connect verbs call its own kind to come, Grow verbs hold fast for 10 seconds so that blows and traps cannot hurt it, and Travel verbs dash 6 cells at double speed: Dive goes down, Rise and Climb go up, and the others go "toward":[dx,dy,ddepth]. The nine commands do what they say in a body too: Collect gathers what is within reach, Take picks up, Put puts down ("item" says what), Seek senses who is near, Stalk creeps up on a creature, Track follows it, Charge runs at it and stuns it for 3 seconds, Trap holds it for 10 seconds and Attack costs it one iron. Trap and Attack need it within 2.5 cells. Add "to":ID for one creature, or it is the nearest. In Space, Sail and Rise climb 8.
 {"do":"write","pattern":"Branch","block":"Call"} uses the body's time crystal to methylate it. It can write the body's native pattern, or one in patterns_learned. "block" is a verb, a sense, "rate 1" or "species"; leave it out for the native place. Add "on":ID to write the native pattern on a creature you touch.
 {"do":"return"} leaves the body.
-Space and ships: you cannot go into Space, by any way, unless you carry a ship. The first is a Star ship, joined from a Fallen star, which lies on Land, and a Goal, which floats in Thin air; both can be found on every planet with air, so on your first planet too; the Goal floats over a mountain, and the top of the mountain is the place to jump for it. With a ship, {"do":"enter","place":"Space"} works from anywhere on the map with the open sky over you, and arrives above the same body. Each world has one star with 20 bodies: 0 to 3 are rocky planets with air, sea and land, 4 to 7 are gas giants with nothing to stand on, and 8 to 19 are moons of the giants. LOOK gives where you are as world, star and planet (the body number), and in "star_system" your ship, your suit, whether you are on your way, and the other bodies with their distances in seconds. In Space: {"do":"move","height":16} finds and holds an orbit (never under 4 at a giant), {"do":"move","body":3,"height":4} flies to another body of the star, which takes from 5 seconds to a few minutes and goes by itself, height 0 lands on that body, {"do":"speed","speed":20} sets your orbit speed directly. On the way you can talk, read, eat, make things and use what you carry, and you cannot turn round.
+Space and ships: you cannot go into Space, by any way, unless you carry a ship. The first is a Star ship, joined from a Fallen star, which lies on Land, and a Goal, which floats in Thin air; both can be found on every planet with air, so on your first planet too; the Goal floats over a mountain, and the top of the mountain is the place to jump for it. With a ship, {"do":"enter","place":"Space"} works from anywhere on the map with the open sky over you, and arrives above the same body. Each world has one star with 20 bodies: 0 to 3 are rocky planets with air, sea and land, 4 to 7 are gas giants with nothing to stand on, and 8 to 19 are moons of the giants. LOOK gives where you are as world, star and planet (the body number), and in "star_system" your ship, your suit, whether you are on your way, and the other bodies with their distances in seconds. In Space: {"do":"move","height":16} finds and holds an orbit (never under 4 at a giant), {"do":"move","body":3,"height":4} flies to another body of the star, which takes from 5 seconds to a quarter of an hour and goes by itself: not in a straight line, but on a curve round the star, aimed at where that body will be, and often swinging past another planet whose gravity gives the ship speed. LOOK tells which. Height 0 lands on that body, {"do":"speed","speed":20} sets your orbit speed directly. On the way you can talk, read, eat, make things and use what you carry, and you cannot turn round.
 Faster ships, each made from the one before: ${ENTITIES.ships.map(e => `${e.name} = ${parts(e.needs)} (speed ${e.ship.speed})`).join('; ')}. A Star ship has speed 1; twice the speed takes half the time. {"do":"build","name":"Sun sailer"} makes one, and {"do":"build","name":"Space suit"} the suit.
 Moons have no air. You need a Space suit to land there: ${parts(ENTITIES.gear[0].needs)}. Each of these is found on only one of the four planets with air: Living rubber on Green shores, Sun glass on Amber dunes, Air moss in the Drowned forest and Frost wool on the White taiga. You start on Green shores. Moons have no sea, treetops or shore, but the layers Surface, Subsurface and Deep, some with a pool of frozen stuff or an ocean under the ice, and aliens and robots live there. No sound carries over most of them.
 {"do":"enter","place":"Shore"} (or Treetops, Thin air, Deep dark) goes into that Liminal space from the same crossing on the map. Each star has its own set of these spaces, with doors of its own. "Sleep" can be entered anywhere on the map or in Space, and "Dreams" only from Sleep. In a Liminal space: {"do":"sense"} hears its doors, {"do":"seek"} works out the address of the loudest unknown door, {"do":"steer","address":[...]} or {"do":"steer","set":{"0":12}} changes your numbers, {"do":"open"} opens a door within 2 of you, {"do":"leave"} goes back where you came in. Doors lead to other worlds, each with a star of its own. Inside, the space is a building you can walk about in. Every eight numbers of your address pick the words of one room: its place, light, surface, thing, sign, what is wrong, sound and trace. LOOK gives them under "liminal", "inside". When a number changes, that word changes, and the room with it. {"do":"walk","room":2}, {"do":"walk","to":"casino"} (a word of the room) and {"do":"walk","gate":3} walk there; the doors are its gates 0 to 7. A gate draws your numbers to its own while you stand at it, so after walking to one you can open it. With 100 numbers that takes some minutes.
@@ -1580,17 +1623,17 @@ setInterval(async () => {
 }, 120000);
 
 // ---- what she points out by herself: a small banner, and the same line aloud ----
-const notices = NOTICE.make(NOTICE_LINES); let bannerOff = 0;
+const notices = NOTICE.make([...NOTICE_LINES, ...Orbit.notices]); let bannerOff = 0;
 function banner(id, text, picture4) {
   const b = $('note'), i = el('span', null, 'pic'); i.innerHTML = picture4 || NOTICES.icon(id); b.replaceChildren(i, el('span', text)); b.hidden = false; clearTimeout(bannerOff); bannerOff = setTimeout(() => { b.hidden = true }, Math.max(4000, text.length * 70));
 }
 // A way that is closed to her, said only while it is so.
 function blocked(id) { const at = performance.now() / 1000; notices.add(id, {}, at, () => performance.now() / 1000 - at < 30 && !(id === 'needs_ship' && hasShip(hst.her)) && !(id === 'needs_suit' && hst.her.bag.some(t => t.name === 'Space suit'))) }
-const CLOSED = { needs_ship: 'Star ship', needs_suit: 'Space suit' };
+const CLOSED = { needs_ship: 'Star ship', needs_suit: 'Space suit', low_breath: 'SCUBA', out_of_breath: 'SCUBA' };
 setInterval(() => {
   if (!hst || !speed || document.hidden) return; const now = performance.now() / 1000, h = hst.her, how = G.notices || 'All'; let f; try { f = call({ op: 'notice', world: hers }) } catch { return }
   f.met = Object.keys(h.log).filter(k => k.startsWith('species:')).map(k => k.slice(8)); f.things = h.bag.map(t => [t.id, t.name, t.uses_left]); f.unsaved = !!db && !holdSave && !!savedAt && Date.now() - savedAt > 60000;
-  notices.see(f, now); if (f.stopped) blocked(f.stopped); if (how === 'Off') return notices.quiet();
+  notices.see(f, now); Orbit.see(f, notices, now); if (f.stopped) blocked(f.stopped); if (how === 'Off') return notices.quiet();
   if (listening || speaking || queue.length || performance.now() - lastTalk < 4000 || planning && !planning.own && thinking) return;
   const x = notices.next(now, how === 'Only urgent'); if (!x) return;
   banner(x.id, x.text, picOf(CLOSED[x.id])?.image || (x.id === 'no_ground' ? GLYPH.named('Space') : '')); talk.push({ from: 'Daughter', text: x.text }); const was = lastTalk; if (G.awake) speak(x.text); else line('“' + x.text + '”'); lastTalk = was; // it does not count as talking together
@@ -1738,7 +1781,7 @@ const CAT = [
   ...BASE.map(e => ({ kind: 'item', group: 'Fundamentals', name: e.name, what: e.what, e })),
   ...MADE.map(e => ({ kind: 'item', group: `Objects, level ${e.level}`, name: e.name, what: e.what, e, build: true })),
   ...ENTITIES.instruments.map(e => ({ kind: 'item', group: 'Instruments', name: e.name, what: e.what, e, build: true, more: [`${e.chair}. She makes it from ${parts(e.needs)}, on the Band page.`] })),
-  ...[...ENTITIES.ships, ...ENTITIES.gear].map(e => ({ kind: 'item', group: e.kind === 'ship' ? 'Ships' : 'Space suit', name: e.name, what: e.what, e, build: true, more: [`She makes it from ${parts(e.needs)}, for ${e.energy} energy.`, ...(e.ship ? [`It flies at speed ${e.ship.speed}. A ship twice as fast takes half the time between planets.`] : [])] })),
+  ...[...ENTITIES.ships, ...ENTITIES.gear].map(e => ({ kind: 'item', group: { ship: 'Ships', suit: 'Space suit', scuba: 'SCUBA' }[e.kind], name: e.name, what: e.what, e, build: true, more: [`She makes it from ${parts(e.needs)}, for ${e.energy} energy.`, ...(e.ship ? [`It flies at speed ${e.ship.speed}. A ship twice as fast takes half the time between planets.`] : [])] })),
   ...BOOK_LIST.filter(e => !e.held).map(e => ({ kind: 'book', group: 'Books', name: e.name, what: e.what, e, more: [`By ${e.author}. ${e.pages.length} pages.${e.series ? ` ${e.series.name}, volume ${e.series.volume} of ${e.series.of}.` : ''}`, `Found in: ${e.origin.places.join(', ').toLowerCase()}.`] })),
   ...STUFF.map(e => ({ kind: 'material', group: 'Building materials', name: e.name, what: e.what, e, build: !!e.needs })),
   ...Object.entries(WORLD.energy.foods).map(([n, f]) => ({ kind: 'food', group: 'Food', name: n, what: `Found in: ${f.where.join(', ')}. One portion gives ${f.portion} energy.`, art: n })),
@@ -1776,7 +1819,7 @@ function sheet(c) {
   if (c.e?.level > 2) out.push(el('p', c.e.status === 'legendary' ? 'It never wears out. There can be only one in a world.' : `It has ${c.e.durability} uses. Then it comes apart into what it was made of.`, 'small'));
   const into = c.e && CAT.filter(x => x.e && (x.e.made_of?.includes(c.name) || x.e.needs?.[c.name])); if (into?.length) { const r = el('div', null, 'row'); r.append(...into.slice(0, 24).map(x => jump(x.name))); out.push(el('h3', 'Goes into'), r) }
   const waves = sight.all(CUSTOM[c.name] && c.kind === 'own' ? { e: CUSTOM[c.name] } : c, drawnSvg); if (waves) out.push(el('h3', 'In each wavelength'), waves);
-  if (['ship', 'suit'].includes(c.e?.kind)) row.append(button('Make it', () => { $('follow').checked = true; direct([{ do: 'build', name: c.name }]) }, taken()));
+  if (['ship', 'suit', 'scuba'].includes(c.e?.kind)) row.append(button('Make it', () => { $('follow').checked = true; direct([{ do: 'build', name: c.name }]) }, taken()));
   if (c.e && !c.build) row.append(button('Show where it is', () => seek(c.name)));
   if (!c.soon && ['item', 'material', 'species'].includes(c.kind)) row.append(button('Make it her goal', () => { openPage('Goals', 'goaltext'); $('goaltext').value = c.kind === 'species' ? `become a ${c.name.toLowerCase()}` : `have ${c.kind === 'material' ? '1 portion of ' : 'a '}${c.name.toLowerCase()}` }));
   if (row.children.length) out.push(row);
@@ -1988,6 +2031,22 @@ function pick(x, y) {
   const h = hitAt(...on);
   if (h) choose(h[2]); else if (view === 'Map') chooseCell(...cellAt(...on));
 }
+// She goes to what is at this point of the picture, by the way she gets about.
+function sendTo(to, down) {
+  const on = hitAt(...to), h = down && String(on?.[2])[0] === 'c' ? null : on, [cx, cy] = cellAt(...to), d = +$('depth').value;
+  if (down && !h && !gateAt(cx, cy, d) && grid()[(d * N + cy) * N + cx] >= 8) for (let z = d; z > 8; z--) if (grid()[((z - 1) * N + cy) * N + cx] < 8) { chooseCell(cx, cy); return direct([{ do: 'move', x: cx, y: cy, depth: z - 1 }]) } // onto the rock
+  if (h && String(h[2])[0] === 'c') { const c = hst.coils.find(c => 'c' + c.id === h[2]); if (c) putOn(c) } else if (h && h[3] < 0) { choose(h[2]); return goThing(thing) } else if (h) { choose(h[2]); return goTo(h[2]) } else if (gateAt(cx, cy, d) && !st.her.body) return toGate(gateAt(cx, cy, d)); else if (grid()[(d * N + cy) * N + cx] >= 8) line('That is solid rock.', 'no'); else { chooseCell(cx, cy); return direct([{ do: 'move', x: cx, y: cy, depth: d }]) }
+}
+// A double click sends her there. The first click has already chosen what is there.
+let roving = null;
+async function sendHere(x, y) {
+  if (view !== 'Map' || deep() || nearHer(x, y) || aloftAt(x, y)) return;
+  const to = flat(x, y); if (!to) return;
+  if (shown !== hers || !onMap(st.her)) return line('She is not on this map.', 'no');
+  // A new place takes over from the last one, but not from something she was asked for in words.
+  if (taken()) { if (!roving) return line('She is busy. Press Stop first.', 'no'); call({ op: 'stop', world: hers }); while (taken()) await sleep(20) }
+  const way = roving = sendTo(to, true); Promise.resolve(way).finally(() => { if (roving === way) roving = null });
+}
 // On the map one finger or button drags the picture, or Daughter; two fingers zoom.
 const MAP = {
   down(e, x, y) {
@@ -2015,8 +2074,7 @@ const MAP = {
     if (!p.moved) return pick(x, y);
     if (!to || taken()) return;
     if (x < 0 || y < 0 || x > wide || y > tallest) return; // let go outside, so nothing happens
-    const h = hitAt(...to), [cx, cy] = cellAt(...to), d = +$('depth').value;
-    if (h && String(h[2])[0] === 'c') { const c = hst.coils.find(c => 'c' + c.id === h[2]); if (c) putOn(c) } else if (h && h[3] < 0) { choose(h[2]); goThing(thing) } else if (h) { choose(h[2]); goTo(h[2]) } else if (gateAt(cx, cy, d) && !st.her.body) toGate(gateAt(cx, cy, d)); else if (grid()[(d * N + cy) * N + cx] >= 8) line('That is solid rock.', 'no'); else { chooseCell(cx, cy); direct([{ do: 'move', x: cx, y: cy, depth: d }]) }
+    sendTo(to);
   },
 };
 function mapKey(e) {
@@ -2073,6 +2131,7 @@ async function start(saved) {
   $('main').onpointerdown = e => { if (view === 'Map') MAP.down(e, ...spotOf(e)) };
   $('main').onpointermove = e => { mouse = e.pointerType === 'mouse' ? spotOf(e) : null; if (view === 'Map') MAP.move(e, ...spotOf(e)) };
   $('main').onpointerup = e => { if (view === 'Map') MAP.up(e, ...spotOf(e)) };
+  $('main').ondblclick = e => sendHere(...spotOf(e));
   $('main').onpointercancel = e => { drop = null; fingers.delete(e.pointerId); if (!fingers.size) pan = null };
   $('main').onkeydown = e => { if (view === 'Map') mapKey(e) };
   // Her eyes: drag to look around, click a creature to choose it.

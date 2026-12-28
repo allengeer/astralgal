@@ -4,7 +4,7 @@
 //   mind.tick(quiet, paused)  once a second     mind.genes  the names she has     mind.told()  what goes to her model
 window.Mind = ({ call, world, state, sample, plan, may, show, think, where, landmark, music }) => {
   const data = { progress: PROGRESS_DATA, entities: ENTITIES, species: SPECIES, books: BOOKS_DATA, jam: JAM_DATA };
-  let p = PROGRESS.make(data), m = MEMORY.make(WORLD.daughter.memory), t = THOUGHTS.make(WORLD.daughter.thoughts, THOUGHT_LINES.lines), setting = 'Now and then', given = '', settled = false, logWas = '', asking = false, close = {};
+  const LINES = [...THOUGHT_LINES.lines, ...Orbit.lines]; let p = PROGRESS.make(data), m = MEMORY.make(WORLD.daughter.memory), t = THOUGHTS.make(WORLD.daughter.thoughts, LINES), setting = 'Now and then', given = '', settled = false, logWas = '', asking = false, close = {};
   const crystal = Object.fromEntries(SPECIES.species.map(s => [s.name, s.time_crystal.pattern]));
   const effects = () => PROGRESS_DATA.genes.filter(g => p.genes.includes(g.name)).map(g => g.effect);
   function give() { const w = world(), key = w.index + p.genes.join() + JSON.stringify(p.copies); if (key === given) return; given = key; call({ op: 'genes', world: w.index, effects: effects(), levels: Object.fromEntries(effects().filter(e => e.rule === 'plays').map(e => [e.instrument, p.level(e.instrument)])), names: p.genes, all: PROGRESS_DATA.genes.map(g => g.name), books: BOOKS_DATA.books.map(b => b.name) }) }
@@ -56,10 +56,10 @@ window.Mind = ({ call, world, state, sample, plan, may, show, think, where, land
   }
   const marks = new Set();
 
-  const about = n => ({ map: n.map, body: n.body === 'herself' ? null : n.body, zone: n.zone, memories: m.show(n.time).long.concat(m.show(n.time).short), carries: state().her.bag.map(b => b.name) });
+  const about = n => ({ map: n.map, body: n.body === 'herself' ? null : n.body, zone: n.zone, memories: n.zone === 'Space' ? [] : m.show(n.time).long.concat(m.show(n.time).short), carries: state().her.bag.map(b => b.name) });
   async function aloud(quiet, n) {
-    n.body = state().body_name || n.body; if (!t.due({ quiet, setting }) || asking) return; const q = may() && t.ask(about(n));
-    if (q) { asking = true; try { const s = await sample(); if (s) { plan(); t.keep(await s.json(`${q}\n\nWHAT YOU KNOW NOW\n${JSON.stringify({ ...told(), about: about(n) })}`, { cache: false }), about(n)) } } catch { } asking = false }
+    n.body = state().body_name || n.body; if (!t.due({ quiet, setting }) || asking) return; const up = n.zone === 'Space', words = may() && t.ask(about(n)), q = words && up ? words + Orbit.ask : words;
+    if (q) { asking = true; try { const s = await sample(); if (s) { plan(); t.keep(await s.json(`${q}\n\nWHAT YOU KNOW NOW\n${JSON.stringify({ ...(up ? { her_genes: p.genes, in_orbit: call({ op: 'look', world: world().index }).in_orbit } : told()), about: about(n) })}`, { cache: false }), about(n)) } } catch { } asking = false }
     const text = t.next(about(n)); if (text) think(text);
   }
   // When her long-term memory is full she chooses what to give up. Without an answer in 20 seconds a rule does.
@@ -74,7 +74,7 @@ window.Mind = ({ call, world, state, sample, plan, may, show, think, where, land
     for (const n of [].concat(a?.forget || []).slice(0, 4)) for (const x of m.find(n)) m.forget(x.id);
   }
   function read(genes, mind) {
-    const g = genes && JSON.parse(genes), k = mind && JSON.parse(mind); if (g) { p = PROGRESS.make(data, g); settled = true } if (k) { m = MEMORY.make(WORLD.daughter.memory, k.m); t = THOUGHTS.make(WORLD.daughter.thoughts, THOUGHT_LINES.lines, k.t); setting = k.setting || setting; for (const x of k.marks || []) marks.add(x) }
+    const g = genes && JSON.parse(genes), k = mind && JSON.parse(mind); if (g) { p = PROGRESS.make(data, g); settled = true } if (k) { m = MEMORY.make(WORLD.daughter.memory, k.m); t = THOUGHTS.make(WORLD.daughter.thoughts, LINES, k.t); setting = k.setting || setting; for (const x of k.marks || []) marks.add(x) }
     given = ''; logWas = ''; give();
   }
   return {

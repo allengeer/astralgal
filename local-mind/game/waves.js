@@ -36,7 +36,7 @@ const WAVES = (() => {
     // materials
     Stone: 'r', Clay: 'r', Sand: 'r', Wood: 'w', Fiber: 'l', Resin: 'gf', 'Iron ore': 'rM', 'Copper ore': 'rM', Shell: 'b', Basalt: 'r', Regolith: 'r', Haze: 'h', Charcoal: 'w', Timber: 'w', Canvas: 'c', Brick: 'r', Mortar: 'r', Glass: 'gf', Concrete: 'r', Copper: 'M', 'Wrought iron': 'M', Steel: 'M', 'Moon brick': 'rrrs', 'Dream glass': 'ggps',
     // the space suit, what it is made of, and the ships after the first
-    'Living rubber': 'wwl', 'Sun glass': 'ggf', 'Air moss': 'wllll', 'Frost wool': 'c', 'Space suit': 'cgccMM', 'Sun sailer': 'wgcw', 'Iron comet': 'MgMM', Moonrunner: 'MgrfM', 'Dream clipper': 'Mgpf',
+    'Living rubber': 'wwl', 'Sun glass': 'ggf', 'Air moss': 'wllll', 'Frost wool': 'c', 'Space suit': 'cgccMM', SCUBA: 'MMcMchh', 'Sun sailer': 'wgcw', 'Iron comet': 'MgMM', Moonrunner: 'MgrfM', 'Dream clipper': 'Mgpf',
   };
   // art.js: what most of a drawing is made of, then the colors that are something else.
   const ART_OF = {
@@ -50,6 +50,7 @@ const WAVES = (() => {
     'Star systems': ['r', { p: '0b0a18 6a6396', s: 'ffffff', f: 'ffd76a', h: 'd9b38c b98762 4f74c4 7d9fe0', i: 'e6eef2' }], Moons: ['r', { p: '0b0a18', h: 'd9b38c b98762', i: 'e6eef2', f: 'ff5a1f' }],
     Plankton: ['m', { a: '0e6f86' }], 'Grass and leaves': ['l', { r: '335a1c' }], Nectar: ['l', { a: 'f59a1f' }], Litter: ['w'], Dust: ['s', { h: '2c1d4a' }], Remains: ['b', { r: '335a1c' }],
     Sea: ['a', { f: 'ffe9a8', C: 'ff8a5c' }], Land: ['r', { f: 'ffd98a', w: '4f2c16', l: '4e9447' }], Air: ['h', { W: '234a63' }], Space: ['r', { s: 'fff', h: 'ffd98a' }], Shore: ['a', { r: 'f3cd88', h: 'fff' }], Treetops: ['l', { w: '5a3a2a', f: 'fff' }], 'Thin air': ['h', { r: '6b4b70', i: 'fff' }], 'Deep dark': ['a', { C: '9fe6ff fff ff8fd0 4a7fb0' }], Sleep: ['p', { f: 'ffe9a8 b08a3a' }], Dreams: ['p', { f: 'ffe9a8 ff9a6b' }],
+    Lava: ['f', { r: '1c1216 33262b 4a363c' }], 'Chemical spring': ['r', { a: '0d1a2b', h: 'c8d86a e6efae' }], 'Life and death': ['l', { r: '6b4426', w: 'e8b26a' }],
     'Stone circle': ['r', { l: '5c8a3a 4a7030' }], 'Giant tree': ['l', { w: '6b3f22 4f2c16', W: '1b0d0a' }], 'Hot spring': ['r', { a: '59c3c9 a9ecec', h: 'eaf6fd' }], 'Old wreck': ['w', { r: 'f3cd88 e2b56a', c: 'e9dcc0' }], 'Great arch': ['r', { f: 'ffd98a' }], Crater: ['r', { i: '3a3a44 8a8a9c', f: 'ffd23f ff9d4d' }],
     'Whale bones': ['b', { r: 'f3cd88 e2b56a' }], 'Sleeping giant': ['l', { h: 'eaf6fd' }], 'Broken tower': ['r', { l: '5c8a3a 3d7a35', f: 'ffd23f' }], 'Field of flowers': ['l', { f: 'ffd98a' }], 'Black pool': ['r', { l: '5c8a3a', a: '0a0714', f: 'ff9d4d ffd98a fff' }],
     Portal: ['p', { r: '6f6a86 7d7894 625d79 2a2440 8d3c1b' }], Mountain: ['r', { i: 'fff', p: 'a24fe0' }], 'Place names': ['w', { l: '5c8a3a' }], Sound: ['h', { M: 'f0c987' }], 'Companion genomes': ['c', { C: '7b2fd0 ff9d4d', l: '4d7a2e', f: 'ffcf3d', h: '7cc0f5' }],

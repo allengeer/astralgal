@@ -6,6 +6,7 @@
 //   s.size(w, h)      s.least(z0)                    the smallest zoom, when at zoom z0 the ball is .3 of the box
 //   s.draw(g, { w, h, z, z0, time, still, ball })    ball(g, x, y, r, sun, dusk) draws the body in the middle
 //                                                    around(g, { x, y, r, flat, front }) draws what orbits it: first the far side, then the near; close: Daughter is among it
+//                                                    plan: the answer to { op: 'route' }, the way to the chosen body, drawn faintly
 //   s.hit(x, y)       s.focus(n) -> how much larger that body is than the one before       s.turn(dx, dy)
 window.Orrery = ({ texture, turns, girl, tag }) => {
   const RAD = Math.PI / 180, SUNS = ['#ffd27a', '#ff9d5c', '#fff1cf', '#ff7a5c', '#cfe0ff', '#ffe08a', '#ffb3a0', '#a9c8ff'], HUES = ['#6f9f86', '#8aa7c4', '#c9b089', '#7a9e7e', '#b65a4a', '#a08cc0', '#d6c36a', '#7f8a93'], GRAY = ['#b9b3ab', '#a7a3ad', '#c2b59d', '#9d9a94'];
@@ -37,6 +38,52 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
   const flat = () => Math.max(.2, Math.min(.95, spread.flat + lean));
   function where(b, time) { // from the star: across, down the screen, and towards the eye
     const a = angle(b, time), r = spread.at[b.n], p = isMoon(b) && body(b.orbits) ? where(body(b.orbits), time) : [0, 0, 0]; return [p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r * flat(), p[2] + Math.sin(a) * r];
+  }
+  // ---- the way of the ship ----
+  // The simulator gives it as (part of the time, turn, distance). The turn is kept. The distance is spread as the orbits are, by a smooth
+  // curve through all of them. Where the way goes through the middle of a planet that she swings past, it is bent round its ball.
+  function spreader() {
+    const inner = data.bodies.filter(b => !isMoon(b)).sort((a, b) => a.distance - b.distance), xs = [1.4, ...inner.map(b => b.distance)], ys = [Math.min(spread.sun * 1.35, spread.at[inner[0].n] * .8), ...inner.map(b => spread.at[b.n])], n = xs.length, d = xs.slice(1).map((x, i) => (ys[i + 1] - ys[i]) / (x - xs[i])), m = xs.map((x, i) => i === 0 ? d[0] : i === n - 1 ? d[n - 2] : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+    return x => { if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1] + Math.min(spread.ball * 6, (x - xs[n - 1]) * m[n - 1]); let i = 0; while (x > xs[i + 1]) i++; const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, u = 1 - t; return ys[i] * (1 + 2 * t) * u * u + m[i] * h * t * u * u + ys[i + 1] * t * t * (3 - 2 * t) - m[i + 1] * h * t * t * u };
+  }
+  const plane = (b, time) => { const at = where(b, time); return [at[0], at[2]] }; // a place seen from above the star
+  let kept = [];
+  const wayOf = (way, start) => { // the same until the picture turns or changes its size
+    const key = [way.from, way.to, Math.round(start), way.seconds, az, spread.ball, spread.sun].join(); let k = kept.find(k => k.key === key); if (!k) { k = { key, on: bend(way, start) }; kept = [k, ...kept.slice(0, 1)] } return k.on;
+  };
+  function bend(way, start) { // points [across, away, part] seen from above, in pixels when the whole system is on the screen; start: the time she left
+    const far = spreader(), when = part => start + part * way.seconds, clear = b => spread.ball * size(b) * (b.rings ? 2.2 : 1.8), pts = [], turn = a => a * 2 * Math.PI + az;
+    for (const { around, points } of way.route) {
+      const p = around === null ? null : body(around), moons = p && data.bodies.filter(b => b.orbits === p.n).sort((a, b) => a.distance - b.distance), xs = p && [0, ...moons.map(b => b.distance)], ys = p && [0, ...moons.map(b => spread.at[b.n])];
+      const on = points.map(([part, a, d]) => {
+        if (!p) { const r = far(d); return [Math.cos(turn(a)) * r, Math.sin(turn(a)) * r, part] }
+        let i = 0; while (i < xs.length - 2 && d > xs[i + 1]) i++; const r = xs.length < 2 ? 0 : ys[i] + (ys[i + 1] - ys[i]) * (d - xs[i]) / (xs[i + 1] - xs[i]), c = plane(p, when(part)); return [c[0] + Math.cos(turn(a)) * r, c[1] + Math.sin(turn(a)) * r, part];
+      });
+      for (let i = 0; i < on.length - 1; i++) { // rounder than the few points that came
+        const [a, b, c, d] = [on[i - 1] || on[i].map((v, k) => 2 * v - on[i + 1][k]), on[i], on[i + 1], on[i + 2] || on[i + 1].map((v, k) => 2 * v - on[i][k])]; for (let j = 0; j < 6; j++) { const t = j / 6; pts.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)).concat(b[2] + (c[2] - b[2]) * t)) }
+      }
+      if (around === way.route[way.route.length - 1].around) pts.push(on[on.length - 1]);
+    }
+    const passes = way.swings.map(s => ({ ...s, b: body(s.body) })); for (const x of way.route.slice(0, 1).concat(way.route.length > 1 ? way.route.slice(-1) : [])) if (x.around !== null && way.route.length > 1) passes.push({ b: body(x.around), part: x === way.route[0] ? x.points[x.points.length - 1][0] : x.points[0][0] }); // a moon's planet is passed as well
+    for (const s of passes) {
+      const c = plane(s.b, when(s.part)), C = clear(s.b), i = pts.reduce((a, p, k) => Math.abs(p[2] - s.part) < Math.abs(pts[a][2] - s.part) ? k : a, 0), dir = (from, by) => { let k = from; while (pts[k + by] && Math.hypot(pts[k][0] - c[0], pts[k][1] - c[1]) < C * 1.6) k += by; const l = Math.hypot(pts[k][0] - c[0], pts[k][1] - c[1]) || 1; return [(pts[k][0] - c[0]) / l * by, (pts[k][1] - c[1]) / l * by] };
+      const u = dir(i, -1), v = dir(i, 1); let n = [u[0] - v[0], u[1] - v[1]], l = Math.hypot(...n); if (l < .12) { n = [-u[1], u[0]]; if (n[0] * c[0] + n[1] * c[1] < 0) n = [u[1], -u[0]]; l = 1 } // she bends towards the planet, so she passes on the outer side
+      for (const p of pts) { const x = p[0] - c[0], y = p[1] - c[1], d2 = (x * x + y * y) / (C * C), k = Math.exp(-d2 / 5) * C / l; if (d2 > 36 || Math.abs(p[2] - s.part) > .3) continue; let X = x + n[0] * k, Y = y + n[1] * k; const d = Math.hypot(X, Y) || 1, f = Math.max(1, C * .92 / d); p[0] = c[0] + X * f; p[1] = c[1] + Y * f }
+      s.out = n; s.at = [c[0] + n[0] / l * C, c[1] + n[1] / l * C];
+    }
+    // From the edge of one ball to the edge of the other.
+    const [a, z] = [way.from, way.to].map((n, i) => ({ c: plane(body(n), when(i)), r: spread.ball * size(body(n)) * 1.15 })), out = (p, q) => Math.hypot(p[0] - q.c[0], p[1] - q.c[1]) > q.r; let i = 0, j = pts.length; while (i < j - 2 && !out(pts[i], a)) i++; while (j > i + 2 && !out(pts[j - 1], z)) j--;
+    return { pts: pts.slice(i, j), passes, meet: z };
+  }
+  function drawWay(g, way, start, part, { at, list, m, time, faint }) {
+    const f = flat(), on = wayOf(way, start), pts = on.pts.map(p => [...at([p[0], p[1] * f]), p[2], p[1]]), s0 = at([0, 0]), hidden = p => (p[3] < 0 && Math.hypot(p[0] - s0[0], p[1] - s0[1]) < spread.sun * m) || list.some(q => q.p[2] > p[3] + .5 && Math.hypot(q.s[0] - p[0], q.s[1] - p[1]) < q.r);
+    const seen = pts.map(p => !hidden(p)), stroke = (test, color, width, dash) => { g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.beginPath(); let pen = false; pts.forEach((p, i) => { if (!seen[i] || !test(p)) { pen = false; return } if (pen) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); pen = true }); g.stroke(); g.setLineDash([]) };
+    g.lineCap = 'round'; g.lineJoin = 'round'; if (faint) stroke(() => true, '#cfe9ffcc', 1.5, [3, 6]); else { stroke(p => p[2] >= part, '#ffd23fc0', 1.5, [6, 6]); stroke(p => p[2] <= part, '#ffd23f', 2.5, []) }
+    // Where she will meet it, if it has not come there yet.
+    const to = list.find(q => q.b.n === way.to), c = at([on.meet.c[0], on.meet.c[1] * f]); if (to && Math.hypot(c[0] - to.s[0], c[1] - to.s[1]) > Math.max(3, to.r * .4)) { g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.2; g.setLineDash([2, 4]); g.beginPath(); g.arc(c[0], c[1], to.r + 2, 0, 7); g.stroke(); g.setLineDash([]) }
+    for (const s of on.passes) if (s.gain !== undefined) { const [x, y] = at([s.at[0], s.at[1] * f]); g.fillStyle = faint ? '#cfe9ff' : '#ffd23f'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); if (box[0] > 600 && Math.abs(s.gain) >= .01 && (faint || part < s.part)) { const dx = s.out[0], dy = s.out[1] * f, l = Math.hypot(dx, dy) || 1; g.save(); g.font = '600 11px "Hanken Grotesk",sans-serif'; g.textAlign = dx / l > .4 ? 'left' : dx / l < -.4 ? 'right' : 'center'; g.shadowColor = '#120a1e'; g.shadowBlur = 4; g.fillText(`${s.gain > 0 ? '+' : '−'}${Math.round(Math.abs(s.gain) * 100)}% speed`, x + dx / l * 9, y + dy / l * 13 + 4); g.restore() } }
+    if (faint) return null; let i = pts.findIndex(p => p[2] >= part); if (i < 0) i = pts.length - 1; const p = pts[i], q = pts[Math.max(0, i - 1)], t = p[2] > q[2] ? clamp((part - q[2]) / (p[2] - q[2])) : 0, a = pts[Math.min(pts.length - 1, i + 2)], b = pts[Math.max(0, i - 2)];
+    return { x: mix(q[0], p[0], t), y: mix(q[1], p[1], t), heading: Math.atan2(a[1] - b[1], a[0] - b[0]), next: on.passes.filter(s => s.gain !== undefined && s.part > part).sort((a, b) => a.part - b.part)[0] };
   }
   // The star's light as it falls on a body, for a ball turned with (lon, lat) to the eye. A little comes from the eye's side, so nothing is lost in the dark.
   function light(b, time, lon, lat) {
@@ -97,7 +144,7 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
     const k = [w, h, devicePixelRatio].join(); if (k !== backFor) { small ||= window.Curve?.(); if (!small) { g.fillStyle = '#120a1e'; g.fillRect(0, 0, w, h); return } backFor = k; const d = Math.min(2, devicePixelRatio || 1); back = document.createElement('canvas'); back.width = Math.round(w * d); back.height = Math.round(h * d); const b = back.getContext('2d'); b.scale(d, d); small.sky(b, w, h) }
     if (back) g.drawImage(back, 0, 0, w, h);
   }
-  function draw(g, { w, h, z, z0, time, still, ball, mouse, around = () => { }, close = false }) {
+  function draw(g, { w, h, z, z0, time, still, ball, mouse, around = () => { }, close = false, plan = null }) {
     fit(w, h); night(g, w, h); const f = body(focus), M = closest(), m = M * z / z0, now = performance.now();
     // The middle of the picture goes from the body, close by, to the star. A new body takes over in half a second.
     let a = where(f, time); if (moved) { const t = still ? 1 : soft((now - moved.at) / 500); if (t >= 1) moved = null; else a = a.map((v, i) => mix(moved.from[i], v, t)) } anchor = a;
@@ -125,12 +172,11 @@ window.Orrery = ({ texture, turns, girl, tag }) => {
       for (const { n, x, y, r } of seen) { const b = body(n), plain = !isMoon(b) && (w > 600 || b.here || b.visited); if (n !== over && n !== chosen && !plain) continue; g.fillStyle = n === over || n === chosen || b.here ? '#fff' : '#ffffffb0'; g.shadowColor = '#120a1e'; g.shadowBlur = 4; g.fillText(name(b), x, y + r + 16) } g.restore();
       const here = !data.ship && seen.find(q => body(q.n).here); if (here && !(close && here.r > 90)) { g.save(); g.globalAlpha = t; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.arc(here.x, here.y, here.r + 4, 0, 7); g.stroke(); girl(g, here.x, here.y - here.r - 15, .8); g.restore() }
     }
-    const ship = data.ship, from = ship && list.find(q => q.b.n === ship.from), to = ship && list.find(q => q.b.n === ship.to);
-    if (from && to && much > .1) {
-      const [x0, y0] = from.s, [x1, y1] = to.s, t = clamp(ship.part), cx = (x0 + x1) / 2 + (y1 - y0) * .18, cy = (y0 + y1) / 2 - (x1 - x0) * .18, on = q => [(1 - q) ** 2 * x0 + 2 * q * (1 - q) * cx + q * q * x1, (1 - q) ** 2 * y0 + 2 * q * (1 - q) * cy + q * q * y1], [x, y] = on(t), [ax, ay] = on(Math.min(1, t + .02)), [bx, by] = on(Math.max(0, t - .02));
-      g.save(); g.globalAlpha = much; g.strokeStyle = '#ffd23f99'; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); g.setLineDash([]);
-      girl(g, x, y, 1, Math.atan2(ay - by, ax - bx)); g.restore();
-      tag(g, `${ship.name || 'Her ship'}, ${Math.round(t * 100)}% of the way to ${name(to.b)}`, x + 16, y + 4, w);
+    const ship = data.ship, to = ship && body(ship.to), tools = { at, list, m, time };
+    if (plan && !ship && much > .1 && body(plan.to)) { g.save(); g.globalAlpha = much; drawWay(g, plan, time, 0, { ...tools, faint: true }); g.restore() }
+    if (ship?.way && to && body(ship.from) && much > .1) {
+      const all = Math.max(1, ship.way.seconds), t = clamp(ship.part + (time - told) / all); g.save(); g.globalAlpha = much; const p = drawWay(g, { ...ship.way, from: ship.from, to: ship.to }, time - t * all, t, tools); girl(g, p.x, p.y, 1, p.heading); g.restore();
+      tag(g, `${ship.name || 'Her ship'}, ${Math.round(t * 100)}% of the way to ${name(to)}${p.next && w > 600 ? `, past ${name(p.next.b)} next` : ''}`, p.x + 16, p.y + 4, w);
     }
   }
   let anchor = [0, 0, 0];
