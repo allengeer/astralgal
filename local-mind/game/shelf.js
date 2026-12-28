@@ -60,7 +60,7 @@ window.Shelf = ({ call, state, world, fire, act, speak, line, direct, busy }) =>
     open = { id: t.id, code, box, reader, lock }; return box;
   }
   const ready = t => b.finished().includes(codeOf(t.book)) && !hearts.has(codeOf(t.book)) && hearts.save().held.length < hearts.room;
-  return { ready, tick, turned, told, card, hearts, stories: () => hearts.told(b.finished()), picture: n => all[n - 1], text: () => JSON.stringify({ ...b.save(), was: was || [], hearts: hearts.save() }), get books() { return b },
+  return { told2: tell, ready, tick, turned, told, card, hearts, stories: () => hearts.told(b.finished()), picture: n => all[n - 1], text: () => JSON.stringify({ ...b.save(), was: was || [], hearts: hearts.save() }), get books() { return b },
     // The numbers of the worlds of a visit that comes back; only the first time are they from before.
     since(numbers) { was ||= [...new Set(numbers)]; laid = '' },
     read(text) { if (text) { const s = JSON.parse(text); was = s.was || null; hearts.read(s.hearts); delete s.was; delete s.hearts; b = BOOKS.make(BOOKS_DATA, ENTITIES.book_type, s) } laid = ''; open = null } };

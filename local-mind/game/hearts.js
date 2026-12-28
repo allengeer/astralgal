@@ -16,6 +16,7 @@ window.Hearts = () => {
       const t = STORIES.temperament(S, codes()), free = finished.filter(c => !codes().includes(c)).map(c => S.lenses[c].name);
       return { her_stories: { room, held: held.map((h, i) => ({ book: S.lenses[h.code].name, belief: belief(h), ...(i < 2 ? { first: true } : {}) })), temperament: held.length ? t.words : ['curious', 'kind', 'not yet of any opinion'], drawn_to: t.drawn_to.map(d => S.drawn_to[d]), ...(t.pull ? { pull: `${t.pull.between.map(c => S.lenses[c].name).join(' and ')} pull at each other` } : {}), ...(held.length < room && free.length ? { finished_books_she_could_take_to_heart: free } : {}) } };
     },
+    grow() { room = Math.min(24, room + 1) }, get held() { return held.length },
     view: () => ({ room, rules: S, held: codes(), taken: Object.fromEntries(held.map(h => [h.code, new Date(h.at).toLocaleDateString()])), genes: held.map(h => ({ code: h.code, name: S.lenses[h.code].name, belief: belief(h), letters: STORIES.block(h.code) })) }),
     save: () => ({ held, room }), read(s) { if (s) { held = (s.held || []).filter(h => S.lenses[h.code]); room = s.room || room } },
   };

@@ -31,7 +31,8 @@ const TOPICS = {
   'tuning her eyes': [/^Eyes:/, /\b(eyes?|colou?rs?|infrared|ultraviolet|wavelengths?|bands?|tune)\b/i],
   'inventing actions and things': [/^New actions and things:/, /\b(invent\w*|new (action|thing|trick)s?|something new|dance|trick)\b/i],
   'music': [/^Music:/, /\b(music\w*|jam\w*|band|instruments?|song|sing|play\w*|bass|drums?|guitar|flute)\b/i, l => has(l.jam)],
-  'programs for animals': [/^Animals with a program:/, /\b(programs?|jobs?|work\w*|scout\w*|automat\w*|robots?|until stopped|carry)\b/i],
+  'programs for animals': [/^Animals with a program:/, /\b(programs?|jobs?|work\w*|scout\w*|automat\w*|robots?|until stopped|carry|lines?)\b/i],
+  'great works': [/^Great works:/, /\b(great works?|store|goals?|project)\b/i, l => has(l.great_work?.name)],
   'minds that split': [/^Minds:/, /\b(minds?|split\w*|psyche)\b/i],
   'agents': [/^Agents:/, /\b(agents?|antenna\w*|web|internet|search\w*|text|e-?mail\w*|message\w*|real world|news)\b/i],
 };
@@ -60,7 +61,7 @@ const AROUND = /\b(around|do you see|can you see|what is here|near you|nearby)\b
 /** LOOK without what is empty, and without the lists that no topic here needs. */
 function look(l, w) {
   const slim = v => Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, x]) => has(x) && k !== 'p').map(([k, x]) => [k, slim(x)])) : typeof v === 'number' ? Math.round(v * 10) / 10 : v;
-  const o = slim(l); if (!w.has('space, portals and Liminal spaces')) { delete o.portals_heard; delete o.star_system } if (!w.has('life, breeding and death')) delete o.lava_and_springs_near; if (!w.has('books taken to heart')) delete o.her_stories; if (!w.has('companion genomes')) delete o.companion_genomes_on_this_map; if (!w.has('tuning her eyes')) delete o.her_eyes;
+  const o = slim(l); if (!w.has('space, portals and Liminal spaces')) { delete o.portals_heard; delete o.star_system } if (!w.has('life, breeding and death')) delete o.lava_and_springs_near; if (!w.has('great works')) delete o.great_work; if (!w.has('books taken to heart')) delete o.her_stories; if (!w.has('companion genomes')) delete o.companion_genomes_on_this_map; if (!w.has('tuning her eyes')) delete o.her_eyes;
   if (!w.has('commanding creatures')) delete o.reach_in_cells; if (!w.has('sounds')) delete o.sounds_heard_lately; if (!w.has('crossing to other lands')) delete o.sky?.over_each_edge;
   if (o.agents && !w.has('agents')) o.agents = { can_be_asked: o.agents.can_be_asked?.map(a => a.name) }; return o;
 }

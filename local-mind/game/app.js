@@ -1108,7 +1108,7 @@ function naming() {
   $('names').replaceChildren(...h.names.map(n => el('li', `${n.name}: ${n.what} ${n.place.length > 3 ? 'on world ' + n.place[0] + ', star ' + n.place[1] + ', body ' + n.place[2] : 'number ' + n.place[n.place.length - 1]}. Named by ${giver(n)}${n.body_she_was_in ? ', when she was a ' + n.body_she_was_in.toLowerCase() : ''}, at ${clock(n.named_at_world_time)}.`)));
 }
 // ---- what is kept ----
-// Daughter every 5 seconds, each map every 30 and when the page is left, and what matters most at once. No time passes while nobody is here.
+// Daughter every 5 seconds, each map every 30 and when the page is left, and what matters most at once. No time passes while nobody is here, except for the lines (lines.js).
 let db = null, kept = new Set(), motherKept = false, saving = false, holdSave = true, herWas = '', savedAt = 0, wroteAt = 0, mapsAt = 0, soon = false;
 const ME = Math.random().toString(36).slice(2), idOf = n => (n.what + '-' + n.place.join('-')).replace(/[^A-Za-z0-9-]/g, '-'), mapId = w => `map-${w.number}-${w.star}-${w.body}${(w.section ?? 6) === 6 ? '' : '-' + w.section}`, mapWas = new Map(), oldBlocks = new Map();
 const attrsNow = () => Object.fromEntries(ATTRS.map(a => [a[0], +$('a-' + a[0]).value]));
@@ -1131,7 +1131,7 @@ function keep() {
   if (now !== keep.was) { const first = !keep.was; keep.was = now; if (!first && !soon) { soon = true; setTimeout(() => { soon = false; save(true) }, 500) } }
 }
 async function back(docs, one) {
-  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, psychesWas = docs.some(x => x.id === 'psyches') ? await KEEP.text(docs, 'psyches') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
+  const genesWas = docs.some(x => x.id === 'genes') ? await KEEP.text(docs, 'genes') : null, mindWas = docs.some(x => x.id === 'mind') ? await KEEP.text(docs, 'mind') : null, booksWas = docs.some(x => x.id === 'books') ? await KEEP.text(docs, 'books') : null, worksWas = docs.some(x => x.id === 'works') ? await KEEP.text(docs, 'works') : null, psychesWas = docs.some(x => x.id === 'psyches') ? await KEEP.text(docs, 'psyches') : null, her = one('daughter'), older = one('her'), text = her && await KEEP.text(docs, 'daughter'), maps = [], lands = [];
   for (const x of docs) if (/^map-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) maps.push([x.id, t]) }
   for (const x of docs) if (/^planet-[\d-]+$/.test(x.id)) { const t = await KEEP.text(docs, x.id); if (t) lands.push([x.id.slice(7), t]) }
   for (const x of docs) if (x.id.startsWith('blocks-')) oldBlocks.set(x.id.replace('blocks', 'map'), x.data().json);
@@ -1142,10 +1142,10 @@ async function back(docs, one) {
     for (const [k, v] of Object.entries((text ? her.attrs : JSON.parse(older.json).attrs) || {})) if ($('a-' + k)) $('a-' + k).value = v;
     refresh(); for (const a of ATTRS) $('a-' + a[0]).oninput();
     if (text) { exampleId = hst.coils.find(c => c.name === EXAMPLE.name)?.id ?? -1; exampleAt = hers } else { oldBlocks.delete(mapId(hst)); exampleAgain() }
-    wasRealm = ''; lookAt(hers); refresh(); line(text ? 'Everything is as you left it. No time has passed.' : 'Daughter is as you left her.', 'step'); holdSave = false; if (!$('resume').hidden) goalsBack(); $('resume').hidden = true;
+    wasRealm = ''; lookAt(hers); refresh(); line(text ? 'Everything is as you left it.' : 'Daughter is as you left her.', 'step'); holdSave = false; setTimeout(lines.tick, 1500); if (!$('resume').hidden) goalsBack(); $('resume').hidden = true;
   };
   if (docs.some(x => x.id === 'rooms')) { const t = await KEEP.text(docs, 'rooms'); if (t) { hall.read(t); mapWas.set('rooms', t) } }
-  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas); if (psychesWas) psyches.read(psychesWas); mapWas.set('psyches', psyches.text()); // before the maps, whose animals may have one of these minds
+  if (genesWas) mind.read(genesWas, null); if (booksWas) shelf.read(booksWas); if (worksWas) works.read(worksWas); if (psychesWas) psyches.read(psychesWas); mapWas.set('psyches', psyches.text()); // before the maps, whose animals may have one of these minds
   if (text || older) G.awake = true; // someone who has been here before
   if (her && !text) { line('Your last visit could not be read. It is still kept, and nothing is saved over it.', 'no'); return }
   if (!text && !older) holdSave = false;
@@ -1157,7 +1157,7 @@ async function save(all) {
   const every = all || document.hidden || Date.now() - mapsAt > 30000, places = call({ op: 'worlds' });
   const her = call({ op: 'keep_her', world: hers }), attrs = attrsNow(), key = her + JSON.stringify(attrs), jobs = [];
   if (every) places.forEach((w, i) => { const id = mapId(w); if (mapWas.get(id) !== w.time || all && i === hers) jobs.push([id, w.time, call({ op: 'keep_map', world: i })]) });
-  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()], ['psyches', psyches.text()], ['rooms', hall.text()]].filter(([k, t]) => mapWas.get(k) !== t);
+  const found = globe.changed(), minds = [['genes', mind.genesText()], ['mind', mind.text()], ['books', shelf.text()], ['psyches', psyches.text()], ['rooms', hall.text()], ['works', works.save()]].filter(([k, t]) => mapWas.get(k) !== t);
   if (key === herWas && !jobs.length && !found.length && !minds.length) { savedAt = Date.now(); return telling() }
   saving = true;
   try {
@@ -1188,7 +1188,7 @@ setInterval(() => { save(); telling() }, 5000); document.addEventListener('visib
 function blocksBack() { const id = mapId(hst), b = oldBlocks.get(id); if (!b || holdSave) return; oldBlocks.delete(id); try { call({ op: 'rebuild', world: hers, blocks: JSON.parse(b) }) } catch { } }
 $('startover').onclick = async e => {
   const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to lose what she carries, and every world as it is now'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Start her over' }, 5000); return }
-  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|people|psyches|rooms)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes, the minds you made and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
+  holdSave = true; try { const all = await db.collection('life').get(); for (const x of all.docs) if (!/^(mother|genes|books|works|people|psyches|rooms)/.test(x.id)) await db.doc('life/' + x.id).delete(); $('keptall').textContent = 'Done. Reload the page and she begins again. Names, genes, the minds you made and what she has read stay.' } catch { $('keptall').textContent = 'She could not be started over just now.'; holdSave = false }
 };
 // The core has to know whether her companion is joined to her: refining needs it.
 const link = () => call({ op: 'link', world: hers, bonded, voice: micState !== 'checking' });
@@ -1224,7 +1224,7 @@ Faster ships, each made from the one before: ${ENTITIES.ships.map(e => `${e.name
 Moons have no air. You need a Space suit to land there: ${parts(ENTITIES.gear[0].needs)}. Each of these is found on only one of the four planets with air: Living rubber on Green shores, Sun glass on Amber dunes, Air moss in the Drowned forest and Frost wool on the White taiga. You start on Green shores. Moons have no sea, treetops or shore, but the layers Surface, Subsurface and Deep, some with a pool of frozen stuff or an ocean under the ice, and aliens and robots live there. No sound carries over most of them.
 {"do":"enter","place":"Shore"} (or Treetops, Thin air, Deep dark) goes into that Liminal space from the same crossing on the map. Each star has its own set of these spaces, with doors of its own. "Sleep" can be entered anywhere on the map or in Space, and "Dreams" only from Sleep. In a Liminal space: {"do":"sense"} hears its doors, {"do":"seek"} works out the address of the loudest unknown door, {"do":"steer","address":[...]} or {"do":"steer","set":{"0":12}} changes your numbers, {"do":"open"} opens a door within 2 of you, {"do":"leave"} goes back where you came in. Doors lead to other worlds, each with a star of its own. Inside, the space is a building you can walk about in. Every eight numbers of your address pick the words of one room: its place, light, surface, thing, sign, what is wrong, sound and trace. LOOK gives them under "liminal", "inside". When a number changes, that word changes, and the room with it. {"do":"walk","room":2}, {"do":"walk","to":"casino"} (a word of the room) and {"do":"walk","gate":3} walk there; the doors are its gates 0 to 7. A gate draws your numbers to its own while you stand at it, so after walking to one you can open it. With 100 numbers that takes some minutes.
 Portals: patches of humming stone in Air (on a mountain wall), Land (in the stone under the ground) and Space (on a body, at height 1). LOOK lists those you can hear in "portals_heard", with where to stand. Move there and use {"do":"enter","place":"Portal"} as yourself, not in a body. Each always leads to one fixed address in one Liminal space of the star, and "leave" brings you back in front of it.
-Things: LOOK lists what you carry in "carries" (as much as you like: there is no limit; things that are alike stand together with "count" and "ids"), what lies within reach in "things_in_reach", and what you know of on this map in "things_known". 36 of the 64 fundamentals lie about on every map, in the places given under WHERE FUNDAMENTALS COME FROM. They hum quietly, so "sense" finds them only from close by. When you take one, another turns up about ten minutes later. The other 28 are gathered from a source. Things stay with you in every body and place.
+Things: LOOK lists what you carry in "carries" (as much as you like: there is no limit; things that are alike stand together with "count" and "ids"), what lies within reach in "things_in_reach", and what you know of on this map in "things_known" (from the fourth of one kind on, only the first one's "count" and some "ids" say how many there are). 36 of the 64 fundamentals lie about on every map, in the places given under WHERE FUNDAMENTALS COME FROM. They hum quietly, so "sense" finds them only from close by. When you take one, another turns up about ten minutes later. The other 28 are gathered from a source. Things stay with you in every body and place.
 {"do":"take","item":ID} picks up a thing within 1.5 cells; move to it first. {"do":"put","item":ID} puts it down.  {"do":"look","item":"Boat"} reads the card of any fundamental or listed object, by name.
 {"do":"look up","about":"Lantern"} looks in the documentation of this world, at once and for no energy. "about" is one name or a few words: a thing, a material, a gene, a species, a food, a place, a pattern or a book. For a recipe it gives every part, what you still have to get for it and from where, and what to make first. For a gene it gives what it does, how to get it and how far you are. {"do":"look up","about":"genes"} lists all the genes, and "recipes" what you can make with what you carry now. Never guess a recipe or a gene: look it up, read RESULTS, and plan with it in your next reply. It does not know where things lie on this map; for that there is "look for".
 {"do":"use","item":ID,"action":"Divide"} uses one of its actions, as its card describes. Each use wears it, and a thing with no uses left breaks and is gone. "needs" on the card says what else to give: "on":creature ID, "species":"Wolf", "want":"Seed", "with":ID of another thing you carry, "x","y","depth", "toward":[dx,dy,ddepth], "pattern", "body", "world". What you leave out is chosen for you. "works":false means the simulator cannot do it yet. An action that is refused costs no use.
@@ -1245,6 +1245,7 @@ Eyes: LOOK gives "her_eyes": what you are tuned to and the wavelengths your gene
 New actions and things: if LOOK has "actions_of_her_own", you can do something that is on no list. {"do":"do a new thing","wish":"what you want to try, in plain words"} works out a new action, shows your companion what may come of it and what it costs, and then does it; {"do":"do a new thing","name":"..."} does one you know again, at least 30 seconds after the last. If LOOK has "things_of_her_own", {"do":"make a new thing","wish":"what it is and what it should do"} makes a thing from 2 to 4 you carry, for 30 energy; it is then used like any other. You may add what an effect needs, such as "on":ID, "toward":[x,y,depth] or "x","y","depth". Use these when your companion asks for something the other steps cannot do, or when you truly want to. A new one costs your companion's Claude usage, so do again what you know when it fits.
 Music: {"do":"build","name":"Upright bass"} makes an instrument, for 10 energy: ${ENTITIES.instruments.map(i => `${i.name} = ${Object.entries(i.needs).map(([n, k]) => `${k} ${n}`).join(' + ')}`).join('; ')}. If LOOK has "can_play", {"do":"start a jam","instrument":"Upright bass"} starts to play one of those, and creatures near you that play come in until six chairs are taken. While a jam goes on LOOK has "jam": {"do":"change the jam","to":"louder"} presses one of its buttons, and with "to" one of its options the band gets a new page of music, which costs your companion's Claude usage. {"do":"stop the jam"} ends it. You can walk about while you play, but not more than 32 cells away.
 ${Programs.RULES}
+${Works.RULES}
 Minds: some animals have a mind of several parts that can split, and then one part leads. GUIDE gives "mind" for each species. What an animal wants and whether it obeys you can change with the part that leads, and a part may not read all of its genes. The log says when a mind you know splits.
 ${Agents.RULES}
 If one step is refused, the rest of that plan is dropped. Creatures move, so sense again before touching one you sensed a while ago.
@@ -1259,9 +1260,9 @@ let doneN = 0, waiter = null, roomUntil = 0; // until when her eyes show the com
 let planSteps = [], planBag = [], strikeAt = 0, pagesRead = {};
 // A wish for something new is worked out first, when its turn comes.
 async function runPlan(steps) {
-  const i = steps.findIndex(s => making.wish(s) || agents.wants(s) || lookup.wants(s)); if (i < 0) return runSteps(steps);
+  const i = steps.findIndex(s => making.wish(s) || agents.wants(s) || lookup.wants(s) || works.wants(s)); if (i < 0) return runSteps(steps);
   const own = planning?.own, before = i ? await runSteps(steps.slice(0, i)) : []; if (before.length < i || before.some(r => !r.ok)) return before;
-  if (agents.wants(steps[i]) || lookup.wants(steps[i])) { const r = lookup.wants(steps[i]) ? lookup.run(steps[i]) : await agents.run(steps[i], own), rest = steps.slice(i + 1); return r.ok && rest.length && !heard.length && !planning?.signal?.aborted ? [...before, r, ...await runPlan(rest)] : [...before, r] }
+  if (works.wants(steps[i]) || agents.wants(steps[i]) || lookup.wants(steps[i])) { const r = works.wants(steps[i]) ? works.run(steps[i]) : lookup.wants(steps[i]) ? lookup.run(steps[i]) : await agents.run(steps[i], own), rest = steps.slice(i + 1); return r.ok && rest.length && !heard.length && !planning?.signal?.aborted ? [...before, r, ...await runPlan(rest)] : [...before, r] }
   const got = await making.settle(steps[i], own); refresh(); if (!got.name) { line(got.why, 'step no'); return [...before, { ok: false, text: got.why }] }
   if (heard.length || planning?.signal?.aborted) return [...before, { ok: false, text: `She has worked out ${got.name}, and has not done it yet.` }];
   const { wish, ...s } = steps[i]; return [...before, ...await runPlan([{ ...s, name: got.name }, ...steps.slice(i + 1)])];
@@ -1280,10 +1281,16 @@ function watchPlan() {
   if (!h.busy) { const w = waiter; waiter = null; for (const k in pagesRead) if (h.results[k]) h.results[k].data = pagesRead[k]; w(h.results) }
 }
 const WHY = { not_granted: 'Claude was not allowed for this page, so she cannot plan. You can still give her steps directly.', no_model: 'No local model is ready. Start Ollama or LM Studio, then try again.', prompt_too_large: 'That was too much for the local model at once.', empty_completion: 'The local model wrote nothing. Try again.', rate_limited: 'Claude is busy or your usage limit is reached. Try again later.', invalid_json: 'Her plan could not be read. Try again.', refused: 'The model declined that request.' };
+// A store of two hundred loaves is one line for her model: from the fourth of one kind on, only the count and a few ids are given.
+function alike(list) {
+  const by = {}, out = []; for (const t of list || []) { const g = by[t.name] ||= []; g.push(t); if (g.length < 4) out.push(t) }
+  return out.map(t => t === by[t.name][0] && by[t.name].length > 3 ? { ...t, count: by[t.name].length, ids: by[t.name].slice(0, 12).map(x => x.id) } : t);
+}
 // What her model gets: what she senses now and what she remembers, but not what she has forgotten.
 function seen() {
-  const l = { ...call({ op: 'look', world: hers }), ...mind.told(), ...shelf.told(), ...making.told(), ...hall.told(), ...agents.told(), ...jamming.told(), sounds_heard_lately: ears.heard() }, exact = mind.genes.includes('Elephant Memory'), near = new Set(hst.her.in_reach.map(t => t.id));
+  const l = { ...call({ op: 'look', world: hers }), ...mind.told(), ...shelf.told(), ...making.told(), ...hall.told(), ...agents.told(), ...jamming.told(), ...lines.told(), ...works.told(), sounds_heard_lately: ears.heard() }, exact = mind.genes.includes('Elephant Memory'), near = new Set(hst.her.in_reach.map(t => t.id));
   l.things_known = (l.things_known || []).filter(t => near.has(t.id) || mind.find(t.name).length || hst.her.p.every((v, i) => Math.abs(v - (st.things.find(x => x[0] === t.id)?.[4]?.[i] ?? 99)) < 13));
+  l.things_known = alike(l.things_known); l.things_in_reach = alike(l.things_in_reach);
   if (!exact) l.her_memory.note = 'You remember only which way things were, not the exact place.';
   return l;
 }
@@ -1691,7 +1698,7 @@ function steer(dt) {
 $('runsteps').onclick = () => { try { const s = JSON.parse($('steps').value); if (!Array.isArray(s)) throw 0; direct(s) } catch { line('Those steps are not a JSON list.', 'no') } };
 
 // ---- the panel beside the map ----
-const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Minds', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
+const TABS = ['Daughter', 'Genome', 'Signals', 'Inventory'], MENU = ['Goals', 'Programs', 'Great works', 'Minds', 'Band', 'Life', 'Catalog', 'Companion genomes', 'Agents', 'Link a place', 'Settings']; let page = 'Daughter', portrait = null;
 function openPage(name, focus, first) {
   page = name; for (const p of document.querySelectorAll('[data-page]')) p.hidden = p.dataset.page !== name;
   for (const b of $('tabs').children) { const on = b.dataset.p === name; b.setAttribute('aria-selected', on); b.tabIndex = on || (!TABS.includes(name) && b.dataset.p === TABS[0]) ? 0 : -1 }
@@ -1737,7 +1744,14 @@ const jamming = Jamming({ call, state: () => hst, world: () => hers, speed: () =
   own: said => G.on && G.awake && (said || plansThisHour() < G.hourly), spent: () => G.times.push(Date.now()), face: n => catPic(CAT.find(c => c.kind === 'species' && c.name === n)), picture: t => picture(t, t.name),
   carries: () => { const n = Object.fromEntries(hst.her.materials.carried); for (const t of hst.her.bag) if (t.level === 1 && !t.book) n[t.name] = (n[t.name] || 0) + 1; return n } });
 // Animals with a program. A creature in the pack: its number, its species, where it is.
-const programs = Programs({ call, state: () => hst, world: () => hers, guide: () => guide, el, button, direct, busy: () => taken(),
+const shelf = Shelf({ call, state: () => hst, world: herPlace, fire: e => mind.fire(e), act: n => mind.act(n), speak, line, direct, busy: () => taken() });
+const works = Works({ list: STORIES_DATA.works, steps: STORIES_DATA.rooms.steps, state: () => hst, map: () => hst.her.here && !hst.her.liminal && !hst.her.orbit ? [hst.number, hst.star, hst.body, hst.section ?? 6] : null, hearts: shelf.hearts, grew: () => shelf.told2(), tell: speak, note: t => line(t, 'small'), order: t => tell(t), el, button, busy: () => taken(),
+  spots: () => hst.her.names.filter(n => n.what === 'spot' && n.place[0] === hst.number && n.place[1] === hst.star && n.place[2] === hst.body && (n.place[7] ?? 6) === (hst.section ?? 6)).map(n => ({ name: n.name, p: n.place.slice(3, 6).map(v => v + .5) })) });
+works.box = $('workbox'); setInterval(() => { if (hst) works.draw() }, 700);
+const lines = Lines({ works, call, time: () => hst.time, own: () => hst.jobs.filter(j => j.line).length, place: placeName, say: t => speak(t), note: t => line(t, 'small'),
+  keep: async k => { if (db && !holdSave) { const id = mapId(k); await KEEP.put(db, 'life/' + id, k.text) } } });
+setInterval(() => { if (hst && !holdSave && !document.hidden) lines.tick() }, 20000);
+const programs = Programs({ lines: () => lines.view, call, state: () => hst, world: () => hers, guide: () => guide, el, button, direct, busy: () => taken(),
   animals: () => { const p = hst.her.p, out = []; for (let i = 0; i < packN; i++) { const c = pack.subarray(i * STRIDE, i * STRIDE + STRIDE); if (!c[11] && c[0] !== hst.her.body) out.push({ id: c[0], species: SPECIES.species[c[1]].name, p: [c[2], c[3], c[4]], far: Math.hypot(c[2] - p[0], c[3] - p[1], c[4] - p[2]) }) } return shown === hers ? out : [] },
   items: () => [...STUFF.filter(m => !m.needs && !['Haze', 'Regolith'].includes(m.name)), ...BASE].map(e => e.name), materials: () => STUFF.map(m => m.name), objects: () => TWO.map(o => o.name), zones: ['Air', 'Treetops', 'Land', 'Shore', 'Sea', 'Deep dark'],
   show: id => { CALM.sheet(false); clear(); picked = id; loose(); track = id; refresh() } });
@@ -1750,7 +1764,6 @@ psyches.box = $('psychebox'); setInterval(() => { if (hst) psyches.draw() }, 500
 jamming.box = $('jambox'); setInterval(() => { if (hst) { jamming.tick(); jamming.draw() } }, 125);
 // With the speakers off she still hears what calls near her; the page only does not play it.
 setInterval(() => { if (!hst || document.hidden || !speed || (ears.on && !listening && ears.ctx?.state === 'running')) return; const a = call({ op: 'around', world: hers, after: 1e9 }), c = a.creatures[Math.floor(Math.random() * a.creatures.length)], n = c && SPECIES.species[c[1]].name, s = c && window.SOUND_DATA?.sounds[n]?.find(s => s.when === 'call'); if (s && call({ op: 'hear', world: hers, sounds: [[s.db, ...c[2]]] })[0].length) mind.fire({ event: 'hears_call', species: n }) }, 4000);
-const shelf = Shelf({ call, state: () => hst, world: herPlace, fire: e => mind.fire(e), act: n => mind.act(n), speak, line, direct, busy: () => taken() });
 setInterval(() => { if (hst && !document.hidden) shelf.tick(), mind.tick(listening || speaking || queue.length || shows.busy() || thinking ? 0 : (performance.now() - lastTalk) / 1000, !speed) }, 1000);
 for (const n of ['Off', 'Now and then', 'Often']) $('thoughts').append(new Option(n)); $('thoughts').value = 'Now and then'; $('thoughts').onchange = () => { mind.setting = $('thoughts').value; save() };
 const FIRST = { gene: 'Genes', item: 'Things', action: 'Actions', discovery: 'Discoveries' }; for (const [k, n] of Object.entries(FIRST)) $('firstkind').append(new Option(n, k)); $('firstkind').onchange = () => firsts(true); $('firsts').ontoggle = () => firsts(true);
