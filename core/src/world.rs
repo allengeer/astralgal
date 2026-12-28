@@ -19,6 +19,7 @@ pub const BUILT: u8 = 10; // a block that she placed
 pub const ICE: u8 = 11; // the sheet of a frozen pool, on a moon
 const KINDS: usize = ZONES.len();
 pub const SHORE: u8 = 5;
+pub const DROWNED: usize = 5; // a cause of death that takes no iron, so it is not counted with the others
 const AIR: u8 = 2;
 const SEA: u8 = 6;
 const LIMINAL: [u8; 4] = [1, 3, 5, 7];
@@ -123,6 +124,7 @@ pub struct Rules {
     pub bodies: u8,
     pub systems: crate::system::Systems,
     pub crafts: crate::craft::Crafts,
+    pub breath: crate::breath::Breath,
     pub energy: Energy,
     pub kinds: crate::things::Kinds,
     pub music: crate::jam::Music,
@@ -194,6 +196,7 @@ impl Rules {
         let systems = crate::system::Systems::load(&world["space"], find)?;
         let crafts = crate::craft::Crafts::load(entities, &kinds, &matter)?;
         Ok(Rules {
+            breath: crate::breath::Breath::load(species, world, guesses, &kinds, &matter)?,
             crafts,
             flies: crate::weight::fliers(&guesses["gravity"], &sp, &names(&species["verbs"], 3, 64)),
             ways: crate::gait::Way::load(&guesses["movement"], &sp, |n| foods.iter().position(|f| f == n).map(|i| i as u8))?,
@@ -311,6 +314,8 @@ pub struct Creature {
     pub left: P,           // where it was last in its home zone
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub fall: f32,         // cells a second downward, below 0 in a hop
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub spent: f32,        // seconds it has held its breath
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
     pub trapped: f64,      // immobile until
     #[serde(default, skip_serializing_if = "crate::keep::plain")]
@@ -448,6 +453,7 @@ pub struct World {
     pub ready: BTreeMap<u8, f64>, // when a fundamental can be collected here again
     pub blocks: BTreeMap<usize, Block>,
     pub piles: Vec<crate::jobs::Pile>, // materials lying about
+    pub fading: BTreeMap<u32, f64>, // things that bodies left: which, and until when they lie there
     pub refused: BTreeMap<u32, f64>, // who said no to a program, until when
     pub coils: Vec<crate::coil::Coil>, // companion genomes her companion made
     pub ground: BTreeMap<u64, (u8, f64)>, // sources she has ground: portions taken, and when they are back
@@ -496,7 +502,7 @@ impl World {
         if !firm { portals.clear() }
         let larder = Larder::new(r, &grid, airless);
         let mut w = World {
-            cast: vec![], airless, firm, pull: crate::weight::Pull::new(r, star, body), open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
+            cast: vec![], airless, firm, pull: crate::weight::Pull::new(r, star, body), open: r.systems.style(star, body).map_or(18, |s| s.lowest()), styled, mild: r.systems.style(star, body).filter(|_| styled).map_or(0.0, |s| s.warmth), portals, things: vec![], piles: vec![], fading: BTreeMap::new(), refused: BTreeMap::new(), coils: vec![], patches: vec![], again: vec![], patch_again: vec![], ready: BTreeMap::new(), blocks: BTreeMap::new(), ground: BTreeMap::new(), spots: vec![], past: vec![], dead: vec![], section, land, mark: None, ways: 1 << crate::planet::HOME, ahead: 0.0, laid: false, sky: Default::default(), number, star, body, seed, ticks: 0, grid, larder, shore: [0.0; 3], came: None, first: false, all: vec![], next: 1, rng, her: Daughter::new(r), signals: vec![], turns: vec![],
             events: VecDeque::new(), event_no: 0, made: 0, joined: 0, lost: [0; 5], lost_by: vec![[0; 5]; r.species.len()], deaths: 0, count: vec![0; r.species.len()],
         };
         // Each species of this planet starts as one small group, so that partners can meet.
@@ -534,6 +540,9 @@ impl World {
         // On a moon that is open ground near the middle.
         let on_top = |c: usize| w.grid[c] == 4 && w.grid[c + N * N] == ROCK && (TOP..c / N / N).all(|z| w.grid[z * N * N + c % (N * N)] < ROCK);
         let c: Vec<usize> = (0..w.grid.len() - N * N).filter(|&c| if airless { on_top(c) } else { w.grid[c] == SHORE }).collect();
+        // Dry ground, if there is any, so that she does not begin in the water.
+        let dry: Vec<usize> = c.iter().copied().filter(|&c| !w.watery(c)).map(|c| w.land(c, true)).filter(|&c| !w.watery(c)).collect();
+        let c = if dry.is_empty() { c } else { dry };
         let c = *c.iter().min_by_key(|&&c| (c % N).abs_diff(N / 2) + (c / N % N).abs_diff(N / 2)).unwrap();
         w.shore = center(c);
         crate::origin::seed(&mut w, r, &mut Rng::new(seed ^ 0x7416));
@@ -596,7 +605,7 @@ impl World {
         let fuel = Fuel::new(r.energy.diets[sp as usize].store * part, p);
         self.all.push(Creature {
             id, sp, male, space: r.home[sp as usize] == 0, p, v: [0.0; 3], g, marks: vec![], iron: r.species[sp as usize].iron, born: t, generation, parents,
-            ready: t + gap, fuel, left: p, fall: 0.0, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
+            ready: t + gap, fuel, left: p, spent: 0.0, fall: 0.0, trapped: 0.0, still: 0.0, hunting: false, held: 0.0, crystal: -1e9, order: None, calm: 0.0, dull: 0.0, hush: 0.0, friend: false, hers: false, job: None, errand: None, psyche: r.minds.fresh(sp, t), leg: Default::default(),
         });
         id
     }
@@ -732,7 +741,7 @@ impl World {
                         None => self.all[i].v = [0.0; 3],
                     }
                 }
-            } else if inside(p) && self.may_be_in(r, c, self.grid[cell(p)]) {
+            } else if inside(p) && (self.may_be_in(r, c, self.grid[cell(p)]) || (c.spent > 0.0 && self.grid[cell(p)] < ROCK)) {
                 if self.grid[cell(p)] == r.home[c.sp as usize] {
                     self.all[i].left = p;
                 }
@@ -745,7 +754,7 @@ impl World {
         self.spots.retain(|x| t < x.3);
         crate::origin::renew(self, r, t);
         self.newcomers(r);
-        if self.ticks % TICKS as u64 == 1 { self.settle() }
+        if self.ticks % TICKS as u64 == 1 { self.settle(); self.fade(r) }
         self.dead.retain(|x| t - x.0 <= 60.0);
         if self.all.iter().any(|c| c.iron == 0) {
             self.all.retain(|c| c.iron > 0);
@@ -959,11 +968,11 @@ impl World {
         if c.hers { self.her.struck_at = Some(self.ticks as f64 / TICKS as f64) }
         let (id, left, hers, sp) = (c.id, c.iron, c.hers, c.sp as usize);
         let name = &r.species[sp].name;
-        self.lost[cause] += 1;
-        self.lost_by[sp][cause] += 1;
-        let how = ["took a blow", "was fed on", "was trapped", "went hungry", "was struck by its food"][cause];
+        if cause < DROWNED { self.lost[cause] += 1; self.lost_by[sp][cause] += 1 }
+        let how = ["took a blow", "was fed on", "was trapped", "went hungry", "was struck by its food", "ran out of breath"][cause];
         if left == 0 {
             crate::jobs::over(self, r, i);
+            self.left_by(r, i);
             self.dead.push((t, self.all[i].clone()));
             self.deaths += 1;
             self.count[sp] -= 1;
@@ -976,7 +985,7 @@ impl World {
         } else {
             self.say("iron", format!("{name} {id} {how}. {left} Fe left on each end."), id);
         }
-        if left == 0 && hers {
+        if left == 0 && hers && cause != DROWNED {
             self.her.fell = Some((self.all[i].at(), t));
             // She wakes in the nearest Liminal cell.
             let at = if self.all[i].space { [self.her.over[0], self.her.over[1], TOP as f32 + 0.5] } else { self.all[i].p };
@@ -1046,6 +1055,7 @@ impl World {
                     .filter(|&j| r.eats[sp].contains(&self.all[j].sp) && !(pal && self.all[j].hers) && !crate::jobs::spares(self, i, j) && self.huntable(r, &self.all[j]))
                     .map(|j| (j, dist(self.all[j].at(), at)))
                     .map(|(j, d)| (j, if self.all[j].hers { d / if was { self.her.stat("chase_length").0 } else { self.her.stat("noticed_from").0 } } else { d }))
+                    .filter(|&(j, _)| !self.too_deep(r, i, self.all[j].at()))
                     .filter(|&(j, d)| d <= r.energy.notice || (d <= r.bio_max && self.felt(r, &self.all[j], at, hears)))
                     .min_by(|a, b| a.1.total_cmp(&b.1));
                 goal = match prey {
@@ -1069,6 +1079,8 @@ impl World {
             self.all[i].v = [0.0; 3];
             return;
         }
+        let air = self.breathe(r, i, dt);
+        if self.all[i].iron == 0 { return }
         // One with a program does its next bit of work; its own wishes wait.
         let task = if working { crate::jobs::work(self, r, i, t) } else { None };
         if t >= self.all[i].ready {
@@ -1080,6 +1092,11 @@ impl World {
             return;
         }
         let speed = r.guess("creature_speed_per_T") * r.species[sp].code.iter().filter(|&&l| l == 3).count().max(1) as f32;
+        // Out of breath, it goes up for air before anything else.
+        if air.is_some() {
+            let speed = speed * 1.5 * self.all[i].fuel.pace(r, &r.energy.diets[sp], t);
+            return self.get_about(r, i, t, air, 0.2, speed, hungry, false, true);
+        }
         // A move of its mind goes before what the body would do by itself, but it does not lead it out of its zone.
         if self.all[i].psyche.is_some() {
             let out = !at.space && self.zone(at) != r.home[sp];

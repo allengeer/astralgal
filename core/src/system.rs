@@ -13,7 +13,7 @@ pub enum Sort { Rocky, Gas, Moon }
 pub struct Body {
     pub sort: Sort,
     pub orbits: Option<u8>, // the planet that a moon goes round
-    distance: f64,          // from its star, or from its planet
+    pub distance: f64,      // from its star, or from its planet
     period: f64,            // seconds for one turn
     angle: f64,             // degrees at time 0
     pub style: Option<u8>,
@@ -46,8 +46,8 @@ pub struct Style {
 pub struct Systems {
     stars: Vec<(Value, Vec<Body>)>,
     pub styles: Vec<Style>,
-    unit: f64,
-    least: f64,
+    pub unit: f64,  // seconds for one unit of distance round a planet, for the first ship
+    pub least: f64, // seconds that any journey takes
 }
 
 impl Style {
@@ -94,17 +94,17 @@ impl Systems {
     pub fn ground(&self, star: u8, body: u8) -> bool { self.body(star, body).sort != Sort::Gas }
     /// Ground without air, where she needs her suit.
     pub fn airless(&self, star: u8, body: u8) -> bool { self.body(star, body).sort == Sort::Moon }
-    fn turned(&self, b: &Body, time: f64) -> f64 { (b.angle / 360.0 + time / b.period).rem_euclid(1.0) }
+    pub fn turned(&self, b: &Body, time: f64) -> f64 { (b.angle / 360.0 + time / b.period).rem_euclid(1.0) }
     fn place(&self, star: u8, body: u8, time: f64) -> [f64; 2] {
         let b = self.body(star, body);
         let a = self.turned(b, time) * std::f64::consts::TAU;
         let [x, y] = b.orbits.map_or([0.0; 2], |p| self.place(star, p, time));
         [x + b.distance * a.cos(), y + b.distance * a.sin()]
     }
-    /// How long a journey that starts now takes with a ship of this speed.
-    pub fn seconds(&self, star: u8, a: u8, b: u8, time: f64, speed: f32) -> f64 {
+    /// How far apart two bodies are.
+    pub fn apart(&self, star: u8, a: u8, b: u8, time: f64) -> f64 {
         let ([x, y], [i, j]) = (self.place(star, a, time), self.place(star, b, time));
-        ((x - i).hypot(y - j) * self.unit / speed as f64).max(self.least)
+        (x - i).hypot(y - j)
     }
     /// The length of a planet's year. A moon has that of its planet.
     pub fn year(&self, star: u8, body: u8) -> f64 { let b = self.body(star, body); b.orbits.map_or(b.period, |p| self.body(star, p).period) }
@@ -167,19 +167,40 @@ pub fn settle(w: &mut World, r: &Rules) {
     if ship(w, r).is_none() { if let Some(x) = r.kinds.new_thing("Star ship") { w.her.bag.push(x) } }
 }
 
-/// A journey between two bodies. She is in the orbit of neither.
+/// A journey between two bodies, on the way that `route` works out. She is in the orbit of neither.
 #[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
-pub struct Trip { pub from: u8, pub to: u8, pub left: f64, pub there: f64 }
+pub struct Trip {
+    pub from: u8, pub to: u8, pub left: f64, pub there: f64,
+    /// The planets' time when she left, and the speed of her ship: her way follows from them.
+    #[serde(default)]
+    pub sky: Option<(f64, f32)>,
+}
 impl Trip {
     pub fn part(&self, t: f64) -> f64 { ((t - self.left) / (self.there - self.left)).clamp(0.0, 1.0) }
 }
 /// She leaves her orbit for another body.
 pub fn set_out(w: &mut World, r: &Rules, to: u8, t: f64) -> f64 {
     let speed = ship(w, r).map_or(1.0, |s| s.0);
-    let secs = r.systems.seconds(w.star, w.body, to, w.planet_time(), speed);
-    w.her.trip = Some(Trip { from: w.body, to, left: t, there: t + secs });
-    w.say("daughter", format!("She set out for body {to}. It takes {secs:.0} seconds."), 0);
+    let sky = w.planet_time();
+    let secs = r.systems.seconds(w.star, w.body, to, sky, speed);
+    w.her.trip = Some(Trip { from: w.body, to, left: t, there: t + secs, sky: Some((sky, speed)) });
+    w.say("daughter", format!("She set out for body {to}{}. It takes {secs:.0} seconds.", past(w, r, to)), 0);
     secs
+}
+/// The planets that a journey from here swings past, in words.
+fn past(w: &World, r: &Rules, to: u8) -> String {
+    let all: Vec<String> = r.systems.past(w.star, w.body, to, w.planet_time()).iter().map(|b| format!("body {b}")).collect();
+    if all.is_empty() { String::new() } else { format!(", swinging past {} for speed", all.join(" and ")) }
+}
+/// The way to a body with the ship she carries, for a journey not begun yet.
+pub fn way(w: &World, r: &Rules, to: u8) -> Value {
+    if to == w.body || to >= r.bodies { return Value::Null }
+    ship(w, r).map_or(Value::Null, |s| r.systems.route(w.star, w.body, to, w.planet_time(), s.0).show())
+}
+/// The way she is on. A game kept while she flew the old, straight way did not note the planets' time and the ship.
+fn under_way(w: &World, r: &Rules, x: &Trip) -> Value {
+    let (sky, speed) = x.sky.unwrap_or((w.planet_time() - w.time() + x.left, ship(w, r).map_or(1.0, |s| s.0)));
+    r.systems.route(w.star, x.from, x.to, sky, speed).show()
 }
 /// Whether she is there; if so, what to say.
 pub fn arrive(w: &mut World, r: &Rules, t: f64) {
@@ -219,7 +240,7 @@ pub fn show(w: &World, r: &Rules) -> Value {
         v
     }).collect();
     json!({"star": star.0["kind"], "color": star.0["color"], "size": star.0["size"], "world": w.number, "carries_ship": ship.map(|s| s.1), "speed": ship.map(|s| s.0), "suit": suited(w, r), "in_space": w.her.realm == Realm::Space,
-        "bodies": bodies, "ship": w.her.trip.map(|x| json!({"name": ship.map(|s| s.1), "from": x.from, "to": x.to, "part": x.part(w.time()), "seconds_left": (x.there - w.time()).max(0.0).ceil()}))})
+        "bodies": bodies, "ship": w.her.trip.map(|x| json!({"name": ship.map(|s| s.1), "from": x.from, "to": x.to, "part": x.part(w.time()), "seconds_left": (x.there - w.time()).max(0.0).ceil(), "way": under_way(w, r, &x)}))})
 }
 /// The same in few words, for LOOK.
 pub fn sketch(w: &World, r: &Rules) -> Value {
@@ -227,7 +248,7 @@ pub fn sketch(w: &World, r: &Rules) -> Value {
     let t = w.planet_time();
     json!({"this_body": told(r, w.star, w.body), "ship": ship.map(|s| s.1), "space_suit": suited(w, r),
         "on_her_way": w.her.trip.map(|x| json!({"to_body": x.to, "seconds_left": (x.there - w.time()).max(0.0).ceil()})),
-        "bodies": if w.her.realm == Realm::Space { (0..r.bodies).filter(|b| *b != w.body).map(|b| format!("{b}: {}{}", told(r, w.star, b), ship.map_or(String::new(), |s| format!(", {:.0} s away", r.systems.seconds(w.star, w.body, b, t, s.0))))).collect::<Vec<_>>() } else { vec![] }})
+        "bodies": if w.her.realm == Realm::Space { (0..r.bodies).filter(|b| *b != w.body).map(|b| format!("{b}: {}{}", told(r, w.star, b), ship.map_or(String::new(), |s| format!(", {:.0} s away{}", r.systems.seconds(w.star, w.body, b, t, s.0), past(w, r, b))))).collect::<Vec<_>>() } else { vec![] }})
 }
 
 impl Style {

@@ -25,6 +25,8 @@ window.NOTICE = (() => {
       const s = state, first = s.now === undefined, was = s.now || f; s.now = f;
       const low = k => () => s.now.energy < k;
       if (f.energy < .25) add('very_low_energy', {}, now, low(.25)); else if (f.energy < .5) add('hungry', {}, now, low(.5));
+      const thin = b => !!b && b.counting_down && b.breaths <= b.of / 3;
+      if (thin(f.breath)) add('low_breath', {}, now, () => thin(s.now.breath)); if (f.gasped > (was.gasped || 0)) add('out_of_breath', {}, now);
       if (f.food) add('food_near', { food: f.food.name.toLowerCase(), where: f.food.where }, now, () => !!s.now.food);
       if (f.hunter) add('hunted', { species: f.hunter.species.toLowerCase(), where: f.hunter.where }, now, () => !!s.now.hunter);
       if (f.body !== null && f.body === was.body && f.iron < was.iron) { add('iron_lost', {}, now); if (f.iron === 1) add('last_iron', {}, now, () => s.now.iron === 1) }

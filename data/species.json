@@ -228,7 +228,16 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Creeps up, throws its web over prey, and carries shells home."
+   "commands_why": "Creeps up, throws its web over prey, and carries shells home.",
+   "breath": {
+    "in": "water",
+    "breaths": 24,
+    "seconds": 120
+   },
+   "leaves": {
+    "Shell": 1,
+    "Amino acid": 1
+   }
   },
   {
    "name": "Coral",
@@ -329,7 +338,14 @@
    "commands": [
     "Trap"
    ],
-   "commands_why": "Catches what drifts into its stinging arms."
+   "commands_why": "Catches what drifts into its stinging arms.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Shell": 2,
+    "Cell": 1
+   }
   },
   {
    "name": "Humpback whale",
@@ -442,7 +458,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Pens fish in a ring of bubbles. Males charge each other."
+   "commands_why": "Pens fish in a ring of bubbles. Males charge each other.",
+   "breath": {
+    "in": "air",
+    "breaths": 180,
+    "seconds": 900
+   },
+   "leaves": {
+    "Bone": 4,
+    "Data": 1
+   }
   },
   {
    "name": "Elephant",
@@ -562,7 +587,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Finds water, picks things up with its trunk, and charges what threatens the calves."
+   "commands_why": "Finds water, picks things up with its trunk, and charges what threatens the calves.",
+   "breath": {
+    "in": "air",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Bone": 4,
+    "Fiber": 1
+   }
   },
   {
    "name": "Wolf",
@@ -690,7 +724,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Searches, follows, charges in a pack, and brings food back to the pups."
+   "commands_why": "Searches, follows, charges in a pack, and brings food back to the pups.",
+   "breath": {
+    "in": "air",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Bone": 2,
+    "Fiber": 1
+   }
   },
   {
    "name": "Oak",
@@ -780,7 +823,15 @@
    "role": "foundation",
    "realm": "land",
    "commands": [],
-   "commands_why": "A tree."
+   "commands_why": "A tree.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Wood": 4,
+    "Resin": 1,
+    "Seed": 1
+   }
   },
   {
    "name": "Honeybee",
@@ -894,7 +945,15 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Searches for flowers, brings pollen home, and stings."
+   "commands_why": "Searches for flowers, brings pollen home, and stings.",
+   "breath": {
+    "in": "air",
+    "breaths": 3,
+    "seconds": 15
+   },
+   "leaves": {
+    "Pollen": 1
+   }
   },
   {
    "name": "Dandelion seed",
@@ -985,7 +1044,13 @@
    "role": "foundation",
    "realm": "air",
    "commands": [],
-   "commands_why": "A seed."
+   "commands_why": "A seed.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Seed": 1
+   }
   },
   {
    "name": "Arctic tern",
@@ -1112,7 +1177,15 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Snatches fish, gives them to its mate, and strikes at anyone near the nest."
+   "commands_why": "Snatches fish, gives them to its mate, and strikes at anyone near the nest.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Wing": 1
+   }
   },
   {
    "name": "Lichen",
@@ -1203,7 +1276,13 @@
    "role": "foundation",
    "realm": "space",
    "commands": [],
-   "commands_why": "It only grows."
+   "commands_why": "It only grows.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Regolith": 1
+   }
   },
   {
    "name": "Tardigrade",
@@ -1296,7 +1375,13 @@
    "role": "herbivore",
    "realm": "space",
    "commands": [],
-   "commands_why": "Too small and too slow."
+   "commands_why": "Too small and too slow.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Amino acid": 1
+   }
   },
   {
    "name": "Sail-ray",
@@ -1398,7 +1483,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "The long hauler between orbits."
+   "commands_why": "The long hauler between orbits.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Light": 2,
+    "Fiber": 1
+   }
   },
   {
    "name": "Moth",
@@ -1508,7 +1600,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Follows a scent upwind for miles."
+   "commands_why": "Follows a scent upwind for miles.",
+   "breath": {
+    "in": "air",
+    "breaths": 3,
+    "seconds": 15
+   },
+   "leaves": {
+    "Fiber": 1
+   }
   },
   {
    "name": "Axolotl",
@@ -1610,7 +1710,13 @@
     "Search",
     "Attack"
    ],
-   "commands_why": "Searches the bottom by smell and snaps."
+   "commands_why": "Searches the bottom by smell and snaps.",
+   "breath": {
+    "in": "both"
+   },
+   "leaves": {
+    "Cell": 1
+   }
   },
   {
    "name": "Mudskipper",
@@ -1716,7 +1822,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Carries mud in its mouth."
+   "commands_why": "Carries mud in its mouth.",
+   "breath": {
+    "in": "both"
+   },
+   "leaves": {
+    "Bone": 1
+   }
   },
   {
    "name": "Mantis shrimp",
@@ -1815,7 +1927,15 @@
    "commands": [
     "Attack"
    ],
-   "commands_why": "Strikes from its burrow, the fastest blow in the sea. It never leaves it."
+   "commands_why": "Strikes from its burrow, the fastest blow in the sea. It never leaves it.",
+   "breath": {
+    "in": "water",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Shell": 1
+   }
   },
   {
    "name": "Giant kelp",
@@ -1907,7 +2027,14 @@
    "role": "foundation",
    "realm": "sea",
    "commands": [],
-   "commands_why": "A plant."
+   "commands_why": "A plant.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 4,
+    "Mana": 1
+   }
   },
   {
    "name": "Caribou",
@@ -2023,7 +2150,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Smells food under the snow and follows the herd."
+   "commands_why": "Smells food under the snow and follows the herd.",
+   "breath": {
+    "in": "air",
+    "breaths": 14,
+    "seconds": 70
+   },
+   "leaves": {
+    "Bone": 3,
+    "Fiber": 1
+   }
   },
   {
    "name": "Fungal network",
@@ -2122,7 +2258,14 @@
    "commands": [
     "Trap"
    ],
-   "commands_why": "Some fungi catch tiny worms in loops."
+   "commands_why": "Some fungi catch tiny worms in loops.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Neuron": 2,
+    "Spore": 1
+   }
   },
   {
    "name": "Bat",
@@ -2238,7 +2381,16 @@
     "Take",
     "Attack"
    ],
-   "commands_why": "Searches by echo, follows a moth's every turn and takes it from the air."
+   "commands_why": "Searches by echo, follows a moth's every turn and takes it from the air.",
+   "breath": {
+    "in": "air",
+    "breaths": 4,
+    "seconds": 20
+   },
+   "leaves": {
+    "Bone": 1,
+    "Whisper": 1
+   }
   },
   {
    "name": "Crow",
@@ -2356,7 +2508,16 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Collects, hides and gives things, and mobs what it dislikes."
+   "commands_why": "Collects, hides and gives things, and mobs what it dislikes.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Star lily",
@@ -2448,7 +2609,14 @@
    "role": "foundation",
    "realm": "space",
    "commands": [],
-   "commands_why": "Rooted in one rock."
+   "commands_why": "Rooted in one rock.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Attention": 1,
+    "Seed": 1
+   }
   },
   {
    "name": "Deinococcus",
@@ -2541,7 +2709,13 @@
    "role": "foundation",
    "realm": "space",
    "commands": [],
-   "commands_why": "A microbe."
+   "commands_why": "A microbe.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Spore": 1
+   }
   },
   {
    "name": "Bar-headed goose",
@@ -2647,7 +2821,16 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Follows the bird in front, and charges at a nest robber."
+   "commands_why": "Follows the bird in front, and charges at a nest robber.",
+   "breath": {
+    "in": "air",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Wing": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Siphonophore",
@@ -2749,7 +2932,16 @@
     "Trap",
     "Attack"
    ],
-   "commands_why": "A curtain of stinging threads."
+   "commands_why": "A curtain of stinging threads.",
+   "breath": {
+    "in": "water",
+    "breaths": 3,
+    "seconds": 15
+   },
+   "leaves": {
+    "Light": 1,
+    "Cell": 1
+   }
   },
   {
    "name": "Orca",
@@ -2881,7 +3073,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Hunts as a family, rings its prey in, and shares it."
+   "commands_why": "Hunts as a family, rings its prey in, and shares it.",
+   "breath": {
+    "in": "air",
+    "breaths": 120,
+    "seconds": 600
+   },
+   "leaves": {
+    "Bone": 4,
+    "Data": 1
+   }
   },
   {
    "name": "Great white shark",
@@ -2998,7 +3199,15 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Finds it by scent, comes from below, and rushes."
+   "commands_why": "Finds it by scent, comes from below, and rushes.",
+   "breath": {
+    "in": "water",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Blade": 3
+   }
   },
   {
    "name": "Moray eel",
@@ -3109,7 +3318,15 @@
     "Stalk",
     "Attack"
    ],
-   "commands_why": "Waits in a hole and strikes."
+   "commands_why": "Waits in a hole and strikes.",
+   "breath": {
+    "in": "water",
+    "breaths": 24,
+    "seconds": 120
+   },
+   "leaves": {
+    "Bone": 2
+   }
   },
   {
    "name": "Barracuda",
@@ -3221,7 +3438,16 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "One burst."
+   "commands_why": "One burst.",
+   "breath": {
+    "in": "water",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Blade": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Hagfish",
@@ -3330,7 +3556,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Finds the dead by smell."
+   "commands_why": "Finds the dead by smell.",
+   "breath": {
+    "in": "water",
+    "breaths": 18,
+    "seconds": 90
+   },
+   "leaves": {
+    "Fiber": 1
+   }
   },
   {
    "name": "Spider crab",
@@ -3439,7 +3673,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Collects what it wears on its back."
+   "commands_why": "Collects what it wears on its back.",
+   "breath": {
+    "in": "water",
+    "breaths": 30,
+    "seconds": 150
+   },
+   "leaves": {
+    "Shell": 2
+   }
   },
   {
    "name": "Green sea turtle",
@@ -3544,7 +3786,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Bites off seagrass and carries shells and weed along."
+   "commands_why": "Bites off seagrass and carries shells and weed along.",
+   "breath": {
+    "in": "air",
+    "breaths": 240,
+    "seconds": 1200
+   },
+   "leaves": {
+    "Shell": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Manatee",
@@ -3654,7 +3905,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Goes where the others go and carries weed. It harms no one."
+   "commands_why": "Goes where the others go and carries weed. It harms no one.",
+   "breath": {
+    "in": "air",
+    "breaths": 100,
+    "seconds": 500
+   },
+   "leaves": {
+    "Bone": 3
+   }
   },
   {
    "name": "Sea urchin",
@@ -3759,7 +4018,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Covers itself with shells and stones."
+   "commands_why": "Covers itself with shells and stones.",
+   "breath": {
+    "in": "water",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Shell": 1
+   }
   },
   {
    "name": "Parrotfish",
@@ -3866,7 +4133,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Bites off coral and leaves sand."
+   "commands_why": "Bites off coral and leaves sand.",
+   "breath": {
+    "in": "water",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Bone": 1,
+    "Sand": 1
+   }
   },
   {
    "name": "Tiger",
@@ -3989,7 +4265,16 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Stalks, rushes, and drags its kill away."
+   "commands_why": "Stalks, rushes, and drags its kill away.",
+   "breath": {
+    "in": "air",
+    "breaths": 14,
+    "seconds": 70
+   },
+   "leaves": {
+    "Bone": 3,
+    "Fiber": 1
+   }
   },
   {
    "name": "Brown bear",
@@ -4118,7 +4403,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Smells food from miles away, gathers berries, buries what is left, and charges."
+   "commands_why": "Smells food from miles away, gathers berries, buries what is left, and charges.",
+   "breath": {
+    "in": "air",
+    "breaths": 16,
+    "seconds": 80
+   },
+   "leaves": {
+    "Bone": 3,
+    "Fiber": 2
+   }
   },
   {
    "name": "Red fox",
@@ -4241,7 +4535,16 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Stalks mice under snow and buries what it does not eat."
+   "commands_why": "Stalks mice under snow and buries what it does not eat.",
+   "breath": {
+    "in": "air",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Bone": 1,
+    "Fiber": 1
+   }
   },
   {
    "name": "Stoat",
@@ -4357,7 +4660,15 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Follows prey into its hole and stores it."
+   "commands_why": "Follows prey into its hole and stores it.",
+   "breath": {
+    "in": "air",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Bone": 1
+   }
   },
   {
    "name": "Spotted hyena",
@@ -4474,7 +4785,15 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Follows for miles, charges and carries bones to the den."
+   "commands_why": "Follows for miles, charges and carries bones to the den.",
+   "breath": {
+    "in": "air",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Bone": 2
+   }
   },
   {
    "name": "Burying beetle",
@@ -4583,7 +4902,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Finds the dead by smell and buries them."
+   "commands_why": "Finds the dead by smell and buries them.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Shell": 1
+   }
   },
   {
    "name": "Hare",
@@ -4686,7 +5013,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Carries a little, as the pack animal of its planet."
+   "commands_why": "Carries a little, as the pack animal of its planet.",
+   "breath": {
+    "in": "air",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Bone": 1,
+    "Fiber": 1
+   }
   },
   {
    "name": "Giant tortoise",
@@ -4792,7 +5128,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Slow, but it carries much."
+   "commands_why": "Slow, but it carries much.",
+   "breath": {
+    "in": "air",
+    "breaths": 40,
+    "seconds": 200
+   },
+   "leaves": {
+    "Shell": 2,
+    "Experience": 1
+   }
   },
   {
    "name": "Bison",
@@ -4907,7 +5252,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Moves with the herd, and charges."
+   "commands_why": "Moves with the herd, and charges.",
+   "breath": {
+    "in": "air",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Bone": 3,
+    "Fiber": 2
+   }
   },
   {
    "name": "Kangaroo",
@@ -5020,7 +5374,16 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Has a pocket, and kicks."
+   "commands_why": "Has a pocket, and kicks.",
+   "breath": {
+    "in": "air",
+    "breaths": 12,
+    "seconds": 60
+   },
+   "leaves": {
+    "Bone": 2,
+    "Fiber": 1
+   }
   },
   {
    "name": "Golden eagle",
@@ -5158,7 +5521,16 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Searches from high up, dives at prey, and brings sticks and food to its nest."
+   "commands_why": "Searches from high up, dives at prey, and brings sticks and food to its nest.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Great horned owl",
@@ -5287,7 +5659,16 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Comes without a sound."
+   "commands_why": "Comes without a sound.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Peregrine falcon",
@@ -5408,7 +5789,16 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "The fastest dive there is."
+   "commands_why": "The fastest dive there is.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Dragonfly",
@@ -5524,7 +5914,15 @@
     "Take",
     "Attack"
    ],
-   "commands_why": "Follows a fly and catches it in a basket of its legs."
+   "commands_why": "Follows a fly and catches it in a basket of its legs.",
+   "breath": {
+    "in": "air",
+    "breaths": 3,
+    "seconds": 15
+   },
+   "leaves": {
+    "Wing": 1
+   }
   },
   {
    "name": "Griffon vulture",
@@ -5637,7 +6035,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Watches the other vultures and follows them down."
+   "commands_why": "Watches the other vultures and follows them down.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Wing": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Marabou stork",
@@ -5750,7 +6157,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Walks up slowly and picks things out."
+   "commands_why": "Walks up slowly and picks things out.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Wing": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Hummingbird",
@@ -5862,7 +6278,15 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Collects nectar, and dives at rivals."
+   "commands_why": "Collects nectar, and dives at rivals.",
+   "breath": {
+    "in": "air",
+    "breaths": 2,
+    "seconds": 10
+   },
+   "leaves": {
+    "Wing": 1
+   }
   },
   {
    "name": "Monarch butterfly",
@@ -5961,7 +6385,15 @@
    "commands": [
     "Search"
    ],
-   "commands_why": "Finds one kind of plant across a continent."
+   "commands_why": "Finds one kind of plant across a continent.",
+   "breath": {
+    "in": "air",
+    "breaths": 2,
+    "seconds": 10
+   },
+   "leaves": {
+    "Pollen": 1
+   }
   },
   {
    "name": "Flying fox",
@@ -6069,7 +6501,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Finds fruit, and drops the seeds elsewhere."
+   "commands_why": "Finds fruit, and drops the seeds elsewhere.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Bone": 1,
+    "Fiber": 1
+   }
   },
   {
    "name": "Macaw",
@@ -6183,7 +6624,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Picks up anything it can hold in a foot."
+   "commands_why": "Picks up anything it can hold in a foot.",
+   "breath": {
+    "in": "air",
+    "breaths": 5,
+    "seconds": 25
+   },
+   "leaves": {
+    "Wing": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Comet hound",
@@ -6308,7 +6758,14 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "The wolf of the orbits."
+   "commands_why": "The wolf of the orbits.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Stardust": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Shade leviathan",
@@ -6419,7 +6876,13 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Dark, patient, and then very fast."
+   "commands_why": "Dark, patient, and then very fast.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Shadow": 4
+   }
   },
   {
    "name": "Ring eel",
@@ -6531,7 +6994,13 @@
     "Follow",
     "Attack"
    ],
-   "commands_why": "Follows one trail among ten thousand stones."
+   "commands_why": "Follows one trail among ten thousand stones.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Stardust": 2
+   }
   },
   {
    "name": "Spark spider",
@@ -6645,7 +7114,13 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Its web hangs on nothing."
+   "commands_why": "Its web hangs on nothing.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Thread": 1
+   }
   },
   {
    "name": "Dust crab",
@@ -6752,7 +7227,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Sweeps up dust."
+   "commands_why": "Sweeps up dust.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Regolith": 1
+   }
   },
   {
    "name": "Wreck worm",
@@ -6859,7 +7340,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Finds old hulls and takes them apart."
+   "commands_why": "Finds old hulls and takes them apart.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Iron ore": 1
+   }
   },
   {
    "name": "Crater hopper",
@@ -6959,7 +7446,13 @@
    "commands": [
     "Search"
    ],
-   "commands_why": "One long jump shows a lot of ground."
+   "commands_why": "One long jump shows a lot of ground.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Regolith": 1
+   }
   },
   {
    "name": "Regolith snail",
@@ -7053,7 +7546,13 @@
    "role": "herbivore",
    "realm": "space",
    "commands": [],
-   "commands_why": "Slower than the moon turns."
+   "commands_why": "Slower than the moon turns.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Regolith": 1
+   }
   },
   {
    "name": "Glass beetle",
@@ -7158,7 +7657,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Picks grains of glass out of the dust."
+   "commands_why": "Picks grains of glass out of the dust.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Light": 1
+   }
   },
   {
    "name": "Halo jelly",
@@ -7259,7 +7764,13 @@
    "commands": [
     "Trap"
    ],
-   "commands_why": "A drifting net."
+   "commands_why": "A drifting net.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Light": 1
+   }
   },
   {
    "name": "Saltwater crocodile",
@@ -7387,7 +7898,16 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Lies still, then rushes."
+   "commands_why": "Lies still, then rushes.",
+   "breath": {
+    "in": "air",
+    "breaths": 240,
+    "seconds": 1200
+   },
+   "leaves": {
+    "Bone": 3,
+    "Blade": 1
+   }
   },
   {
    "name": "Giant squid",
@@ -7504,7 +8024,16 @@
     "Take",
     "Attack"
    ],
-   "commands_why": "Two long arms that seize."
+   "commands_why": "Two long arms that seize.",
+   "breath": {
+    "in": "water",
+    "breaths": 8,
+    "seconds": 40
+   },
+   "leaves": {
+    "Shadow": 1,
+    "Blade": 1
+   }
   },
   {
    "name": "Clouded leopard",
@@ -7621,7 +8150,16 @@
     "Take",
     "Attack"
    ],
-   "commands_why": "Hunts along the branches and hauls its prey up."
+   "commands_why": "Hunts along the branches and hauls its prey up.",
+   "breath": {
+    "in": "air",
+    "breaths": 10,
+    "seconds": 50
+   },
+   "leaves": {
+    "Bone": 1,
+    "Fiber": 1
+   }
   },
   {
    "name": "Anglerfish",
@@ -7727,7 +8265,16 @@
     "Trap",
     "Attack"
    ],
-   "commands_why": "A light, and then teeth."
+   "commands_why": "A light, and then teeth.",
+   "breath": {
+    "in": "water",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Light": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Ghost crab",
@@ -7834,7 +8381,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Sifts sand and carries it out of its hole."
+   "commands_why": "Sifts sand and carries it out of its hole.",
+   "breath": {
+    "in": "air",
+    "breaths": 60,
+    "seconds": 300
+   },
+   "leaves": {
+    "Shell": 1
+   }
   },
   {
    "name": "Andean condor",
@@ -7947,7 +8502,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Searches a whole mountain range, and follows other birds to food."
+   "commands_why": "Searches a whole mountain range, and follows other birds to food.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Wing": 2,
+    "Bone": 1
+   }
   },
   {
    "name": "Marine iguana",
@@ -8052,7 +8616,15 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Dives for weed."
+   "commands_why": "Dives for weed.",
+   "breath": {
+    "in": "air",
+    "breaths": 120,
+    "seconds": 600
+   },
+   "leaves": {
+    "Bone": 1
+   }
   },
   {
    "name": "Sloth",
@@ -8157,7 +8729,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Very slow, but it drops nothing."
+   "commands_why": "Very slow, but it drops nothing.",
+   "breath": {
+    "in": "air",
+    "breaths": 160,
+    "seconds": 800
+   },
+   "leaves": {
+    "Bone": 2,
+    "Fiber": 1
+   }
   },
   {
    "name": "Flying squirrel",
@@ -8262,7 +8843,16 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Collects nuts for the winter and finds them again."
+   "commands_why": "Collects nuts for the winter and finds them again.",
+   "breath": {
+    "in": "air",
+    "breaths": 6,
+    "seconds": 30
+   },
+   "leaves": {
+    "Bone": 1,
+    "Fiber": 1
+   }
   },
   {
    "name": "Alpine bumblebee",
@@ -8376,7 +8966,15 @@
     "Attack",
     "Put"
    ],
-   "commands_why": "Collects pollen from high places, and stings."
+   "commands_why": "Collects pollen from high places, and stings.",
+   "breath": {
+    "in": "air",
+    "breaths": 3,
+    "seconds": 15
+   },
+   "leaves": {
+    "Pollen": 1
+   }
   },
   {
    "name": "Shard stalker",
@@ -8508,7 +9106,14 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Waits like a rock, then rushes."
+   "commands_why": "Waits like a rock, then rushes.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Blade": 2,
+    "Crystal": 1
+   }
   },
   {
    "name": "Tunnel lash",
@@ -8629,7 +9234,13 @@
     "Trap",
     "Attack"
    ],
-   "commands_why": "Feels steps through the rock and snatches."
+   "commands_why": "Feels steps through the rock and snatches.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Fiber": 2
+   }
   },
   {
    "name": "Scrap rover",
@@ -8751,7 +9362,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Was built to pick things up."
+   "commands_why": "Was built to pick things up.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1,
+    "Data": 1
+   }
   },
   {
    "name": "Dust strider",
@@ -8870,7 +9488,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Carries dust in the hollow of its back."
+   "commands_why": "Carries dust in the hollow of its back.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Regolith": 2
+   }
   },
   {
    "name": "Lamp borer",
@@ -8988,7 +9612,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Brings up ore."
+   "commands_why": "Brings up ore.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1,
+    "Light": 1
+   }
   },
   {
    "name": "Hollow snail",
@@ -9104,7 +9735,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Glues small things to its shell."
+   "commands_why": "Glues small things to its shell.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Crystal": 1
+   }
   },
   {
    "name": "Cinder wyrm",
@@ -9234,7 +9871,14 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Follows warmth and rushes up."
+   "commands_why": "Follows warmth and rushes up.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Ash": 2,
+    "Brimstone": 1
+   }
   },
   {
    "name": "Arc sentinel",
@@ -9364,7 +10008,14 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Patrols, holds and strikes."
+   "commands_why": "Patrols, holds and strikes.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Shield": 1,
+    "Copper ore": 1
+   }
   },
   {
    "name": "Slag crab",
@@ -9482,7 +10133,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Picks up metal for its shell."
+   "commands_why": "Picks up metal for its shell.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Iron ore": 1
+   }
   },
   {
    "name": "Brimstone ram",
@@ -9604,7 +10261,14 @@
     "Charge",
     "Put"
    ],
-   "commands_why": "Climbs, carries and butts."
+   "commands_why": "Climbs, carries and butts.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Brimstone": 1,
+    "Bone": 1
+   }
   },
   {
    "name": "Rivet mite",
@@ -9722,7 +10386,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "A line of them moves anything."
+   "commands_why": "A line of them moves anything.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1
+   }
   },
   {
    "name": "Magnet worm",
@@ -9838,7 +10508,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Iron sticks to it."
+   "commands_why": "Iron sticks to it.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Iron ore": 1
+   }
   },
   {
    "name": "Pale leviathan",
@@ -9965,7 +10641,14 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Calls, listens, and comes."
+   "commands_why": "Calls, listens, and comes.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Bone": 4,
+    "Whisper": 1
+   }
   },
   {
    "name": "Crack spider",
@@ -10091,7 +10774,13 @@
     "Take",
     "Attack"
    ],
-   "commands_why": "Waits in a crack and pulls things in."
+   "commands_why": "Waits in a crack and pulls things in.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Thread": 1
+   }
   },
   {
    "name": "Sounding probe",
@@ -10213,7 +10902,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Collects samples."
+   "commands_why": "Collects samples.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1,
+    "Data": 1
+   }
   },
   {
    "name": "Frost hopper",
@@ -10327,7 +11023,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Licks up frost and small stones."
+   "commands_why": "Licks up frost and small stones.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Breath": 1
+   }
   },
   {
    "name": "Ice auger",
@@ -10446,7 +11148,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Brings cores up from below."
+   "commands_why": "Brings cores up from below.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1,
+    "Living water": 1
+   }
   },
   {
    "name": "Vent lantern",
@@ -10563,7 +11272,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Catches what rises from the vent."
+   "commands_why": "Catches what rises from the vent.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Light": 1
+   }
   },
   {
    "name": "Haze ray",
@@ -10696,7 +11411,14 @@
     "Attack",
     "Charge"
    ],
-   "commands_why": "Glides low and drops."
+   "commands_why": "Glides low and drops.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Haze": 2,
+    "Fiber": 1
+   }
   },
   {
    "name": "Frost lurker",
@@ -10819,7 +11541,13 @@
     "Trap",
     "Attack"
    ],
-   "commands_why": "A living trap."
+   "commands_why": "A living trap.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Shell": 2
+   }
   },
   {
    "name": "Tar digger",
@@ -10940,7 +11668,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Sorts and stacks."
+   "commands_why": "Sorts and stacks.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 1,
+    "Resin": 1
+   }
   },
   {
    "name": "Pool skater",
@@ -11056,7 +11791,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Tucks small things under its body."
+   "commands_why": "Tucks small things under its body.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Crystal": 1
+   }
   },
   {
    "name": "Tholin grub",
@@ -11173,7 +11914,13 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Rolls balls of tar."
+   "commands_why": "Rolls balls of tar.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Amino acid": 1
+   }
   },
   {
    "name": "Deep keeper",
@@ -11289,7 +12036,14 @@
     "Take",
     "Put"
    ],
-   "commands_why": "Fetches and stacks what keeps the warmth in."
+   "commands_why": "Fetches and stacks what keeps the warmth in.",
+   "breath": {
+    "in": "none"
+   },
+   "leaves": {
+    "Copper ore": 2,
+    "Token": 1
+   }
   }
  ],
  "companion_types": [

@@ -41,7 +41,7 @@ fn wait(s: &mut Sim, id: u32, secs: u32) -> (bool, Vec<String>) {
     }
     (false, said)
 }
-fn piled(s: &Sim, n: &str) -> u16 { let m = stuff(s, n); s.worlds[0].piles.iter().filter(|p| p.m == m).map(|p| p.n).sum() }
+fn piled(s: &Sim, n: &str) -> u16 { let m = stuff(s, n); s.worlds[0].piles.iter().filter(|p| p.m == m && p.gone == 0.0).map(|p| p.n).sum() }
 fn at(s: &Sim, id: u32) -> P { let w = &s.worlds[0]; w.all[w.at(id).unwrap()].p }
 
 #[test]
@@ -54,7 +54,7 @@ fn a_crow_collects_more_than_it_can_carry_and_brings_it_back() {
     let (done, said) = wait(&mut s, id, 1800);
     assert!(done, "{said:?} {}", s.call(&json!({"op": "state", "world": 0})).unwrap()["jobs"]);
     assert_eq!(piled(&s, "Fiber"), 5, "{said:?}");
-    assert!(s.worlds[0].piles.iter().all(|p| (p.at.p[0] - from[0]).hypot(p.at.p[1] - from[1]) < 2.5 && s.worlds[0].rests(cell(p.at.p), true)), "{said:?} {from:?} {:?}", s.worlds[0].piles.iter().map(|p| (p.n, p.at.p)).collect::<Vec<_>>());
+    assert!(s.worlds[0].piles.iter().filter(|p| p.gone == 0.0).all(|p| (p.at.p[0] - from[0]).hypot(p.at.p[1] - from[1]) < 2.5 && s.worlds[0].rests(cell(p.at.p), true)), "{said:?} {from:?} {:?}", s.worlds[0].piles.iter().map(|p| (p.n, p.at.p)).collect::<Vec<_>>());
 }
 #[test]
 fn a_caribou_a_crow_and_a_honeybee_make_canvas_together() {

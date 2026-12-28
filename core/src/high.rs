@@ -290,6 +290,7 @@ pub struct Past {
     all: Vec<Creature>,
     things: Vec<(Thing, At)>,
     piles: Vec<crate::jobs::Pile>,
+    fading: std::collections::BTreeMap<u32, f64>,
     patches: Vec<crate::origin::Patch>,
     again: Vec<(f64, u8)>,
     patch_again: Vec<(f64, u8)>,
@@ -305,7 +306,7 @@ const KEPT: usize = 32;
 pub fn record(w: &mut World) {
     let t = w.time();
     if w.past.len() >= KEPT { w.past.remove(0); }
-    let p = Past { taken: t, when: t, all: w.all.clone(), things: w.things.clone(), piles: w.piles.clone(), patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.clone(), ground: w.ground.clone(),
+    let p = Past { taken: t, when: t, all: w.all.clone(), things: w.things.clone(), piles: w.piles.clone(), fading: w.fading.clone(), patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.clone(), ground: w.ground.clone(),
         blocks: w.blocks.iter().map(|(c, b)| (*c, b.clone())).collect(), count: w.count.clone(), food: w.larder.stock(t as f32) };
     w.past.push(p);
 }
@@ -325,6 +326,7 @@ pub fn rewind(w: &mut World, r: &Rules, seconds: f64) -> Result<String, String> 
     let body = w.her.body.and_then(|b| w.at(b)).map(|i| w.all[i].clone());
     w.all = old.all;
     w.piles = old.piles;
+    for p in &mut w.piles { if p.gone > 0.0 { p.gone += d } }
     for c in &mut w.all {
         c.shift(d);
         c.hers = false;
@@ -336,7 +338,8 @@ pub fn rewind(w: &mut World, r: &Rules, seconds: f64) -> Result<String, String> 
     // What she has with her is with her, and what she made and put down since stays where it lies.
     let mut hers = vec![];
     for x in &w.her.bag { x.ids(&mut hers) }
-    let kept: Vec<(Thing, At)> = std::mem::replace(&mut w.things, old.things).into_iter().filter(|x| !x.0.wild).collect();
+    let kept: Vec<(Thing, At)> = std::mem::replace(&mut w.things, old.things).into_iter().filter(|x| !x.0.wild && !w.fading.contains_key(&x.0.id)).collect();
+    w.fading = old.fading.into_iter().map(|(k, x)| (k, x + d)).collect();
     for x in &kept { x.0.ids(&mut hers) }
     w.things.retain(|x| !hers.contains(&x.0.id));
     w.things.extend(kept);

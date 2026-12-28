@@ -10,6 +10,7 @@
  "creature_speed_per_T": 0.35,
  "gravity": {"about": "A planet pulls as hard as it is large, 1 on the first; a moon a little less than that. Jumps go up and across by these cells divided by the pull. The species listed under floats stay up though none of their verbs says so.", "moon_factor": 0.75, "jump_cells": 2, "jump_across_cells": 2.5, "jump_most_cells": 8, "fall_cells_per_second_squared": 16, "fall_fastest": 8, "floats": ["Vent lantern", "Pale leviathan", "Sounding probe"], "walks": []},
   "jump_seconds": 0.8, "jump_cells": 2, "jump_again_seconds": 1,
+  "sinks_cells_per_second": 0.5, "remains_most": 150,
   "her_cells_per_speed": 0.3,
  "hall_cells_per_speed": 0.6,
  "obey_for_seconds": 30,

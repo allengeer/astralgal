@@ -35,6 +35,12 @@ pub struct Daughter {
     pub back: Option<(Realm, P, f32)>, // where she went in
     #[serde(skip)]
     pub fall: f32, // cells a second downward on the map, below 0 on her way up
+    #[serde(default)]
+    pub spent: f32, // seconds she has held her breath
+    #[serde(default)]
+    pub dry: Option<Stand>, // where she could last breathe and stand
+    #[serde(skip)]
+    pub gasped: f64, // when her breath last ran out
     #[serde(skip)]
     pub holds: bool, // she hangs on to a rock face or a trunk
     #[serde(skip)]
@@ -173,7 +179,7 @@ impl Daughter {
             here: false, lent: 0, realm: Realm::Map, p: [0.0; 3], orbit: 0.0, over: [0.0; 3], v: vec![], back: None, hall: None, doors: BTreeSet::new(), travel: None,
             projection: 12.0, speed: 2.0, channels: 4, skill: 1.0, retina: 28, vision: 16.0, body: None, fuel: Fuel::new(r.energy.her.store * r.energy.start, [0.0; 3]), known: BTreeMap::new(), learned: 0, log: BTreeMap::new(),
             obs: Default::default(), plan: VecDeque::new(), drive: [0.0; 3], bag: vec![], stash: vec![], found: BTreeSet::new(), boosts: vec![], guard: 0, rolls: 1, sure: vec![], follower: None,
-            fall: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
+            fall: 0.0, spent: 0.0, dry: None, gasped: 0.0, holds: false, wide: false, free: false, free_write: false, task: None, gate: None, mark: None, visited: vec![], trip: None, names: vec![], mother: None, bonded: true, linked: false, began: false, goal: None, worn: None, struck_at: None, hand: None, held: Default::default(), law: Default::default(), legends: vec![], crew: vec![], healed: 0.0, chose: -1e9, went: -1e9, fell: None, jumped: -1e9, hunter: None, genes: vec![], every_gene: vec![], every_book: vec![], shelf: Default::default(), laid: vec![], bands: vec![], tricks: vec![], tricked: -1e9, designs: vec![], customs: vec![], jam: None, levels: BTreeMap::new(), pals: BTreeMap::new(), bred: Default::default(), happened: vec![], track: Default::default(), dawn: 0.0, sky: false, deed: Value::Null, looked: -1e9, struck: false, inside: None, haze: vec![], stuff: vec![], now: None, results: vec![],
         }
     }
     /// Move every time she keeps along, for a clock that is `d` seconds ahead.
@@ -354,6 +360,7 @@ fn go_on(w: &mut World, r: &Rules) {
     crate::system::arrive(w, r, t);
     fall(w, r);
     weigh(w, r);
+    crate::breath::tick(w, r, 1.0 / TICKS as f32);
     if w.came.is_none() && matches!(w.her.realm, Realm::Map) { w.came = Some(w.her.p); w.first = !std::mem::replace(&mut w.her.began, true) }
     crate::origin::haze(w, r);
     crate::hall::keep(w);
@@ -1551,7 +1558,6 @@ pub fn answered(w: &mut World, r: &Rules, id: u32, from: At, hz: u8, asked: f64,
     }
 }
 
-/// Shortest path through cells she may enter, last step first.
 /// Every cell she can come to on foot, by climbing or swimming from where she is.
 pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
     let who = w.her.body.and_then(|b| w.at(b));
@@ -1566,6 +1572,8 @@ pub fn reached(w: &World, r: &Rules) -> Vec<bool> {
     }
     seen
 }
+/// The shortest way through cells she may enter, last step first. While she has to hold her breath,
+/// a step under water counts as four, so she swims at the surface where she can.
 fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
     let who = w.her.body.and_then(|b| w.at(b));
     let legs = w.legs(r, who);
@@ -1574,28 +1582,43 @@ fn route(w: &World, r: &Rules, end: P) -> Option<Vec<usize>> {
     if !ok(to) {
         return None;
     }
+    let lungs = crate::breath::hers(w, r);
+    let holds = lungs.air && !lungs.water && !crate::breath::geared(w, r);
+    let step = |c: usize| if holds && w.watery(c) && c >= N * N && w.watery(c - N * N) { 4 } else { 1 };
     let mut prev = vec![u32::MAX; w.grid.len()];
-    let mut q = VecDeque::from([from]);
+    let mut cost = vec![u32::MAX; w.grid.len()];
+    // One line for each cost from now to four steps on.
+    let mut lines: [Vec<usize>; 5] = Default::default();
     let mut next = vec![];
-    prev[from] = from as u32;
-    while let Some(c) = q.pop_front() {
-        if c == to {
-            let (mut path, mut c) = (vec![to], to);
-            while c != from {
-                c = prev[c] as usize;
-                if c != from {
-                    path.push(c);
+    (prev[from], cost[from]) = (from as u32, 0);
+    lines[0].push(from);
+    let (mut far, mut idle) = (0u32, 0);
+    while idle < 5 {
+        let line = std::mem::take(&mut lines[far as usize % 5]);
+        if line.is_empty() { (far, idle) = (far + 1, idle + 1); continue }
+        idle = 0;
+        for c in line {
+            if cost[c] != far { continue }
+            if c == to {
+                let (mut path, mut c) = (vec![to], to);
+                while c != from {
+                    c = prev[c] as usize;
+                    if c != from {
+                        path.push(c);
+                    }
+                }
+                return Some(path);
+            }
+            w.onward(c, legs, &ok, &mut next);
+            for &n in &next {
+                let t = far + step(n);
+                if t < cost[n] {
+                    (prev[n], cost[n]) = (c as u32, t);
+                    lines[t as usize % 5].push(n);
                 }
             }
-            return Some(path);
         }
-        w.onward(c, legs, &ok, &mut next);
-        for &n in &next {
-            if prev[n] == u32::MAX {
-                prev[n] = c as u32;
-                q.push_back(n);
-            }
-        }
+        far += 1;
     }
     None
 }

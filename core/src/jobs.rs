@@ -257,10 +257,20 @@ pub fn stop(w: &mut World, r: &Rules, s: &Value) -> Result<(), String> {
 // ---- pieces on the ground ----
 /// Portions of a material lying in one place.
 #[derive(Clone, Serialize, Deserialize)]
-pub struct Pile { pub m: u8, pub n: u16, pub at: At }
+pub struct Pile {
+    pub m: u8,
+    pub n: u16,
+    pub at: At,
+    #[serde(default, skip_serializing_if = "crate::keep::plain")]
+    pub gone: f64, // when it fades, if a body left it
+}
 pub fn pile(w: &mut World, m: u8, n: u16, at: At) {
     if n == 0 { return }
-    match w.piles.iter_mut().find(|p| p.m == m && dist(p.at, at) <= 1.0) { Some(p) => p.n = p.n.saturating_add(n), None => w.piles.push(Pile { m, n, at }) }
+    match w.piles.iter_mut().find(|p| p.m == m && p.gone == 0.0 && dist(p.at, at) <= 1.0) { Some(p) => p.n = p.n.saturating_add(n), None => w.piles.push(Pile { m, n, at, gone: 0.0 }) }
+}
+/// The same for what a body leaves.
+pub fn fading(w: &mut World, m: u8, n: u16, at: At, gone: f64) {
+    match w.piles.iter_mut().find(|p| p.m == m && p.gone > 0.0 && dist(p.at, at) <= 1.0) { Some(p) => { p.n = p.n.saturating_add(n); p.gone = gone } None => w.piles.push(Pile { m, n, at, gone }) }
 }
 /// She puts portions of a material down, for an animal to use.
 pub fn put(w: &mut World, r: &Rules, s: &Value) -> Option<Result<(), String>> {

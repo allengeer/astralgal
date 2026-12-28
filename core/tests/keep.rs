@@ -80,7 +80,7 @@ fn a_kept_map_waits_until_she_goes_there() {
 fn wherever_she_is_she_wakes_there() {
     for (k, steps) in [json!([{"do": "enter", "place": "Sleep"}, {"do": "sense"}]), json!([{"do": "put on", "genome": 1}, {"do": "wait", "seconds": 3}]), Value::Null].into_iter().enumerate() {
         let mut s = sim(5);
-        let p = s.worlds[0].her.p;
+        let p = s.worlds[0].her.p.map(f32::floor);
         s.call(&json!({"op": "coil", "world": 0, "name": "Rex", "type": "device", "carrier": 16, "does": ["press"], "learns": ["look"], "shows": [], "attributes": [8, 3, 4, 2], "p": p})).unwrap();
         if steps.is_null() {
             let c = (0..s.worlds[0].grid.len()).find(|&c| c / 4096 == 8 && s.worlds[0].grid[c] < ROCK).unwrap();

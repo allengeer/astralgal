@@ -528,7 +528,7 @@ impl World {
         for &f in &r.energy.diets[self.all[i].sp as usize].foods {
             match r.energy.foods[f as usize].kind {
                 Kind::Remains => {
-                    let near = self.larder.remains.iter().map(|x| (x.at, dist(x.at, at))).filter(|x| x.1 <= r.bio_max).min_by(|a, b| a.1.total_cmp(&b.1));
+                    let near = self.larder.remains.iter().map(|x| (x.at, dist(x.at, at))).filter(|x| x.1 <= r.bio_max && !self.too_deep(r, i, x.0)).min_by(|a, b| a.1.total_cmp(&b.1));
                     if let Some((p, _)) = near {
                         return Some(p);
                     }

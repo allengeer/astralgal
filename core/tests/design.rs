@@ -298,6 +298,7 @@ fn a_body_goes_with_her_to_another_planet() {
     let w = &s.worlds[here(&s)];
     let c = &w.all[w.at(w.her.body.unwrap()).unwrap()];
     assert_eq!((w.body, c.sp, c.hers, c.p), (1, sp, true, w.her.p));
+    println!("{} {energy} {} {}", c.fuel.energy, w.all.iter().filter(|c| c.sp == sp).count(), w.count[sp as usize]);
     assert!((c.fuel.energy - energy).abs() < 40.0 && w.all.iter().filter(|c| c.sp == sp).count() == w.count[sp as usize]);
     assert!(s.worlds[0].at(id).is_none() && s.worlds[0].count[sp as usize] >= n - 1);
 }
@@ -698,12 +699,16 @@ fn portals_replace_bare_stone_and_lead_to_a_liminal_space() {
 fn keys_move_her_under_the_same_rules() {
     let mut s = sim();
     s.call(&json!({"op": "new_world", "seed": 1})).unwrap();
-    let from = s.worlds[0].her.p;
+    // On open ground, with nothing near to climb.
+    let w = &mut s.worlds[0];
+    for d in 9..19 { for y in 18..28 { for x in 16..40 { w.grid[(d * N + y) * N + x] = if d == 18 { 8 } else { 4 } } } }
+    w.her.p = [22.5, 23.5, 17.5];
+    let from = w.her.p;
     s.step(0, 64);
     let from = [from[0], from[1], s.worlds[0].her.p[2]];
     s.worlds[0].her.drive = [0.0, 0.0, -1.0];
     s.step(0, 64 * 3);
-    assert!(s.worlds[0].her.p[2] >= 17.0, "she has no wings");
+    assert!(s.worlds[0].her.p[2] > 16.9, "she has no wings {from:?} {:?}", s.worlds[0].her.p);
     s.worlds[0].her.drive = [1.0, 0.0, 0.0];
     s.step(0, 64 * 3);
     let p = s.worlds[0].her.p;

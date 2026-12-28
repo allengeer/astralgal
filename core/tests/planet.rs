@@ -97,7 +97,8 @@ fn over_the_edge_she_comes_into_the_next_section() {
     for _ in 0..64 * 8 { let w = here(&s); s.worlds[w].her.drive = [-1.0, 0.0, 0.0]; s.step(w, 1); if s.worlds[here(&s)].section == 6 { break } }
     assert_eq!(s.worlds[here(&s)].section, 6);
     // Saved there, she wakes there.
-    run(&mut s, json!([{"do": "cross", "toward": "west"}]));
+    let r = run(&mut s, json!([{"do": "cross", "toward": "west"}]));
+    println!("{r:?} from {:?}", s.worlds[here(&s)].her.p);
     let i = here(&s);
     assert_eq!(s.worlds[i].section, 11);
     let (map, her) = (s.call(&json!({"op": "keep_map", "world": i})).unwrap(), s.call(&json!({"op": "keep_her", "world": i})).unwrap());

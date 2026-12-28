@@ -36,7 +36,7 @@ const WAVES = (() => {
     // materials
     Stone: 'r', Clay: 'r', Sand: 'r', Wood: 'w', Fiber: 'l', Resin: 'gf', 'Iron ore': 'rM', 'Copper ore': 'rM', Shell: 'b', Basalt: 'r', Regolith: 'r', Haze: 'h', Charcoal: 'w', Timber: 'w', Canvas: 'c', Brick: 'r', Mortar: 'r', Glass: 'gf', Concrete: 'r', Copper: 'M', 'Wrought iron': 'M', Steel: 'M', 'Moon brick': 'rrrs', 'Dream glass': 'ggps',
     // the space suit, what it is made of, and the ships after the first
-    'Living rubber': 'wwl', 'Sun glass': 'ggf', 'Air moss': 'wllll', 'Frost wool': 'c', 'Space suit': 'cgccMM', 'Sun sailer': 'wgcw', 'Iron comet': 'MgMM', Moonrunner: 'MgrfM', 'Dream clipper': 'Mgpf',
+    'Living rubber': 'wwl', 'Sun glass': 'ggf', 'Air moss': 'wllll', 'Frost wool': 'c', 'Space suit': 'cgccMM', SCUBA: 'MMcMchh', 'Sun sailer': 'wgcw', 'Iron comet': 'MgMM', Moonrunner: 'MgrfM', 'Dream clipper': 'Mgpf',
   };
   // art.js: what most of a drawing is made of, then the colors that are something else.
   const ART_OF = {

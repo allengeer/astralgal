@@ -6,7 +6,7 @@ use crate::world::*;
 use serde_json::{json, Value};
 
 enum Need { Stuff(u8), Thing(String) }
-struct Craft { name: String, needs: Vec<(Need, u32)>, energy: f32, seconds: f64, ship: f32, suit: bool, made: Thing }
+struct Craft { name: String, needs: Vec<(Need, u32)>, energy: f32, seconds: f64, ship: f32, suit: bool, scuba: bool, made: Thing }
 #[derive(Default)]
 pub struct Crafts(Vec<Craft>);
 
@@ -25,13 +25,14 @@ impl Crafts {
                 code: text(&e["code"]), level: 2, image: text(&e["image"]), made_of: e["blueprint"].as_array().into_iter().flatten().map(text).collect(), act: text(&a["name"]), does: text(&a["does"]), effects: a["effects"].as_array().cloned().unwrap_or_default(),
                 hand: crate::high::held(e)?.into_iter().next().unwrap_or(crate::high::Held { stat: 0, factor: 1.0, add: 0.0, does: String::new() }),
             };
-            Ok(Craft { needs, energy: e["energy"].as_f64().unwrap_or(10.0) as f32, seconds: e["seconds"].as_f64().unwrap_or(10.0), ship: e["ship"]["speed"].as_f64().unwrap_or(0.0) as f32, suit: e["suit"] == true,
+            Ok(Craft { needs, energy: e["energy"].as_f64().unwrap_or(10.0) as f32, seconds: e["seconds"].as_f64().unwrap_or(10.0), ship: e["ship"]["speed"].as_f64().unwrap_or(0.0) as f32, suit: e["suit"] == true, scuba: e["scuba"] == true,
                 made: Thing { parts: vec![], name: n.clone(), what: text(&e["what"]), attributes: e["attributes"].clone(), left: 1, custom: Some(Box::new(c)), ..kinds.fresh(0) }, name: n })
         }).collect::<Result<_, String>>().map(Crafts)
     }
     fn of(&self, x: &Thing) -> Option<&Craft> { let c = x.custom.as_ref()?; self.0.iter().find(|k| k.made.custom.as_ref().is_some_and(|m| m.code == c.code)) }
     pub fn speed(&self, x: &Thing) -> f32 { self.of(x).map_or(0.0, |c| c.ship) }
     pub fn suit(&self, x: &Thing) -> bool { self.of(x).is_some_and(|c| c.suit) }
+    pub fn scuba(&self, x: &Thing) -> bool { self.of(x).is_some_and(|c| c.scuba) }
     /// What goes into it, in words.
     pub fn recipe(&self, r: &Rules, n: &str) -> String {
         self.0.iter().find(|c| c.name == n).map_or(String::new(), |c| c.needs.iter().map(|x| format!("{} {}", x.1, name(r, &x.0))).collect::<Vec<_>>().join(", "))

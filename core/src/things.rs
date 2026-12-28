@@ -350,7 +350,7 @@ pub fn stand(w: &World) -> Stand {
     let h = &w.her;
     Stand { place: (w.number, w.star, w.body), section: w.section, realm: h.realm, p: h.p, orbit: h.orbit, v: h.v.clone(), back: h.back }
 }
-fn go(w: &mut World, s: Stand) {
+pub fn go(w: &mut World, s: Stand) {
     if (s.place, s.section) != ((w.number, w.star, w.body), w.section) {
         w.her.travel = Some(Travel { to: s.place, section: Some(s.section), p: Some(s.p) });
     }

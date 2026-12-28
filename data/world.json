@@ -682,25 +682,20 @@
      ]
     },
     "hers": "always, as herself and in any body",
-    "where": "decided by the cell she is in: on Land, Shore and Treetops she always comes down again; in water and air it is one stroke up",
-    "rise_levels": 1,
-    "seconds": 0.8,
+    "where": "on Land, Shore and Treetops she always comes down again; in water, or flying, it is one stroke up",
+    "rise_levels": "2 divided by the pull of the planet or moon, 8 at most; less if her head meets something. space.gravity",
     "forward_cells": {
      "standing": 0,
-     "moving": 2,
-     "if_no_room": [
-      1.5,
-      1
-     ]
+     "moving": "2.5 divided by the pull, 8 at most"
     },
     "direction": "the way she is moving when it starts",
-    "clears": "one placed block, one step of rock one level high, or a trap",
-    "lands": "on the far side, or on top if that is where the two cells end; if there is no free cell to land in she goes straight up and down",
+    "clears": "whatever is lower than the jump, and traps",
+    "lands": "on whatever ground is under her when she comes down; a jump from the ground passes through branches",
     "in_the_air": "traps cannot catch her and strikes from the ground miss; the wind and flying hunters still reach her",
     "energy": "1 as herself, 1% of the store in a body",
     "again_after_seconds": "1, counted from landing",
     "needs": "more energy than it costs; under a quarter of the store she cannot jump",
-    "in_water_or_air": "one stroke up, 1 level, at the same cost",
+    "in_water_or_air": "one stroke up, 1 level, at the same cost; in the air only while she can fly",
     "orbit": "none",
     "liminal": "none",
     "not": "the verb Leap, which stays a dash of the bodies that have it",
@@ -1049,7 +1044,7 @@
    "prey_means": "the first of its eats_creatures that lives on this planet"
   }
  },
- "version": 37,
+ "version": 40,
  "position_by_zone": {
   "Sea": [
    "world",
@@ -1159,6 +1154,7 @@
    "rule": "no way from the ground into Space works unless she carries a ship: entities.json, ships_rules",
    "ways": [
     "rising out of Thin air",
+    "taking off with her ship from anywhere on the map with no rock over her",
     "Launch",
     "a door or an item that leads to an orbit"
    ],
@@ -1262,6 +1258,24 @@
    },
    "order": "ship first, then the four planets with air, then the moons: nothing the ship or the suit needs lies where a suit is needed",
    "already_there": "a save that stands on ground that is now without air, or on a giant, moves her to orbit round it with a ship lent to her: a Star ship in her inventory"
+  },
+  "gravity": {
+   "asked_for": "a bit of gravity on the planets, so that walkers do not walk in the air unless they fly; the less the gravity, the higher the jump",
+   "status": "live; the numbers are proposals",
+   "pull": {
+    "rocky planet": "its size, 0.61 to 1.17; 1 on her first planet",
+    "moon": "0.75 of its size"
+   },
+   "jump_cells": {
+    "up": "2 / pull",
+    "across_when_moving": "2.5 / pull",
+    "most": 8
+   },
+   "falls": "at 16 x pull cells a second faster every second, 8 cells a second at most; a fall does no harm",
+   "stays_up": "what flies, floats or swims; everything else comes down to the ground",
+   "climbs": "she climbs trees and rock faces and steps up a ledge of 1 cell",
+   "overhead": "what is within a jump over her is within reach; what floats in Thin air by itself is where a jump from the ground or a mountain top reaches it",
+   "wing": "the action Lift lets her fly for 60 seconds"
   },
   "systems": {
    "version": 2,
@@ -4870,7 +4884,30 @@
   "enter": "from a crossing, sleep or dreams on any body, or through a portal in Air, Land or Space, into the spaces of that body's star",
   "leave": "back to the place she came in from, or through a door",
   "each_star_has_its_own_set": true,
-  "one_star": "a world has one star, so it has one set of the six spaces, the set of that star. The eight sets stay in use, each for the worlds of its star"
+  "one_star": "a world has one star, so it has one set of the six spaces, the set of that star. The eight sets stay in use, each for the worlds of its star",
+  "rooms": {
+   "status": "built as a patch, not live yet; it follows the starship release",
+   "data": "/mnt/project-files/liminal-halls/liminal.json (512 words) and README.md beside it: those two are the source, this is a summary",
+   "words": "each number picks one word from one of eight lists, in turn: place, light, surface, thing, sign, wrong, sound, trace. Words a short address lacks are fixed by the space",
+   "themes": "0-15 dream mall, 16-31 back rooms, 32-47 gambling house, 48-63 dead space",
+   "numbers_per_room": 8,
+   "cells_per_side": 20,
+   "rooms": {
+    "Shore": 1,
+    "Treetops": 1,
+    "Thin air": 1,
+    "Sleep": 2,
+    "Dreams": 4,
+    "Deep dark": 13
+   },
+   "gates": "while she stands at a gate it draws her numbers to its address, Channels numbers at once, at Speed. Then she can open it",
+   "imagined": "Claude imagines each room once from its words: name, colors, sign and two drawings",
+   "not_confirmed": [
+    "eight numbers a room",
+    "the pull of the gates",
+    "full color inside"
+   ]
+  }
  },
  "signals": {
   "speed_cells_per_second": {
@@ -7268,6 +7305,33 @@
    "strand": "like any other, so she can become one. Their species code is the other way round, class letter last; a robot's strand is etched in copper",
    "iron": "as for all"
   }
+ },
+ "breath": {
+  "asked_for": "animals breathe under water or not and have a breath count; death leaves behind the items they had or are made of; she sinks in water; SCUBA gives her unlimited time; out of breath under water she goes back to where she started",
+  "status": "these numbers are proposals; the rules are being built",
+  "about": "breaths count down in the wrong place: under water for one that breathes air, out of it for one that breathes water; species.json has 'breath' for each",
+  "seconds_per_breath": 5,
+  "her_breaths": 12,
+  "her_seconds": 60,
+  "in_a_body": "she has the breath of that animal, and SCUBA does nothing for it",
+  "fills_again": "at the surface, or wherever it can breathe",
+  "scuba": "entities.json, gear, SCUBA, and scuba_rules",
+  "space_suit": "it has its own air, so in the oceans under the ice of a moon she needs no SCUBA; it is not worn where there is air",
+  "sinking": "in water she sinks unless she swims up, also with SCUBA",
+  "out_of_breath": {
+   "she": "is back where she went into the water, with everything she carries and her breath full",
+   "an_animal": "dies",
+   "in_a_body": "the animal dies; she becomes herself again where that animal went into the water"
+  }
+ },
+ "remains": {
+  "asked_for": "death leaves behind items they had or are made of",
+  "what": "species.json, 'leaves': item and count; and everything it carried",
+  "always": "whatever it died of, also when it was eaten",
+  "picked_up": "like anything lying on the map",
+  "last_seconds": 600,
+  "carried_things": "stay until somebody takes them",
+  "food": "the energy left in a body, for scavengers, stays as it was: life, scraps"
  },
  "automata": {
   "version": 3,

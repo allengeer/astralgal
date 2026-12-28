@@ -25,6 +25,6 @@ pub fn facts(w: &World, r: &Rules) -> Value {
         else if h.realm == Realm::Space && up < 0.0 && h.trip.is_none() && h.p[2] < 4.3 && !w.firm { Some("no_ground") }
         else if h.realm == Realm::Space && up < 0.0 && h.trip.is_none() && h.p[2] < 2.3 && system::can_land(w, r, w.star, w.body).is_err() { Some("needs_suit") }
         else { None };
-    json!({"stopped": stopped, "time": t, "energy": part, "food": food, "hunter": hunter, "iron": me.map(|c| c.iron), "body": h.body, "portals": portals, "map": [w.number, w.star, w.body], "section": w.section,
+    json!({"breath": crate::breath::show(w, r), "gasped": h.gasped, "stopped": stopped, "time": t, "energy": part, "food": food, "hunter": hunter, "iron": me.map(|c| c.iron), "body": h.body, "portals": portals, "map": [w.number, w.star, w.body], "section": w.section,
         "liminal": matches!(h.realm, Realm::Liminal(_)), "names": h.names.iter().map(|n| json!([n.name, n.what, n.place])).collect::<Vec<_>>(), "p": h.at().map(|a| json!([a.space, a.p]))})
 }

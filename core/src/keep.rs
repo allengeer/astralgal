@@ -38,6 +38,8 @@ struct Map {
     life: u32, // 1 since each planet has its own kinds, 2 since there are landscapes
     #[serde(default)]
     styled: bool,
+    #[serde(default)]
+    fading: Vec<(u32, f64)>,
     seed: u64,
     ticks: u64,
     came: Option<P>,
@@ -70,7 +72,7 @@ pub fn map(w: &World) -> String {
     serde_json::to_string(&Map {
         v: 1, place: (w.number, w.star, w.body), section: w.section, land: w.land.clone(), ahead: w.ahead, life: 2, styled: w.styled, laid: w.laid, spell: w.sky.spell.clone(), seed: w.seed, ticks: w.ticks, came: w.came, first: w.first, next: w.next, rng: w.rng.clone(), genes, all, things: w.things.clone(),
         patches: w.patches.clone(), again: w.again.clone(), patch_again: w.patch_again.clone(), ready: w.ready.iter().map(|x| (*x.0, *x.1)).collect(), ground: w.ground.iter().map(|x| (*x.0, *x.1)).collect(),
-        blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
+        blocks: w.blocks.iter().map(|(c, b)| (*c, b.m, b.blows)).collect(), piles: w.piles.clone(), fading: w.fading.iter().map(|x| (*x.0, *x.1)).collect(), coils: w.coils.clone(), spots: w.spots.clone(), made: w.made, joined: w.joined, deaths: w.deaths, lost: w.lost, lost_by: w.lost_by.clone(),
         food: w.larder.stock(w.time() as f32),
     }).unwrap_or_default()
 }
@@ -95,6 +97,7 @@ pub fn open(text: &str, r: &Rules) -> Option<World> {
     (w.ready, w.ground, w.coils, w.spots) = (m.ready.into_iter().collect(), m.ground.into_iter().collect(), m.coils, m.spots);
     if before { crate::origin::since_ships(&mut w, r) }
     w.piles = m.piles.into_iter().filter(|p| (p.m as usize) < r.matter.all.len()).collect();
+    w.fading = m.fading.into_iter().collect();
     (w.made, w.joined, w.deaths, w.lost, w.lost_by) = (m.made, m.joined, m.deaths, m.lost, m.lost_by);
     w.lost_by.resize(r.species.len(), [0; 5]);
     if old {
