@@ -49,7 +49,7 @@ function rules(text, wanted, quiet) {
   return { text: kept.join('\n').replace(/\n{3,}/g, '\n\n'), added, left: [...left] };
 }
 /** A long result of an earlier step in fewer words. What was cut can be looked up by its own name. */
-const shorter = v => typeof v === 'string' ? v.length > 700 ? v.slice(0, 700) + '…' : v : Array.isArray(v) ? [...v.slice(0, 24).map(shorter), ...(v.length > 24 ? [`and ${v.length - 24} more; look one up by its name`] : [])] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shorter(x)])) : v;
+const shorter = v => typeof v === 'string' ? v.length > 500 ? v.slice(0, 500) + '…' : v : Array.isArray(v) ? [...v.slice(0, 24).map(shorter), ...(v.length > 24 ? [`and ${v.length - 24} more; look one up by its name`] : [])] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shorter(x)])) : v;
 /** What she carries: whole cards only for what was spoken of and what is newest, and for the rest its name, number and ids. */
 function bag(list, near) {
   let cards = 0; const v = [...list].reverse().map(c => { const n = c?.name || c?.item; if (!n || names(near, n) || cards++ < 4) return c; return { name: n, id: c.id, ...(c.count > 1 ? { count: c.count, ids: (c.ids || []).slice(0, 4) } : {}) } }).reverse();
@@ -66,7 +66,18 @@ function look(l, w) {
   if (o.agents && !w.has('agents')) o.agents = { can_be_asked: o.agents.can_be_asked?.map(a => a.name) }; return o;
 }
 
-/** Returns { text, topics: what may still be asked for }, or null if this is not one of Daughter's plans. lives: species by planet. */
+/** What was last said, for choosing topics: the newest lines of the conversation, and what follows it. Results are not read, since a recipe or an answer names everything. */
+function speech(middle) {
+  const [before, rest] = middle.split(/(?:^|\n)THE CONVERSATION (?:BEFORE THIS|SO FAR)\n/); if (rest === undefined) return middle;
+  const n = rest.indexOf('\n'), line = n < 0 ? rest : rest.slice(0, n); let talk = line; try { talk = JSON.stringify(JSON.parse(line).slice(-3)) } catch { }
+  return `${talk}${n < 0 ? '' : rest.slice(n)}`;
+}
+// The rounds of one request begin alike, because what was chosen for its first round stays where it was. What a later round adds comes after.
+let first = {};
+
+/** Returns { messages, text, topics: what may still be asked for }, or null if this is not one of Daughter's plans. lives: species by planet.
+ *  messages: what every request has, then what this request has, then what is new in this round. A model keeps what it has read
+ *  only up to where the next question differs, and many can go back only to where a message began. */
 export function brief(prompt, lives = {}, need = []) {
   if (!prompt.startsWith(START)) return null;
   const cut = (t, m, last) => { const i = last ? t.lastIndexOf(m) : t.indexOf(m); return i < 0 ? [t, null] : [t.slice(0, i), t.slice(i + m.length)] };
@@ -75,29 +86,38 @@ export function brief(prompt, lives = {}, need = []) {
     let end = rest.indexOf('\n'); if (end < 0) end = rest.length; const seen = JSON.parse(rest.slice(0, end)), after = rest.slice(end);
     let [head, middle] = cut(front, '\n\nGUIDE\n'), guide = null;
     if (middle !== null) { const n = middle.indexOf('\n'); guide = JSON.parse(middle.slice(0, n)); middle = middle.slice(n + 1).replace(/^\n+/, ''); [head] = cut(head, '\n\nWHERE FUNDAMENTALS COME FROM\n') /* the recipes: the page lays out those spoken of, and she can look up the rest */ } else { [head, middle] = cut(head, '\n\nTHE CONVERSATION SO FAR\n'); if (middle === null) return null; middle = 'THE CONVERSATION SO FAR\n' + middle }
-    const quiet = !guide, goals = middle.indexOf('\nTHE CONVERSATION'), spoken = goals > 0 ? middle.slice(goals) : middle; // the rules for goals name everything, so they are not read for topics
-    const asks = middle.split(/\n\n(?:YOUR COMPANION SAYS|YOUR COMPANION HAS JUST SAID|REQUEST)\n/)[1]?.split('\n\nWHAT HAS HAPPENED')[0] || '', wanted = new Set(need), asked = seen.agents?.can_be_asked || [];
-    for (const [k, [, words, state]] of Object.entries(TOPICS)) if (words.test(spoken) || state?.(seen)) wanted.add(k);
-    if (asked.some(a => names(spoken, a.name))) wanted.add('agents');
-    const r = rules(head, wanted, quiet), out = [r.text];
-    if (guide) {
-      const all = wanted.has(ALL_GUIDE), cast = lives[`${seen.world}-${seen.star}-${seen.planet}`] || [], near = `${spoken}\n${JSON.stringify(seen.creatures_sensed || [])}\n${JSON.stringify(seen.body || '')}`;
-      const local = guide.filter(s => cast.includes(s.name)), some = guide.filter(s => !local.includes(s) && (all || names(near, s.name))), rows = l => l.map(s => JSON.stringify(s)).join('\n');
-      if (local.length) out.push(`GUIDE (the animals and plants of this planet)\n${rows(local.map(species))}`);
-      // From here on it depends on the request.
-      if (r.added.length) out.push(`MORE STEPS AND RULES, FOR THIS REQUEST\n${r.added.join('\n')}`);
-      const more1 = [...local, ...some].map(s => ({ name: s.name, ...extras(s, wanted) })).filter(s => Object.keys(s).length > 1);
-      if (some.length) out.push(`GUIDE, OTHER SPECIES${cast.length ? ' (they live on other planets)' : ''}\n${rows(some.map(species))}`); if (more1.length) out.push(`GUIDE, MORE ON THEM\n${rows(more1)}`);
-      if (AROUND.test(asks)) out.push('They ask what is around you: use {"do":"sense"} first, unless RESULTS already have it. Then name the creatures you found, what you hear and what can be gathered here.');
-      const more = [...r.left, ...(all ? [] : [ALL_GUIDE])];
-      if (more.length && !need.length) out.push(`RULES NOT SHOWN HERE: ${more.join('; ')}.\nIf you cannot plan this without one of them, reply only {"need":["${more[0]}"]} with up to 3 of these names, and you will be given them. Do not guess such steps.`);
-      r.left = need.length ? [] : more;
-    }
     // The long results of her earlier steps, such as all genes at once, are cut.
-    middle = middle.replace(/(\nWHAT HAS HAPPENED SINCE\n|\nTHE LAST PLANS AND THEIR RESULTS\n|^FROM THE DOCUMENTATION, ON WHAT WAS SAID\n)([[{].*)/g, (all, title, json) => json.length < 5000 ? all : title + JSON.stringify(shorter(JSON.parse(json))));
-    if (Array.isArray(seen.carries)) seen.carries = bag(seen.carries, spoken);
-    out.push(middle.trim(), `LOOK (what it leaves out is empty, or not needed now)\n${JSON.stringify(look(seen, wanted))}${after}`);
-    return { text: out.join('\n\n'), topics: r.left };
+    middle = middle.trim().replace(/(\nWHAT HAS HAPPENED SINCE\n|\nTHE LAST PLANS AND THEIR RESULTS\n|^FROM THE DOCUMENTATION, ON WHAT WAS SAID\n)([[{].*)/g, (all, title, json) => json.length < 3000 ? all : title + JSON.stringify(shorter(JSON.parse(json))));
+    const at = middle.search(/\n\n(?:WHAT HAS HAPPENED SINCE|THE LAST PLANS AND THEIR RESULTS)\n/), fixed = at < 0 ? middle : middle.slice(0, at), since = at < 0 ? '' : middle.slice(at).trim();
+    const quiet = !guide, planet = `${seen.world}-${seen.star}-${seen.planet}`, request = fixed.split(/\n\n(?:YOUR COMPANION SAYS|REQUEST)\n/)[1];
+    // In later rounds the conversation has the request and her first words in it too. Both stand elsewhere, so it stays as it was in the first round.
+    const later = !!request && request === first.request && planet === first.planet && /^WHAT HAS HAPPENED SINCE\n\[/.test(since), lasting = later ? first.lasting : fixed;
+    const said = `${speech(lasting)}\n${since.split(/\n\nYOUR COMPANION HAS JUST SAID\n/)[1] || ''}`;
+    const asks = request || since.split(/\n\nYOUR COMPANION HAS JUST SAID\n/)[1] || '', wanted = new Set(need), asked = seen.agents?.can_be_asked || [];
+    for (const [k, [, words, state]] of Object.entries(TOPICS)) if (words.test(said) || state?.(seen)) wanted.add(k);
+    if (asked.some(a => names(said, a.name))) wanted.add('agents');
+    const near = `${said}\n${JSON.stringify(seen.creatures_sensed || [])}\n${JSON.stringify(seen.body || '')}`, cast = lives[planet] || [], others = guide?.filter(s => !cast.includes(s.name)) || [];
+    const some = others.filter(s => wanted.has(ALL_GUIDE) || names(near, s.name)); if (first.lasting !== lasting || first.planet !== planet) first = { request, planet, lasting, wanted: new Set(wanted), some: some.map(s => s.name) };
+    for (const k of first.wanted) wanted.add(k);
+    const early = rules(head, first.wanted, quiet), all = rules(head, wanted, quiet), always = [early.text], here = [], now = [], left = [...all.left, ...(guide && !wanted.has(ALL_GUIDE) ? [ALL_GUIDE] : [])];
+    if (guide) {
+      const local = guide.filter(s => cast.includes(s.name)), rows = l => l.map(s => JSON.stringify(s)).join('\n'), where = cast.length ? ' (they live on other planets)' : '';
+      if (local.length) always.push(`GUIDE (the animals and plants of this planet)\n${rows(local.map(species))}`);
+      const old = others.filter(s => first.some.includes(s.name)), more = l => l.map(s => ({ name: s.name, ...extras(s, first.wanted) })).filter(s => Object.keys(s).length > 1), more1 = more([...local, ...old]);
+      if (early.added.length) here.push(`MORE STEPS AND RULES, FOR THIS REQUEST\n${early.added.join('\n')}`);
+      if (old.length) here.push(`GUIDE, OTHER SPECIES${where}\n${rows(old.map(species))}`); if (more1.length) here.push(`GUIDE, MORE ON THEM\n${rows(more1)}`);
+      const missing = [...early.left, ...(first.wanted.has(ALL_GUIDE) ? [] : [ALL_GUIDE])];
+      if (missing.length) here.push(`RULES NOT SHOWN HERE: ${missing.join('; ')}.\nIf you cannot plan this without one of them, reply only {"need":["${missing[0]}"]} with up to 3 of these names, and you will be given them. Do not guess such steps.`);
+      // What only this round needs.
+      const added = all.added.filter(l => !early.added.includes(l)), fresh = some.filter(s => !old.includes(s)), extra = [...local, ...old, ...fresh].map(s => { const had = old.includes(s) || local.includes(s) ? extras(s, first.wanted) : {}; return { name: s.name, ...Object.fromEntries(Object.entries(extras(s, wanted)).filter(([k]) => !(k in had))) } }).filter(s => Object.keys(s).length > 1);
+      if (added.length) now.push(`${need.length ? 'THE RULES YOU ASKED FOR' : 'MORE RULES, FOR NOW'}\n${added.join('\n')}`); if (fresh.length) now.push(`GUIDE, OTHER SPECIES${where}\n${rows(fresh.map(species))}`); if (extra.length) now.push(`GUIDE, MORE ON THEM\n${rows(extra)}`);
+      if (need.length) now.push('You have what you asked for. Plan now, and do not ask for more.');
+      if (AROUND.test(asks)) now.push(/"do":"(sense|look)"/.test(since) ? 'They asked what is around you, and you have looked: answer now in "say", with "done" true and no steps. Name the creatures you found, what you hear and what can be gathered here.' : 'They ask what is around you: use {"do":"sense"} first. After that, name the creatures you found, what you hear and what can be gathered here.');
+    }
+    if (Array.isArray(seen.carries)) seen.carries = bag(seen.carries, said);
+    here.push(lasting); if (since) now.unshift(since); now.push(`LOOK (what it leaves out is empty, or not needed now)\n${JSON.stringify(look(seen, wanted))}${after}`);
+    const parts = [always, here, now].map(l => l.join('\n\n'));
+    return { messages: parts.map((content, i) => ({ role: i ? 'user' : 'system', content })), text: parts.join('\n\n'), topics: need.length ? [] : left };
   } catch (e) { console.warn('Her question could not be shortened, so it goes as it is:', e.message); return null }
 }
 /** The topics a reply asks for, if that is what it does. */

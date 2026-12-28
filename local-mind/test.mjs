@@ -7,14 +7,14 @@ const ollama = http.createServer(async (q, s) => {
   const b = await body(q), send = o => s.end(JSON.stringify(o));
   if (q.url === '/api/tags') return send({ models: [{ name: 'stand-in:4b', size: 2.6e9 }, { name: 'embedder', size: 1e8 }, { name: 'far:cloud', size: 0 }] });
   if (q.url === '/api/show') return send(b.model === 'embedder' ? { capabilities: ['embedding'] } : { capabilities: ['completion', 'tools'], model_info: { 'x.context_length': 131072 } });
-  asked.push(b); const t = b.messages.at(-1), out = (content, more) => { s.write(JSON.stringify({ message: { role: 'assistant', content: content.slice(0, 5) } }) + '\n'); send({ message: { role: 'assistant', content: content.slice(5), ...more }, done: true, done_reason: 'stop' }) };
+  asked.push(b); const t = b.messages.at(-1), every = b.messages.map(x => x.content).join('\n\n'), out = (content, more) => { s.write(JSON.stringify({ message: { role: 'assistant', content: content.slice(0, 5) } }) + '\n'); send({ message: { role: 'assistant', content: content.slice(5), ...more }, done: true, done_reason: 'stop' }) };
   if (t.content === "slow") return; // never answers
   if (b.format?.properties?.shape) return out(JSON.stringify(/refused/.test(t.content) || landNo ? good() : { ...good(), she_says: 'I count 7 hills.' }));
   if (t.role === 'tool') return out('I looked, and this is what I know: ' + t.content.slice(0, 80));
   if (b.tools && /wolf/i.test(t.content)) return out('', { tool_calls: [{ function: { name: 'look_in_library', arguments: { words: 'wolf' } } }] });
   if (b.tools && /remember/i.test(t.content)) return out('', { tool_calls: [{ function: { name: 'remember', arguments: { fact: 'The lake is lovely.' } } }] });
-  if (b.format === 'json' && /teach me a waltz/.test(t.content)) return out(JSON.stringify(/Upright bass/.test(t.content) ? { say: 'I know the bass now.', steps: [], done: true } : { need: ['music', 'nonsense'] }));
-  if (b.format === 'json') return out(JSON.stringify(/LOOK/.test(t.content) && /how do wolves eat/i.test(t.content) && !/answered:/.test(t.content) ? { say: 'I will ask.', steps: [{ do: 'ask an agent', agent: 'Hearth', action: 'answer', wish: 'what does a wolf eat' }] } : { say: 'Now I know.', steps: [], done: true }));
+  if (b.format === 'json' && /teach me a waltz/.test(every)) return out(JSON.stringify(/Upright bass/.test(every) ? { say: 'I know the bass now.', steps: [], done: true } : { need: ['music', 'nonsense'] }));
+  if (b.format === 'json') return out(JSON.stringify(/LOOK/.test(every) && /how do wolves eat/i.test(every) && !/answered:/.test(every) ? { say: 'I will ask.', steps: [{ do: 'ask an agent', agent: 'Hearth', action: 'answer', wish: 'what does a wolf eat' }] } : { say: 'Now I know.', steps: [], done: true }));
   out('Hello from the stand-in.');
 }).listen(0, '127.0.0.1');
 await new Promise(ok => ollama.once('listening', ok));
@@ -50,8 +50,8 @@ try {
     const sent = [], q = await page('/game/'); q.on('request', x => { if (/api\/ask$/.test(x.url())) sent.push(JSON.parse(x.postData()).input) }); await q.waitForFunction(() => document.querySelector('#menu button'), null, { timeout: 60000 }); await q.waitForTimeout(3000);
     await q.evaluate(() => openPage('Agents')); await q.getByRole('button', { name: 'Put an antenna beside her' }).click(); await q.waitForTimeout(1500); assert(/She is near DNA antenna/.test(await q.locator('#agentbox').innerText()));
     await q.fill('#prompt', 'How do wolves eat?'); await q.click('#ask'); await q.waitForFunction(() => /Hearth answered/.test(document.querySelector('#log').textContent), null, { timeout: 30000 }); await q.waitForFunction(() => /Now I know/.test(document.querySelector('#log').textContent), null, { timeout: 30000 });
-    const plan = asked.filter(x => x.format === 'json').map(x => x.messages.at(-1).content.length); console.log('characters in her planning questions:', Math.max(...plan), 'window:', Math.max(...asked.map(x => x.options.num_ctx)));
-    assert(Math.max(...plan) < 16000, 'her questions are short'); assert(!asked.some(x => /Level 6:/.test(x.messages.at(-1).content)));
+    const plan = asked.filter(x => x.format === 'json').map(x => x.messages.reduce((n, y) => n + y.content.length, 0)); console.log('characters in her planning questions:', Math.max(...plan), 'window:', Math.max(...asked.map(x => x.options.num_ctx)));
+    assert(Math.max(...plan) < 16000, 'her questions are short'); assert(!asked.some(x => x.messages.some(y => /Level 6:/.test(y.content))));
     // The page's own text, as it leaves the page: every rule has a topic or is kept, and all of it can be shortened.
     const raw = sent.find(t => t.startsWith('You are the mind')), at = m => raw.indexOf(m), B = await import('./brief.mjs'), goals = readFileSync(new URL('./game/app.js', import.meta.url), 'utf8').match(/const GOALS = `([\s\S]*?)`;/)[1]; assert(raw, 'her question was seen');
     const whole = { rules: raw.slice(0, at('\nYOUR COMPANION:')).trimEnd(), bond: raw.slice(at('\nYOUR COMPANION:'), at('\n\nWHERE FUND')), recipes: raw.slice(at('\n\nWHERE FUND') + 2, at('\n\nGUIDE\n')), goals, guide: JSON.parse(raw.slice(at('\n\nGUIDE\n') + 8, at('\n\nTHE CONVERSATION'))), look: JSON.parse(raw.slice(raw.lastIndexOf('\n\nLOOK\n') + 7, raw.lastIndexOf('\n\nThis is round'))) }, lives = createRequire(import.meta.url)('./game/lives.json');
@@ -65,6 +65,9 @@ try {
     const alone = B.brief(`${whole.rules}\n${whole.bond}\n\nTHE CONVERSATION SO FAR\n[]\n\nYour companion has said nothing for a while. Use no steps.\n\nLOOK\n${JSON.stringify(whole.look)}`, lives).text; assert(!/"do":"sense"/.test(alone)); assert(/said nothing for a while/.test(alone)); assert(alone.length < 8000, String(alone.length));
     const all = B.brief(page1('hello'), lives, ['all animals', ...B.brief(page1('hello'), lives).topics]).text; for (const l of whole.rules.split('\n')) assert(all.includes(l), l.slice(0, 60));
     const moon = B.brief(page1('fly to the moon'), lives).text, plain = B.brief(page1('hello'), lives).text; for (const t of ['Space and ships:', 'Faster ships', 'Moons have no air', '"star_system"']) { assert(moon.includes(t), t); assert(!plain.includes(t), t) } console.log('characters when she speaks of space:', moon.length);
+    // Every round of a request starts with what the round before had, so that only the news is read.
+    const plans = asked.filter(x => x.format === 'json' && x.messages.length === 3).map(x => x.messages); assert(plans.length > 1); const [p1, p2] = plans; assert.deepEqual(p2.map(x => x.role), ['system', 'user', 'user']); assert.equal(p1[0].content, p2[0].content); assert.equal(p1[1].content, p2[1].content); assert(/answered:/.test(p2[2].content) && !/answered:/.test(p1[2].content));
+    console.log('characters read once, for each request and in each round:', p1.map(x => x.content.length), p2.map(x => x.content.length));
     // A full bag and a long result stay short.
     const card = 'x'.repeat(500), full = B.brief(page1('use the Boat').replace(/LOOK\n\{.*/, () => 'LOOK\n' + JSON.stringify({ ...whole.look, carries: Array.from({ length: 90 }, (_, i) => ({ name: i ? `Thing ${i}` : 'Boat', id: i, count: 3, ids: [1, 2, 3], what: card })) })).replace('\n\nLOOK\n', () => `\n\nWHAT HAS HAPPENED SINCE\n${JSON.stringify([{ results: [{ data: { genes: Array.from({ length: 60 }, (_, i) => `Gene ${i}: ${card.slice(0, 150)}`) } }] }])}\n\nLOOK\n`), lives).text;
     assert(full.length < 26000, String(full.length)); assert(full.includes(`"name":"Boat","id":0,"count":3,"ids":[1,2,3],"what":"${card}"`)); assert(/and 36 more; look one up/.test(full)); assert(/older kinds are not shown/.test(full));

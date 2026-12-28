@@ -47,8 +47,8 @@ const API = {
       // Daughter's plans go out in short form. If she lacks a rule she may ask for it, once.
       const short = b.json && !b.images && typeof input === 'string' ? brief(input, lives) : null;
       if (short) {
-        const one = async text => parse((await chat(m, [{ role: 'user', content: text }], { json: true, signal, most: settings.most })).text), first = await one(short.text), need = needs(first, short.topics);
-        return { value: need.length ? await one(brief(input, lives, need).text) : first };
+        const one = async q => parse((await chat(m, m.kind === 'ollama' ? q.messages : [{ role: 'user', content: q.text }], { json: true, signal, most: settings.most })).text), first = await one(short), need = needs(first, short.topics);
+        return { value: need.length ? await one(brief(input, lives, need)) : first };
       }
       const r = await chat(m, messages, { json: b.json, images: b.images, signal, most: settings.most }); return b.json ? { value: parse(r.text) } : { text: r.text, truncated: r.truncated };
     });

@@ -21,3 +21,7 @@ Daughter's voice is Everly, made inside the page. Fetch her once, about 77 MB: `
 ## What Daughter's model is told
 
 The game writes her questions for a very large model: every rule, every recipe and every animal, about 75,000 characters. `brief.mjs` shortens them to about 9,000 to 13,000 before they reach the local model. It keeps the rules and animals that the request and the place call for; recipes she looks up, and names the rest, so that she can ask for a missing rule once. A new rule of the game that no topic in `brief.mjs` owns is always kept.
+
+A small model spends most of its time reading, so each question has three messages: what every request shares, what this request adds, and what is new in this round. The model reads the first two once. Ollama's llama.cpp engine can go back only to where a message began, and by default keeps up to 8 GB of old questions. Start Ollama with these to keep the places close together and the memory small:
+
+    LLAMA_ARG_CACHE_RAM=2048 LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT=512 LLAMA_ARG_CTX_CHECKPOINTS=8 ollama serve
